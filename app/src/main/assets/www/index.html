@@ -162,7 +162,7 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 
 /* navigation bar */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--nav);padding:10px 4px calc(12px + env(safe-area-inset-bottom,0px))}
-.nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .nav a{display:grid;justify-items:center;gap:4px;color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:700;position:relative}
 .nav a .pill{width:64px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .2s}
 .nav a svg{width:24px;height:24px}
@@ -385,6 +385,10 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .dayinfo{display:grid;gap:2px;margin:12px 16px 0;padding:0 12px}
 .dayinfo b{font-size:17px;font-weight:800}
 .dayinfo span{font-size:13.5px;color:var(--mute)}
+.nav a{font-size:11px;letter-spacing:-.01em}
+.nav a .pill{width:52px}
+.pick label.hl{background:var(--brandsoft)}
+.pick label.hl::after{display:none}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -407,6 +411,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
 <symbol id="i-carro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2.2-5A2 2 0 0 1 7 6h10a2 2 0 0 1 1.8 1l2.2 5v4a1 1 0 0 1-1 1h-1M5 17H4a1 1 0 0 1-1-1M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3.5 12h17"/></symbol>
 <symbol id="i-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M5 16l4-6h5l3 6M14 10l-1.5-4H10M16 6h2.5l.5 2"/></symbol>
@@ -441,6 +446,11 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
   <div id="outBox"></div>
 </section>
 
+<section class="view" id="v-saidos">
+  <label class="search" style="margin-top:6px"><svg><use href="#i-search"/></svg><input id="qEx" type="search" placeholder="Buscar quem já saiu" autocomplete="off"></label>
+  <div id="exBox"></div>
+</section>
+
 <section class="view" id="v-cadastros">
   <label class="search" style="margin-top:6px"><svg><use href="#i-search"/></svg><input id="qCad" type="search" placeholder="Buscar" autocomplete="off"></label>
   <div class="tabs" id="segCad"><button data-seg="p" class="on">Pessoas</button><button data-seg="c">Veículos</button><i class="ink"></i></div>
@@ -468,9 +478,10 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 <button class="fab rp" id="fab" data-act="new" hidden><svg><use href="#i-plus"/></svg><span id="fabL">Nova pessoa</span></button>
 
 <nav class="nav"><div class="wrap">
-  <a href="#entrada" data-v="entrada"><span class="pill"><svg><use href="#i-in"/></svg></span>Entrada</a>
-  <a href="#saida" data-v="saida"><span class="pill"><svg><use href="#i-out"/></svg></span>Saída<span class="ct" id="navCt" hidden></span></a>
-  <a href="#cadastros" data-v="cadastros"><span class="pill"><svg><use href="#i-users"/></svg></span>Cadastros</a>
+  <a href="#entrada" data-v="entrada"><span class="pill"><svg><use href="#i-users"/></svg></span>Funcionários</a>
+  <a href="#saida" data-v="saida"><span class="pill"><svg><use href="#i-in"/></svg></span>Entrada<span class="ct" id="navCt" hidden></span></a>
+  <a href="#saidos" data-v="saidos"><span class="pill"><svg><use href="#i-out"/></svg></span>Saída</a>
+  <a href="#cadastros" data-v="cadastros"><span class="pill"><svg><use href="#i-list"/></svg></span>Cadastros</a>
   <a href="#relatorio" data-v="relatorio"><span class="pill"><svg><use href="#i-doc"/></svg></span>Relatório</a>
 </div></nav>
 
@@ -601,6 +612,7 @@ function seedLocal(){
   const P=[['Ana Beatriz Souza','funcionario','Financeiro','RG 12.345.678-9','(11) 98765-4321'],['Carlos Henrique Lima','funcionario','Produção','CPF 321.654.987-00','(11) 99876-1234'],['Pedro Lima','funcionario','Produção','',''],['Luiza Lima','funcionario','Expedição','',''],['Fernanda Costa','funcionario','Recursos Humanos','RG 22.111.333-4',''],['Juliana Prado','funcionario','Limpeza','RG 33.222.111-0','(11) 97654-0001'],['Sérgio Mendes','funcionario','Manutenção','',''],['Roberto Alves','funcionario','Manutenção elétrica','CPF 111.222.333-44','(11) 95555-0123'],['Marcos Vinícius Rocha','funcionario','Comercial','RG 44.555.666-7',''],['Patrícia Nogueira','teste','Produção','','']];
   const TR=['carro','carro','carona','carona','onibus','onibus','moto','carro','pe','bicicleta'];
   S.people=P.map((p,i)=>({id:'s'+i,name:p[0],type:p[1],unit:p[2],doc:p[3],phone:p[4],note:'',trans:TR[i],ride:TR[i]==='carona'?'s1':'',sample:1,created:Date.now()}));
+  [['Rafael Martins','Almoxarifado','pe'],['Camila Rocha','Financeiro','onibus'],['Thiago Alves','Produção','bicicleta'],['Bruna Teixeira','Expedição','onibus'],['Lucas Ferreira','Manutenção','pe'],['Sandra Oliveira','Limpeza','onibus']].forEach((x,i)=>S.people.push({id:'s'+(10+i),name:x[0],type:'funcionario',unit:x[1],doc:'',phone:'',note:'',trans:x[2],ride:'',sample:1,created:Date.now()}));
   S.cars=[['c1','RTA1B23','Hyundai HB20','Prata','s1',['s2','s3']],['c2','QWE4F56','Fiat Toro','Branco','s7',[]],['c3','BRA2E19','Honda HR-V 2026','Cinza','s0',[]],['c4','KJH3C45','Chevrolet Celta','Vermelho','s5',[]],['c5','PLM7A88','Fiat Palio Fire','Preto','s4',[]],['c6','IXS3G51','Hyundai ix35','Azul','s4',[]],['c7','MIT0L20','Mitsubishi L200 Triton','Grafite','s6',[]],['c8','KWD9E02','Renault Kwid','Laranja','s9',[]],['c9','DYY2E21','Yamaha YBR 125K','Vermelho','s8',[]]].map(c=>({id:c[0],plate:c[1],model:c[2],color:c[3],owner:c[4],pass:c[5],sample:1}));
   const V=(pid,inM,outM,car,g)=>{const p=byId('people',pid),c=car&&byId('cars',car);return{id:uid(),pid,name:p.name,type:p.type,unit:p.unit,doc:p.doc,car:car||'',plate:c?c.plate:'',model:c?c.model:'',group:g||'',...transFor(p,c,c&&byId('people',c.owner)),inAt:ago(inM),outAt:outM==null?null:ago(outM),inBy:'',outBy:'',sample:1}};
   S.visits=[V('s6',190,null),V('s5',150,null),V('s1',140,96,'c1','g1'),V('s2',140,96,'c1','g1'),V('s3',140,96,'c1','g1'),V('s7',75,null,'c2','g2'),V('s8',40,null),V('s1',2900,2840,'c1','g0'),V('s2',2900,2840,'c1','g0'),V('s0',1500,1420,'c3','g3'),V('s9',1480,1380)];
@@ -617,6 +629,8 @@ function start(){
 
 const open=()=>{const t=day0();return S.visits.filter(v=>!v.outAt&&v.inAt>=t)};
 const locked=v=>v.inAt<day0();
+const statusMap=()=>{const t=day0(),m={};for(const v of S.visits){if(v.inAt<t||!v.pid)continue;if(!v.outAt)m[v.pid]='in';else if(m[v.pid]!=='in')m[v.pid]='out'}return m};
+const ownersSet=()=>new Set(S.cars.map(c=>c.owner).filter(Boolean));
 const insideMap=()=>{const m={};for(const v of open())m[v.pid]=v;return m};
 const ppl=()=>S.people.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
 const match=(p,q)=>{if(!q)return true;return fold(p.name+' '+(p.unit||'')+' '+(p.doc||'')).includes(fold(q))};
@@ -628,7 +642,7 @@ function transFor(p,car,drv){if(car){if(drv&&drv.id!==p.id)return{trans:'carona'
 function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',...transFor(p,car,drv),inAt:Date.now(),outAt:null,inBy:'',outBy:''}}
 
 const U={segIn:'p',seg:'p',per:'hoje'};
-const TITLES={entrada:'Entrada',saida:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
+const TITLES={entrada:'Funcionários',saida:'Entrada',saidos:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
 const vsub=v=>esc(v.type==='funcionario'?(v.unit||'Funcionário'):TYPES[tp(v.type)]+(v.unit?' · '+v.unit:''));
 const subOf=p=>esc(p.type==='funcionario'?(p.unit||'Funcionário'):TYPES[tp(p.type)]+(p.unit?' · '+p.unit:''));
@@ -638,7 +652,7 @@ const empty=(ic,t,s)=>`<div class="empty"><i>${I(ic)}</i><b>${t}</b>${s||''}</di
 const letter=n=>{const c=fold(n).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
 const vrow=(c,attr,right,sub)=>`<${attr?'button':'div'} class="row vr" ${attr||''}>${markOf(c)}<span class="tx"><span class="pl">${esc(c.plate)}</span><span class="nm">${esc(vname(c))}</span>${sub===''?'':`<span class="sub">${sub??(colorDot(c)+(c.color?esc(c.color)+' · ':'')+carOwner(c))}</span>`}</span>${right||''}</${attr?'button':'div'}>`;
 
-const ORDER=['entrada','saida','cadastros','relatorio'];let lastView='';
+const ORDER=['entrada','saida','saidos','cadastros','relatorio'];let lastView='';
 const setNum=(el,n)=>{n=String(n);if(el.textContent===n)return;const first=el.textContent==='';el.textContent=n;if(first||mode==='wait')return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')};
 function syncTabs(id,i){const t=$(id);if(t)t.style.setProperty('--i',i)}
 function render(){
@@ -658,18 +672,17 @@ function render(){
   setNum($('#sOut'),S.visits.filter(x=>x.outAt&&x.outAt>=t0).length);
   const ct=$('#navCt');ct.hidden=!o.length;ct.textContent=o.length;
   if(mode==='wait')return;
-  renderIn();renderOut();renderCad();renderRel();
+  renderIn();renderOut();renderEx();renderCad();renderRel();
 }
 function alphaList(list,rowFn){let last='',h='';for(const p of list){const L=letter(p.name);if(L!==last){h+=`<div class="lh">${L}</div>`;last=L}h+=rowFn(p)}return h}
 
 function renderIn(){
-  const q=$('#qIn').value.trim(),inside=insideMap();
+  const q=$('#qIn').value.trim(),st=statusMap(),own=ownersSet();
   document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',{p:0,c:1,v:2}[U.segIn]);$('#qIn').closest('.search').hidden=U.segIn==='v';
-  const list=ppl().filter(p=>!inside[p.id]&&match(p,q));
+  const list=ppl().filter(p=>!st[p.id]&&(q?match(p,q):!own.has(p.id)));
   const carsIn=new Set(open().map(v=>v.car).filter(Boolean));
-  const cars=S.cars.filter(c=>carMatch(c,q)).sort((a,b)=>(carsIn.has(a.id)-carsIn.has(b.id))||vname(a).localeCompare(vname(b),'pt'));
+  const cars=S.cars.filter(c=>carMatch(c,q)&&!carsIn.has(c.id)&&!(c.owner&&st[c.owner])).sort((a,b)=>vname(a).localeCompare(vname(b),'pt'));
   $('#nP').textContent=list.length;$('#nC').textContent=cars.length;
-  const t0=day0(),leftAt={};for(const v of S.visits)if(v.outAt&&v.outAt>=t0&&(!leftAt[v.pid]||v.outAt>leftAt[v.pid]))leftAt[v.pid]=v.outAt;
   if(U.segIn==='v'){
     if($('#vName'))return;
     $('#inBox').innerHTML=`<div class="vform"><p class="note">Visitante e entrevista não ficam no cadastro. O nome vale só para este registro.</p>
@@ -682,11 +695,11 @@ function renderIn(){
     return;
   }
   if(U.segIn==='p'){
-    $('#inBox').innerHTML=list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span>${leftAt[p.id]?`<span class="meta">saiu<b>${fHM(leftAt[p.id])}</b></span>`:''}</button>`).join('')
-      :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já estão no local','Veja a aba Saída.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.');
+    $('#inBox').innerHTML=list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')
+      :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já entraram hoje','Veja a aba Entrada.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.');
   }else{
-    $('#inBox').innerHTML=cars.length?`<div class="hint"><span>Toque no veículo para registrar a <b>entrada</b></span><span>${cars.length}</span></div>`+cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,carsIn.has(c.id)?'<span class="meta g"><b>no local</b></span>':'')).join('')
-      :empty('carro',S.cars.length?'Nenhum veículo encontrado':'Nenhum veículo cadastrado',S.cars.length?'':'Cadastre em Cadastros.');
+    $('#inBox').innerHTML=cars.length?`<div class="hint"><span>Toque no veículo para registrar a <b>entrada</b></span><span>${cars.length}</span></div>`+cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,'')).join('')
+      :empty('carro',!S.cars.length?'Nenhum veículo cadastrado':q?'Nenhum veículo encontrado':'Todos os veículos já entraram',S.cars.length?'':'Cadastre em Cadastros.');
   }
 }
 function renderOut(){
@@ -700,6 +713,21 @@ function renderOut(){
   h+=`<div class="hint"><span>Toque no nome para registrar a <b>saída</b></span><span>${o.length}</span></div>`;
   h+=o.map(v=>`<button class="row" data-out="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta">${v.inAt>=day0()?'entrou':fD(v.inAt).slice(0,5)}<b>${fHM(v.inAt)}</b></span></button>`).join('');
   $('#outBox').innerHTML=h;
+}
+function renderEx(){
+  const q=$('#qEx').value.trim(),t=day0(),st=statusMap(),last={};
+  for(const v of S.visits){if(v.inAt<t||!v.outAt)continue;if(v.pid&&st[v.pid]==='in')continue;const k=v.pid||v.id;if(!last[k]||v.outAt>last[k].outAt)last[k]=v}
+  const l=Object.values(last).filter(v=>!q||fold(v.name+' '+v.unit).includes(fold(q))).sort((a,b)=>b.outAt-a.outAt);
+  $('#exBox').innerHTML=l.length?`<div class="hint"><span>Quem já saiu hoje</span><span>${l.length}</span></div>`+l.map(v=>`<button class="row" data-re="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)} · entrou ${fHM(v.inAt)}</span></span><span class="meta">saiu<b>${fHM(v.outAt)}</b></span></button>`).join('')
+    :empty('out',q?'Ninguém encontrado':'Ninguém saiu ainda hoje',q?'':'Quem sair aparece aqui.');
+}
+function reEnter(id){const v=byId('visits',id);if(!v)return;
+  sheet(`<h2>${esc(v.name)}</h2><p class="lead">Saiu hoje às ${fHM(v.outAt)}.</p>
+  <div class="acts"><button class="btn in full" id="go">${I('in')}Registrar nova entrada</button></div><div class="acts" style="margin-top:8px"><button class="btn full" id="xC">Cancelar</button></div>`,r=>{
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#go').onclick=()=>{close();buzz();if(v.pid&&byId('people',v.pid)){doEnter(v.pid);return}
+      const n={...v,id:uid(),inAt:Date.now(),outAt:null,edited:false,group:'',sample:undefined};put('visits',n);toast(v.name+' entrou',when(n.inAt),()=>del('visits',n.id))};
+  });
 }
 function renderCad(){
   document.querySelectorAll('#segCad button').forEach(b=>b.classList.toggle('on',b.dataset.seg===U.seg));syncTabs('#segCad',U.seg==='p'?0:1);
@@ -734,6 +762,7 @@ function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach
 renderIn=(f=>function(){f();groupify($('#inBox'))})(renderIn);
 renderOut=(f=>function(){f();groupify($('#outBox'))})(renderOut);
 renderCad=(f=>function(){f();groupify($('#cadBox'))})(renderCad);
+renderEx=(f=>function(){f();groupify($('#exBox'))})(renderEx);
 renderRel=(f=>function(){f();groupify($('#relBox'))})(renderRel);
 /* ---------- actions ---------- */
 let undoFn=null,tTimer=0;
@@ -839,29 +868,26 @@ function carSheet(id){
 
 function carEntry(id){
   const c=byId('cars',id);if(!c)return;
-  const inside=insideMap(),f=freq(id);
-  const base=[c.owner,...(c.pass||[])].filter(x=>x&&byId('people',x));
-  const sug=Object.entries(f).filter(([pid,n])=>n>=2&&!base.includes(pid)&&byId('people',pid)).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
-  const row=(pid,lbl,chk)=>{const p=byId('people',pid);const d=!!inside[pid];return`<label class="${d?'dis':''}">${av(p.name,p.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(p.name)}</span><span class="sub">${d?'Já está no local':esc(lbl)}</span></span><input class="ck" type="checkbox" value="${esc(pid)}" ${chk&&!d?'checked':''} ${d?'disabled':''}></label>`};
+  const st=statusMap(),f=freq(id),free=p=>p&&!st[p.id];
+  const owner=byId('people',c.owner);
+  const usual=[...new Set([...(c.pass||[]),...Object.entries(f).filter(([,n])=>n>=2).map(x=>x[0])])].map(x=>byId('people',x)).filter(p=>free(p)&&p.id!==c.owner);
+  const others=ppl().filter(p=>free(p)&&p.id!==c.owner&&!usual.includes(p));
+  const row=(p,lbl,chk,hl)=>`<label class="${hl?'hl':''}" data-n="${esc(fold(p.name))}"><span class="tx"><span class="nm" style="font-size:16px">${esc(p.name)}</span><span class="sub">${esc(lbl)}</span></span><input class="ck" type="checkbox" value="${esc(p.id)}" ${chk?'checked':''}></label>`;
   sheet(`<h2>Entrada de veículo</h2><div class="vsel">${vrow(c)}</div>
-  <div class="sec">Quem está no veículo</div>
-  <div class="pick" id="pk">${base.map(pid=>row(pid,pid===c.owner?'Responsável':'Costuma vir junto',1)).join('')}${sug.map(pid=>row(pid,'Sugestão · veio '+f[pid]+' vezes',0)).join('')}</div>
-  ${base.length+sug.length?'':'<p class="note">Ninguém vinculado ainda. Adicione abaixo.</p>'}
-  <label class="search" style="margin:10px 0 0"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Adicionar outra pessoa" autocomplete="off"></label><div class="hits" id="eh"></div>
-  <label class="sw2">Lembrar quem veio para a próxima vez<input type="checkbox" id="keep"></label>
-  <div class="acts" style="margin-top:12px"><button class="btn in full rp" id="go">${I('in')}<span id="goL">Registrar entrada</span></button></div>`,r=>{
-    const pk=r.querySelector('#pk');
-    const cnt=()=>{const n=pk.querySelectorAll('input:checked').length;r.querySelector('#goL').textContent=n?'Registrar entrada · '+plural(n,'pessoa','pessoas'):'Marque quem está no veículo';r.querySelector('#go').disabled=!n};cnt();
-    pk.addEventListener('change',cnt);
-    const eq=r.querySelector('#eq'),eh=r.querySelector('#eh');
-    const shown=()=>[...pk.querySelectorAll('input')].map(i=>i.value);
-    eq.addEventListener('input',()=>{const q=eq.value.trim();const s=shown();const hits=q?ppl().filter(p=>match(p,q)&&!s.includes(p.id)).slice(0,6):[];eh.innerHTML=hits.map(p=>`<button type="button" class="rp" data-ad="${esc(p.id)}">${I('plus')}<span style="color:var(--ink);font-weight:700;font-size:15.5px">${esc(p.name)}</span> <span>${inside[p.id]?'já está no local':subOf(p)}</span></button>`).join('')+(q?`<button type="button" class="rp" data-nw="1">${I('plus')}Cadastrar “${esc(q)}” e adicionar</button>`:'')});
-    eh.addEventListener('click',e=>{const a=e.target.closest('[data-ad]'),n=e.target.closest('[data-nw]');let pid;
-      if(a)pid=a.dataset.ad;
-      if(n){const o={id:uid(),name:eq.value.trim(),type:'funcionario',unit:'',doc:'',phone:'',note:'',created:Date.now()};put('people',o);pid=o.id}
-      if(pid){pk.insertAdjacentHTML('beforeend',row(pid,'Adicionado agora',1));eq.value='';eh.innerHTML='';cnt()}});
-    r.querySelector('#go').onclick=()=>{const ids=[...pk.querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length)return;buzz();const g=uid();const drv=byId('people',ids.includes(c.owner)?c.owner:ids[0]);const vs=ids.map(pid=>enter(byId('people',pid),c,g,drv));
-      if(r.querySelector('#keep').checked)put('cars',{...c,pass:[...new Set([...(c.pass||[]),...ids])].filter(x=>x!==c.owner)});
+  <div class="sec">Motorista</div>
+  ${free(owner)?`<div class="pick">${row(owner,'Responsável pelo veículo',1)}</div>`:`<p class="note">${owner?esc(owner.name)+' já entrou hoje.':'Veículo sem responsável cadastrado.'} Marque quem está dirigindo abaixo.</p>`}
+  ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(p=>row(p,'Carona de costume',1,1)).join('')}</div>`:''}
+  <div class="sec">Outras pessoas que ainda não entraram</div>
+  <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
+  <div class="pick" id="oth">${others.map(p=>row(p,subOf(p).replace(/&amp;/g,'&'),0)).join('')||'<p class="note">Todo mundo já entrou hoje.</p>'}</div>
+  <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn in full" id="go">${I('in')}<span id="goL">Registrar entrada</span></button></div>`,r=>{
+    const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
+    const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar entrada · '+plural(n,'pessoa','pessoas'):'Marque quem está no veículo';r.querySelector('#go').disabled=!n};cnt();
+    r.addEventListener('change',cnt);
+    r.querySelector('#eq').addEventListener('input',e=>{const q=fold(e.target.value.trim());r.querySelectorAll('#oth label').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))});
+    r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length)return;buzz();const g=uid();const drv=byId('people',ids.includes(c.owner)?c.owner:ids[0]);
+      const vs=ids.map(pid=>enter(byId('people',pid),c,g,drv));
+      const pass=[...new Set([...(c.pass||[]),...ids])].filter(x=>x!==c.owner);if(pass.join()!==(c.pass||[]).join())put('cars',{...byId('cars',id),pass});
       close();toast(c.plate+' entrou com '+plural(vs.length,'pessoa','pessoas'),when(vs[0].inAt),()=>vs.forEach(v=>del('visits',v.id)))};
   });
 }
@@ -981,9 +1007,10 @@ async function makePdf(shift){
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
-  if(t.id==='vGo')doTemp();
+  if(d.re)reEnter(d.re);
+  else if(t.id==='vGo')doTemp();
   else if(d.tr){$('#vTr').querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',b===t));$('#vRideBox').hidden=d.tr!=='carona'}
   else if(d.vt)$('#vType').querySelectorAll('[data-vt]').forEach(b=>b.classList.toggle('on',b===t));
   else if(d.in)leave(t,()=>doEnter(d.in));
@@ -1004,6 +1031,7 @@ document.addEventListener('click',e=>{
 });
 $('#qIn').addEventListener('input',renderIn);
 $('#qOut').addEventListener('input',renderOut);
+$('#qEx').addEventListener('input',renderEx);
 $('#qCad').addEventListener('input',renderCad);
 ['#qRel','#dFrom','#dTo'].forEach(s=>$(s).addEventListener('input',renderRel));
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
