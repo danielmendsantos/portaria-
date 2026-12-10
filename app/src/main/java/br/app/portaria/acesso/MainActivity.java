@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 23) {
             int f = 0x2000;
             getWindow().setStatusBarColor(Color.WHITE);
-            if (Build.VERSION.SDK_INT >= 27) { f |= 0x10; getWindow().setNavigationBarColor(Color.WHITE); }
+            if (Build.VERSION.SDK_INT >= 27) { f |= 0x10; getWindow().setNavigationBarColor(Color.parseColor("#F6F7FA")); }
             getWindow().getDecorView().setSystemUiVisibility(f);
         } else {
             getWindow().setStatusBarColor(Color.parseColor("#3B5BFD"));
