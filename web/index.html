@@ -424,6 +424,10 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 :root[data-theme=dark] .warnbox{background:#3a2a10;color:#ffd79a}:root[data-theme=dark] .warnbox .btn{background:#4a3818;color:#ffd79a}
 .pick label.full{opacity:.4}
 .warnline{color:#a35b00;font-weight:600;position:sticky;bottom:64px;background:var(--bg);margin:8px 0 0;padding:6px 4px}
+.pcar{display:flex;gap:8px;align-items:center;margin-top:6px}.pcar>.row{flex:1;min-width:0;margin:0}
+.shx.warnx{width:auto;padding:0 12px;background:#fde3e3;color:#c62828;font-size:14px;font-weight:600}
+.opts button:disabled{opacity:.4}
+.ownr .cnt{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -669,7 +673,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='6.4';
+const APP_VER='6.5';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -735,7 +739,8 @@ function checkVisit(v){
   return'';
 }
 function checkPerson(o){const n=cleanName(o.name);if(!n)return'Digite o nome';if(o.allowDup)return'';const d=S.people.find(x=>x.id!==o.id&&fold(cleanName(x.name))===fold(n));if(d)return'Já existe '+d.name+' no cadastro';return''}
-function checkCar(o){if(!o.model)return'Informe o modelo do veículo';if(o.plate&&S.cars.some(x=>x.id!==o.id&&x.plate===o.plate))return'Placa já cadastrada';if(!o.plate&&o.owner&&S.cars.some(x=>x.id!==o.id&&x.owner===o.owner&&fold(x.model)===fold(o.model)))return'Essa pessoa já tem esse veículo cadastrado';return''}
+const MAXV=5,isMoto=c=>kindOf(c)==='moto';
+function checkCar(o){if(!o.model)return'Informe o modelo do veículo';if(o.owner&&S.cars.filter(x=>x.id!==o.id&&x.owner===o.owner&&isMoto(x)===isMoto(o)).length>=MAXV)return'Limite de '+MAXV+(isMoto(o)?' motos':' carros')+' por pessoa';if(o.plate&&S.cars.some(x=>x.id!==o.id&&x.plate===o.plate))return'Placa já cadastrada';if(!o.plate&&o.owner&&S.cars.some(x=>x.id!==o.id&&x.owner===o.owner&&fold(x.model)===fold(o.model)))return'Essa pessoa já tem esse veículo cadastrado';return''}
 let lastErr='';
 function put(col,obj){
   const err=col==='visits'?checkVisit(obj):col==='people'?checkPerson(obj):col==='cars'?checkCar(obj):'';
@@ -833,16 +838,19 @@ function renderIn(){
   const carsIn=new Set(open().map(v=>v.car).filter(Boolean));
   const cars0=S.cars.filter(c=>carMatch(c,q)&&!carsIn.has(c.id)&&!(c.owner&&st[c.owner])&&!(byId('people',c.owner)&&isT(byId('people',c.owner)))).sort((a,b)=>(byId('people',a.owner)?.name||vname(a)).localeCompare(byId('people',b.owner)?.name||vname(b),'pt'));
   const cname=c=>byId('people',c.owner)?.name||vname(c);
-  const pool=U.segIn==='c'?cars0.map(cname):list0.map(p=>p.name);
+  const items=[],byOwn={};for(const c of cars0){if(c.owner&&byId('people',c.owner))(byOwn[c.owner]=byOwn[c.owner]||[]).push(c);else items.push({car:c,name:vname(c)})}
+  for(const [o,cs] of Object.entries(byOwn))items.push(cs.length>1?{own:o,cars:cs,name:byId('people',o).name}:{car:cs[0],name:byId('people',o).name});
+  items.sort((a,b)=>a.name.localeCompare(b.name,'pt'));
+  const pool=U.segIn==='c'?items.map(x=>x.name):list0.map(p=>p.name);
   if(U.abc&&!pool.some(n=>ini1(n)===U.abc))U.abc='';
-  const list=list0.filter(p=>!U.abc||ini1(p.name)===U.abc),cars=cars0.filter(c=>!U.abc||ini1(cname(c))===U.abc);
+  const list=list0.filter(p=>!U.abc||ini1(p.name)===U.abc),cars=items.filter(x=>!U.abc||ini1(x.name)===U.abc);
   const bar=abcBar(pool);
-  $('#nP').textContent=list0.length;$('#nC').textContent=cars0.length;
+  $('#nP').textContent=list0.length;$('#nC').textContent=items.length;
   if(U.segIn==='v'){
     const t0=day0(),vt=S.visits.filter(v=>v.inAt>=t0&&(v.temp||(byId('people',v.pid)&&isT(byId('people',v.pid))))).sort((a,b)=>b.inAt-a.inAt);
     const carOf=p=>S.cars.find(c=>c.owner===p.id);
     const tl=`<div class="hint" style="margin-top:18px"><span>Em teste · toque para <b>entrada</b>, promover ou remover</span><span>${tests.length}</span></div>`+(tests.length?tests.map(p=>{const c=carOf(p);return`<button class="row" data-tst="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">Em teste${p.unit?' · '+esc(p.unit):''}${c?' · '+esc(vname(c)):''}</span></span></button>`}).join(''):'<p class="note" style="margin:4px 20px">Ninguém em teste esperando entrada. Quem está em teste fica aqui todo dia até ser promovido ou removido.</p>');
-    const today=tl+(vt.length?`<div class="hint" style="margin-top:18px"><span>Entraram hoje</span><span>${vt.length}</span></div>`+vt.map(v=>`<div class="row"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)}</span></span><span class="meta">${v.outAt?'saiu':'entrou'}<b>${fHM(v.outAt||v.inAt)}</b></span></div>`).join('')+'<p class="note" style="margin:8px 20px">Visitantes e entrevistas somem amanhã. Só quem está em teste continua.</p>':'');
+    const today=tl+(vt.length?`<div class="hint" style="margin-top:18px"><span>Entraram hoje</span><span>${vt.length}</span></div>`+vt.map(v=>{const tp_=v.pid&&byId('people',v.pid)&&isT(byId('people',v.pid));return`<${tp_?'button':'div'} class="row"${tp_?` data-tst="${esc(v.pid)}"`:''}><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)}${tp_?' · toque para promover':''}</span></span><span class="meta">${v.outAt?'saiu':'entrou'}<b>${fHM(v.outAt||v.inAt)}</b></span></${tp_?'button':'div'}>`}).join('')+'<p class="note" style="margin:8px 20px">Visitantes e entrevistas somem amanhã. Só quem está em teste continua.</p>':'');
     if($('#vName')){const b=$('#vToday');if(b){b.innerHTML=today;groupify(b)}return}
     $('#inBox').innerHTML=`<div class="vform"><p class="note">Visitante e entrevista valem só hoje. Teste fica salvo até você promover ou remover.</p>
     <label class="f"><span>Nome</span><input id="vName" autocomplete="off" placeholder="Nome completo"></label>
@@ -857,7 +865,8 @@ function renderIn(){
     $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')
       :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já entraram hoje','Veja a aba Entrada.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.'));
   }else{
-    $('#inBox').innerHTML=bar+(cars.length?`<div class="hint"><span>Toque no veículo para registrar a <b>entrada</b></span><span>${cars.length}</span></div>`+cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,c.owner&&byId('people',c.owner)?`<button type="button" class="nocar" data-nocar="${esc(c.id)}">Sem carro</button>`:'').replace(/^<button/,'<div role="button" tabindex="0"').replace(/<\/button>$/,'</div>')).join('')
+    const ownRow=x=>`<div class="row ownr" role="button" tabindex="0" data-own="${esc(x.own)}"><span class="bm">${I(x.cars.every(isMoto)?'moto':'carro')}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">${x.cars.length} veículos</span></span><button type="button" class="nocar" data-nocar="${esc(x.cars[0].id)}">Sem carro</button></div>`;
+    $('#inBox').innerHTML=bar+(cars.length?`<div class="hint"><span>Toque no veículo para registrar a <b>entrada</b></span><span>${cars.length}</span></div>`+cars.map(x=>x.own?ownRow(x):x.car).map(c=>typeof c==='string'?c:vrow(c,`data-car="${esc(c.id)}"`,c.owner&&byId('people',c.owner)?`<button type="button" class="nocar" data-nocar="${esc(c.id)}">Sem carro</button>`:'').replace(/^<button/,'<div role="button" tabindex="0"').replace(/<\/button>$/,'</div>')).join('')
       :empty('carro',!S.cars.length?'Nenhum veículo cadastrado':q?'Nenhum veículo encontrado':'Todos os veículos já entraram',S.cars.length?'':'Cadastre em Cadastros.'));
   }
 }
@@ -887,8 +896,7 @@ function reEnter(id){const v=byId('visits',id);if(!v)return;
   const st=statusMap(),cand=ppl().filter(p=>!st[p.id]);
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])}${relX(v)?' · '+esc(relX(v)):''}</p>
   <div class="acts"><button class="btn pri full rp" id="un">Tirar da lista de saída · volta para Entrada</button></div>
-  ${!locked(v)?`<div class="acts" style="margin-top:8px"><button class="btn in full rp" id="again">${I('in')}Entrou de novo agora</button></div>
-  <p class="note">Use quando a pessoa saiu e voltou (ex.: almoço). A saída das ${fHM(v.outAt)} continua registrada.</p>`:''}
+
   ${(()=>{const t0=day0(),cur=pOutW(v),ds=S.visits.filter(x=>x.id!==v.id&&x.outAt&&x.inAt>=t0&&x.trans!=='carona'&&!x.outDrv&&pVeh(x)).sort((a,b)=>b.outAt-a.outAt);
     return ds.length||cur?`<div class="sec">Saiu de carro com alguém?</div>${cur?`<p class="note" style="margin-top:0">Agora: <b>${esc(cur)}</b></p>`:''}
     <div class="pick" id="owl">${ds.map(x=>`<button type="button" class="row rp${v.outDrv===x.id?' last':''}" data-ow="${esc(x.id)}"><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">${esc(pVeh(x))} · saiu ${fHM(x.outAt)}</span></span></button>`).join('')}</div>
@@ -917,9 +925,6 @@ function reEnter(id){const v=byId('visits',id);if(!v)return;
     const owl=r.querySelector('#owl');if(owl)owl.addEventListener('click',e=>{const bt=e.target.closest('[data-ow]');if(!bt)return;const old=byId('visits',id),d=byId('visits',bt.dataset.ow);if(!old||!d)return;
       if(!put('visits',{...old,outDrv:d.id,outAt:Math.max(d.outAt,old.inAt)}))return;close();buzz();toast(old.name+' saiu com '+d.name,'Saída às '+fHM(Math.max(d.outAt,old.inAt)),()=>put('visits',old))});
     const owx=r.querySelector('#owX');if(owx)owx.onclick=()=>{const old=byId('visits',id);if(!old)return;if(!put('visits',{...old,outDrv:''}))return;close();toast('Saída sem acompanhante','',()=>put('visits',old))};
-    const ag=r.querySelector('#again');if(ag)ag.onclick=()=>{if(busy('ag'+id,1500))return;const old=byId('visits',id);if(!old)return;const p=old.pid&&byId('people',old.pid);
-      let nv;if(p){nv=mkVisit(p);nv.trans='';nv.ride=''}else nv={...old,id:uid(),group:'',car:'',plate:'',model:'',trans:'',ride:'',inAt:Date.now(),outAt:null,edited:false,editedAt:0};
-      if(!put('visits',nv))return;close();buzz();toast(nv.name+' entrou de novo',when(nv.inAt),()=>del('visits',nv.id))};
     r.querySelector('#un').onclick=()=>{const old=byId('visits',id);if(!old)return;if(!put('visits',{...old,outAt:null,outBy:''}))return;close();buzz();toast(old.name+' voltou para Entrada','',()=>put('visits',old))};
     confirmBtn(r.querySelector('#xD'),()=>{const old=byId('visits',id);if(!old)return;del('visits',id);close();toast('Registro apagado','',()=>put('visits',old))});
   });
@@ -1024,7 +1029,7 @@ const confirmBtn=(b,fn)=>{b.onclick=()=>{if(b.dataset.c)fn();else{b.dataset.c=1;
 
 function personSheet(id,opts={}){
   const p=id?byId('people',id):{name:opts.name||'',type:opts.type||U.cty||'funcionario',company:'',unit:'',doc:'',phone:'',note:''};
-  const pc=id?S.cars.find(c=>c.owner===id):null,vk0=pc?(kindOf(pc)==='moto'?'moto':'carro'):'';
+  const pc=null,vk0='',mine=id?S.cars.filter(c=>c.owner===id):[],nM=mine.filter(isMoto).length,nC=mine.length-nM;
   const hist=id?S.visits.filter(v=>v.pid===id).sort((a,b)=>b.inAt-a.inAt).slice(0,5):[];
   sheet(`<form id="pf"><h2>${id?'Editar pessoa':'Nova pessoa'}</h2>
   <label class="f"><span>Nome completo</span><input id="pName" required value="${esc(p.name)}" autofocus autocomplete="off" placeholder="Nome e sobrenome"></label>
@@ -1032,7 +1037,8 @@ function personSheet(id,opts={}){
   <label class="f" id="pCoBox" ${p.type==='terceirizado'?'':'hidden'}><span>Empresa terceirizada</span><input id="pCo" value="${esc(p.company||'')}" placeholder="Nome da empresa" autocomplete="off"></label>
   <label class="f"><span>Setor ou função</span><input id="pUnit" value="${esc(p.unit)}" placeholder="Ex.: Produção, Limpeza, Segurança"></label>
   <p class="note" id="pDup" hidden></p>
-  <div class="f"><span>Veículo</span><div class="opts" id="pVk">${[['','Não tem'],['carro','Carro'],['moto','Moto']].map(([k,l])=>`<button type="button" data-vk="${k}" class="rp${vk0===k?' on':''}">${l}</button>`).join('')}</div></div>
+  ${mine.length?`<div class="f"><span>Veículos (${mine.length})</span><div id="pCars">${mine.map(c=>`<div class="pcar">${vrow(c,`data-pcar="${esc(c.id)}"`,'',(colorDot(c)+(c.color?esc(c.color)+' · ':'')+(c.plate?esc(c.plate)+' · ':'')+'Toque para editar'))}<button type="button" class="shx rp" data-pcx="${esc(c.id)}" aria-label="Remover">✕</button></div>`).join('')}</div></div>`:''}
+  <div class="f"><span>${mine.length?'Adicionar outro veículo':'Veículo'}</span><div class="opts" id="pVk">${[['',mine.length?'Nenhum':'Não tem'],['carro',(mine.length?'+ ':'')+'Carro'+(nC>=MAXV?' (limite)':'')],['moto',(mine.length?'+ ':'')+'Moto'+(nM>=MAXV?' (limite)':'')]].map(([k,l])=>`<button type="button" data-vk="${k}" class="rp${vk0===k?' on':''}" ${(k==='carro'&&nC>=MAXV)||(k==='moto'&&nM>=MAXV)?'disabled':''}>${l}</button>`).join('')}</div></div>
   <div id="pVBox" ${vk0?'':'hidden'}>
     <div class="vsel" id="pPrev"></div>
     <label class="f"><span>Marca e modelo</span><input id="pVm" value="${esc(pc?pc.model:'')}" placeholder="Ex.: Fiat Argo, Honda CG 160" autocomplete="off"></label>
@@ -1045,6 +1051,9 @@ function personSheet(id,opts={}){
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button><button class="btn rp" type="button" id="xC">Cancelar</button></div>
   ${id&&p.type==='teste'?`<div class="acts" style="margin-top:8px"><button class="btn tin full" type="button" id="xF">Efetivar como funcionário</button></div>`:''}
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar cadastro</button></div>`:''}</form>`,r=>{
+    const pcs=r.querySelector('#pCars');if(pcs)pcs.addEventListener('click',e=>{const ed=e.target.closest('[data-pcar]'),x=e.target.closest('[data-pcx]');
+      if(x){if(!x.dataset.c){x.dataset.c=1;x.textContent='Apagar?';x.classList.add('warnx');return}const c=byId('cars',x.dataset.pcx);del('cars',x.dataset.pcx);x.closest('.pcar').remove();toast('Veículo removido',c?vname(c):'',c?()=>put('cars',c):0);return}
+      if(ed){close();setTimeout(()=>carSheet(ed.dataset.pcar),300)}});
     const xf=r.querySelector('#xF');if(xf)xf.onclick=()=>{put('people',{...p,type:'funcionario'});close();buzz();toast(p.name+' agora é funcionário','Saiu do período de teste')};
     const pBrand=()=>{const m=r.querySelector('#pVm').value,br=r.querySelector('#pBr').value.trim(),bx=r.querySelector('#pBrBox');bx.hidden=!(br||(m.trim()&&!autoBrand(m,pc)));return bx.hidden?'':br};
     const pPrev=()=>{const vk=r.querySelector('#pVk .on')?.dataset.vk||'',col=r.querySelector('#pCol').value;r.querySelector('#pPrev').innerHTML=vrow({model:r.querySelector('#pVm').value,brand:pBrand(),color:col,body:vk==='moto'?'moto':'',plate:normPlate(r.querySelector('#pVp').value)},'','',col?colorDot({color:col})+esc(col):'Cor não informada');r.querySelectorAll('#pSw [data-col]').forEach(b=>b.classList.toggle('on',fold(b.dataset.col)===fold(col)))};
@@ -1059,15 +1068,15 @@ function personSheet(id,opts={}){
       const ty=r.querySelector('[data-ty].on')?.dataset.ty||'funcionario';
       const same=S.people.filter(x=>x.id!==id&&fold(cleanName(x.name))===fold(cleanName(name)));
       if(same.length&&!r.dataset.dupOk){r.dataset.dupOk=1;const n=r.querySelector('#pDup');n.hidden=false;n.innerHTML='<b>Já existe '+esc(same[0].name)+'</b> ('+same.map(x=>subOf(x)).join(', ')+'). Se for outra pessoa com o mesmo nome, coloque o sobrenome ou o setor para diferenciar e toque em <b>Salvar</b> de novo.';r.querySelector('[type=submit]').textContent='Salvar mesmo assim';n.scrollIntoView({block:'center'});return}
-      const o={...(id?p:{id:uid(),created:Date.now()}),name,type:ty,company:ty==='terceirizado'?cleanName(r.querySelector('#pCo').value):'',allowDup:same.length>0,unit:r.querySelector('#pUnit').value.trim(),note:r.querySelector('#pNote').value.trim(),trans:r.querySelector('#pVk .on')?.dataset.vk||'',ride:''};
+      const o={...(id?p:{id:uid(),created:Date.now()}),name,type:ty,company:ty==='terceirizado'?cleanName(r.querySelector('#pCo').value):'',allowDup:same.length>0,unit:r.querySelector('#pUnit').value.trim(),note:r.querySelector('#pNote').value.trim(),trans:'',ride:''};
       const vk=r.querySelector('#pVk .on')?.dataset.vk||'';let car=null;
       if(vk){const model=cleanName(r.querySelector('#pVm').value),plate=normPlate(r.querySelector('#pVp').value);
         if(!model){toast('Informe a marca e o modelo','Ex.: Fiat Argo',0,1);r.querySelector('#pVm').focus();return}
-        const color=r.querySelector('#pCol').value.trim(),brand=pBrand();car=pc?{...pc,model,plate,color,brand,body:vk==='moto'?'moto':(pc.body==='moto'?'':pc.body||'')}:{id:uid(),owner:o.id,model,plate,color,brand,pass:[],body:vk==='moto'?'moto':''};
+        const color=r.querySelector('#pCol').value.trim(),brand=pBrand();car={id:uid(),owner:o.id,model,plate,color,brand,pass:[],body:vk==='moto'?'moto':''};
         const ce=checkCar(car);if(ce){toast(ce,'Nada foi alterado',0,1);return}}
       delete o.sample;if(!put('people',o))return;
       if(id){const t0=day0();let ch=0;for(const v of S.visits)if(v.pid===id&&v.inAt>=t0&&(v.name!==o.name||v.unit!==o.unit)){v.name=o.name;v.unit=o.unit;ch++}if(ch){saveLocal();render()}}
-      if(car)put('cars',car);else if(pc)del('cars',pc.id);
+      if(car)put('cars',car);
       close();toast(id?'Cadastro atualizado':'Pessoa cadastrada',o.name+(car?' · '+vname(car):''))};
   });
 }
@@ -1116,20 +1125,19 @@ function carSheet(id){
   });
 }
 
-function testSheet(id){const p=byId('people',id);if(!p)return;const c=S.cars.find(x=>x.owner===id);
-  sheet(`<h2>${esc(p.name)}</h2><p class="lead">Em teste${p.unit?' · '+esc(p.unit):''}</p>
-  ${c?`<div class="vsel">${vrow(c)}</div>
-  <div class="acts"><button class="btn in full" id="goC">${I('in')}Entrada ${kindOf(c)==='moto'?'com a moto':'com o carro'}</button></div>
+function testSheet(id){const p=byId('people',id);if(!p)return;const cs=S.cars.filter(x=>x.owner===id),c=cs[0],t0=day0(),today=S.visits.filter(v=>v.pid===id&&v.inAt>=t0).sort((a,b)=>b.inAt-a.inAt)[0];
+  sheet(`<h2>${esc(p.name)}</h2><p class="lead">Em teste${p.unit?' · '+esc(p.unit):''}${today?' · entrou hoje às '+fHM(today.inAt)+(today.outAt?', saiu às '+fHM(today.outAt):''):''}</p>
+  ${today?'':cs.length?`<div class="sec">Entrar com o veículo</div><div id="tvl">${cs.map(x=>vrow(x,`data-tv="${esc(x.id)}"`)).join('')}</div>
   <div class="acts" style="margin-top:8px"><button class="btn full rp" id="goP">Marcar entrada sem veículo</button></div>`
   :`<div class="acts"><button class="btn in full" id="goP">${I('in')}Marcar entrada</button></div>`}
-  <div class="acts" style="margin-top:8px"><button class="btn full rp" id="vEd">${c?'Alterar veículo':'Cadastrar veículo'}</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn full rp" id="vEd">${cs.length?'Veículos':'Cadastrar veículo'}</button></div>
   <div class="sec">Fim do teste</div>
   <div class="acts"><button class="btn pri full rp" id="prom">Promover a funcionário</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="rem">Remover do teste</button></div>
   <p class="note">Remover apaga o cadastro. O histórico de entradas e saídas continua nos relatórios.</p>`,r=>{
-    const go=withCar=>{if(busy('t'+id,1500))return;close();buzz();const v=withCar&&c?enter(p,c,uid(),p):(()=>{const x=mkVisit(p);x.trans='';x.ride='';return put('visits',x)?x:null})();if(v)toast(p.name+' entrou',when(v.inAt),()=>del('visits',v.id))};
-    const gc=r.querySelector('#goC');if(gc)gc.onclick=()=>go(true);
-    r.querySelector('#goP').onclick=()=>go(false);
+    const go=withCar=>{if(busy('t'+id,1500))return;close();buzz();const v=withCar?enter(p,withCar,uid(),p):(()=>{const x=mkVisit(p);x.trans='';x.ride='';return put('visits',x)?x:null})();if(v)toast(p.name+' entrou',when(v.inAt),()=>del('visits',v.id))};
+    const tvl=r.querySelector('#tvl');if(tvl)tvl.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b)go(byId('cars',b.dataset.tv))});
+    const gp=r.querySelector('#goP');if(gp)gp.onclick=()=>go(null);
     r.querySelector('#vEd').onclick=()=>{close();setTimeout(()=>personSheet(id),300)};
     r.querySelector('#prom').onclick=()=>{if(!put('people',{...p,type:'funcionario',allowDup:true}))return;close();buzz();toast(p.name+' agora é funcionário','Foi para a lista de Pessoas'+(c?' e Veículos':''))};
     confirmBtn(r.querySelector('#rem'),()=>{del('people',id);for(const x of S.cars.filter(x=>x.owner===id))del('cars',x.id);for(const x of S.cars.filter(x=>(x.pass||[]).includes(id)))put('cars',{...x,pass:x.pass.filter(y=>y!==id)});close();toast(p.name+' removido do teste','O histórico continua nos relatórios')});
@@ -1172,6 +1180,13 @@ function carExit(g){
       if(c.id){const pids=ids.map(i=>byId('visits',i)?.pid).filter(x=>x&&x!==c.owner);const pass=[...new Set([...(c.pass||[]),...pids])];if(pass.length!==(c.pass||[]).length)put('cars',{...byId('cars',c.id),pass})}
       close();doExit(ids,ids.includes(drv.id)?drv.id:'')};
   });
+}
+function pickVeh(owner){const p=byId('people',owner);if(!p)return;const st=statusMap();if(st[owner]){toast(p.name+' já entrou hoje','',0,1);return}
+  const cs=S.cars.filter(c=>c.owner===owner);
+  sheet(`<h2>${esc(p.name)}</h2><p class="lead">Com qual veículo veio hoje?</p><div id="pvl">${cs.map(c=>vrow(c,`data-pv="${esc(c.id)}"`)).join('')}</div>
+  <div class="acts" style="margin-top:10px"><button class="btn full rp" id="pvN">Veio sem veículo</button></div>`,r=>{
+    r.querySelector('#pvl').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;close();setTimeout(()=>carEntry(b.dataset.pv),300)});
+    r.querySelector('#pvN').onclick=()=>{if(busy('pvn'+owner,1500))return;close();const v=mkVisit(p);v.trans='';v.ride='';if(put('visits',v)){buzz();toast(p.name+' entrou sem veículo',when(v.inAt),()=>del('visits',v.id))}}});
 }
 function carEntry(id){
   const c=byId('cars',id);if(!c)return;
@@ -1361,7 +1376,7 @@ async function makePdf(shift){
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tst],[data-month],[data-rm],[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('[data-own],[data-tst],[data-month],[data-rm],[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
   if(t.matches('[data-cty]')){U.cty=d.cty;buzz();renderCad();return}
   if(d.abc!==undefined&&t.matches('[data-abc]')){U.abc=U.abc===d.abc?'':d.abc;buzz();renderIn();return}
@@ -1375,6 +1390,7 @@ document.addEventListener('click',e=>{
   else if(d.out){if(busy('o'+d.out))return;outSheet(d.out)}
   else if(d.gout){if(busy('g'+d.gout))return;carExit(d.gout)}
   else if(d.car)carEntry(d.car);
+  else if(d.own)pickVeh(d.own);
   else if(d.ep)personSheet(d.ep);
   else if(d.ec)carSheet(d.ec);
   else if(d.rv)visitSheet(d.rv);
