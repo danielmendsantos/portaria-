@@ -428,6 +428,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 .shx.warnx{width:auto;padding:0 12px;background:#fde3e3;color:#c62828;font-size:14px;font-weight:600}
 .opts button:disabled{opacity:.4}
 .ownr .cnt{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+.vic{display:inline-flex;vertical-align:-2px;margin-left:7px;color:var(--brand);opacity:.85}.vic svg{width:18px;height:18px}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -477,7 +478,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
   </div>
   <div class="panel">
   <label class="search"><svg><use href="#i-search"/></svg><input id="qIn" type="search" placeholder="Buscar nome ou placa" autocomplete="off"></label>
-  <div class="tabs" id="segIn" style="--n:3"><button data-segin="p" class="on">Pessoas<em id="nP"></em></button><button data-segin="c">Veículos<em id="nC"></em></button><button data-segin="v">Visita</button><i class="ink"></i></div>
+  <div class="tabs" id="segIn" style="--n:2"><button data-segin="p" class="on">Funcionários<em id="nP"></em></button><button data-segin="v">Outros</button><i class="ink"></i></div>
   <div id="inBox"></div>
   </div>
 </section>
@@ -673,7 +674,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='6.5';
+const APP_VER='6.6';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -829,11 +830,12 @@ function render(){
 function alphaList(list,rowFn){let last='',h='';for(const p of list){const L=letter(p.name);if(L!==last){h+=`<div class="lh">${L}</div>`;last=L}h+=rowFn(p)}return h}
 
 function renderIn(){
-  if(U.segIn==='t')U.segIn='v';
+  if(U.segIn==='t')U.segIn='v';if(U.segIn==='c')U.segIn='p';
   const q=$('#qIn').value.trim(),st=statusMap(),own=ownersSet();
-  document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',{p:0,c:1,v:2}[U.segIn]);$('#qIn').closest('.search').hidden=U.segIn==='v';
+  document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',{p:0,v:1}[U.segIn]);$('#qIn').closest('.search').hidden=U.segIn==='v';
   const isT=p=>ptp(p.type)==='teste';
-  const list0=ppl().filter(p=>!isT(p)&&!st[p.id]&&!own.has(p.id)&&!PEND.has('p'+p.id)&&match(p,q));
+  const carsBy={};for(const c of S.cars)if(c.owner)(carsBy[c.owner]=carsBy[c.owner]||[]).push(c);
+  const list0=ppl().filter(p=>!isT(p)&&!st[p.id]&&!PEND.has('p'+p.id)&&(match(p,q)||(carsBy[p.id]||[]).some(c=>carMatch(c,q))));
   const tests=ppl().filter(p=>isT(p)&&!st[p.id]&&!PEND.has('p'+p.id)&&match(p,q));
   const carsIn=new Set(open().map(v=>v.car).filter(Boolean));
   const cars0=S.cars.filter(c=>carMatch(c,q)&&!carsIn.has(c.id)&&!(c.owner&&st[c.owner])&&!(byId('people',c.owner)&&isT(byId('people',c.owner)))).sort((a,b)=>(byId('people',a.owner)?.name||vname(a)).localeCompare(byId('people',b.owner)?.name||vname(b),'pt'));
@@ -841,11 +843,12 @@ function renderIn(){
   const items=[],byOwn={};for(const c of cars0){if(c.owner&&byId('people',c.owner))(byOwn[c.owner]=byOwn[c.owner]||[]).push(c);else items.push({car:c,name:vname(c)})}
   for(const [o,cs] of Object.entries(byOwn))items.push(cs.length>1?{own:o,cars:cs,name:byId('people',o).name}:{car:cs[0],name:byId('people',o).name});
   items.sort((a,b)=>a.name.localeCompare(b.name,'pt'));
-  const pool=U.segIn==='c'?items.map(x=>x.name):list0.map(p=>p.name);
+  const pool=list0.map(p=>p.name);
   if(U.abc&&!pool.some(n=>ini1(n)===U.abc))U.abc='';
   const list=list0.filter(p=>!U.abc||ini1(p.name)===U.abc),cars=items.filter(x=>!U.abc||ini1(x.name)===U.abc);
   const bar=abcBar(pool);
-  $('#nP').textContent=list0.length;$('#nC').textContent=items.length;
+  $('#nP').textContent=list0.length;
+  const loose=items.filter(x=>x.car&&!(x.car.owner&&byId('people',x.car.owner)));
   if(U.segIn==='v'){
     const t0=day0(),vt=S.visits.filter(v=>v.inAt>=t0&&(v.temp||(byId('people',v.pid)&&isT(byId('people',v.pid))))).sort((a,b)=>b.inAt-a.inAt);
     const carOf=p=>S.cars.find(c=>c.owner===p.id);
@@ -862,7 +865,7 @@ function renderIn(){
     groupify($('#vToday'));return;
   }
   if(U.segIn==='p'){
-    $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')
+    $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>{const cs=carsBy[p.id]||[],hasC=cs.some(c=>!isMoto(c)),hasM=cs.some(isMoto);return`<button class="row" ${cs.length?`data-own="${esc(p.id)}"`:`data-in="${esc(p.id)}"`}><span class="tx"><span class="nm">${esc(p.name)}${hasC?`<i class="vic">${I('carro')}</i>`:''}${hasM?`<i class="vic">${I('moto')}</i>`:''}</span><span class="sub">${subOf(p)}</span></span></button>`}).join('')+(loose.length&&!U.abc?`<div class="hint" style="margin-top:14px"><span>Veículos sem dono cadastrado</span><span>${loose.length}</span></div>`+loose.map(x=>vrow(x.car,`data-car="${esc(x.car.id)}"`)).join(''):'')
       :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já entraram hoje','Veja a aba Entrada.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.'));
   }else{
     const ownRow=x=>`<div class="row ownr" role="button" tabindex="0" data-own="${esc(x.own)}"><span class="bm">${I(x.cars.every(isMoto)?'moto':'carro')}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">${x.cars.length} veículos</span></span><button type="button" class="nocar" data-nocar="${esc(x.cars[0].id)}">Sem carro</button></div>`;
@@ -1182,7 +1185,7 @@ function carExit(g){
   });
 }
 function pickVeh(owner){const p=byId('people',owner);if(!p)return;const st=statusMap();if(st[owner]){toast(p.name+' já entrou hoje','',0,1);return}
-  const cs=S.cars.filter(c=>c.owner===owner);
+  const cs=S.cars.filter(c=>c.owner===owner);if(cs.length===1)return carEntry(cs[0].id);
   sheet(`<h2>${esc(p.name)}</h2><p class="lead">Com qual veículo veio hoje?</p><div id="pvl">${cs.map(c=>vrow(c,`data-pv="${esc(c.id)}"`)).join('')}</div>
   <div class="acts" style="margin-top:10px"><button class="btn full rp" id="pvN">Veio sem veículo</button></div>`,r=>{
     r.querySelector('#pvl').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;close();setTimeout(()=>carEntry(b.dataset.pv),300)});
@@ -1203,7 +1206,9 @@ function carEntry(id){
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
   <div class="pick" id="oth">${others.map(p=>row(p,subOf(p).replace(/&amp;/g,'&'),0)).join('')||'<p class="note">Todo mundo já entrou hoje.</p>'}</div>
   <p class="note warnline" id="seatMsg" hidden></p>
-  <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn in full" id="go">${I('in')}<span id="goL">Registrar entrada</span></button></div>`,r=>{
+  <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn in full" id="go">${I('in')}<span id="goL">Registrar entrada</span></button></div>
+  ${free(owner)?`<div class="acts" style="margin-top:8px"><button class="btn full rp" id="noV">${esc(owner.name.split(' ')[0])} veio sem ${isMoto(c)?'a moto':'o carro'}</button></div>`:''}`,r=>{
+    const nv=r.querySelector('#noV');if(nv)nv.onclick=()=>{if(busy('nv'+owner.id,1500))return;close();const v=mkVisit(owner);v.trans='';v.ride='';if(put('visits',v)){buzz();toast(owner.name+' entrou sem veículo',when(v.inAt),()=>del('visits',v.id))}};
     const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
     const max=seatsOf(c);const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar entrada · '+n+' de '+max:'Marque quem está no veículo';r.querySelector('#go').disabled=!n||n>max;seatLimit(r,max,n)};cnt();
     r.addEventListener('change',cnt);
@@ -1390,7 +1395,7 @@ document.addEventListener('click',e=>{
   else if(d.out){if(busy('o'+d.out))return;outSheet(d.out)}
   else if(d.gout){if(busy('g'+d.gout))return;carExit(d.gout)}
   else if(d.car)carEntry(d.car);
-  else if(d.own)pickVeh(d.own);
+  else if(d.own){if(busy('own'+d.own))return;pickVeh(d.own)}
   else if(d.ep)personSheet(d.ep);
   else if(d.ec)carSheet(d.ec);
   else if(d.rv)visitSheet(d.rv);
