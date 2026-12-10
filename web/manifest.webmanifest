@@ -1,0 +1,24 @@
+{
+  "name": "Portaria · Controle de acesso",
+  "short_name": "Portaria",
+  "description": "Controle de entrada e saída de pessoas e veículos.",
+  "id": "./",
+  "start_url": "./#entrada",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2340e8",
+  "theme_color": "#2340e8",
+  "lang": "pt-BR",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Registrar entrada", "url": "./#entrada", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Registrar saída", "url": "./#saida", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Relatório", "url": "./#relatorio", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

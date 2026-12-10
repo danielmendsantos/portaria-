@@ -1,0 +1,46 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Montar APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Verificar APK
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          ls -la "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify -v "$APK"
+          "$BT/aapt2" dump badging "$APK" | head -5
+          cp "$APK" Portaria.apk
+
+      - name: Publicar APK para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.3-${{ github.run_number }}"
+          gh release create "$TAG" Portaria.apk \
+            --title "Portaria $TAG" \
+            --notes "Baixe o Portaria.apk abaixo e instale no celular Android." \
+            --latest

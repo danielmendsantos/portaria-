@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'br.app.portaria.acesso'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.app.portaria.acesso'
+        minSdk 21
+        targetSdk 34
+        versionCode 4
+        versionName '1.3'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('portaria-release.jks')
+            storePassword 'portaria2026'
+            keyAlias 'portaria'
+            keyPassword 'portaria2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

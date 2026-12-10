@@ -1,0 +1,199 @@
+package br.app.portaria.acesso;
+
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Base64;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+
+public class MainActivity extends Activity {
+    static final String HOST = "appassets.androidplatform.net";
+    static final int PICK = 7;
+    WebView web;
+    ValueCallback<Uri[]> fileCb;
+
+    static String mime(String p) {
+        String e = p.substring(p.lastIndexOf('.') + 1).toLowerCase();
+        if (e.equals("html")) return "text/html";
+        if (e.equals("js")) return "application/javascript";
+        if (e.equals("css")) return "text/css";
+        if (e.equals("png")) return "image/png";
+        if (e.equals("woff2")) return "font/woff2";
+        if (e.equals("json") || e.equals("webmanifest")) return "application/json";
+        return "application/octet-stream";
+    }
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(Color.parseColor("#2340E8"));
+        web = new WebView(this);
+        web.setBackgroundColor(Color.WHITE);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        web.addJavascriptInterface(new Bridge(), "AndroidApp");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!HOST.equals(u.getHost())) return null;
+                String p = u.getPath();
+                if (p == null || p.equals("/") || p.isEmpty()) p = "/index.html";
+                if (p.contains("..")) return notFound();
+                try {
+                    InputStream in = getAssets().open("www" + p);
+                    String m = mime(p);
+                    WebResourceResponse res = new WebResourceResponse(m, m.startsWith("text") || m.contains("javascript") || m.contains("json") ? "utf-8" : null, in);
+                    HashMap<String, String> h = new HashMap<String, String>();
+                    h.put("Cache-Control", "no-cache");
+                    h.put("Access-Control-Allow-Origin", "*");
+                    res.setResponseHeaders(h);
+                    return res;
+                } catch (IOException e) {
+                    return notFound();
+                }
+            }
+
+            WebResourceResponse notFound() {
+                return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), null);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                Uri u = Uri.parse(url);
+                if (HOST.equals(u.getHost())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, "Escolher arquivo de backup"), PICK);
+                } catch (Exception e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+        if (state != null) web.restoreState(state);
+        if (web.getUrl() == null) web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == PICK && fileCb != null) {
+            Uri[] r = null;
+            if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
+            fileCb.onReceiveValue(r);
+            fileCb = null;
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("(window.__back&&window.__back())?1:0", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if ("1".equals(v)) return;
+                if (web.canGoBack()) web.goBack(); else finish();
+            }
+        });
+    }
+
+    static String safeName(String n) {
+        String s = n.replaceAll("[^A-Za-z0-9._-]", "_");
+        return s.isEmpty() ? "arquivo" : s;
+    }
+
+    class Bridge {
+        @JavascriptInterface
+        public String save(String name, String type, String b64) {
+            if (Build.VERSION.SDK_INT < 29) return "no";
+            try {
+                byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                ContentValues cv = new ContentValues();
+                cv.put("_display_name", safeName(name));
+                cv.put("mime_type", type);
+                cv.put("relative_path", "Download/Portaria");
+                ContentResolver cr = getContentResolver();
+                Uri u = cr.insert(Uri.parse("content://media/external/downloads"), cv);
+                if (u == null) return "no";
+                OutputStream o = cr.openOutputStream(u);
+                o.write(d);
+                o.close();
+                return "ok:Downloads/Portaria";
+            } catch (Exception e) {
+                return "no";
+            }
+        }
+
+        @JavascriptInterface
+        public void share(String name, final String type, String b64) {
+            try {
+                byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                final File f = new File(dir, safeName(name));
+                FileOutputStream o = new FileOutputStream(f);
+                o.write(d);
+                o.close();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Uri u = Uri.parse("content://br.app.portaria.acesso.files/" + Uri.encode(f.getName()));
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType(type);
+                        i.putExtra(Intent.EXTRA_STREAM, u);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent c = Intent.createChooser(i, "Enviar " + f.getName());
+                        c.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try { startActivity(c); } catch (Exception e) { }
+                    }
+                });
+            } catch (Exception e) { }
+        }
+    }
+}
