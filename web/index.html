@@ -674,7 +674,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='7.0';
+const APP_VER='7.1';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -972,7 +972,7 @@ function renderRel(){
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>No local agora</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
   let h='';
   for(const v of r){
-    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
   $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
@@ -986,7 +986,7 @@ function renderRelMonth(){
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b>${nd}</b><span>Dias com registro</span></div><div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`;
   let h='',lastD=0;
   for(const v of r){const d=day0(new Date(v.inAt));if(d!==lastD){lastD=d;h+=`<div class="hint"><span><b>${longDay(d)}</b></span><span>${r.filter(x=>day0(new Date(x.inAt))===d).length}</span></div>`}
-    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b></span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b></span></button>`}
   $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação neste mês','');
 }
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
@@ -1354,7 +1354,7 @@ const fileWhen=a=>{const d=new Date(a);return U.rmode==='m'?'Folha do mês - '+M
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência','Corrigido'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';')})];
+  const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):''].map(q).join(';')})];
   const [pa]=period();save(fileWhen(pa)+'.csv','﻿'+lines.join('\r\n'));
 }
 function pdf(){
@@ -1384,7 +1384,7 @@ const pWith=ns=>{ns=[...new Set(ns.filter(Boolean))];return!ns.length?'':'com '+
 const pDrv=v=>v.group?S.visits.find(x=>x.group===v.group&&x.trans!=='carona'&&x.id!==v.id&&v.trans==='carona'):null;
 const pInW=v=>{if(v.group){const d=pDrv(v);return d?'com '+d.name:''}return v.trans==='carona'&&v.ride?'com '+v.ride:''};
 const pOutW=v=>{if(!v.outAt)return'';if(v.outDrv!==undefined&&v.outDrv!==''){const d=S.visits.find(x=>x.id===v.outDrv);return d?'com '+d.name:''}if(v.outDrv===''||!v.group)return'';const d=pDrv(v);return d&&d.outAt&&d.outAt===v.outAt?'com '+d.name:''};
-const pIn=v=>{const w=CFG.showWith?pInW(v):'';return fT(v.inAt)+(v.edited?' *':'')+(w?'\n'+w:'')};
+const pIn=v=>{const w=CFG.showWith?pInW(v):'';return fT(v.inAt)+(w?'\n'+w:'')};
 const pOut=v=>{if(!v.outAt)return'';const w=CFG.showWith?pOutW(v):'';return fT(v.outAt)+(w?'\n'+w:'')};
 async function makePdf(shift){
   const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb);
@@ -1410,7 +1410,6 @@ async function makePdf(shift){
     didParseCell:d=>{if(d.section==='body'&&(d.column.index===4||d.column.index===5)&&Array.isArray(d.cell.text)&&d.cell.text.length>1)d.cell.styles.fontSize=9},
     didDrawPage:()=>{const H=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})}});
   let y=doc.lastAutoTable.finalY+18;
-  if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,y);y+=14}
   await save(fileWhen(pa)+'.pdf',doc.output('blob'));
 }
 
