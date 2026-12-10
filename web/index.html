@@ -375,6 +375,16 @@ body,.appbar,.panel{background:var(--page)}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .fab{bottom:calc(104px + env(safe-area-inset-bottom,0px));border-radius:20px}
 .snack{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.days{gap:8px;padding:6px 16px 4px}
+.chips .dchip{flex:none;padding:0;box-shadow:none;align-items:center;justify-items:center;width:58px;height:72px;border-radius:20px;background:var(--card);display:grid;place-items:center;align-content:center;gap:0;font-weight:700;color:var(--ink);transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s}
+.dchip:active{transform:scale(.95)}
+.dchip small{font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.2}
+.dchip b{font-size:22px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.chips .dchip.on{background:var(--brand);color:#fff}
+.dchip.on small{color:rgba(255,255,255,.8)}
+.dayinfo{display:grid;gap:2px;margin:12px 16px 0;padding:0 12px}
+.dayinfo b{font-size:17px;font-weight:800}
+.dayinfo span{font-size:13.5px;color:var(--mute)}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -438,7 +448,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 </section>
 
 <section class="view" id="v-relatorio">
-  <div class="chips" id="fPer"></div>
+  <div class="chips days" id="fPer"></div>
+  <div class="dayinfo" id="dayInfo"></div>
   <div class="range" id="rangeBox" hidden>
     <label>De<input type="date" id="dFrom"></label>
     <label>Até<input type="date" id="dTo"></label>
@@ -600,7 +611,8 @@ function start(){
   mode='local';render();
 }
 
-const open=()=>S.visits.filter(v=>!v.outAt);
+const open=()=>{const t=day0();return S.visits.filter(v=>!v.outAt&&v.inAt>=t)};
+const locked=v=>v.inAt<day0();
 const insideMap=()=>{const m={};for(const v of open())m[v.pid]=v;return m};
 const ppl=()=>S.people.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
 const match=(p,q)=>{if(!q)return true;return fold(p.name+' '+(p.unit||'')+' '+(p.doc||'')).includes(fold(q))};
@@ -692,27 +704,20 @@ function renderCad(){
     $('#cadBox').innerHTML=l.length?`<div class="hint"><span>${plural(l.length,'veículo','veículos')}</span></div>`+l.map(c=>vrow(c,`data-ec="${esc(c.id)}"`,'')).join(''):empty('carro','Nenhum veículo','Toque em Novo veículo para cadastrar.');
   }
 }
-function period(){
-  const t=day0();
-  if(U.per==='hoje')return[t,t+864e5,'Hoje, '+fD(t)];
-  if(U.per==='ontem')return[t-864e5,t,'Ontem, '+fD(t-864e5)];
-  if(U.per==='7')return[t-6*864e5,t+864e5,fD(t-6*864e5)+' a '+fD(t)];
-  if(U.per==='30')return[t-29*864e5,t+864e5,fD(t-29*864e5)+' a '+fD(t)];
-  const a=$('#dFrom').value,b=$('#dTo').value;
-  const pa=a?new Date(a+'T00:00').getTime():t,pb=b?new Date(b+'T00:00').getTime()+864e5:t+864e5;
-  return[pa,pb,fD(pa)+' a '+fD(pb-1)];
-}
+function period(){const d=U.day&&U.day<=day0()?U.day:day0();return[d,d+864e5,fD(d)]}
 function relRows(){const [a,b]=period(),q=$('#qRel').value.trim();return S.visits.filter(v=>v.inAt>=a&&v.inAt<b&&(!q||fold(v.name+' '+v.plate+' '+v.unit+' '+v.model).includes(fold(q)))).sort((x,y)=>y.inAt-x.inAt)}
 function renderRel(){
-  $('#fPer').innerHTML=[['hoje','Hoje'],['ontem','Ontem'],['7','7 dias'],['30','30 dias'],['custom','Escolher datas']].map(([k,l])=>`<button data-per="${k}" class="rp${U.per===k?' on':''}">${l}</button>`).join('');
-  $('#rangeBox').hidden=U.per!=='custom';
+  const today=day0(),sel=period()[0],days=[...new Set([today,...S.visits.map(v=>day0(new Date(v.inAt)))])].filter(d=>d<=today).sort((a,b)=>b-a);
+  $('#fPer').innerHTML=days.map(d=>{const x=new Date(d);return`<button data-day="${d}" class="dchip${d===sel?' on':''}"><small>${d===today?'hoje':DIAS[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><small>${MESES[x.getMonth()].slice(0,3)}</small></button>`}).join('');
+  $('#rangeBox').hidden=true;
+  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao RH (Jéssica).</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
   const r=relRows(),done=r.filter(v=>v.outAt);
   const avg=done.length?done.reduce((s,v)=>s+(v.outAt-v.inAt),0)/done.length:0;
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div><div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
-  let last='',h='';
-  for(const v of r){const d=fD(v.inAt);if(d!==last){h+=`<div class="dh">${longDay(v.inAt)}</div>`;last=d}
+  let h='';
+  for(const v of r){
     h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
-  $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação','Escolha outro período.');
+  $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
@@ -853,15 +858,16 @@ const toLocal=t=>{const d=new Date(t);return ymd(d)+'T'+pad(d.getHours())+':'+pa
 function visitSheet(id){
   const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate)+' '+esc(v.model):''}</p>
-  <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):'Sem saída'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy?'<br>'+esc(v.outBy):''):'Ainda no local'}</span></div></div>
-  <div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
-  <label class="f"><span>Entrada</span><input type="datetime-local" id="eIn" value="${toLocal(v.inAt)}"></label>
-  <label class="f"><span>Saída</span><input type="datetime-local" id="eOut" value="${v.outAt?toLocal(v.outAt):''}"></label>
+  <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):'Sem saída'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no local'}</span></div></div>
+  ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`<div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
+  <label class="f"><span>Entrada</span><input type="datetime-local" id="eIn" value="${toLocal(v.inAt)}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
+  <label class="f"><span>Saída</span><input type="datetime-local" id="eOut" value="${v.outAt?toLocal(v.outAt):''}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
   <div class="acts"><button class="btn pri rp" id="sv">Salvar correção</button><button class="btn rp" id="xC">Fechar</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xD">Apagar registro</button></div>`,r=>{
-    r.querySelector('#xC').onclick=close;
+  <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xD">Apagar registro</button></div>`}`,r=>{
+    r.querySelector('#xC').onclick=close;if(locked(v))return;
     confirmBtn(r.querySelector('#xD'),()=>{del('visits',id);close();toast('Registro apagado')});
     r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a)return;const ia=new Date(a).getTime(),ob=b?new Date(b).getTime():null;if(ob&&ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}
+      if(ia<day0()||(ob&&ob>=day0()+864e5)){toast('Só é possível corrigir horários de hoje','',0,1);return}
       const keepSec=(t,orig)=>orig&&Math.floor(t/60000)===Math.floor(orig/60000)?orig:t;
       put('visits',{...v,inAt:keepSec(ia,v.inAt),outAt:ob?keepSec(ob,v.outAt):null,edited:true,editedAt:Date.now()});close();toast('Horário corrigido')};
   });
@@ -942,23 +948,25 @@ async function makePdf(shift){
   doc.setFontSize(9.5);doc.text('Gerado em '+fD(now)+' às '+fHM(now),tx,82);
   if(shift){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Plantão: '+shift,W-M,50,{align:'right'});doc.setFont('helvetica','normal')}
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
-  const multi=new Set(r.map(v=>fD(v.inAt))).size>1;
-  const hm=(t,base)=>fT(t)+(fD(t)!==fD(base)?' ('+fD(t).slice(0,5)+')':'');
-  doc.autoTable({startY:120,margin:{left:M,right:M,bottom:44},theme:'plain',head:[multi?['#','Data','Nome','Tipo','Entrada','Saída']:['#','Nome','Tipo','Entrada','Saída']],
-    body:r.map((v,i)=>{const row=[i+1,v.name,TYPES[tp(v.type)],fT(v.inAt)+(v.edited?' *':''),v.outAt?hm(v.outAt,v.inAt):'Sem saída'];if(multi)row.splice(1,0,fD(v.inAt));return row}),
+  doc.autoTable({startY:120,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Entrada','Saída']],
+    body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:6,bottom:6,left:4,right:4},textColor:[0,0,0],lineColor:[0,0,0]},
     headStyles:{fontStyle:'bold',lineWidth:{bottom:.8},lineColor:[0,0,0]},
     bodyStyles:{lineWidth:{bottom:.25},lineColor:[150,150,150]},
-    columnStyles:multi?{0:{cellWidth:26},1:{cellWidth:70},3:{cellWidth:78},4:{cellWidth:70},5:{cellWidth:90}}:{0:{cellWidth:26},2:{cellWidth:90},3:{cellWidth:80},4:{cellWidth:90}},
+    columnStyles:{0:{cellWidth:26},2:{cellWidth:90},3:{cellWidth:80},4:{cellWidth:90}},
     didDrawPage:()=>{const H=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})}});
-  if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,doc.lastAutoTable.finalY+16)}
-  await save('relatorio_portaria_'+ymd(new Date())+'.pdf',doc.output('blob'));
+  let y=doc.lastAutoTable.finalY+18;
+  if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,y);y+=14}
+  const H=doc.internal.pageSize.getHeight();if(y+46>H-44){doc.addPage();y=50}
+  doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.rect(M,y,W-2*M,38);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Ao final de todo expediente, esta folha deve ser enviada ao RH da NAS, aos cuidados de Jéssica.',W/2,y+23,{align:'center'});
+  await save('relatorio_portaria_'+ymd(new Date(pa))+'.pdf',doc.output('blob'));
 }
 
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('#vGo,[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-per],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('#vGo,[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
   if(t.id==='vGo')doTemp();
   else if(d.vt)$('#vType').querySelectorAll('[data-vt]').forEach(b=>b.classList.toggle('on',b===t));
@@ -972,7 +980,7 @@ document.addEventListener('click',e=>{
   else if(d.go)location.hash='#'+d.go;
   else if(d.segin){if(U.segIn!==d.segin){U.segIn=d.segin;$('#inBox').innerHTML='';renderIn()}}
   else if(d.seg){U.seg=d.seg;$('#qCad').value='';render()}
-  else if(d.per){U.per=d.per;if(d.per==='custom'&&!$('#dFrom').value){$('#dFrom').value=ymd(new Date(Date.now()-6*864e5));$('#dTo').value=ymd(new Date())}renderRel()}
+  else if(d.day){U.day=Number(d.day);renderRel()}
   else if(d.act==='settings')settings();
   else if(d.act==='new')U.seg==='p'?personSheet(null):carSheet(null);
   else if(d.act==='pdf')pdf();
