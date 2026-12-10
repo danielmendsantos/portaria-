@@ -414,6 +414,9 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 #inBox .vr .bm{width:52px}
 #segIn button{font-size:13.5px;padding:0 2px;letter-spacing:-.01em}
 #segIn button em{margin-left:3px;font-size:12px}
+.shrow{display:flex;gap:8px;align-items:center;margin-top:6px}.shrow .fi{flex:1;min-width:0}.shrow .btn{flex:none}
+.shx{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surf2);color:var(--mute);font-size:16px;border:0}
+#shf .pick .row.last{box-shadow:inset 0 0 0 2px var(--brand)}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -656,6 +659,8 @@ const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(LSC))||{})}catch(e){}
+if(!Array.isArray(CFG.shifts)){CFG.shifts=['Daniele','Edmilson','Bruno','Carlos Henrique'];CFG.askShift=true;if(CFG.showWith===undefined)CFG.showWith=true;try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}}
+if(CFG.showWith===undefined)CFG.showWith=true;
 function applyTheme(){
   const m=CFG.theme||'auto';let sys=false;
   try{sys=window.AndroidApp&&AndroidApp.sysDark?!!AndroidApp.sysDark():matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}
@@ -976,7 +981,7 @@ function doExit(ids){const t=Date.now();const vs=[...new Set(ids)].map(id=>byId(
 
 const ov=$('#ov'),sh=$('#sheet');
 ['click','submit'].forEach(ev=>sh.addEventListener(ev,e=>{if(ov.classList.contains('closing')||!ov.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault()}},true));
-function sheet(html,bind){$('#toast').classList.remove('on');clearTimeout(closeT);ov.classList.remove('closing');sh.style.transform='';sh.style.transition='';sh.innerHTML='<div class="grab"></div>'+html;ov.classList.add('on');sh.scrollTop=0;bind&&bind(sh);const f=sh.querySelector('[autofocus]');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
+function sheet(html,bind){$('#toast').classList.remove('on');clearTimeout(closeT);ov.classList.remove('closing');sh.style.transform='';sh.style.transition='';sh.innerHTML='<div class="grab"></div><div class="shc"></div>';const shc=sh.lastChild;shc.innerHTML=html;ov.classList.add('on');sh.scrollTop=0;bind&&bind(shc);const f=sh.querySelector('[autofocus]');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
 let closeT=0;
 const close=()=>{if(!ov.classList.contains('on')||ov.classList.contains('closing'))return;ov.classList.add('closing');closeT=setTimeout(()=>{ov.classList.remove('on','closing');sh.innerHTML='';sh.style.transform='';sh.style.transition=''},280)};
 {let y0=null,t0=0,dy=0;
@@ -1191,8 +1196,13 @@ function settings(){
   <label class="f"><span>Nome da empresa</span><input id="sPl" value="${esc(CFG.place==='Portaria'?'':CFG.place)}" placeholder="Ex.: Metalúrgica Silva"></label>
   <div class="f"><span>Tema</span><div class="opts" id="thSel">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button type="button" data-th="${k}" class="rp${(CFG.theme||'auto')===k?' on':''}">${l}</button>`).join('')}</div></div>
   <p class="note" style="margin-top:-6px">Automático segue o modo claro ou escuro do celular.</p>
-  <label class="sw2" style="margin-top:8px">Perguntar quem está no plantão ao gerar o PDF<input type="checkbox" id="sAsk" ${CFG.askShift?'checked':''}></label>
-  <p class="note" style="margin-top:-4px">Quando ligado, o nome de quem está no plantão aparece no PDF.</p>
+  <div class="sec">Relatório em PDF</div>
+  <label class="sw2">Mostrar com quem entrou e saiu<input type="checkbox" id="sWith" ${CFG.showWith?'checked':''}></label>
+  <p class="note" style="margin-top:-4px">Ex.: embaixo do horário aparece “com Aline”.</p>
+  <label class="sw2" style="margin-top:4px">Perguntar quem está no plantão<input type="checkbox" id="sAsk" ${CFG.askShift?'checked':''}></label>
+  <p class="note" style="margin-top:-4px">Ao gerar o PDF você toca no nome e ele aparece no relatório.</p>
+  <div class="f"><span>Nomes do plantão</span><div id="shList"></div>
+  <div class="shrow" style="margin-top:6px"><input class="fi" id="shAdd" placeholder="Adicionar nome" autocomplete="off"><button type="button" class="btn rp" id="shAddB">Adicionar</button></div></div>
   <div class="acts"><button class="btn pri full rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
   <p class="note" style="margin-top:0">Cada entrada e saída é gravada no celular na mesma hora. Se o celular desligar, nada se perde.</p>
@@ -1204,13 +1214,21 @@ function settings(){
   <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Atualizar agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
   </form>`,r=>{
+    const shDraw=()=>{r.querySelector('#shList').innerHTML=CFG.shifts.map((n,i)=>`<div class="shrow"><input class="fi" data-shi="${i}" value="${esc(n)}" autocomplete="off"><button type="button" class="shx rp" data-shx="${i}" aria-label="Remover">✕</button></div>`).join('')||'<p class="note" style="margin:0">Nenhum nome salvo.</p>'};
+    shDraw();
+    r.querySelector('#shList').addEventListener('change',e=>{const i=e.target.dataset.shi;if(i==null)return;const n=cleanName(e.target.value);if(n)CFG.shifts[i]=n;else CFG.shifts.splice(i,1);saveCfg();shDraw()});
+    r.querySelector('#shList').addEventListener('click',e=>{const b=e.target.closest('[data-shx]');if(!b)return;const n=CFG.shifts[b.dataset.shx];CFG.shifts.splice(b.dataset.shx,1);saveCfg();shDraw();toast(n+' removido','',()=>{CFG.shifts.push(n);saveCfg();shDraw()})});
+    const shAdd=()=>{const el=r.querySelector('#shAdd'),n=cleanName(el.value);if(!n)return el.focus();if(CFG.shifts.some(x=>fold(x)===fold(n))){toast(n+' já está na lista','',0,1);return}CFG.shifts.push(n);saveCfg();el.value='';shDraw()};
+    r.querySelector('#shAddB').onclick=shAdd;r.querySelector('#shAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();shAdd()}});
+    r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
+    r.querySelector('#sAsk').onchange=e=>{CFG.askShift=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
     r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name=BK_NAME,j=backupJson();
       if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){autoBackup(true)}else await save(BK_NAME,backupJson());CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=Array.isArray(d.visits)?d.visits:[];for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'))}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
-    r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.askShift=r.querySelector('#sAsk').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
+    r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.askShift=r.querySelector('#sAsk').checked;CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
   });
 }
 
@@ -1241,11 +1259,14 @@ function csv(){
 function pdf(){
   if(!relRows().length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   if(!CFG.askShift)return makePdf('');
-  sheet(`<form id="shf"><h2>Quem está no plantão?</h2><p class="lead">O nome vai aparecer no PDF.</p>
-  <label class="f"><span>Nome</span><input id="shN" value="${esc(CFG.op||'')}" placeholder="Nome de quem está no plantão" autocomplete="off" autofocus required></label>
+  sheet(`<form id="shf"><h2>Quem está no plantão?</h2><p class="lead">Toque no nome para gerar o PDF.</p>
+  ${CFG.shifts.length?`<div class="pick">${CFG.shifts.map(n=>`<button type="button" class="row rp${fold(n)===fold(CFG.op||'')?' last':''}" data-shn="${esc(n)}"><span class="tx"><span class="nm">${esc(n)}</span>${fold(n)===fold(CFG.op||'')?'<span class="sub">Último usado</span>':''}</span></button>`).join('')}</div>`:''}
+  <label class="f"><span>${CFG.shifts.length?'Outro nome':'Nome'}</span><input id="shN" placeholder="Nome de quem está no plantão" autocomplete="off"></label>
+  <p class="note" style="margin-top:-4px">Os nomes da lista são editados em Configurações.</p>
   <div class="acts"><button class="btn pri rp" type="submit">Gerar PDF</button><button class="btn rp" type="button" id="xC">Cancelar</button></div></form>`,r=>{
     r.querySelector('#xC').onclick=close;
-    r.querySelector('#shf').onsubmit=e=>{e.preventDefault();const n=r.querySelector('#shN').value.trim();if(!n)return;CFG.op=n;saveCfg();close();makePdf(n)};
+    r.querySelector('#shf').addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(!b||busy('pdfsh',1500))return;CFG.op=b.dataset.shn;saveCfg();close();makePdf(b.dataset.shn)});
+    r.querySelector('#shf').onsubmit=e=>{e.preventDefault();const n=cleanName(r.querySelector('#shN').value);if(!n){r.querySelector('#shN').focus();return}if(!CFG.shifts.some(x=>fold(x)===fold(n))){CFG.shifts.push(n)}CFG.op=n;saveCfg();close();makePdf(n)};
   });
 }
 function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
@@ -1257,8 +1278,8 @@ const pVeh=v=>{if(!v)return'';const c=v.car&&byId('cars',v.car);const raw=v.mode
 const pWith=ns=>{ns=[...new Set(ns.filter(Boolean))];return!ns.length?'':'com '+(ns.length<=2?ns.join(' e '):ns[0]+' +'+(ns.length-1))};
 const pInW=v=>v.group?pWith(S.visits.filter(x=>x!==v&&x.id!==v.id&&x.group===v.group).map(x=>x.name)):(v.trans==='carona'&&v.ride?'com '+v.ride:'');
 const pOutW=v=>v.group&&v.outAt?pWith(S.visits.filter(x=>x.id!==v.id&&x.group===v.group&&x.outAt&&Math.abs(x.outAt-v.outAt)<5000).map(x=>x.name)):'';
-const pIn=v=>{const w=pInW(v);return fT(v.inAt)+(v.edited?' *':'')+(w?'\n'+w:'')};
-const pOut=v=>{if(!v.outAt)return'Sem saída';const w=pOutW(v);return fT(v.outAt)+(w?'\n'+w:'')};
+const pIn=v=>{const w=CFG.showWith?pInW(v):'';return fT(v.inAt)+(v.edited?' *':'')+(w?'\n'+w:'')};
+const pOut=v=>{if(!v.outAt)return'Sem saída';const w=CFG.showWith?pOutW(v):'';return fT(v.outAt)+(w?'\n'+w:'')};
 async function makePdf(shift){
   const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb);
   toast('Gerando PDF…');
