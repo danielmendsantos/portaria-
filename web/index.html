@@ -497,6 +497,9 @@ const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const TYPES={funcionario:'Funcionário',teste:'Teste',visitante:'Visitante',entrevista:'Entrevista'};
+const TRANS={pe:'A pé',onibus:'Ônibus',bicicleta:'Bicicleta',moto:'Moto',carro:'Carro',carona:'Carona'};
+const tlabel=v=>{const t=v&&v.trans;if(!t||!TRANS[t])return'Não informado';if(t==='carona')return v.ride?'Carona de '+v.ride:'Carona';if((t==='carro'||t==='moto')&&v.plate)return TRANS[t]+' · '+v.plate;return TRANS[t]};
+const transOpts=(id,cur)=>`<div class="opts" id="${id}">${Object.entries(TRANS).map(([k,l])=>`<button type="button" data-tr="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
 const PTYPES={funcionario:'Funcionário',teste:'Teste'};
 const tp=t=>TYPES[t]?t:'funcionario';
 const ptp=t=>t==='teste'||t==='entrevista'||t==='visitante'?'teste':'funcionario';
@@ -596,12 +599,13 @@ function del(col,id){apply(col,id,true);saveLocal();render()}
 function seedLocal(){
   const ago=m=>Date.now()-m*60000;
   const P=[['Ana Beatriz Souza','funcionario','Financeiro','RG 12.345.678-9','(11) 98765-4321'],['Carlos Henrique Lima','funcionario','Produção','CPF 321.654.987-00','(11) 99876-1234'],['Pedro Lima','funcionario','Produção','',''],['Luiza Lima','funcionario','Expedição','',''],['Fernanda Costa','funcionario','Recursos Humanos','RG 22.111.333-4',''],['Juliana Prado','funcionario','Limpeza','RG 33.222.111-0','(11) 97654-0001'],['Sérgio Mendes','funcionario','Manutenção','',''],['Roberto Alves','funcionario','Manutenção elétrica','CPF 111.222.333-44','(11) 95555-0123'],['Marcos Vinícius Rocha','funcionario','Comercial','RG 44.555.666-7',''],['Patrícia Nogueira','teste','Produção','','']];
-  S.people=P.map((p,i)=>({id:'s'+i,name:p[0],type:p[1],unit:p[2],doc:p[3],phone:p[4],note:'',sample:1,created:Date.now()}));
+  const TR=['carro','carro','carona','carona','onibus','onibus','moto','carro','pe','bicicleta'];
+  S.people=P.map((p,i)=>({id:'s'+i,name:p[0],type:p[1],unit:p[2],doc:p[3],phone:p[4],note:'',trans:TR[i],ride:TR[i]==='carona'?'s1':'',sample:1,created:Date.now()}));
   S.cars=[['c1','RTA1B23','Hyundai HB20','Prata','s1',['s2','s3']],['c2','QWE4F56','Fiat Toro','Branco','s7',[]],['c3','BRA2E19','Honda HR-V 2026','Cinza','s0',[]],['c4','KJH3C45','Chevrolet Celta','Vermelho','s5',[]],['c5','PLM7A88','Fiat Palio Fire','Preto','s4',[]],['c6','IXS3G51','Hyundai ix35','Azul','s4',[]],['c7','MIT0L20','Mitsubishi L200 Triton','Grafite','s6',[]],['c8','KWD9E02','Renault Kwid','Laranja','s9',[]],['c9','DYY2E21','Yamaha YBR 125K','Vermelho','s8',[]]].map(c=>({id:c[0],plate:c[1],model:c[2],color:c[3],owner:c[4],pass:c[5],sample:1}));
-  const V=(pid,inM,outM,car,g)=>{const p=byId('people',pid),c=car&&byId('cars',car);return{id:uid(),pid,name:p.name,type:p.type,unit:p.unit,doc:p.doc,car:car||'',plate:c?c.plate:'',model:c?c.model:'',group:g||'',inAt:ago(inM),outAt:outM==null?null:ago(outM),inBy:'',outBy:'',sample:1}};
+  const V=(pid,inM,outM,car,g)=>{const p=byId('people',pid),c=car&&byId('cars',car);return{id:uid(),pid,name:p.name,type:p.type,unit:p.unit,doc:p.doc,car:car||'',plate:c?c.plate:'',model:c?c.model:'',group:g||'',...transFor(p,c,c&&byId('people',c.owner)),inAt:ago(inM),outAt:outM==null?null:ago(outM),inBy:'',outBy:'',sample:1}};
   S.visits=[V('s6',190,null),V('s5',150,null),V('s1',140,96,'c1','g1'),V('s2',140,96,'c1','g1'),V('s3',140,96,'c1','g1'),V('s7',75,null,'c2','g2'),V('s8',40,null),V('s1',2900,2840,'c1','g0'),V('s2',2900,2840,'c1','g0'),V('s0',1500,1420,'c3','g3'),V('s9',1480,1380)];
   const T=(name,type,unit,inM,outM)=>({id:uid(),pid:'',temp:1,name,type,unit,doc:'',car:'',plate:'',model:'',group:'',inAt:ago(inM),outAt:outM==null?null:ago(outM),inBy:'',outBy:'',sample:1});
-  S.visits.push(T('Ricardo Gomes','visitante','Visita ao comercial',55,null),T('Bianca Freitas','entrevista','Vaga: auxiliar administrativo',180,120));
+  S.visits.push({...T('Ricardo Gomes','visitante','Visita ao comercial',55,null),trans:'carro'},{...T('Bianca Freitas','entrevista','Vaga: auxiliar administrativo',180,120),trans:'onibus'});
 }
 function start(){
   let d=null;try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
@@ -618,7 +622,10 @@ const ppl=()=>S.people.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
 const match=(p,q)=>{if(!q)return true;return fold(p.name+' '+(p.unit||'')+' '+(p.doc||'')).includes(fold(q))};
 const carMatch=(c,q)=>!q||fold(c.plate+' '+c.model+' '+c.color+' '+(byId('people',c.owner)?.name||'')).includes(fold(q))||(normPlate(q).length>1&&c.plate.includes(normPlate(q)));
 function freq(carId){const c={};for(const v of S.visits)if(v.car===carId)c[v.pid]=(c[v.pid]||0)+1;return c}
-function mkVisit(p,car,g){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',inAt:Date.now(),outAt:null,inBy:'',outBy:''}}
+function transFor(p,car,drv){if(car){if(drv&&drv.id!==p.id)return{trans:'carona',ride:drv.name};return{trans:kindOf(car)==='moto'?'moto':'carro',ride:''}}
+  if(p.trans==='carona'){const rp=byId('people',p.ride);return{trans:'carona',ride:rp?rp.name:(p.rideName||'')}}
+  return{trans:p.trans||'',ride:''}}
+function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',...transFor(p,car,drv),inAt:Date.now(),outAt:null,inBy:'',outBy:''}}
 
 const U={segIn:'p',seg:'p',per:'hoje'};
 const TITLES={entrada:'Entrada',saida:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
@@ -669,6 +676,8 @@ function renderIn(){
     <label class="f"><span>Nome</span><input id="vName" autocomplete="off" placeholder="Nome completo"></label>
     <div class="f"><span>Tipo</span><div class="opts" id="vType"><button type="button" data-vt="visitante" class="on">Visitante</button><button type="button" data-vt="entrevista">Entrevista</button></div></div>
     <label class="f"><span>Motivo ou vaga</span><input id="vWhy" autocomplete="off" placeholder="Opcional"></label>
+    <div class="f"><span>Transporte</span>${transOpts('vTr','pe')}</div>
+    <label class="f" id="vRideBox" hidden><span>Carona de quem</span><input id="vRide" autocomplete="off" placeholder="Nome de quem deu a carona"></label>
     <button class="btn in full" id="vGo" style="margin-top:8px"><svg><use href="#i-in"/></svg>Registrar entrada</button></div>`;
     return;
   }
@@ -710,13 +719,13 @@ function renderRel(){
   const today=day0(),sel=period()[0],days=[...new Set([today,...S.visits.map(v=>day0(new Date(v.inAt)))])].filter(d=>d<=today).sort((a,b)=>b-a);
   $('#fPer').innerHTML=days.map(d=>{const x=new Date(d);return`<button data-day="${d}" class="dchip${d===sel?' on':''}"><small>${d===today?'hoje':DIAS[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><small>${MESES[x.getMonth()].slice(0,3)}</small></button>`}).join('');
   $('#rangeBox').hidden=true;
-  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao RH (Jéssica).</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
+  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp do celular da empresa.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
   const r=relRows(),done=r.filter(v=>v.outAt);
   const avg=done.length?done.reduce((s,v)=>s+(v.outAt-v.inAt),0)/done.length:0;
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div><div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
   let h='';
   for(const v of r){
-    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)} · ${esc(tlabel(v))}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
   $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
@@ -730,7 +739,7 @@ renderRel=(f=>function(){f();groupify($('#relBox'))})(renderRel);
 let undoFn=null,tTimer=0;
 function toast(msg,sub,undo,isOut,label){const t=$('#toast');$('#tUndo').textContent=label||'Desfazer';$('#tMsg').innerHTML=esc(msg)+(sub?'<small>'+esc(sub)+'</small>':'');$('#tIco').className=isOut?'o':'';undoFn=undo||null;$('#tUndo').hidden=!undo;t.classList.toggle('hi',ov.classList.contains('on'));t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),undo?6500:3200)}
 $('#tUndo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
-function enter(p,car,g){const v=mkVisit(p,car,g);put('visits',v);return v}
+function enter(p,car,g,drv){const v=mkVisit(p,car,g,drv);put('visits',v);return v}
 const leave=(el,fn,tint)=>{if(!el||el.dataset.l)return;el.dataset.l=1;buzz();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){fn();return}
   const h=el.offsetHeight;el.style.cssText+=`;height:${h}px;min-height:0;overflow:hidden;background:var(${tint||'--insoft'});transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .22s ease .06s,height .3s cubic-bezier(.4,0,.2,1) .14s,padding .3s cubic-bezier(.4,0,.2,1) .14s`;
@@ -738,8 +747,8 @@ const leave=(el,fn,tint)=>{if(!el||el.dataset.l)return;el.dataset.l=1;buzz();
   setTimeout(fn,440)};
 function doTemp(){const n=$('#vName').value.trim().replace(/\s+/g,' ');if(!n){$('#vName').focus();toast('Digite o nome','',0,1);return}
   const type=$('#vType .on')?.dataset.vt||'visitante';
-  const v={id:uid(),pid:'',temp:1,name:n,type,unit:$('#vWhy').value.trim(),doc:'',car:'',plate:'',model:'',group:'',inAt:Date.now(),outAt:null,inBy:'',outBy:''};
-  buzz();put('visits',v);$('#vName').value='';$('#vWhy').value='';$('#vName').blur();
+  const tr=$('#vTr .on')?.dataset.tr||'';const v={id:uid(),pid:'',temp:1,name:n,type,trans:tr,ride:tr==='carona'?$('#vRide').value.trim():'',unit:$('#vWhy').value.trim(),doc:'',car:'',plate:'',model:'',group:'',inAt:Date.now(),outAt:null,inBy:'',outBy:''};
+  buzz();put('visits',v);$('#vName').value='';$('#vWhy').value='';$('#vRide').value='';$('#vName').blur();
   toast(n+' entrou',TYPES[type]+' · '+when(v.inAt),()=>del('visits',v.id))}
 function doEnter(pid){const p=byId('people',pid);if(!p)return;const v=enter(p);toast(p.name+' entrou',when(v.inAt),()=>del('visits',v.id))}
 function doExit(ids){const t=Date.now();const vs=ids.map(id=>byId('visits',id)).filter(Boolean);for(const v of vs)put('visits',{...v,outAt:t,outBy:''});toast(vs.length>1?vs.length+' pessoas saíram':(vs[0]?.name||'')+' saiu',when(t),()=>{for(const v of vs)put('visits',{...v,outAt:null,outBy:''})},1)}
@@ -765,6 +774,8 @@ function personSheet(id,opts={}){
   <label class="f"><span>Nome completo</span><input id="pName" required value="${esc(p.name)}" autofocus autocomplete="off" placeholder="Nome e sobrenome"></label>
   <div class="f"><span>Tipo</span><div class="opts" id="tySel">${Object.entries(PTYPES).map(([k,l])=>`<button type="button" data-ty="${k}" class="rp${ptp(p.type)===k?' on':''}">${l}</button>`).join('')}</div></div>
   <label class="f"><span>Setor</span><input id="pUnit" value="${esc(p.unit)}" placeholder="Ex.: Produção, Financeiro"></label>
+  <div class="f"><span>Como costuma vir</span>${transOpts('pTr',p.trans||'')}</div>
+  <label class="f" id="pRideBox" ${p.trans==='carona'?'':'hidden'}><span>Carona de quem</span><select id="pRide"><option value="">Escolha a pessoa</option>${ppl().filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}" ${x.id===p.ride?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
   <label class="f"><span>Documento</span><input id="pDoc" value="${esc(p.doc)}" placeholder="RG ou CPF (opcional)"></label>
   <label class="f"><span>Telefone</span><input id="pPhone" type="tel" value="${esc(p.phone)}" placeholder="Opcional"></label>
   <label class="f"><span>Observação</span><textarea id="pNote" placeholder="Opcional">${esc(p.note)}</textarea></label>
@@ -773,11 +784,12 @@ function personSheet(id,opts={}){
   ${id&&p.type==='teste'?`<div class="acts" style="margin-top:8px"><button class="btn tin full" type="button" id="xF">Efetivar como funcionário</button></div>`:''}
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar cadastro</button></div>`:''}</form>`,r=>{
     const xf=r.querySelector('#xF');if(xf)xf.onclick=()=>{put('people',{...p,type:'funcionario'});close();buzz();toast(p.name+' agora é funcionário','Saiu do período de teste')};
+    r.querySelector('#pTr').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;r.querySelectorAll('#pTr [data-tr]').forEach(x=>x.classList.toggle('on',x===b));r.querySelector('#pRideBox').hidden=b.dataset.tr!=='carona'});
     r.querySelector('#tySel').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(b)r.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b))});
     r.querySelector('#xC').onclick=close;
     const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{del('people',id);for(const c of S.cars){if(c.owner===id||(c.pass||[]).includes(id))put('cars',{...c,owner:c.owner===id?'':c.owner,pass:(c.pass||[]).filter(x=>x!==id)})}close();toast('Cadastro apagado','O histórico continua no relatório')});
     r.querySelector('#pf').onsubmit=e=>{e.preventDefault();const name=r.querySelector('#pName').value.trim();if(!name)return;
-      const o={...(id?p:{id:uid(),created:Date.now()}),name,type:r.querySelector('[data-ty].on')?.dataset.ty||'funcionario',unit:r.querySelector('#pUnit').value.trim(),doc:r.querySelector('#pDoc').value.trim(),phone:r.querySelector('#pPhone').value.trim(),note:r.querySelector('#pNote').value.trim()};
+      const o={...(id?p:{id:uid(),created:Date.now()}),name,type:r.querySelector('[data-ty].on')?.dataset.ty||'funcionario',unit:r.querySelector('#pUnit').value.trim(),doc:r.querySelector('#pDoc').value.trim(),phone:r.querySelector('#pPhone').value.trim(),note:r.querySelector('#pNote').value.trim(),trans:r.querySelector('#pTr .on')?.dataset.tr||'',ride:r.querySelector('#pTr .on')?.dataset.tr==='carona'?r.querySelector('#pRide').value:''};
       delete o.sample;put('people',o);close();toast(id?'Cadastro atualizado':'Pessoa cadastrada',o.name)};
   });
 }
@@ -848,7 +860,7 @@ function carEntry(id){
       if(a)pid=a.dataset.ad;
       if(n){const o={id:uid(),name:eq.value.trim(),type:'funcionario',unit:'',doc:'',phone:'',note:'',created:Date.now()};put('people',o);pid=o.id}
       if(pid){pk.insertAdjacentHTML('beforeend',row(pid,'Adicionado agora',1));eq.value='';eh.innerHTML='';cnt()}});
-    r.querySelector('#go').onclick=()=>{const ids=[...pk.querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length)return;buzz();const g=uid();const vs=ids.map(pid=>enter(byId('people',pid),c,g));
+    r.querySelector('#go').onclick=()=>{const ids=[...pk.querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length)return;buzz();const g=uid();const drv=byId('people',ids.includes(c.owner)?c.owner:ids[0]);const vs=ids.map(pid=>enter(byId('people',pid),c,g,drv));
       if(r.querySelector('#keep').checked)put('cars',{...c,pass:[...new Set([...(c.pass||[]),...ids])].filter(x=>x!==c.owner)});
       close();toast(c.plate+' entrou com '+plural(vs.length,'pessoa','pessoas'),when(vs[0].inAt),()=>vs.forEach(v=>del('visits',v.id)))};
   });
@@ -859,17 +871,22 @@ function visitSheet(id){
   const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate)+' '+esc(v.model):''}</p>
   <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):'Sem saída'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no local'}</span></div></div>
-  ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`<div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
+  ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`<div class="sec">Transporte</div>${transOpts('eTr',v.trans||'')}
+  <label class="f" id="eRideBox" ${v.trans==='carona'?'':'hidden'}><span>Carona de quem</span><input id="eRide" value="${esc(v.ride||'')}" placeholder="Nome de quem deu a carona" autocomplete="off"></label>
+  <div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
   <label class="f"><span>Entrada</span><input type="datetime-local" id="eIn" value="${toLocal(v.inAt)}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
   <label class="f"><span>Saída</span><input type="datetime-local" id="eOut" value="${v.outAt?toLocal(v.outAt):''}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
   <div class="acts"><button class="btn pri rp" id="sv">Salvar correção</button><button class="btn rp" id="xC">Fechar</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xD">Apagar registro</button></div>`}`,r=>{
     r.querySelector('#xC').onclick=close;if(locked(v))return;
+    const saveTr=()=>{const cur=byId('visits',id);const tr=r.querySelector('#eTr .on')?.dataset.tr||'';apply('visits',{...cur,trans:tr,ride:tr==='carona'?r.querySelector('#eRide').value.trim():''});saveLocal();renderRel()};
+    r.querySelector('#eTr').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;r.querySelectorAll('#eTr [data-tr]').forEach(x=>x.classList.toggle('on',x===b));r.querySelector('#eRideBox').hidden=b.dataset.tr!=='carona';saveTr()});
+    r.querySelector('#eRide').addEventListener('change',saveTr);
     confirmBtn(r.querySelector('#xD'),()=>{del('visits',id);close();toast('Registro apagado')});
     r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a)return;const ia=new Date(a).getTime(),ob=b?new Date(b).getTime():null;if(ob&&ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}
       if(ia<day0()||(ob&&ob>=day0()+864e5)){toast('Só é possível corrigir horários de hoje','',0,1);return}
       const keepSec=(t,orig)=>orig&&Math.floor(t/60000)===Math.floor(orig/60000)?orig:t;
-      put('visits',{...v,inAt:keepSec(ia,v.inAt),outAt:ob?keepSec(ob,v.outAt):null,edited:true,editedAt:Date.now()});close();toast('Horário corrigido')};
+      put('visits',{...byId('visits',id),inAt:keepSec(ia,v.inAt),outAt:ob?keepSec(ob,v.outAt):null,edited:true,editedAt:Date.now()});close();toast('Horário corrigido')};
   });
 }
 
@@ -917,7 +934,7 @@ async function save(filename,data){
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const lines=[['Nome','Tipo','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,TYPES[tp(v.type)],v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
+  const lines=[['Nome','Tipo','Transporte','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,TYPES[tp(v.type)],tlabel(v),v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
   save('portaria_'+ymd(new Date())+'.csv','﻿'+lines.join('\r\n'));
 }
 function pdf(){
@@ -948,27 +965,26 @@ async function makePdf(shift){
   doc.setFontSize(9.5);doc.text('Gerado em '+fD(now)+' às '+fHM(now),tx,82);
   if(shift){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Plantão: '+shift,W-M,50,{align:'right'});doc.setFont('helvetica','normal')}
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
-  doc.autoTable({startY:120,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Entrada','Saída']],
-    body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
+  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('Ao final de todo expediente, envie esta folha para o contato “RH NAS” no WhatsApp do celular da empresa.',M,122);doc.setFont('helvetica','normal');
+  doc.autoTable({startY:134,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Transporte','Entrada','Saída']],
+    body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],tlabel(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:6,bottom:6,left:4,right:4},textColor:[0,0,0],lineColor:[0,0,0]},
     headStyles:{fontStyle:'bold',lineWidth:{bottom:.8},lineColor:[0,0,0]},
     bodyStyles:{lineWidth:{bottom:.25},lineColor:[150,150,150]},
-    columnStyles:{0:{cellWidth:26},2:{cellWidth:90},3:{cellWidth:80},4:{cellWidth:90}},
+    columnStyles:{0:{cellWidth:24},2:{cellWidth:66},3:{cellWidth:128},4:{cellWidth:56},5:{cellWidth:62}},
     didDrawPage:()=>{const H=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})}});
   let y=doc.lastAutoTable.finalY+18;
   if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,y);y+=14}
-  const H=doc.internal.pageSize.getHeight();if(y+46>H-44){doc.addPage();y=50}
-  doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.rect(M,y,W-2*M,38);
-  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Ao final de todo expediente, esta folha deve ser enviada ao RH da NAS, aos cuidados de Jéssica.',W/2,y+23,{align:'center'});
   await save('relatorio_portaria_'+ymd(new Date(pa))+'.pdf',doc.output('blob'));
 }
 
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('#vGo,[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
   if(t.id==='vGo')doTemp();
+  else if(d.tr){$('#vTr').querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',b===t));$('#vRideBox').hidden=d.tr!=='carona'}
   else if(d.vt)$('#vType').querySelectorAll('[data-vt]').forEach(b=>b.classList.toggle('on',b===t));
   else if(d.in)leave(t,()=>doEnter(d.in));
   else if(d.out)leave(t,()=>doExit([d.out]),'--outsoft');
