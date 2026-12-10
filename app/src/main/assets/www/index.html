@@ -435,6 +435,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
 <symbol id="i-carro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2.2-5A2 2 0 0 1 7 6h10a2 2 0 0 1 1.8 1l2.2 5v4a1 1 0 0 1-1 1h-1M5 17H4a1 1 0 0 1-1-1M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3.5 12h17"/></symbol>
 <symbol id="i-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M5 16l4-6h5l3 6M14 10l-1.5-4H10M16 6h2.5l.5 2"/></symbol>
@@ -504,7 +505,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 <button class="fab rp" id="fab" data-act="new" hidden><svg><use href="#i-plus"/></svg><span id="fabL">Nova pessoa</span></button>
 
 <nav class="nav"><div class="wrap">
-  <a href="#entrada" data-v="entrada"><span class="pill"><svg><use href="#i-users"/></svg></span>Funcionários</a>
+  <a href="#entrada" data-v="entrada"><span class="pill"><svg><use href="#i-home"/></svg></span>Início</a>
   <a href="#saida" data-v="saida"><span class="pill"><svg><use href="#i-in"/></svg></span>Entrada<span class="ct" id="navCt" hidden></span></a>
   <a href="#saidos" data-v="saidos"><span class="pill"><svg><use href="#i-out"/></svg></span>Saída</a>
   <a href="#cadastros" data-v="cadastros"><span class="pill"><svg><use href="#i-list"/></svg></span>Cadastros</a>
@@ -720,7 +721,7 @@ function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.typ
 const U={segIn:'p',seg:'p',per:'hoje',abc:''};
 const ini1=n=>fold(String(n||'').replace(/^(sra?|dr|dra)\.?\s+/i,'')).charAt(0).toUpperCase();
 const abcBar=(names)=>{const L=[...new Set(names.map(ini1).filter(x=>/[A-Z]/.test(x)))].sort();if(L.length<2&&!U.abc)return'';return`<div class="abc"><button data-abc="" class="all${U.abc?'':' on'}">Todas</button>${L.map(x=>`<button data-abc="${x}" class="${U.abc===x?'on':''}">${x}</button>`).join('')}</div>`};
-const TITLES={entrada:'Funcionários',saida:'Entrada',saidos:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
+const TITLES={entrada:'Início',saida:'Entrada',saidos:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
 const vsub=v=>esc(v.type==='funcionario'?(v.unit||'Funcionário'):tlab(v)+(v.unit?' · '+v.unit:''));
 const subOf=p=>esc(p.type==='funcionario'?(p.unit||'Funcionário'):tlab(p)+(p.unit?' · '+p.unit:''));
@@ -821,7 +822,7 @@ function reEnter(id){const v=byId('visits',id);if(!v)return;
   <div id="swBox" hidden><label class="search" style="margin:8px 0 4px"><svg><use href="#i-search"/></svg><input id="swq" placeholder="Buscar quem era de verdade" autocomplete="off"></label>
   <div class="pick" id="swl">${cand.map(p=>`<button type="button" class="rp" data-sw="${esc(p.id)}" data-n="${esc(fold(p.name))}" style="display:flex;width:100%;text-align:left;padding:12px 16px;background:var(--surf2);border:0;border-radius:14px;margin-top:4px;color:inherit"><span class="tx"><span class="nm" style="font-size:16px">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')||'<p class="note">Não há outra pessoa disponível.</p>'}</div></div>`:''}
   <div class="sec">Apagar</div>
-  <div class="acts"><button class="btn warn full rp" id="xD">Apagar registro · volta para Funcionários</button></div>`,r=>{
+  <div class="acts"><button class="btn warn full rp" id="xD">Apagar registro · volta para Início</button></div>`,r=>{
     const at=(t,base)=>{const [h,m]=t.split(':').map(Number);const d=new Date(base);d.setHours(h,m,0,0);return d.getTime()};
     r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a||!b){toast('Preencha entrada e saída','',0,1);return}
       const ia=at(a,v.inAt),ob=at(b,v.inAt);if(ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}if(ob>Date.now()+60000){toast('A saída não pode ser no futuro','',0,1);return}
@@ -1015,11 +1016,11 @@ function outSheet(id){const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">Entrou hoje às ${fHM(v.inAt)}${v.plate?' · '+esc(v.plate):''}</p>
   <div class="acts"><button class="btn out full" id="go">${I('out')}Marcar saída</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xR">Tirar da lista de entrada</button></div>
-  <p class="note">Tirar da lista apaga a entrada e a pessoa volta para Funcionários. Use quando marcou a pessoa errada.</p>
+  <p class="note">Tirar da lista apaga a entrada e a pessoa volta para o Início. Use quando marcou a pessoa errada.</p>
   <div class="acts" style="margin-top:8px"><button class="btn full" id="xC">Cancelar</button></div>`,r=>{
     r.querySelector('#xC').onclick=close;
     r.querySelector('#go').onclick=()=>{close();buzz();doExit([id])};
-    confirmBtn(r.querySelector('#xR'),()=>{const old=byId('visits',id);if(!old)return;del('visits',id);close();toast(old.name+' tirado da lista','Voltou para Funcionários',()=>put('visits',old))});
+    confirmBtn(r.querySelector('#xR'),()=>{const old=byId('visits',id);if(!old)return;del('visits',id);close();toast(old.name+' tirado da lista','Voltou para o Início',()=>put('visits',old))});
   });
 }
 function carExit(g){
@@ -1038,7 +1039,7 @@ function carExit(g){
   <div class="pick" id="oth">${others.map(v=>row(v,'Entrou às '+fHM(v.inAt),0)).join('')}</div>`:''}
   <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn out full" id="go">${I('out')}<span id="goL">Registrar saída</span></button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xR">Tirar da lista de entrada</button></div>`,r=>{
-    confirmBtn(r.querySelector('#xR'),()=>{const ids=cks();const vs=(ids.length?ids:[drv.id]).map(i=>byId('visits',i)).filter(Boolean);vs.forEach(v=>del('visits',v.id));close();toast(vs.length>1?vs.length+' pessoas tiradas da lista':vs[0].name+' tirado da lista','Voltou para Funcionários',()=>vs.forEach(v=>put('visits',v)))});
+    confirmBtn(r.querySelector('#xR'),()=>{const ids=cks();const vs=(ids.length?ids:[drv.id]).map(i=>byId('visits',i)).filter(Boolean);vs.forEach(v=>del('visits',v.id));close();toast(vs.length>1?vs.length+' pessoas tiradas da lista':vs[0].name+' tirado da lista','Voltou para o Início',()=>vs.forEach(v=>put('visits',v)))});
     const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
     const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar saída · '+plural(n,'pessoa','pessoas'):'Marque quem está saindo';r.querySelector('#go').disabled=!n};cnt();
     r.addEventListener('change',cnt);
