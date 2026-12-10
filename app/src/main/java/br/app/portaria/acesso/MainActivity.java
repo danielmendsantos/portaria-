@@ -208,6 +208,48 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean store(String json) {
+            synchronized (MainActivity.class) {
+                try {
+                    File dir = getFilesDir();
+                    File tmp = new File(dir, "portaria-data.tmp");
+                    File dst = new File(dir, "portaria-data.json");
+                    FileOutputStream o = new FileOutputStream(tmp);
+                    o.write(json.getBytes("UTF-8"));
+                    o.getFD().sync();
+                    o.close();
+                    if (!tmp.renameTo(dst)) {
+                        dst.delete();
+                        if (!tmp.renameTo(dst)) return false;
+                    }
+                    try { new android.app.backup.BackupManager(MainActivity.this).dataChanged(); } catch (Exception e) { }
+                    return true;
+                } catch (Exception e) {
+                    return false;
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public String load() {
+            synchronized (MainActivity.class) {
+                try {
+                    File f = new File(getFilesDir(), "portaria-data.json");
+                    if (!f.exists()) return "";
+                    java.io.FileInputStream in = new java.io.FileInputStream(f);
+                    java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+                    in.close();
+                    return b.toString("UTF-8");
+                } catch (Exception e) {
+                    return "";
+                }
+            }
+        }
+
+        @JavascriptInterface
         public String save(String name, String type, String b64) {
             if (Build.VERSION.SDK_INT < 29) return "no";
             try {

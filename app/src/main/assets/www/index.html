@@ -476,6 +476,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 </section>
 
 <section class="view" id="v-relatorio">
+  <div class="tabs" id="segRel" style="margin:6px 16px 8px"><button data-rm="d" class="on">Por dia</button><button data-rm="m">Por mês</button><i class="ink"></i></div>
   <div class="chips days" id="fPer"></div>
   <div class="dayinfo" id="dayInfo"></div>
   <div class="range" id="rangeBox" hidden>
@@ -621,7 +622,24 @@ applyTheme();
 window.__sysTheme=applyTheme;
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}};
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const NATIVE=!!(window.AndroidApp&&AndroidApp.store);
+const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
+  if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
+  if(!ok)toast('Não foi possível salvar','Verifique o espaço do celular',0,1);
+  setTimeout(autoBackup,1500)};
+const backupJson=()=>JSON.stringify({app:'portaria',v:3,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits});
+const BK_OPTS=[[1,'A cada 1 hora'],[6,'A cada 6 horas'],[24,'Todo dia'],[168,'Toda semana']];
+function autoBackup(force){
+  if(!(window.AndroidApp&&AndroidApp.save))return;
+  const every=(CFG.bkEvery||24)*3600e3,now=Date.now();
+  if(!force&&CFG.lastAuto&&now-CFG.lastAuto<every)return;
+  if(!S.people.length&&!S.visits.length)return;
+  const d=new Date(now),name='NAS-Portaria-backup-'+ymd(d)+(CFG.bkEvery<24?'-'+pad(d.getHours())+'h':'')+'.json';
+  try{const b64=btoa(unescape(encodeURIComponent(backupJson())));const res=String(AndroidApp.save(name,'application/json',b64)||'');
+    if(res.startsWith('ok:')){CFG.lastAuto=now;saveCfg();if(force)toast('Backup salvo no celular','Downloads/Portaria · '+name)}
+    else if(force)toast('Não foi possível salvar o backup','',0,1)}catch(e){if(force)toast('Não foi possível salvar o backup','',0,1)}
+}
+setInterval(()=>autoBackup(),5*60e3);
 const byId=(col,id)=>S[col].find(x=>x.id===id);
 function apply(col,obj,remove){const a=S[col],i=a.findIndex(x=>x.id===(remove?obj:obj.id));if(remove){if(i>=0)a.splice(i,1)}else if(i>=0)a[i]=obj;else a.push(obj)}
 const cleanName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,80);
@@ -668,11 +686,12 @@ function repair(){
   return removed}
 function start(){
   let d=null;try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
+  if(window.AndroidApp&&AndroidApp.load){try{const raw=AndroidApp.load();const nd=raw?JSON.parse(raw):null;if(nd&&Array.isArray(nd.people)&&(!d||!Array.isArray(d.people)||(nd.savedAt||0)>(d.savedAt||0)))d=nd}catch(e){}}
   const onlySamples=d&&d.people&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
-  if(d&&d.people&&!onlySamples){S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
+  if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
-  const fixed=repair();if(fixed)saveLocal();
+  const fixed=repair();if(fixed||NATIVE)saveLocal();setTimeout(autoBackup,3000);
   mode='local';render();if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
 
@@ -823,9 +842,14 @@ function renderCad(){
     $('#cadBox').innerHTML=l.length?`<div class="hint"><span>${plural(l.length,'veículo','veículos')}</span></div>`+l.map(c=>vrow(c,`data-ec="${esc(c.id)}"`,'')).join(''):empty('carro','Nenhum veículo','Toque em Novo veículo para cadastrar.');
   }
 }
-function period(){const d=U.day&&U.day<=day0()?U.day:day0();return[d,d+864e5,fD(d)]}
+const m0=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
+const mNext=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth()+1,1).getTime()};
+function period(){if(U.rmode==='m'){const a=U.month&&U.month<=m0(Date.now())?U.month:m0(Date.now());return[a,mNext(a),MESES[new Date(a).getMonth()]]}
+  const d=U.day&&U.day<=day0()?U.day:day0();return[d,d+864e5,fD(d)]}
 function relRows(){const [a,b]=period(),q=$('#qRel').value.trim();return S.visits.filter(v=>v.inAt>=a&&v.inAt<b&&(!q||fold(v.name+' '+v.plate+' '+v.unit+' '+v.model).includes(fold(q)))).sort((x,y)=>y.inAt-x.inAt)}
 function renderRel(){
+  document.querySelectorAll('#segRel button').forEach(b=>b.classList.toggle('on',b.dataset.rm===(U.rmode||'d')));syncTabs('#segRel',U.rmode==='m'?1:0);
+  if(U.rmode==='m')return renderRelMonth();
   const today=day0(),sel=period()[0],days=[...new Set([today,...S.visits.map(v=>day0(new Date(v.inAt)))])].filter(d=>d<=today).sort((a,b)=>b-a);
   $('#fPer').innerHTML=days.map(d=>{const x=new Date(d);return`<button data-day="${d}" class="dchip${d===sel?' on':''}"><small>${d===today?'hoje':DIAS[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><small>${MESES[x.getMonth()].slice(0,3)}</small></button>`}).join('');
   $('#rangeBox').hidden=true;
@@ -839,6 +863,19 @@ function renderRel(){
   $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
+function renderRelMonth(){
+  const cur=m0(Date.now()),[a,b]=period();
+  const months=[...new Set([cur,...S.visits.map(v=>m0(v.inAt))])].filter(x=>x<=cur).sort((x,y)=>y-x);
+  $('#fPer').innerHTML=months.map(m=>{const x=new Date(m);return`<button data-month="${m}" class="dchip${m===a?' on':''}"><small>${x.getFullYear()}</small><b style="font-size:17px">${MESES[x.getMonth()].slice(0,3)}</b><small>${m===cur?'atual':''}</small></button>`}).join('');
+  $('#rangeBox').hidden=true;
+  const x=new Date(a),r=relRows(),done=r.filter(v=>v.outAt),nd=new Set(r.map(v=>day0(new Date(v.inAt)))).size;
+  $('#dayInfo').innerHTML=`<b>${MESES[x.getMonth()][0].toUpperCase()+MESES[x.getMonth()].slice(1)} de ${x.getFullYear()}</b><span>${a===cur?'Mês em andamento. ':''}O PDF mensal traz todos os dias do mês, separados por dia.</span>`;
+  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b>${nd}</b><span>Dias com registro</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div>`;
+  let h='',lastD=0;
+  for(const v of r){const d=day0(new Date(v.inAt));if(d!==lastD){lastD=d;h+=`<div class="hint"><span><b>${longDay(d)}</b></span><span>${r.filter(x=>day0(new Date(x.inAt))===d).length}</span></div>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)} · ${esc(tlabel(v))}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b></span></button>`}
+  $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação neste mês','');
+}
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
   let g=null;for(const el of [...box.children]){if(el.classList.contains('row')){if(!g){g=document.createElement('div');g.className='group';el.before(g)}g.appendChild(el)}else g=null}}
 renderIn=(f=>function(){f();groupify($('#inBox'))})(renderIn);
@@ -1054,13 +1091,20 @@ function settings(){
   <p class="note" style="margin-top:-4px">Quando ligado, o nome de quem está no plantão aparece no PDF.</p>
   <div class="acts"><button class="btn pri full rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
-  <p class="note" style="margin-top:0">Os dados ficam só neste celular. Faça backup de vez em quando. O arquivo também serve para passar tudo para outro aparelho.</p>
-  <div class="acts" style="margin-top:12px"><button class="btn rp" type="button" id="bkOut">Fazer backup</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
-  <p class="note">Último backup: ${CFG.lastBackup?fDT(CFG.lastBackup):'nunca'}</p>
+  <p class="note" style="margin-top:0">Cada entrada e saída é gravada no celular na mesma hora. Se o celular desligar, nada se perde.</p>
+  <div class="f"><span>Cópia automática no celular (pasta Downloads/Portaria)</span><div class="opts" id="bkSel">${BK_OPTS.map(([h,l])=>`<button type="button" data-bk="${h}" class="rp${(CFG.bkEvery||24)===h?' on':''}">${l}</button>`).join('')}</div></div>
+  <p class="note" style="margin-top:-6px">Última cópia automática: ${CFG.lastAuto?fDT(CFG.lastAuto):'ainda não feita'}</p>
+  <div class="sec">Conta Google</div>
+  <p class="note" style="margin-top:0">O Android guarda os dados do app na sua conta Google automaticamente (com o backup do Google ligado em Configurações › Google › Backup). Ao instalar o app de novo com a mesma conta, tudo volta.</p>
+  <div class="acts"><button class="btn rp full" type="button" id="bkDrive">Enviar cópia agora para o Google Drive</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Fazer backup agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
   </form>`,r=>{
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
-    r.querySelector('#bkOut').onclick=async()=>{await save('portaria_backup_'+ymd(new Date())+'.json',JSON.stringify({app:'portaria',v:2,at:Date.now(),cfg:{place:CFG.place},...S}));CFG.lastBackup=Date.now();saveCfg()};
+    r.querySelector('#bkSel').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;r.querySelectorAll('[data-bk]').forEach(x=>x.classList.toggle('on',x===b));CFG.bkEvery=Number(b.dataset.bk);saveCfg();toast('Cópia automática: '+b.textContent.toLowerCase())});
+    r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name='NAS-Portaria-backup-'+ymd(new Date())+'.json',j=backupJson();
+      if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
+    r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){autoBackup(true)}else await save('NAS-Portaria-backup-'+ymd(new Date())+'.json',backupJson());CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=Array.isArray(d.visits)?d.visits:[];for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'))}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.askShift=r.querySelector('#sAsk').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
@@ -1102,6 +1146,7 @@ function pdf(){
   });
 }
 function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
+  if(U.rmode==='m')return'Entradas e saídas do mês de '+MESES[x.getMonth()]+' de '+x.getFullYear();
   if(fD(a)===fD(b-1))return'Entradas e saídas do dia '+dm(x)+' de '+x.getFullYear();
   if(x.getFullYear()===y.getFullYear())return x.getMonth()===y.getMonth()?`Entradas e saídas de ${x.getDate()} a ${dm(y)} de ${y.getFullYear()}`:`Entradas e saídas de ${dm(x)} a ${dm(y)} de ${y.getFullYear()}`;
   return`Entradas e saídas de ${dm(x)} de ${x.getFullYear()} a ${dm(y)} de ${y.getFullYear()}`}
@@ -1121,7 +1166,7 @@ async function makePdf(shift){
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('Ao final de todo expediente, envie esta folha para o contato “RH NAS” no WhatsApp do celular da empresa.',M,122);doc.setFont('helvetica','normal');
   doc.autoTable({startY:134,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Transporte','Entrada','Saída']],
-    body:r.map((v,i)=>[i+1,v.name,tlab(v),tpdf(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
+    body:U.rmode==='m'?(()=>{const out=[];let ld=0,n=0;for(const v of r){const d=day0(new Date(v.inAt));if(d!==ld){ld=d;n=0;const c=r.filter(x=>day0(new Date(x.inAt))===d).length;out.push([{content:longDay(d)+' de '+new Date(d).getFullYear()+'  ·  '+plural(c,'registro','registros'),colSpan:6,styles:{fontStyle:'bold',fillColor:[232,232,232],cellPadding:{top:7,bottom:7,left:6,right:4}}}])}out.push([++n,v.name,tlab(v),tpdf(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída'])}return out})():r.map((v,i)=>[i+1,v.name,tlab(v),tpdf(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:6,bottom:6,left:4,right:4},textColor:[0,0,0],lineColor:[0,0,0]},
     headStyles:{fontStyle:'bold',lineWidth:{bottom:.8},lineColor:[0,0,0]},
     bodyStyles:{lineWidth:{bottom:.25},lineColor:[150,150,150]},
@@ -1129,13 +1174,13 @@ async function makePdf(shift){
     didDrawPage:()=>{const H=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})}});
   let y=doc.lastAutoTable.finalY+18;
   if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,y);y+=14}
-  await save('relatorio_portaria_'+ymd(new Date(pa))+'.pdf',doc.output('blob'));
+  await save('relatorio_portaria_'+(U.rmode==='m'?ymd(new Date(pa)).slice(0,7):ymd(new Date(pa)))+'.pdf',doc.output('blob'));
 }
 
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('[data-month],[data-rm],[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
   if(t.matches('[data-cty]')){U.cty=d.cty;buzz();renderCad();return}
   if(d.abc!==undefined&&t.matches('[data-abc]')){U.abc=U.abc===d.abc?'':d.abc;buzz();renderIn();return}
@@ -1155,6 +1200,8 @@ document.addEventListener('click',e=>{
   else if(d.segin){if(U.segIn!==d.segin){U.segIn=d.segin;U.abc='';$('#inBox').innerHTML='';renderIn()}}
   else if(d.seg){U.seg=d.seg;$('#qCad').value='';render()}
   else if(d.day){U.day=Number(d.day);renderRel()}
+  else if(d.month){U.month=Number(d.month);renderRel()}
+  else if(d.rm){U.rmode=d.rm;buzz();renderRel()}
   else if(d.act==='settings')settings();
   else if(d.act==='new')U.seg==='p'?personSheet(null):carSheet(null);
   else if(d.act==='pdf')pdf();
