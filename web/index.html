@@ -417,6 +417,8 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 .shrow{display:flex;gap:8px;align-items:center;margin-top:6px}.shrow .fi{flex:1;min-width:0}.shrow .btn{flex:none}
 .shx{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surf2);color:var(--mute);font-size:16px;border:0}
 #shf .pick .row.last{box-shadow:inset 0 0 0 2px var(--brand)}
+.about{text-align:center;color:var(--mute);font-size:13px;line-height:1.6;margin:28px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.about b{color:var(--ink);font-weight:600}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -646,21 +648,26 @@ const BRANDS=[
  ['Avelloz','AVELLOZ',/\b(avelloz)\b/,/\b(az1)\b/]
 ];
 const vfold=s=>fold(s).replace(/[-_.\/&+]/g,' ').replace(/\b(h|c|w|z)r ?v\b/g,'$1rv').replace(/\s+/g,' ').trim();
-const brandOf=c=>{const m=vfold(c&&c.model);if(!m)return null;for(const b of BRANDS)if(b[2].test(m))return b;for(const b of BRANDS)if(b[3].test(m))return b;return null};
-const stripBrand=s=>{s=String(s||'').trim();const f=fold(s).replace(/[-_.\/&+]/g,' ');for(const b of BRANDS){const r=f.match(new RegExp('^'+b[2].source.replace(/^\\b/,'')+'[\\s-]*'));if(r)return s.slice(r[0].length).trim()}return s};
-const vname=c=>{const b=brandOf(c),m=stripBrand(c&&c.model).toUpperCase();return b?(m?b[0]+' - '+m:b[0]):(m||'VEÍCULO')};
+const brandByName=n=>{n=cleanName(n);if(!n)return null;const f=vfold(n);return BRANDS.find(b=>vfold(b[0])===f||b[2].test(f))||[n,n.toUpperCase().slice(0,12)]};
+const learnedBrand=(m,self)=>{const k=vfold(stripBrand(m));if(!k)return null;const x=S.cars.find(x=>x!==self&&x.brand&&vfold(stripBrand(x.model,x.brand))===k);return x?x.brand:null};
+const autoBrand=(model,self)=>{const m=vfold(model);if(!m)return null;for(const b of BRANDS)if(b[2].test(m))return b;for(const b of BRANDS)if(b[3].test(m))return b;const l=learnedBrand(model,self);return l?brandByName(l):null};
+const brandOf=c=>{if(!c)return null;if(c.brand)return brandByName(c.brand);return autoBrand(c.model,c)};
+const stripBrand=(s,br)=>{s=String(s||'').trim();const f=fold(s).replace(/[-_.\/&+]/g,' ');if(br){const bf=fold(br).replace(/[-_.\/&+]/g,' ');if(f.startsWith(bf+' ')||f===bf)return s.slice(bf.length).trim()}for(const b of BRANDS){const r=f.match(new RegExp('^'+b[2].source.replace(/^\\b/,'')+'[\\s-]*'));if(r)return s.slice(r[0].length).trim()}return s};
+const vname=c=>{const b=brandOf(c),m=stripBrand(c&&c.model,c&&c.brand).toUpperCase();return b?(m?b[0]+' - '+m:b[0]):(m||'VEÍCULO')};
 const colorDot=c=>c&&c.color?`<i class="cdot" style="background:${colorOf(c.color)}"></i>`:'';
 function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n<=4?20:n<=5?17:n<=7?14:n<=8?12.5:11;return`<span class="bm" style="font-size:${fs}px">${esc(t)}</span>`}
   return`<span class="bm">${I(kindOf(c)==='moto'?'moto':'carro')}</span>`}
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
+const APP_VER='5.5';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(LSC))||{})}catch(e){}
-if(!Array.isArray(CFG.shifts)){CFG.shifts=['Daniele','Edmilson','Bruno','Carlos Henrique'];CFG.askShift=true;if(CFG.showWith===undefined)CFG.showWith=true;try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}}
+if(!Array.isArray(CFG.shifts)){CFG.shifts=['Daniel','Edmilson','Bruno','Carlos Henrique'];CFG.askShift=true;if(CFG.showWith===undefined)CFG.showWith=true;try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}}
 if(CFG.showWith===undefined)CFG.showWith=true;
+if(!CFG.fixDaniel){CFG.fixDaniel=1;CFG.shifts=CFG.shifts.map(n=>n==='Daniele'?'Daniel':n);if(CFG.op==='Daniele')CFG.op='Daniel';try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}}
 function applyTheme(){
   const m=CFG.theme||'auto';let sys=false;
   try{sys=window.AndroidApp&&AndroidApp.sysDark?!!AndroidApp.sysDark():matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}
@@ -1008,6 +1015,7 @@ function personSheet(id,opts={}){
   <div id="pVBox" ${vk0?'':'hidden'}>
     <div class="vsel" id="pPrev"></div>
     <label class="f"><span>Marca e modelo</span><input id="pVm" value="${esc(pc?pc.model:'')}" placeholder="Ex.: Fiat Argo, Honda CG 160" autocomplete="off"></label>
+    <label class="f" id="pBrBox" hidden><span>Marca</span><input id="pBr" value="${esc(pc&&pc.brand||'')}" placeholder="Não reconheci. Escreva a marca" autocomplete="off"></label>
     <label class="f"><span>Placa (opcional)</span><input id="pVp" value="${esc(pc?pc.plate:'')}" placeholder="ABC1D23" autocapitalize="characters" maxlength="8" style="font:600 22px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase"></label>
     <div class="f"><span>Cor</span><div class="sw" id="pSw">${COLORS.map(([n,h])=>`<button type="button" title="${n}" aria-label="${n}" data-col="${n}" style="background:${h}"></button>`).join('')}</div><input class="fi" id="pCol" value="${esc(pc?pc.color||'':'')}" placeholder="Ou escreva a cor" style="margin-top:6px"></div>
   </div>
@@ -1017,8 +1025,9 @@ function personSheet(id,opts={}){
   ${id&&p.type==='teste'?`<div class="acts" style="margin-top:8px"><button class="btn tin full" type="button" id="xF">Efetivar como funcionário</button></div>`:''}
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar cadastro</button></div>`:''}</form>`,r=>{
     const xf=r.querySelector('#xF');if(xf)xf.onclick=()=>{put('people',{...p,type:'funcionario'});close();buzz();toast(p.name+' agora é funcionário','Saiu do período de teste')};
-    const pPrev=()=>{const vk=r.querySelector('#pVk .on')?.dataset.vk||'',col=r.querySelector('#pCol').value;r.querySelector('#pPrev').innerHTML=vrow({model:r.querySelector('#pVm').value,color:col,body:vk==='moto'?'moto':'',plate:normPlate(r.querySelector('#pVp').value)},'','',col?colorDot({color:col})+esc(col):'Cor não informada');r.querySelectorAll('#pSw [data-col]').forEach(b=>b.classList.toggle('on',fold(b.dataset.col)===fold(col)))};
-    pPrev();['#pVm','#pVp','#pCol'].forEach(q=>r.querySelector(q).addEventListener('input',pPrev));
+    const pBrand=()=>{const m=r.querySelector('#pVm').value,br=r.querySelector('#pBr').value.trim(),bx=r.querySelector('#pBrBox');bx.hidden=!(br||(m.trim()&&!autoBrand(m,pc)));return bx.hidden?'':br};
+    const pPrev=()=>{const vk=r.querySelector('#pVk .on')?.dataset.vk||'',col=r.querySelector('#pCol').value;r.querySelector('#pPrev').innerHTML=vrow({model:r.querySelector('#pVm').value,brand:pBrand(),color:col,body:vk==='moto'?'moto':'',plate:normPlate(r.querySelector('#pVp').value)},'','',col?colorDot({color:col})+esc(col):'Cor não informada');r.querySelectorAll('#pSw [data-col]').forEach(b=>b.classList.toggle('on',fold(b.dataset.col)===fold(col)))};
+    pPrev();['#pVm','#pVp','#pCol','#pBr'].forEach(q=>r.querySelector(q).addEventListener('input',pPrev));
     r.querySelector('#pSw').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;r.querySelector('#pCol').value=b.dataset.col;pPrev()});
     r.querySelector('#pVk').addEventListener('click',e=>{const b=e.target.closest('[data-vk]');if(!b)return;r.querySelectorAll('#pVk [data-vk]').forEach(x=>x.classList.toggle('on',x===b));pPrev();const box=r.querySelector('#pVBox');box.hidden=!b.dataset.vk;if(b.dataset.vk)setTimeout(()=>{const m=r.querySelector('#pVm');if(!m.value)m.focus();box.scrollIntoView({block:'center',behavior:'smooth'})},50)});
     r.querySelector('#tySel').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(b){r.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));r.querySelector('#pCoBox').hidden=b.dataset.ty!=='terceirizado'}});
@@ -1033,7 +1042,7 @@ function personSheet(id,opts={}){
       const vk=r.querySelector('#pVk .on')?.dataset.vk||'';let car=null;
       if(vk){const model=cleanName(r.querySelector('#pVm').value),plate=normPlate(r.querySelector('#pVp').value);
         if(!model){toast('Informe a marca e o modelo','Ex.: Fiat Argo',0,1);r.querySelector('#pVm').focus();return}
-        const color=r.querySelector('#pCol').value.trim();car=pc?{...pc,model,plate,color,body:vk==='moto'?'moto':(pc.body==='moto'?'':pc.body||'')}:{id:uid(),owner:o.id,model,plate,color,pass:[],body:vk==='moto'?'moto':''};
+        const color=r.querySelector('#pCol').value.trim(),brand=pBrand();car=pc?{...pc,model,plate,color,brand,body:vk==='moto'?'moto':(pc.body==='moto'?'':pc.body||'')}:{id:uid(),owner:o.id,model,plate,color,brand,pass:[],body:vk==='moto'?'moto':''};
         const ce=checkCar(car);if(ce){toast(ce,'Nada foi alterado',0,1);return}}
       delete o.sample;if(!put('people',o))return;
       if(car)put('cars',car);else if(pc)del('cars',pc.id);
@@ -1048,17 +1057,18 @@ function carSheet(id){
   <div class="vsel" id="prev"></div>
   <label class="f"><span>De quem é o veículo</span><select id="cOwn"><option value="">Escolha a pessoa</option>${ppl().map(p=>`<option value="${esc(p.id)}" ${p.id===c.owner?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
   <label class="f"><span>Marca e modelo</span><input id="cModel" required value="${esc(c.model)}" placeholder="Ex.: Fiat Argo, HB20, Kwid" autocomplete="off"></label>
+  <label class="f" id="cBrBox" hidden><span>Marca</span><input id="cBrand" value="${esc(c.brand||'')}" placeholder="Não reconheci. Escreva a marca" autocomplete="off"></label>
   <label class="f"><span>Placa (opcional)</span><input id="cPlate" value="${esc(c.plate)}" placeholder="ABC1D23" autocapitalize="characters" maxlength="8" style="font:600 24px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase" autofocus></label>
   <div class="f"><span>Cor</span><div class="sw" id="sw">${COLORS.map(([n,h])=>`<button type="button" title="${n}" aria-label="${n}" data-col="${n}" style="background:${h}"></button>`).join('')}</div><input class="fi" id="cColor" value="${esc(c.color)}" placeholder="Ou escreva a cor" style="margin-top:6px"></div>
   <div class="f"><span>Quem costuma vir junto</span><div class="chipset" id="selBox"></div><div id="sugBox"></div>
   <label class="search" style="margin:8px 0 0"><svg><use href="#i-search"/></svg><input id="pq" placeholder="Adicionar pessoa" autocomplete="off"></label><div class="hits" id="hits"></div></div>
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button><button class="btn rp" type="button" id="xC">Cancelar</button></div>
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar veículo</button></div>`:''}</form>`,r=>{
-    const cur=()=>({model:r.querySelector('#cModel').value,color:r.querySelector('#cColor').value,body});
+    const brBox=r.querySelector('#cBrBox');const cur=()=>{const model=r.querySelector('#cModel').value,br=r.querySelector('#cBrand').value.trim();brBox.hidden=!(br||(model.trim()&&!autoBrand(model,c)));return{model,brand:brBox.hidden?'':br,color:r.querySelector('#cColor').value,body}};
     const drawPrev=()=>{const x=cur();r.querySelector('#prev').innerHTML=vrow({...x,plate:normPlate(r.querySelector('#cPlate').value)},'','',x.color?colorDot(x)+esc(x.color):'Cor não informada');
       r.querySelectorAll('#sw [data-col]').forEach(b=>b.classList.toggle('on',fold(b.dataset.col)===fold(x.color)))};
     drawPrev();
-    ['#cModel','#cColor','#cPlate'].forEach(s=>r.querySelector(s).addEventListener('input',drawPrev));
+    ['#cModel','#cColor','#cPlate','#cBrand'].forEach(s=>r.querySelector(s).addEventListener('input',drawPrev));
     r.querySelector('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;r.querySelector('#cColor').value=b.dataset.col;drawPrev()});
     const own=()=>r.querySelector('#cOwn').value;
     const draw=()=>{
@@ -1079,7 +1089,7 @@ function carSheet(id){
     const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{del('cars',id);close();toast('Veículo apagado')});
     r.querySelector('#cf').onsubmit=e=>{e.preventDefault();const pl=normPlate(r.querySelector('#cPlate').value),model=r.querySelector('#cModel').value.trim();if(!model){toast('Informe o modelo','Ex.: Fiat Argo',0,1);return}if(!own()){toast('Escolha de quem é o veículo','',0,1);return}
       const dup=pl&&S.cars.find(x=>x.plate===pl&&x.id!==id);if(dup){toast('Placa já cadastrada',vname(dup),0,1);return}
-      const o={...(id?c:{id:uid()}),plate:pl,model,color:r.querySelector('#cColor').value.trim(),body,owner:own(),pass:sel.filter(x=>x!==own())};delete o.sample;
+      const o={...(id?c:{id:uid()}),plate:pl,model,brand:cur().brand,color:r.querySelector('#cColor').value.trim(),body,owner:own(),pass:sel.filter(x=>x!==own())};delete o.sample;
       if(!put('cars',o))return;close();toast(id?'Veículo atualizado':'Veículo cadastrado',(pl?pl+' · ':'')+vname(o))};
   });
 }
@@ -1201,7 +1211,7 @@ function settings(){
   <p class="note" style="margin-top:-4px">Ex.: embaixo do horário aparece “com Aline”.</p>
   <label class="sw2" style="margin-top:4px">Perguntar quem está no plantão<input type="checkbox" id="sAsk" ${CFG.askShift?'checked':''}></label>
   <p class="note" style="margin-top:-4px">Ao gerar o PDF você toca no nome e ele aparece no relatório.</p>
-  <div class="f"><span>Nomes do plantão</span><div id="shList"></div>
+  <div class="f" id="shBox" ${CFG.askShift?'':'hidden'}><span>Nomes do plantão</span><div id="shList"></div>
   <div class="shrow" style="margin-top:6px"><input class="fi" id="shAdd" placeholder="Adicionar nome" autocomplete="off"><button type="button" class="btn rp" id="shAddB">Adicionar</button></div></div>
   <div class="acts"><button class="btn pri full rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
@@ -1213,6 +1223,7 @@ function settings(){
   <div class="acts"><button class="btn rp full" type="button" id="bkDrive">Enviar cópia agora para o Google Drive</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Atualizar agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
+  <p class="about">NAS Portaria · versão ${APP_VER}<br>Desenvolvido por <b>Daniel Mendonça</b></p>
   </form>`,r=>{
     const shDraw=()=>{r.querySelector('#shList').innerHTML=CFG.shifts.map((n,i)=>`<div class="shrow"><input class="fi" data-shi="${i}" value="${esc(n)}" autocomplete="off"><button type="button" class="shx rp" data-shx="${i}" aria-label="Remover">✕</button></div>`).join('')||'<p class="note" style="margin:0">Nenhum nome salvo.</p>'};
     shDraw();
@@ -1221,7 +1232,7 @@ function settings(){
     const shAdd=()=>{const el=r.querySelector('#shAdd'),n=cleanName(el.value);if(!n)return el.focus();if(CFG.shifts.some(x=>fold(x)===fold(n))){toast(n+' já está na lista','',0,1);return}CFG.shifts.push(n);saveCfg();el.value='';shDraw()};
     r.querySelector('#shAddB').onclick=shAdd;r.querySelector('#shAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();shAdd()}});
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
-    r.querySelector('#sAsk').onchange=e=>{CFG.askShift=e.target.checked;saveCfg()};
+    r.querySelector('#sAsk').onchange=e=>{CFG.askShift=e.target.checked;r.querySelector('#shBox').hidden=!CFG.askShift;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
     r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name=BK_NAME,j=backupJson();
       if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
@@ -1274,7 +1285,7 @@ function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' d
   if(fD(a)===fD(b-1))return'Entradas e saídas do dia '+dm(x)+' de '+x.getFullYear();
   if(x.getFullYear()===y.getFullYear())return x.getMonth()===y.getMonth()?`Entradas e saídas de ${x.getDate()} a ${dm(y)} de ${y.getFullYear()}`:`Entradas e saídas de ${dm(x)} a ${dm(y)} de ${y.getFullYear()}`;
   return`Entradas e saídas de ${dm(x)} de ${x.getFullYear()} a ${dm(y)} de ${y.getFullYear()}`}
-const pVeh=v=>{if(!v)return'';const c=v.car&&byId('cars',v.car);const raw=v.model||(c&&c.model)||'';if(raw){const b=brandOf({model:raw}),m=cleanName(stripBrand(raw)).split(' ').filter(Boolean).map(w=>/[\d-]/.test(w)||w.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ');return b?(m?b[0]+' '+m:b[0]):cleanName(raw)}return v.trans==='carro'?'Carro':v.trans==='moto'?'Moto':''};
+const pVeh=v=>{if(!v)return'';const c=v.car&&byId('cars',v.car);const raw=v.model||(c&&c.model)||'';if(raw){const b=brandOf(c&&c.model?c:{model:raw}),m=cleanName(stripBrand(raw,c&&c.brand)).split(' ').filter(Boolean).map(w=>/[\d-]/.test(w)||w.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ');return b?(m?b[0]+' '+m:b[0]):cleanName(raw)}return v.trans==='carro'?'Carro':v.trans==='moto'?'Moto':''};
 const pWith=ns=>{ns=[...new Set(ns.filter(Boolean))];return!ns.length?'':'com '+(ns.length<=2?ns.join(' e '):ns[0]+' +'+(ns.length-1))};
 const pInW=v=>v.group?pWith(S.visits.filter(x=>x!==v&&x.id!==v.id&&x.group===v.group).map(x=>x.name)):(v.trans==='carona'&&v.ride?'com '+v.ride:'');
 const pOutW=v=>v.group&&v.outAt?pWith(S.visits.filter(x=>x.id!==v.id&&x.group===v.group&&x.outAt&&Math.abs(x.outAt-v.outAt)<5000).map(x=>x.name)):'';
