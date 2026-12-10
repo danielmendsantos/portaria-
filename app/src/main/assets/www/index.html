@@ -718,15 +718,40 @@ function renderEx(){
   const q=$('#qEx').value.trim(),t=day0(),st=statusMap(),last={};
   for(const v of S.visits){if(v.inAt<t||!v.outAt)continue;if(v.pid&&st[v.pid]==='in')continue;const k=v.pid||v.id;if(!last[k]||v.outAt>last[k].outAt)last[k]=v}
   const l=Object.values(last).filter(v=>!q||fold(v.name+' '+v.unit).includes(fold(q))).sort((a,b)=>b.outAt-a.outAt);
-  $('#exBox').innerHTML=l.length?`<div class="hint"><span>Quem já saiu hoje</span><span>${l.length}</span></div>`+l.map(v=>`<button class="row" data-re="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)} · entrou ${fHM(v.inAt)}</span></span><span class="meta">saiu<b>${fHM(v.outAt)}</b></span></button>`).join('')
+  $('#exBox').innerHTML=l.length?`<div class="hint"><span>Toque no nome para <b>corrigir</b></span><span>${l.length}</span></div>`+l.map(v=>`<button class="row" data-re="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)} · entrou ${fHM(v.inAt)}</span></span><span class="meta">saiu<b>${fHM(v.outAt)}</b></span></button>`).join('')
     :empty('out',q?'Ninguém encontrado':'Ninguém saiu ainda hoje',q?'':'Quem sair aparece aqui.');
 }
 function reEnter(id){const v=byId('visits',id);if(!v)return;
-  sheet(`<h2>${esc(v.name)}</h2><p class="lead">Saiu hoje às ${fHM(v.outAt)}.</p>
-  <div class="acts"><button class="btn in full" id="go">${I('in')}Registrar nova entrada</button></div><div class="acts" style="margin-top:8px"><button class="btn full" id="xC">Cancelar</button></div>`,r=>{
-    r.querySelector('#xC').onclick=close;
+  const hm=t=>pad(new Date(t).getHours())+':'+pad(new Date(t).getMinutes());
+  const st=statusMap(),cand=ppl().filter(p=>!st[p.id]);
+  sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])} · ${esc(tlabel(v))}</p>
+  <div class="sec">Horário</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <label class="f"><span>Entrada</span><input type="time" id="eIn" value="${hm(v.inAt)}"></label>
+    <label class="f"><span>Saída</span><input type="time" id="eOut" value="${hm(v.outAt)}"></label>
+  </div>
+  <div class="acts"><button class="btn pri full rp" id="sv">Salvar horário</button></div>
+  ${v.pid?`<div class="sec">Pessoa errada?</div>
+  <div class="acts"><button class="btn full rp" id="sw">Trocar por outra pessoa</button></div>
+  <div id="swBox" hidden><label class="search" style="margin:8px 0 4px"><svg><use href="#i-search"/></svg><input id="swq" placeholder="Buscar quem era de verdade" autocomplete="off"></label>
+  <div class="pick" id="swl">${cand.map(p=>`<button type="button" class="rp" data-sw="${esc(p.id)}" data-n="${esc(fold(p.name))}" style="display:flex;width:100%;text-align:left;padding:12px 16px;background:var(--surf2);border:0;border-radius:14px;margin-top:4px;color:inherit"><span class="tx"><span class="nm" style="font-size:16px">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')||'<p class="note">Não há outra pessoa disponível.</p>'}</div></div>`:''}
+  <div class="sec">Outras ações</div>
+  <div class="acts"><button class="btn full rp" id="un">Desfazer saída · volta para Entrada</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn in full rp" id="go">${I('in')}Registrar nova entrada</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xD">Apagar registro · volta para Funcionários</button></div>`,r=>{
+    const at=(t,base)=>{const [h,m]=t.split(':').map(Number);const d=new Date(base);d.setHours(h,m,0,0);return d.getTime()};
+    r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a||!b){toast('Preencha entrada e saída','',0,1);return}
+      const ia=at(a,v.inAt),ob=at(b,v.inAt);if(ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}if(ob>Date.now()+60000){toast('A saída não pode ser no futuro','',0,1);return}
+      const keep=(t,o)=>Math.floor(t/60000)===Math.floor(o/60000)?o:t;
+      put('visits',{...byId('visits',id),inAt:keep(ia,v.inAt),outAt:keep(ob,v.outAt),edited:true,editedAt:Date.now()});close();toast('Horário corrigido')};
+    const sw=r.querySelector('#sw');if(sw){sw.onclick=()=>{r.querySelector('#swBox').hidden=false;sw.hidden=true;r.querySelector('#swq').focus()};
+      r.querySelector('#swq').addEventListener('input',e=>{const q=fold(e.target.value.trim());r.querySelectorAll('#swl [data-sw]').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))});
+      r.querySelector('#swl').addEventListener('click',e=>{const bt=e.target.closest('[data-sw]');if(!bt)return;const p=byId('people',bt.dataset.sw);const old=byId('visits',id);
+        put('visits',{...old,pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',edited:true,editedAt:Date.now()});close();buzz();toast(old.name+' trocado por '+p.name,'',()=>put('visits',old))})}
+    r.querySelector('#un').onclick=()=>{const old=byId('visits',id);put('visits',{...old,outAt:null,outBy:''});close();buzz();toast(old.name+' voltou para Entrada','',()=>put('visits',old))};
     r.querySelector('#go').onclick=()=>{close();buzz();if(v.pid&&byId('people',v.pid)){doEnter(v.pid);return}
       const n={...v,id:uid(),inAt:Date.now(),outAt:null,edited:false,group:'',sample:undefined};put('visits',n);toast(v.name+' entrou',when(n.inAt),()=>del('visits',n.id))};
+    confirmBtn(r.querySelector('#xD'),()=>{const old=byId('visits',id);del('visits',id);close();toast('Registro apagado','',()=>put('visits',old))});
   });
 }
 function renderCad(){
