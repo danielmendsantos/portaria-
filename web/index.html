@@ -419,6 +419,9 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 #shf .pick .row.last{box-shadow:inset 0 0 0 2px var(--brand)}
 .about{text-align:center;color:var(--mute);font-size:13px;line-height:1.6;margin:28px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
 .about b{color:var(--ink);font-weight:600}
+.warnbox{display:flex;flex-direction:column;gap:6px;background:#fff4e0;color:#7a4a00;border-radius:16px;padding:14px 16px;margin:4px 0 12px;font-size:14px;line-height:1.4}
+.warnbox b{font-size:15px}.warnbox .btn{align-self:flex-start;margin-top:4px;background:#fff;color:#7a4a00}
+:root[data-theme=dark] .warnbox{background:#3a2a10;color:#ffd79a}:root[data-theme=dark] .warnbox .btn{background:#4a3818;color:#ffd79a}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -660,7 +663,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='5.5';
+const APP_VER='5.6';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -878,6 +881,8 @@ function reEnter(id){const v=byId('visits',id);if(!v)return;
   const st=statusMap(),cand=ppl().filter(p=>!st[p.id]);
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])} · ${esc(tlabel(v))}</p>
   <div class="acts"><button class="btn pri full rp" id="un">Tirar da lista de saída · volta para Entrada</button></div>
+  ${!locked(v)?`<div class="acts" style="margin-top:8px"><button class="btn in full rp" id="again">${I('in')}Entrou de novo agora</button></div>
+  <p class="note">Use quando a pessoa saiu e voltou (ex.: almoço). A saída das ${fHM(v.outAt)} continua registrada.</p>`:''}
   <div class="sec">Corrigir horário</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <label class="f"><span>Entrada</span><input type="time" id="eIn" value="${hm(v.inAt)}"></label>
@@ -899,6 +904,9 @@ function reEnter(id){const v=byId('visits',id);if(!v)return;
       r.querySelector('#swq').addEventListener('input',e=>{const q=fold(e.target.value.trim());r.querySelectorAll('#swl [data-sw]').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))});
       r.querySelector('#swl').addEventListener('click',e=>{const bt=e.target.closest('[data-sw]');if(!bt)return;const p=byId('people',bt.dataset.sw);const old=byId('visits',id);
         if(!old||!p)return;if(statusMap()[p.id]){toast(p.name+' já tem registro hoje','Nada foi alterado',0,1);return}if(!put('visits',{...old,pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',edited:true,editedAt:Date.now()}))return;close();buzz();toast(old.name+' trocado por '+p.name,'',()=>put('visits',old))})}
+    const ag=r.querySelector('#again');if(ag)ag.onclick=()=>{if(busy('ag'+id,1500))return;const old=byId('visits',id);if(!old)return;const p=old.pid&&byId('people',old.pid);
+      let nv;if(p){nv=mkVisit(p);nv.trans='';nv.ride=''}else nv={...old,id:uid(),group:'',car:'',plate:'',model:'',trans:'',ride:'',inAt:Date.now(),outAt:null,edited:false,editedAt:0};
+      if(!put('visits',nv))return;close();buzz();toast(nv.name+' entrou de novo',when(nv.inAt),()=>del('visits',nv.id))};
     r.querySelector('#un').onclick=()=>{const old=byId('visits',id);if(!old)return;if(!put('visits',{...old,outAt:null,outBy:''}))return;close();buzz();toast(old.name+' voltou para Entrada','',()=>put('visits',old))};
     confirmBtn(r.querySelector('#xD'),()=>{const old=byId('visits',id);if(!old)return;del('visits',id);close();toast('Registro apagado','',()=>put('visits',old))});
   });
@@ -1045,6 +1053,7 @@ function personSheet(id,opts={}){
         const color=r.querySelector('#pCol').value.trim(),brand=pBrand();car=pc?{...pc,model,plate,color,brand,body:vk==='moto'?'moto':(pc.body==='moto'?'':pc.body||'')}:{id:uid(),owner:o.id,model,plate,color,brand,pass:[],body:vk==='moto'?'moto':''};
         const ce=checkCar(car);if(ce){toast(ce,'Nada foi alterado',0,1);return}}
       delete o.sample;if(!put('people',o))return;
+      if(id){const t0=day0();let ch=0;for(const v of S.visits)if(v.pid===id&&v.inAt>=t0&&(v.name!==o.name||v.unit!==o.unit)){v.name=o.name;v.unit=o.unit;ch++}if(ch){saveLocal();render()}}
       if(car)put('cars',car);else if(pc)del('cars',pc.id);
       close();toast(id?'Cadastro atualizado':'Pessoa cadastrada',o.name+(car?' · '+vname(car):''))};
   });
@@ -1269,14 +1278,18 @@ function csv(){
 }
 function pdf(){
   if(!relRows().length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  if(!CFG.askShift)return makePdf('');
-  sheet(`<form id="shf"><h2>Quem está no plantão?</h2><p class="lead">Toque no nome para gerar o PDF.</p>
+  const [pa,pb]=period(),pend=Date.now()>=pa&&Date.now()<pb?open().length:0;
+  const warn=pend?`<div class="warnbox"><b>${plural(pend,'pessoa ainda está','pessoas ainda estão')} sem saída</b><span>No PDF ${pend===1?'ela aparece':'elas aparecem'} como “Sem saída”. Depois da meia-noite não dá mais para corrigir.</span><button type="button" class="btn rp" data-gopend>Ver lista de Entrada</button></div>`:'';
+  const bindWarn=r=>{const g=r.querySelector('[data-gopend]');if(g)g.onclick=()=>{close();location.hash='#saida'}};
+  if(!CFG.askShift){if(!pend)return makePdf('');
+    sheet(`<h2>Gerar PDF</h2>${warn}<div class="acts"><button class="btn pri rp" id="gp">Gerar mesmo assim</button><button class="btn rp" id="xC">Cancelar</button></div>`,r=>{bindWarn(r);r.querySelector('#xC').onclick=close;r.querySelector('#gp').onclick=()=>{close();makePdf('')}});return}
+  sheet(`<form id="shf"><h2>Quem está no plantão?</h2><p class="lead">Toque no nome para gerar o PDF.</p>${warn}
   ${CFG.shifts.length?`<div class="pick">${CFG.shifts.map(n=>`<button type="button" class="row rp${fold(n)===fold(CFG.op||'')?' last':''}" data-shn="${esc(n)}"><span class="tx"><span class="nm">${esc(n)}</span>${fold(n)===fold(CFG.op||'')?'<span class="sub">Último usado</span>':''}</span></button>`).join('')}</div>`:''}
   <label class="f"><span>${CFG.shifts.length?'Outro nome':'Nome'}</span><input id="shN" placeholder="Nome de quem está no plantão" autocomplete="off"></label>
   <p class="note" style="margin-top:-4px">Os nomes da lista são editados em Configurações.</p>
   <div class="acts"><button class="btn pri rp" type="submit">Gerar PDF</button><button class="btn rp" type="button" id="xC">Cancelar</button></div></form>`,r=>{
     r.querySelector('#xC').onclick=close;
-    r.querySelector('#shf').addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(!b||busy('pdfsh',1500))return;CFG.op=b.dataset.shn;saveCfg();close();makePdf(b.dataset.shn)});
+    bindWarn(r);r.querySelector('#shf').addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(!b||busy('pdfsh',1500))return;CFG.op=b.dataset.shn;saveCfg();close();makePdf(b.dataset.shn)});
     r.querySelector('#shf').onsubmit=e=>{e.preventDefault();const n=cleanName(r.querySelector('#shN').value);if(!n){r.querySelector('#shN').focus();return}if(!CFG.shifts.some(x=>fold(x)===fold(n))){CFG.shifts.push(n)}CFG.op=n;saveCfg();close();makePdf(n)};
   });
 }
