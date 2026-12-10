@@ -674,7 +674,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='6.8';
+const APP_VER='6.9';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -707,7 +707,7 @@ const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}}
 const NATIVE=!!(window.AndroidApp&&AndroidApp.store);
 const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
   if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
-  if(!ok)toast('Não foi possível salvar','Verifique o espaço do celular',0,1);
+  if(!ok)setTimeout(()=>toast('Não foi possível salvar','Verifique o espaço do celular',0,1),60);
   setTimeout(autoBackup,1500)};
 const backupJson=()=>JSON.stringify({app:'portaria',v:3,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits});
 const BK_NAME='NAS-Portaria-backup.json';
@@ -717,6 +717,7 @@ function autoBackup(force){
   if(!CFG.cleaned&&AndroidApp.cleanBackups){try{AndroidApp.cleanBackups()}catch(e){}CFG.cleaned=1;saveCfg()}
   if(!force&&((CFG.lastAuto&&now-CFG.lastAuto<15*60e3)||(CFG.autoAt||0)>=(S.savedAt||0)))return;
   if(!S.people.length&&!S.visits.length)return;
+  if(!force&&CFG.freshAt&&now-CFG.freshAt<7*864e5&&S.visits.length<30)return;
   try{const b64=btoa(unescape(encodeURIComponent(backupJson())));const res=String(AndroidApp.save(BK_NAME,'application/json',b64)||'');
     if(res.startsWith('ok:')){CFG.lastAuto=now;CFG.autoAt=S.savedAt||now;saveCfg();if(force)toast('Backup atualizado','Downloads/Portaria · '+BK_NAME)}
     else if(force)toast('Não foi possível salvar o backup','',0,1)}catch(e){if(force)toast('Não foi possível salvar o backup','',0,1)}
@@ -772,10 +773,10 @@ function start(){
   if(window.AndroidApp&&AndroidApp.load){try{const raw=AndroidApp.load();const nd=raw?JSON.parse(raw):null;if(nd&&Array.isArray(nd.people)&&(!d||!Array.isArray(d.people)||(nd.savedAt||0)>(d.savedAt||0)))d=nd}catch(e){}}
   const onlySamples=d&&d.people&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
-  else{seedLocal();saveLocal()}
+  else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
   const fixed=repair();if(fixed||NATIVE)saveLocal();setTimeout(autoBackup,3000);
-  mode='local';render();if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
+  mode='local';render();if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE)setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
 
 const open=()=>{const t=day0();return S.visits.filter(v=>!v.outAt&&v.inAt>=t)};
@@ -1018,7 +1019,7 @@ function doTemp(){if(busy('temp'))return;const n=cleanName($('#vName').value);if
     if(p&&statusMap()[p.id]){toast(p.name+' já entrou hoje','',0,1);return}
     let car=null;
     if(tr){const mine=p?S.cars.filter(x=>x.owner===p.id):[];car=mine.find(x=>(plate&&x.plate===plate)||(!plate&&fold(x.model)===fold(model)))||null;
-      if(!car){const dup=plate&&S.cars.find(x=>x.plate===plate);if(dup){toast('Placa já cadastrada',vname(dup)+(byId('people',dup.owner)?' · '+byId('people',dup.owner).name:''),0,1);return}}}
+      if(!car){const dup=plate&&S.cars.find(x=>x.plate===plate);if(dup){toast('Placa já cadastrada',vnice(dup)+(byId('people',dup.owner)?' · '+byId('people',dup.owner).name:''),0,1);return}}}
     const isNew=!p;
     if(!p){p={id:uid(),name:n,type:'teste',unit:why,doc:'',phone:'',note:'',created:Date.now(),allowDup:true};if(!put('people',p))return;p=byId('people',p.id)}
     if(tr&&!car){const o={id:uid(),plate,model,brand:'',color,body:tr==='moto'&&kindOf({model})!=='moto'?'moto':'',owner:p.id,pass:[]};if(tr==='carro'&&kindOf({model})==='moto')o.body='hatch';
@@ -1072,7 +1073,7 @@ function personSheet(id,opts={}){
   ${id&&p.type==='teste'?`<div class="acts" style="margin-top:8px"><button class="btn tin full" type="button" id="xF">Efetivar como funcionário</button></div>`:''}
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar cadastro</button></div>`:''}</form>`,r=>{
     const pcs=r.querySelector('#pCars');if(pcs)pcs.addEventListener('click',e=>{const ed=e.target.closest('[data-pcar]'),x=e.target.closest('[data-pcx]');
-      if(x){if(!x.dataset.c){x.dataset.c=1;x.textContent='Apagar?';x.classList.add('warnx');return}const c=byId('cars',x.dataset.pcx);del('cars',x.dataset.pcx);x.closest('.pcar').remove();toast('Veículo removido',c?vname(c):'',c?()=>put('cars',c):0);return}
+      if(x){if(!x.dataset.c){x.dataset.c=1;x.textContent='Apagar?';x.classList.add('warnx');return}const c=byId('cars',x.dataset.pcx);del('cars',x.dataset.pcx);x.closest('.pcar').remove();toast('Veículo removido',c?vnice(c):'',c?()=>put('cars',c):0);return}
       if(ed){close();setTimeout(()=>carSheet(ed.dataset.pcar),300)}});
     const xf=r.querySelector('#xF');if(xf)xf.onclick=()=>{put('people',{...p,type:'funcionario'});close();buzz();toast(p.name+' agora é funcionário','Saiu do período de teste')};
     const pBrand=()=>{const m=r.querySelector('#pVm').value,br=r.querySelector('#pBr').value.trim(),bx=r.querySelector('#pBrBox');bx.hidden=!(br||(m.trim()&&!autoBrand(m,pc)));return bx.hidden?'':br};
@@ -1097,7 +1098,7 @@ function personSheet(id,opts={}){
       delete o.sample;if(!put('people',o))return;
       if(id){const t0=day0();let ch=0;for(const v of S.visits)if(v.pid===id&&v.inAt>=t0&&(v.name!==o.name||v.unit!==o.unit)){v.name=o.name;v.unit=o.unit;ch++}if(ch){saveLocal();render()}}
       if(car)put('cars',car);
-      close();toast(id?'Cadastro atualizado':'Pessoa cadastrada',o.name+(car?' · '+vname(car):''))};
+      close();toast(id?'Cadastro atualizado':'Pessoa cadastrada',o.name+(car?' · '+vnice(car):''))};
   });
 }
 
@@ -1141,7 +1142,7 @@ function carSheet(id,opts={}){
     r.querySelector('#xC').onclick=close;
     const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{del('cars',id);close();toast('Veículo apagado')});
     r.querySelector('#cf').onsubmit=e=>{e.preventDefault();const pl=normPlate(r.querySelector('#cPlate').value),model=r.querySelector('#cModel').value.trim();if(!model){toast('Informe o modelo','Ex.: Fiat Argo',0,1);return}if(!own()){toast('Escolha de quem é o veículo','',0,1);return}
-      const dup=pl&&S.cars.find(x=>x.plate===pl&&x.id!==id);if(dup){toast('Placa já cadastrada',vname(dup),0,1);return}
+      const dup=pl&&S.cars.find(x=>x.plate===pl&&x.id!==id);if(dup){toast('Placa já cadastrada',vnice(dup),0,1);return}
       const o={...(id?c:{id:uid()}),plate:pl,model,brand:cur().brand,color:r.querySelector('#cColor').value.trim(),body,owner:own(),pass:sel.filter(x=>x!==own())};delete o.sample;
       if(!put('cars',o))return;
       const tv=opts.today&&r.querySelector('#cToday')?.checked&&byId('visits',opts.today.id);
@@ -1243,7 +1244,7 @@ function carEntry(id){
     r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length||ids.length>max)return;buzz();const g=uid();const drv=byId('people',ids.includes(c.owner)?c.owner:ids[0]);
       if(busy('ce'+id,2000))return;const vs=ids.map(pid=>enter(byId('people',pid),c,g,drv)).filter(Boolean);if(!vs.length){close();return}
       const pass=[...new Set([...(c.pass||[]),...ids])].filter(x=>x!==c.owner);if(pass.join()!==(c.pass||[]).join())put('cars',{...byId('cars',id),pass});
-      close();toast((c.plate||vname(c))+' entrou com '+plural(vs.length,'pessoa','pessoas'),when(vs[0].inAt),()=>vs.forEach(v=>del('visits',v.id)))};
+      close();toast((c.plate||vnice(c))+' entrou com '+plural(vs.length,'pessoa','pessoas'),when(vs[0].inAt),()=>vs.forEach(v=>del('visits',v.id)))};
   });
 }
 
@@ -1318,7 +1319,7 @@ function settings(){
       <div class="acts"><button class="btn pri rp" id="rsY">Restaurar</button><button class="btn rp" id="rsN">Cancelar</button></div>`,r2=>{
         r2.querySelector('#rsN').onclick=close;
         r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits}));
-          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();
+          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
           toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{S.people=prev.people;S.cars=prev.cars;S.visits=prev.visits;saveLocal();render();toast('Dados anteriores de volta')})}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.askShift=r.querySelector('#sAsk').checked;CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
