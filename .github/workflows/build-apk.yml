@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v2.2-${{ github.run_number }}"
+          TAG="v2.3-${{ github.run_number }}"
           gh release create "$TAG" Portaria.apk \
             --title "Portaria $TAG" \
             --notes "Baixe o Portaria.apk abaixo e instale no celular Android." \
