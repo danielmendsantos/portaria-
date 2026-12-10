@@ -547,6 +547,7 @@ const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const TYPES={funcionario:'Funcionário',terceirizado:'Terceirizado',teste:'Teste',visitante:'Visitante',entrevista:'Entrevista'};
 const TRANS={pe:'A pé',onibus:'Ônibus',bicicleta:'Bicicleta',moto:'Moto',carro:'Carro',carona:'Carona'};
+const relX=v=>[pVeh(v),pInW(v)].filter(Boolean).join(' · ');
 const tpdf=v=>(!v||!v.trans||v.trans==='pe')?'':tlabel(v);
 const hasDrv=v=>!v.group||S.visits.some(x=>x.group===v.group&&x.trans!=='carona');
 const tlabel=v=>{const t=v&&v.trans;if(t==='carona'&&!hasDrv(v))return'Não informado';if(!t||!TRANS[t])return'Não informado';if(t==='carona')return v.ride?'Carona de '+v.ride:'Carona';if((t==='carro'||t==='moto')&&(v.plate||v.model))return TRANS[t]+' · '+(v.plate||v.model);return TRANS[t]};
@@ -664,7 +665,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='5.9';
+const APP_VER='6.0';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -880,7 +881,7 @@ function renderEx(){
 function reEnter(id){const v=byId('visits',id);if(!v)return;
   const hm=t=>pad(new Date(t).getHours())+':'+pad(new Date(t).getMinutes());
   const st=statusMap(),cand=ppl().filter(p=>!st[p.id]);
-  sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])} · ${esc(tlabel(v))}</p>
+  sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])}${relX(v)?' · '+esc(relX(v)):''}</p>
   <div class="acts"><button class="btn pri full rp" id="un">Tirar da lista de saída · volta para Entrada</button></div>
   ${!locked(v)?`<div class="acts" style="margin-top:8px"><button class="btn in full rp" id="again">${I('in')}Entrou de novo agora</button></div>
   <p class="note">Use quando a pessoa saiu e voltou (ex.: almoço). A saída das ${fHM(v.outAt)} continua registrada.</p>`:''}
@@ -944,7 +945,7 @@ function renderRel(){
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div><div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
   let h='';
   for(const v of r){
-    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)} · ${esc(tlabel(v))}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
   $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
@@ -958,7 +959,7 @@ function renderRelMonth(){
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b>${nd}</b><span>Dias com registro</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div>`;
   let h='',lastD=0;
   for(const v of r){const d=day0(new Date(v.inAt));if(d!==lastD){lastD=d;h+=`<div class="hint"><span><b>${longDay(d)}</b></span><span>${r.filter(x=>day0(new Date(x.inAt))===d).length}</span></div>`}
-    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)} · ${esc(tlabel(v))}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b></span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b></span></button>`}
   $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação neste mês','');
 }
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
@@ -1274,7 +1275,7 @@ async function save(filename,data){
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const lines=[['Nome','Tipo','Transporte','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,tlab(v),tlabel(v),v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
+  const lines=[['Nome','Tipo','Transporte','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,tlab(v),relX(v),v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
   save('portaria_'+ymd(new Date())+'.csv','﻿'+lines.join('\r\n'));
 }
 function pdf(){
