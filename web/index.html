@@ -669,7 +669,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='6.1';
+const APP_VER='6.2';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1198,8 +1198,8 @@ function visitSheet(id){
   const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate)+' '+esc(v.model):''}</p>
   <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):'Sem saída'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no local'}</span></div></div>
-  ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`<div class="sec">Transporte</div>${transOpts('eTr',v.trans||'')}
-  <label class="f" id="eRideBox" ${v.trans==='carona'?'':'hidden'}><span>Carona de quem</span><input id="eRide" value="${esc(v.ride||'')}" placeholder="Nome de quem deu a carona" autocomplete="off"></label>
+  ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`${v.temp?`<div class="sec">Transporte</div>${transOpts('eTr',v.trans||'')}`:''}
+  <label class="f" id="eRideBox" hidden><span>Carona de quem</span><input id="eRide" value="${esc(v.ride||'')}" autocomplete="off"></label>
   <div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
   <label class="f"><span>Entrada</span><input type="datetime-local" id="eIn" value="${toLocal(v.inAt)}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
   <label class="f"><span>Saída</span><input type="datetime-local" id="eOut" value="${v.outAt?toLocal(v.outAt):''}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
@@ -1207,7 +1207,7 @@ function visitSheet(id){
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xD">Apagar registro</button></div>`}`,r=>{
     r.querySelector('#xC').onclick=close;if(locked(v))return;
     const saveTr=()=>{const cur=byId('visits',id);const tr=r.querySelector('#eTr .on')?.dataset.tr||'';apply('visits',{...cur,trans:tr,ride:tr==='carona'?r.querySelector('#eRide').value.trim():''});saveLocal();renderRel()};
-    r.querySelector('#eTr').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const was=b.classList.contains('on');r.querySelectorAll('#eTr [data-tr]').forEach(x=>x.classList.toggle('on',x===b&&!was));r.querySelector('#eRideBox').hidden=b.dataset.tr!=='carona';saveTr()});
+    if(r.querySelector('#eTr'))r.querySelector('#eTr').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const was=b.classList.contains('on');r.querySelectorAll('#eTr [data-tr]').forEach(x=>x.classList.toggle('on',x===b&&!was));r.querySelector('#eRideBox').hidden=b.dataset.tr!=='carona';saveTr()});
     r.querySelector('#eRide').addEventListener('change',saveTr);
     confirmBtn(r.querySelector('#xD'),()=>{del('visits',id);close();toast('Registro apagado')});
     r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a)return;const ia=new Date(a).getTime(),ob=b?new Date(b).getTime():null;if(ob&&ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}
@@ -1254,7 +1254,17 @@ function settings(){
     r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name=BK_NAME,j=backupJson();
       if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){autoBackup(true)}else await save(BK_NAME,backupJson());CFG.lastBackup=Date.now();saveCfg()};
-    r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=Array.isArray(d.visits)?d.visits:[];for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'))}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
+    r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;
+      const nv=Array.isArray(d.visits)?d.visits:[],lastB=nv.reduce((m,v)=>Math.max(m,v.inAt||0),0),lastC=S.visits.reduce((m,v)=>Math.max(m,v.inAt||0),0),older=lastB<lastC;
+      sheet(`<h2>Restaurar backup?</h2><p class="lead">Arquivo de ${d.at?fDT(d.at):'data desconhecida'}</p>
+      <div class="kpis" style="padding:6px 0"><div><b>${S.visits.length}</b><span>Registros agora</span></div><div><b>${nv.length}</b><span>Registros no backup</span></div></div>
+      ${older?`<div class="warnbox"><b>Esse backup é mais antigo que os dados atuais</b><span>${lastB?'O que foi registrado depois de '+fDT(lastB)+' vai sumir.':'O backup não tem nenhum registro de entrada e saída.'}</span></div>`:''}
+      <p class="note">Tudo o que está no app agora será trocado pelo conteúdo do arquivo.</p>
+      <div class="acts"><button class="btn pri rp" id="rsY">Restaurar</button><button class="btn rp" id="rsN">Cancelar</button></div>`,r2=>{
+        r2.querySelector('#rsN').onclick=close;
+        r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits}));
+          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();
+          toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{S.people=prev.people;S.cars=prev.cars;S.visits=prev.visits;saveLocal();render();toast('Dados anteriores de volta')})}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.askShift=r.querySelector('#sAsk').checked;CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
   });
@@ -1281,8 +1291,8 @@ async function save(filename,data){
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const lines=[['Nome','Tipo','Transporte','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,tlab(v),relX(v),v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
-  save('portaria_'+ymd(new Date())+'.csv','﻿'+lines.join('\r\n'));
+  const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência','Corrigido'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'Sem saída',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';')})];
+  const [pa]=period();save('planilha_portaria_'+(U.rmode==='m'?ymd(new Date(pa)).slice(0,7):ymd(new Date(pa)))+'.csv','﻿'+lines.join('\r\n'));
 }
 function pdf(){
   if(!relRows().length){toast('Nada para exportar','Não há registros neste período',0,1);return}
