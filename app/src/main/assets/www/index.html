@@ -438,7 +438,7 @@ function seedLocal(){
   const P=[['Ana Beatriz Souza','funcionario','Financeiro','RG 12.345.678-9','(11) 98765-4321'],['Carlos Henrique Lima','funcionario','Produção','CPF 321.654.987-00','(11) 99876-1234'],['Pedro Lima','funcionario','Produção','',''],['Luiza Lima','funcionario','Expedição','',''],['Fernanda Costa','funcionario','Recursos Humanos','RG 22.111.333-4',''],['Juliana Prado','funcionario','Limpeza','RG 33.222.111-0','(11) 97654-0001'],['Sérgio Mendes','funcionario','Manutenção','',''],['Roberto Alves','funcionario','Manutenção elétrica','CPF 111.222.333-44','(11) 95555-0123'],['Marcos Vinícius Rocha','entrevista','Vaga: auxiliar de produção','RG 44.555.666-7',''],['Patrícia Nogueira','teste','Produção','','']];
   S.people=P.map((p,i)=>({id:'s'+i,name:p[0],type:p[1],unit:p[2],doc:p[3],phone:p[4],note:'',sample:1,created:Date.now()}));
   S.cars=[['c1','RTA1B23','Hyundai HB20','Prata','s1',['s2','s3']],['c2','QWE4F56','Fiat Toro','Branco','s7',[]],['c3','BRA2E19','Honda HR-V 2026','Cinza','s0',[]],['c4','KJH3C45','Chevrolet Celta','Vermelho','s5',[]],['c5','PLM7A88','Fiat Palio Fire','Preto','s4',[]],['c6','IXS3G51','Hyundai ix35','Azul','s4',[]],['c7','MIT0L20','Mitsubishi L200 Triton','Grafite','s6',[]],['c8','KWD9E02','Renault Kwid','Laranja','s9',[]],['c9','DYY2E21','Yamaha YBR 125K','Vermelho','s8',[]]].map(c=>({id:c[0],plate:c[1],model:c[2],color:c[3],owner:c[4],pass:c[5],sample:1}));
-  const V=(pid,inM,outM,car,g)=>{const p=byId('people',pid),c=car&&byId('cars',car);return{id:uid(),pid,name:p.name,type:p.type,unit:p.unit,doc:p.doc,car:car||'',plate:c?c.plate:'',model:c?c.model:'',group:g||'',inAt:ago(inM),outAt:outM==null?null:ago(outM),inBy:'Exemplo',outBy:outM==null?'':'Exemplo',sample:1}};
+  const V=(pid,inM,outM,car,g)=>{const p=byId('people',pid),c=car&&byId('cars',car);return{id:uid(),pid,name:p.name,type:p.type,unit:p.unit,doc:p.doc,car:car||'',plate:c?c.plate:'',model:c?c.model:'',group:g||'',inAt:ago(inM),outAt:outM==null?null:ago(outM),inBy:'',outBy:'',sample:1}};
   S.visits=[V('s6',190,null),V('s5',150,null),V('s1',140,96,'c1','g1'),V('s2',140,96,'c1','g1'),V('s3',140,96,'c1','g1'),V('s7',75,null,'c2','g2'),V('s8',40,null),V('s1',2900,2840,'c1','g0'),V('s2',2900,2840,'c1','g0'),V('s0',1500,1420,'c3','g3'),V('s9',1480,1380)];
 }
 function start(){
@@ -455,7 +455,7 @@ const ppl=()=>S.people.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
 const match=(p,q)=>{if(!q)return true;return fold(p.name+' '+(p.unit||'')+' '+(p.doc||'')).includes(fold(q))};
 const carMatch=(c,q)=>!q||fold(c.plate+' '+c.model+' '+c.color+' '+(byId('people',c.owner)?.name||'')).includes(fold(q))||(normPlate(q).length>1&&c.plate.includes(normPlate(q)));
 function freq(carId){const c={};for(const v of S.visits)if(v.car===carId)c[v.pid]=(c[v.pid]||0)+1;return c}
-function mkVisit(p,car,g){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',inAt:Date.now(),outAt:null,inBy:CFG.op||'',outBy:''}}
+function mkVisit(p,car,g){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',inAt:Date.now(),outAt:null,inBy:'',outBy:''}}
 
 const U={segIn:'p',seg:'p',per:'hoje'};
 const TITLES={entrada:'Entrada',saida:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
@@ -555,7 +555,7 @@ $('#tUndo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toa
 function enter(p,car,g){const v=mkVisit(p,car,g);put('visits',v);return v}
 const leave=(el,fn)=>{if(!el||el.classList.contains('leaving'))return;buzz();el.classList.add('leaving');setTimeout(fn,230)};
 function doEnter(pid){const p=byId('people',pid);if(!p)return;const v=enter(p);toast(p.name+' entrou',when(v.inAt),()=>del('visits',v.id))}
-function doExit(ids){const t=Date.now();const vs=ids.map(id=>byId('visits',id)).filter(Boolean);for(const v of vs)put('visits',{...v,outAt:t,outBy:CFG.op||''});toast(vs.length>1?vs.length+' pessoas saíram':(vs[0]?.name||'')+' saiu',when(t),()=>{for(const v of vs)put('visits',{...v,outAt:null,outBy:''})},1)}
+function doExit(ids){const t=Date.now();const vs=ids.map(id=>byId('visits',id)).filter(Boolean);for(const v of vs)put('visits',{...v,outAt:t,outBy:''});toast(vs.length>1?vs.length+' pessoas saíram':(vs[0]?.name||'')+' saiu',when(t),()=>{for(const v of vs)put('visits',{...v,outAt:null,outBy:''})},1)}
 
 const ov=$('#ov'),sh=$('#sheet');
 function sheet(html,bind){$('#toast').classList.remove('on');sh.innerHTML=html;ov.classList.add('on');sh.scrollTop=0;bind&&bind(sh);const f=sh.querySelector('[autofocus]');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
@@ -673,7 +673,7 @@ function visitSheet(id){
     confirmBtn(r.querySelector('#xD'),()=>{del('visits',id);close();toast('Registro apagado')});
     r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a)return;const ia=new Date(a).getTime(),ob=b?new Date(b).getTime():null;if(ob&&ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}
       const keepSec=(t,orig)=>orig&&Math.floor(t/60000)===Math.floor(orig/60000)?orig:t;
-      put('visits',{...v,inAt:keepSec(ia,v.inAt),outAt:ob?keepSec(ob,v.outAt):null,edited:true,editedBy:CFG.op||'',editedAt:Date.now()});close();toast('Horário corrigido')};
+      put('visits',{...v,inAt:keepSec(ia,v.inAt),outAt:ob?keepSec(ob,v.outAt):null,edited:true,editedAt:Date.now()});close();toast('Horário corrigido')};
   });
 }
 
@@ -681,8 +681,8 @@ function settings(){
   const ns=S.people.filter(p=>p.sample).length+S.cars.filter(c=>c.sample).length+S.visits.filter(v=>v.sample).length;
   sheet(`<form id="sf"><h2>Configurações</h2>
   <label class="f"><span>Nome da empresa</span><input id="sPl" value="${esc(CFG.place==='Portaria'?'':CFG.place)}" placeholder="Ex.: Metalúrgica Silva"></label>
-  <label class="f"><span>Porteiro de plantão</span><input id="sOp" value="${esc(CFG.op)}" placeholder="Seu nome"></label>
-  <p class="note" style="margin-top:-6px">Fica gravado em cada entrada e saída e aparece no PDF.</p>
+  <label class="sw2" style="margin-top:8px">Perguntar quem está no plantão ao gerar o PDF<input type="checkbox" id="sAsk" ${CFG.askShift?'checked':''}></label>
+  <p class="note" style="margin-top:-4px">Quando ligado, o nome de quem está no plantão aparece no PDF.</p>
   <div class="acts"><button class="btn pri full rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
   <p class="note" style="margin-top:0">Os dados ficam só neste celular. Faça backup de vez em quando. O arquivo também serve para passar tudo para outro aparelho.</p>
@@ -693,7 +693,7 @@ function settings(){
     r.querySelector('#bkOut').onclick=async()=>{await save('portaria_backup_'+ymd(new Date())+'.json',JSON.stringify({app:'portaria',v:2,at:Date.now(),cfg:{place:CFG.place},...S}));CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=tp(p.type);if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'))}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
-    r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.op=r.querySelector('#sOp').value.trim();CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
+    r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.askShift=r.querySelector('#sAsk').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
   });
 }
 
@@ -718,12 +718,21 @@ async function save(filename,data){
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const lines=[['Nome','Tipo','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Porteiro entrada','Porteiro saída','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,TYPES[tp(v.type)],v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.inBy,v.outBy,v.edited?'Sim':''].map(q).join(';'))];
+  const lines=[['Nome','Tipo','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,TYPES[tp(v.type)],v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
   save('portaria_'+ymd(new Date())+'.csv','﻿'+lines.join('\r\n'));
 }
-async function pdf(){
+function pdf(){
+  if(!relRows().length){toast('Nada para exportar','Não há registros neste período',0,1);return}
+  if(!CFG.askShift)return makePdf('');
+  sheet(`<form id="shf"><h2>Quem está no plantão?</h2><p class="lead">O nome vai aparecer no PDF.</p>
+  <label class="f"><span>Nome</span><input id="shN" value="${esc(CFG.op||'')}" placeholder="Nome de quem está no plantão" autocomplete="off" autofocus required></label>
+  <div class="acts"><button class="btn pri rp" type="submit">Gerar PDF</button><button class="btn rp" type="button" id="xC">Cancelar</button></div></form>`,r=>{
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#shf').onsubmit=e=>{e.preventDefault();const n=r.querySelector('#shN').value.trim();if(!n)return;CFG.op=n;saveCfg();close();makePdf(n)};
+  });
+}
+async function makePdf(shift){
   const r=relRows().slice().reverse(),[,,lbl]=period();
-  if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   toast('Gerando PDF…');
   try{if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await loadScript('lib/jspdf.plugin.autotable.min.js')}catch(e){toast('Não foi possível gerar o PDF','Feche e abra o app de novo',0,1);return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),now=Date.now();
@@ -731,12 +740,12 @@ async function pdf(){
   doc.setFillColor(59,91,253);doc.rect(0,0,W,78,'F');
   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(CFG.place||'Portaria',36,36);
   doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Controle de entrada e saída  ·  '+lbl,36,58);
-  doc.setFontSize(9);doc.text('Gerado em '+fDT(now)+(CFG.op?'  ·  por '+CFG.op:''),W-36,36,{align:'right'});
+  doc.setFontSize(9);doc.text('Gerado em '+fDT(now),W-36,36,{align:'right'});if(shift){doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Plantão: '+shift,W-36,58,{align:'right'});doc.setFont('helvetica','normal')}
   doc.setTextColor(17,19,24);
   const k=[['Entradas',r.length],['Saídas',done.length],['Sem saída',r.length-done.length],['Tempo médio',done.length?dur(done.reduce((s,v)=>s+v.outAt-v.inAt,0)/done.length):'–']];
   k.forEach(([a,b],i)=>{const x=36+i*150;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(String(b),x,110);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(107,112,128);doc.text(a,x,124);doc.setTextColor(17,19,24)});
-  doc.autoTable({startY:140,margin:{left:36,right:36},head:[['#','Nome','Tipo','Setor / vaga','Documento','Veículo','Entrada','Saída','Permanência','Porteiro']],
-    body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],v.unit||'',v.doc||'',v.plate?v.plate+(v.model?' · '+v.model:''):'',fDT(v.inAt)+(v.edited?' *':''),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',[v.inBy,v.outBy].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')]),
+  doc.autoTable({startY:140,margin:{left:36,right:36},head:[['#','Nome','Tipo','Setor / vaga','Documento','Veículo','Entrada','Saída','Permanência']],
+    body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],v.unit||'',v.doc||'',v.plate?v.plate+(v.model?' · '+v.model:''):'',fDT(v.inAt)+(v.edited?' *':''),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'']),
     styles:{font:'helvetica',fontSize:8.5,cellPadding:5,textColor:[17,19,24],lineColor:[236,238,242],lineWidth:.5},headStyles:{fillColor:[17,19,24],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[246,247,250]},
     columnStyles:{0:{cellWidth:24},6:{cellWidth:92},7:{cellWidth:92},8:{cellWidth:62}},
     didParseCell:d=>{if(d.section==='body'&&d.column.index===7&&d.cell.raw==='Sem saída'){d.cell.styles.textColor=[229,72,77];d.cell.styles.fontStyle='bold'}},
@@ -780,7 +789,6 @@ function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'
   if(day0()!==lastDay){lastDay=day0();render()}}
 tick();setInterval(tick,1000);
 start();
-if(!CFG.op)setTimeout(()=>{if(!ov.classList.contains('on'))settings()},800);
 if(!window.AndroidApp&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
