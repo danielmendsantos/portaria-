@@ -548,7 +548,8 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const TYPES={funcionario:'Funcionário',terceirizado:'Terceirizado',teste:'Teste',visitante:'Visitante',entrevista:'Entrevista'};
 const TRANS={pe:'A pé',onibus:'Ônibus',bicicleta:'Bicicleta',moto:'Moto',carro:'Carro',carona:'Carona'};
 const tpdf=v=>(!v||!v.trans||v.trans==='pe')?'':tlabel(v);
-const tlabel=v=>{const t=v&&v.trans;if(!t||!TRANS[t])return'Não informado';if(t==='carona')return v.ride?'Carona de '+v.ride:'Carona';if((t==='carro'||t==='moto')&&(v.plate||v.model))return TRANS[t]+' · '+(v.plate||v.model);return TRANS[t]};
+const hasDrv=v=>!v.group||S.visits.some(x=>x.group===v.group&&x.trans!=='carona');
+const tlabel=v=>{const t=v&&v.trans;if(t==='carona'&&!hasDrv(v))return'Não informado';if(!t||!TRANS[t])return'Não informado';if(t==='carona')return v.ride?'Carona de '+v.ride:'Carona';if((t==='carro'||t==='moto')&&(v.plate||v.model))return TRANS[t]+' · '+(v.plate||v.model);return TRANS[t]};
 const transOpts=(id,cur)=>`<div class="opts" id="${id}">${[['carro','Carro'],['moto','Moto']].map(([k,l])=>`<button type="button" data-tr="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
 const PTYPES={funcionario:'Funcionário NAS',terceirizado:'Terceirizado',teste:'Teste'};
 const tlab=x=>tp(x.type)==='terceirizado'?'Terceirizado'+(x.company?' · '+x.company:''):TYPES[tp(x.type)];
@@ -663,7 +664,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='5.8';
+const APP_VER='5.9';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -859,7 +860,7 @@ function renderOut(){
   const q=$('#qOut').value.trim();
   const o=open().filter(v=>!q||fold(v.name+' '+v.plate+' '+v.unit+' '+v.model).includes(fold(q))).sort((a,b)=>b.inAt-a.inAt);
   const gone=new Set(S.visits.filter(v=>v.group&&v.car&&v.outAt).map(v=>v.group));
-  const g={};for(const v of o)if(v.group&&v.car&&!gone.has(v.group))(g[v.group]=g[v.group]||[]).push(v);
+  const g={};for(const v of o)if(v.group&&v.car&&!gone.has(v.group)&&hasDrv(v))(g[v.group]=g[v.group]||[]).push(v);
   const gs=Object.values(g);
   let h='';
   if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no local agora','Quem entrar aparece aqui.');return}
