@@ -253,6 +253,21 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .kpis div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
 .kpis b{font-size:28px;font-weight:700}
 .sheet .kpis{margin:6px 0 4px}
+.hero{display:block;width:calc(100% - 40px);margin:8px 20px 18px;text-align:left;color:#fff;border-radius:28px;padding:18px 22px 16px;background:radial-gradient(120% 140% at 100% 0%,#7c5cff 0%,rgba(124,92,255,0) 55%),linear-gradient(140deg,#3b5bfd,#2f47d6);box-shadow:0 12px 28px -14px rgba(59,91,253,.75)}
+.hero:active{transform:scale(.99)}
+.hero .r1{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;font-weight:600;opacity:.92}
+.hero .live{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px}
+.hero .live i{width:7px;height:7px;border-radius:50%;background:#5dff9b;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.clockbig{font-size:58px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.clockbig small{font-size:30px;font-weight:700;opacity:.55;letter-spacing:-.02em;margin-left:2px}
+.hero .r3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
+.hero .r3 div{display:grid}
+.hero .r3 div+div{border-left:1px solid rgba(255,255,255,.2);padding-left:14px}
+.hero .r3 b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.hero .r3 span{font-size:13px;opacity:.85;font-weight:600}
+:root[data-theme=dark] .hero{box-shadow:none}
+@media(prefers-reduced-motion:reduce){.hero .live i{animation:none}}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -284,18 +299,18 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 </svg>
 
 <header class="appbar" id="appbar"><div class="wrap ab">
-  <div class="ttl"><small id="place">Portaria</small><h1 id="title">Entrada</h1></div><span id="clock" hidden></span>
+  <div class="ttl"><small id="place">Portaria</small><h1 id="title">Entrada</h1></div>
   <button class="ib rp" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button>
 </div></header>
 
 <main><div class="wrap">
 
 <section class="view" id="v-entrada">
-  <div class="sum">
-    <div class="live"><b id="sIn">0</b><span>no local</span></div>
-    <div><b id="sEnt">0</b><span>entradas hoje</span></div>
-    <div><b id="sOut">0</b><span>saídas hoje</span></div>
-  </div>
+  <button class="hero" data-go="saida">
+    <div class="r1"><span id="today">Hoje</span><span class="live"><i></i>ao vivo</span></div>
+    <div class="clockbig" id="clock">--:--</div>
+    <div class="r3"><div><b id="sIn">0</b><span>no local</span></div><div><b id="sEnt">0</b><span>entradas</span></div><div><b id="sOut">0</b><span>saídas</span></div></div>
+  </button>
   <label class="search"><svg><use href="#i-search"/></svg><input id="qIn" type="search" placeholder="Buscar nome ou placa" autocomplete="off"></label>
   <div class="tabs" id="segIn"><button data-segin="p" class="rp on">Pessoas<em id="nP"></em></button><button data-segin="c" class="rp">Veículos<em id="nC"></em></button></div>
   <div id="inBox"></div>
@@ -484,10 +499,11 @@ function render(){
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   $('#title').textContent=TITLES[v];
-  {const d=new Date();$('#place').textContent=(CFG.place||'Portaria')+' · '+DIAS[d.getDay()].split('-')[0]+', '+d.getDate()+' de '+MESES[d.getMonth()]}
+  {const d=new Date();$('#place').textContent=(CFG.place||'Portaria')+(v==='entrada'?'':' · '+DIAS[d.getDay()].split('-')[0]+', '+d.getDate()+' de '+MESES[d.getMonth()])}
   $('#fab').hidden=v!=='cadastros';
   $('#fabL').textContent=U.seg==='p'?'Nova pessoa':'Novo veículo';
   const t0=day0(),o=open();
+  $('#today').textContent=longDay(Date.now());
   $('#sIn').textContent=o.length;
   $('#sEnt').textContent=S.visits.filter(x=>x.inAt>=t0).length;
   $('#sOut').textContent=S.visits.filter(x=>x.outAt&&x.outAt>=t0).length;
@@ -799,7 +815,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 addEventListener('scroll',()=>$('#appbar').classList.toggle('sc',scrollY>4),{passive:true});
 
 let lastDay=day0();
-function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+function tick(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>:'+pad(d.getSeconds())+'</small>';
   if(d.getSeconds()===0)document.querySelectorAll('[data-since]').forEach(el=>el.textContent=dur(Date.now()-Number(el.dataset.since)));
   if(day0()!==lastDay){lastDay=day0();render()}}
 tick();setInterval(tick,1000);
