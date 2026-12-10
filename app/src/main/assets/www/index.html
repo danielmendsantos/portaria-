@@ -877,16 +877,16 @@ async function makePdf(shift){
   doc.setTextColor(0,0,0);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Controle de acesso',tx,50);
   doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text('Registro de entrada e saída',tx,66);
   doc.text('Período: '+lbl,tx,82);
-  doc.setFontSize(9);doc.text('Gerado em '+fDT(now),W-M,50,{align:'right'});
-  if(shift){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Plantão: '+shift,W-M,66,{align:'right'});doc.setFont('helvetica','normal')}
+  if(shift){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Plantão: '+shift,W-M,50,{align:'right'});doc.setFont('helvetica','normal')}
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
-  doc.setFontSize(10);doc.text(`Entradas: ${r.length}     Saídas: ${done.length}     Sem saída: ${r.length-done.length}`,M,122);
-  doc.autoTable({startY:134,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Entrada','Saída']],
-    body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],fDT(v.inAt)+(v.edited?' *':''),v.outAt?fDT(v.outAt):'Sem saída']),
+  const multi=new Set(r.map(v=>fD(v.inAt))).size>1;
+  const hm=(t,base)=>fT(t)+(fD(t)!==fD(base)?' ('+fD(t).slice(0,5)+')':'');
+  doc.autoTable({startY:120,margin:{left:M,right:M,bottom:44},theme:'plain',head:[multi?['#','Data','Nome','Tipo','Entrada','Saída']:['#','Nome','Tipo','Entrada','Saída']],
+    body:r.map((v,i)=>{const row=[i+1,v.name,TYPES[tp(v.type)],fT(v.inAt)+(v.edited?' *':''),v.outAt?hm(v.outAt,v.inAt):'Sem saída'];if(multi)row.splice(1,0,fD(v.inAt));return row}),
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:6,bottom:6,left:4,right:4},textColor:[0,0,0],lineColor:[0,0,0]},
     headStyles:{fontStyle:'bold',lineWidth:{bottom:.8},lineColor:[0,0,0]},
     bodyStyles:{lineWidth:{bottom:.25},lineColor:[150,150,150]},
-    columnStyles:{0:{cellWidth:26},2:{cellWidth:78},3:{cellWidth:112},4:{cellWidth:112}},
+    columnStyles:multi?{0:{cellWidth:26},1:{cellWidth:70},3:{cellWidth:78},4:{cellWidth:70},5:{cellWidth:90}}:{0:{cellWidth:26},2:{cellWidth:90},3:{cellWidth:80},4:{cellWidth:90}},
     didDrawPage:()=>{const H=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})}});
   if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,doc.lastAutoTable.finalY+16)}
   await save('relatorio_portaria_'+ymd(new Date())+'.pdf',doc.output('blob'));
