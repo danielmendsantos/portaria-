@@ -76,6 +76,18 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:2px 0 12px;line-h
 .act.go{background:var(--soft);color:var(--mute);padding:0 10px}
 .empty{padding:34px 20px;text-align:center;color:var(--mute);font-size:15px}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.vr .bm{width:72px;height:44px;display:grid;place-items:center;font:600 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;color:var(--ink);white-space:nowrap;overflow:hidden}
+.vr .bm svg{width:32px;height:32px;color:var(--mute)}
+.vr{grid-template-columns:72px minmax(0,1fr) auto;gap:10px;padding-left:6px}
+.vr .pl{font-size:14px;color:var(--mute);letter-spacing:.05em;font-variant-numeric:tabular-nums;line-height:1.2}
+.vr .nm{font-size:16px;font-weight:800;margin-top:1px}
+.vr .sub{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr .nm{white-space:normal;overflow-wrap:anywhere}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.25);margin-right:5px;vertical-align:-1px;font-style:normal}
+.vsel{border:2px solid var(--ink);background:var(--soft);border-radius:16px;overflow:hidden;margin:4px 0 6px}
+.vsel .row{border:0;min-height:80px}
+.vsel .row .nm{font-size:18px}
+.tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--insoft);color:var(--in);white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .car{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;text-align:left;overflow:hidden;display:grid}
 .car:active{transform:scale(.98)}
@@ -188,6 +200,8 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:2px 0 12px;line-h
 <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-carro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2.2-5A2 2 0 0 1 7 6h10a2 2 0 0 1 1.8 1l2.2 5v4a1 1 0 0 1-1 1h-1M5 17H4a1 1 0 0 1-1-1M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3.5 12h17"/></symbol>
+<symbol id="i-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M5 16l4-6h5l3 6M14 10l-1.5-4H10M16 6h2.5l.5 2"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -283,7 +297,7 @@ const tp=t=>TYPES[t]?t:'funcionario';
 const plate=(p,lg)=>`<span class="plate${lg?' lg':''}"><i>BRASIL</i><b>${esc(p)}</b></span>`;
 const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 
-/* ---------- vehicle illustrations (three-quarter front view) ---------- */
+/* ---------- vehicle identity (Detran-style list: brand mark, plate, BRAND - MODEL) ---------- */
 const KINDS={hatch:'Hatch',classic:'Hatch clássico',boxy:'Compacto',mini:'Mini SUV',sedan:'Sedã',suv:'SUV',suvbig:'SUV grande',pickup:'Picape',van:'Van / furgão',moto:'Moto'};
 const RULES=[
  ['moto',/\b(moto|motocicleta|scooter|cg|biz|fazer|xre|pcx|titan|fan|pop|nmax|factor|lander|bros|ybr|crosser|ninja|hornet|twister|burgman|xj6|cb ?\d+|mt ?0\d)\b/],
@@ -299,80 +313,43 @@ const RULES=[
 const kindOf=c=>{if(c&&c.body&&KINDS[c.body])return c.body;const m=fold(c&&c.model).replace(/hr[\s-]?v/g,'hrv').replace(/cr[\s-]?v/g,'crv').replace(/wr[\s-]?v/g,'wrv').replace(/-/g,' ');for(const [k,r] of RULES)if(r.test(m))return k;return'hatch'};
 const COLORS=[['Preto','#23252b',/pret|black/],['Branco','#f4f5f7',/branc/],['Prata','#c4c9d1',/prat/],['Cinza','#7e858e',/cinz/],['Grafite','#4a4f57',/grafit|chumbo/],['Vermelho','#d0302f',/vermelh/],['Vinho','#7a1f2b',/vinho|bordo/],['Azul','#2c5fd0',/azul/],['Verde','#2f8053',/verde/],['Amarelo','#f2c230',/amarel/],['Laranja','#f07b22',/laranj/],['Marrom','#6c4b34',/marrom|cafe/],['Bege','#d8c6a3',/bege|champanhe|areia/],['Dourado','#c6a24c',/dourad/]];
 const colorOf=s=>{const f=fold(s);if(/marinho|azul escuro/.test(f))return'#1f2d5e';for(const c of COLORS)if(c[2].test(f))return c[1];return'#a3abb5'};
-const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};
-const lum=hex=>{const n=parseInt(hex.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
-const P3={
- hatch:{W:64,r:13,wf:29,wr:120,p:[[0,10],[0,27],[40,34],[66,53],[120,54],[146,37],[150,31],[150,10]]},
- classic:{W:62,r:12,wf:27,wr:113,p:[[0,10],[0,26],[36,33],[60,51],[112,52],[136,33],[142,29],[142,10]]},
- boxy:{W:60,r:12,wf:26,wr:106,p:[[0,10],[0,27],[30,32],[48,53],[124,54],[129,31],[132,28],[132,10]]},
- mini:{W:62,r:14,wf:29,wr:114,p:[[0,13],[0,29],[36,36],[60,55],[116,56],[136,39],[140,33],[140,13]],clad:1},
- sedan:{W:66,r:13,wf:33,wr:138,p:[[0,10],[0,26],[48,33],[76,51],[120,52],[144,36],[172,34],[172,12]]},
- suv:{W:70,r:15,wf:32,wr:132,p:[[0,13],[0,33],[38,40],[60,62],[138,63],[158,47],[162,40],[162,13]],clad:1},
- suvbig:{W:74,r:16,wf:34,wr:144,p:[[0,14],[0,35],[38,42],[58,66],[160,67],[172,50],[174,42],[174,14]],clad:1},
- pickup:{W:72,r:16,wf:34,wr:150,p:[[0,14],[0,34],[40,41],[60,63],[100,64],[103,42],[186,42],[186,14]],clad:1,bed:[103,186]},
- van:{W:72,r:14,wf:30,wr:146,p:[[0,12],[0,34],[16,42],[32,70],[176,70],[180,64],[180,12]],gEnd:58}
-};
-const PX=(X,Y,Z)=>[X*0.94-Z*0.62,-X*0.26-Z*0.34-Y];
-const pts=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
-function carSVG(car){
-  const kind=kindOf(car),col=colorOf(car&&car.color);
-  if(kind==='moto')return motoSVG(col);
-  const k=P3[kind],W=k.W,p=k.p,L=Math.max(...p.map(q=>q[0])),cl=p[0][1];
-  const dk=shade(col,-.32),side=col,front=shade(col,-.14),top=shade(col,.2),trim=k.clad?'#2c2f36':shade(col,-.28);
-  const glass=lum(col)<.25?'#5b6a80':'#2f3a4b',glassT=lum(col)<.25?'#6f7f96':'#3e4b5f';
-  const all=[];const P=(X,Y,Z)=>{const q=PX(X,Y,Z);all.push(q);return q};
-  const quad=(a,b,za,zb)=>[P(a[0],a[1],za),P(b[0],b[1],za),P(b[0],b[1],zb),P(a[0],a[1],zb)];
-  const out=[];
-  out.push(`<polygon points="${pts([P(-6,0,-8),P(L+6,0,-8),P(L+6,0,W+6),P(-6,0,W+6)])}" fill="#000" opacity=".1"/>`);
-  const wheel=(X,Z)=>{const [cx,cy]=P(X,k.r,Z);P(X,0,Z);const m=`matrix(0.94,-0.26,0,1,${cx.toFixed(1)},${cy.toFixed(1)})`;return`<g transform="${m}"><circle r="${k.r}" fill="#1b1d22"/><circle r="${(k.r*.6).toFixed(1)}" fill="#d9dde3"/><circle r="${(k.r*.6).toFixed(1)}" fill="none" stroke="#a7aeb8" stroke-width="1.2"/><circle r="${(k.r*.18).toFixed(1)}" fill="#8b929c"/></g>`};
-  const tire=(X,Z)=>{const [cx,cy]=P(X,k.r,Z);return`<g transform="matrix(0.94,-0.26,0,1,${cx.toFixed(1)},${cy.toFixed(1)})"><circle r="${k.r}" fill="#121317"/></g>`};
-  out.push(wheel(k.wf,W-2),wheel(k.wr,W-2));
-  for(let i=0;i<p.length;i++){
-    const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1],nx=-dy,ny=dx,len=Math.hypot(nx,ny)||1;
-    if(-0.66*nx/len+0.512*ny/len<=0.02)continue;
-    const n=ny/len;
-    let fill=n>.85?top:(nx/len<-.8?front:shade(col,.06));
-    if(i===2||(kind==='van'&&i===2))fill=shade(col,.12);
-    out.push(`<polygon points="${pts(quad(a,b,0,W))}" fill="${fill}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`);
-  }
-  if(k.bed){out.push(`<polygon points="${pts([P(k.bed[0]+3,42,5),P(k.bed[1]-4,42,5),P(k.bed[1]-4,42,W-5),P(k.bed[0]+3,42,W-5)])}" fill="${shade(col,-.45)}"/>`)}
-  const H=p[2],RF=p[3],RR=p[4],R2=p[5];
-  const ws=[P(H[0]+2,H[1]+1,4),P(RF[0]-1,RF[1]-1,4),P(RF[0]-1,RF[1]-1,W-4),P(H[0]+2,H[1]+1,W-4)];
-  out.push(`<polygon points="${pts(ws)}" fill="${glassT}" stroke="${dk}" stroke-width=".6"/>`);
-  out.push(`<polygon points="${pts([P(H[0]+5,H[1]+2,W*.55),P(RF[0]-3,RF[1]-2,W*.7),P(RF[0]-3,RF[1]-2,W*.78),P(H[0]+5,H[1]+2,W*.63)])}" fill="#fff" opacity=".22"/>`);
-  const ft=p[1][1];
-  out.push(`<polygon points="${pts(quad([0,cl],[0,cl+7],0,W))}" fill="${trim}"/>`);
-  out.push(`<polygon points="${pts([P(0,ft-10,W*.3),P(0,ft-3,W*.3),P(0,ft-3,W*.7),P(0,ft-10,W*.7)])}" fill="#2a2d33"/>`);
-  for(const z of [[4,W*.26],[W*.74,W-4]])out.push(`<polygon points="${pts([P(0,ft-8,z[0]),P(0,ft-2,z[0]),P(0,ft-2,z[1]),P(0,ft-8,z[1])])}" fill="#fff8dc" stroke="${dk}" stroke-width=".6"/>`);
-  out.push(`<polygon points="${pts([P(0,cl+1.5,W*.36),P(0,cl+6,W*.36),P(0,cl+6,W*.64),P(0,cl+1.5,W*.64)])}" fill="#fff" stroke="#1b1e24" stroke-width=".5"/><polygon points="${pts([P(0,cl+5,W*.36),P(0,cl+6,W*.36),P(0,cl+6,W*.64),P(0,cl+5,W*.64)])}" fill="#1f47b8"/>`);
-  out.push(`<polygon points="${pts(p.map(q=>P(q[0],q[1],0)))}" fill="${side}" stroke="${dk}" stroke-width=".8" stroke-linejoin="round"/>`);
-  out.push(`<polygon points="${pts([P(0,cl,0),P(L,cl,0),P(L,cl+6,0),P(0,cl+6,0)])}" fill="${trim}" opacity="${k.clad?1:.55}"/>`);
-  const belt=H[1]+1;
-  let gx3=k.gEnd||Math.min(RR[0]+(RR[1]-belt)/(RR[1]-R2[1]||1)*(R2[0]-RR[0]),R2[0])-4,gx2=k.gEnd||RR[0]-2;
-  const sg=[P(H[0]+5,belt,0),P(RF[0]+2,RF[1]-3,0),P(gx2,RR[1]-3,0),P(gx3,belt,0)];
-  out.push(`<polygon points="${pts(sg)}" fill="${glass}" stroke="${dk}" stroke-width=".6" stroke-linejoin="round"/>`);
-  if(!k.gEnd){const bx=(RF[0]+gx2)/2+4;out.push(`<polygon points="${pts([P(bx-2.5,belt,0),P(bx-2.5,RF[1]-2,0),P(bx+2.5,RF[1]-2,0),P(bx+2.5,belt,0)])}" fill="${side}"/>`);
-    for(const x of [bx,H[0]+6])out.push(`<polyline points="${pts([P(x,belt,0),P(x,cl+7,0)])}" fill="none" stroke="${dk}" stroke-width=".8" opacity=".7"/>`);
-    for(const x of [bx-12,H[0]+6+ (bx-H[0]-6)-12])out.push(`<polygon points="${pts([P(x,belt-5,0),P(x+7,belt-5,0),P(x+7,belt-6.6,0),P(x,belt-6.6,0)])}" fill="${dk}"/>`);
-  }else{out.push(`<polyline points="${pts([P(96,k.p[1][1]+2,0),P(96,cl+7,0)])}" fill="none" stroke="${dk}" stroke-width=".8"/>`)}
-  out.push(`<polygon points="${pts([P(H[0]+2,belt+1,0),P(H[0]+8,belt+1,0),P(H[0]+8,belt+5,-5),P(H[0]+3,belt+5,-5)])}" fill="${shade(col,-.2)}" stroke="${dk}" stroke-width=".5"/>`);
-  const rt=p[p.length-2][1];
-  out.push(`<polygon points="${pts([P(L-5,rt-9,0),P(L,rt-9,0),P(L,rt-2,0),P(L-5,rt-2,0)])}" fill="#d63a3a"/>`);
-  out.push(`<polygon points="${pts([P(4,ft-9,0),P(0,ft-9,0),P(0,ft-3,0),P(4,ft-3,0)])}" fill="#ffb347"/>`);
-  out.push(tire(k.wf,-1.5),tire(k.wr,-1.5),wheel(k.wf,-4),wheel(k.wr,-4));
-  const xs=all.map(q=>q[0]),ys=all.map(q=>q[1]),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-  const dx=(250-(maxx-minx))/2-minx,dy=160-maxy;
-  return`<svg viewBox="0 ${Math.min(0,(miny+dy-6)).toFixed(0)} 250 ${(166-Math.min(0,miny+dy-6)).toFixed(0)}" role="img" aria-label="${esc(KINDS[kind])}"><g transform="translate(${dx.toFixed(1)},${dy.toFixed(1)})">${out.join('')}</g></svg>`;
-}
-function motoSVG(col){
-  const dk=shade(col,-.3);
-  const wh=(x,y)=>`<g transform="matrix(0.94,-0.26,0,1,${x},${y})"><circle r="22" fill="#1b1d22"/><circle r="14" fill="#d9dde3"/><circle r="4" fill="#8b929c"/></g>`;
-  return`<svg viewBox="0 0 250 166" role="img" aria-label="Moto"><ellipse cx="125" cy="140" rx="92" ry="11" fill="#000" opacity=".1"/>${wh(66,128)}${wh(186,95)}
-<path d="M66 128 L124 104" stroke="#3a3d44" stroke-width="7" stroke-linecap="round"/><path d="M110 92 L150 81 L156 100 L118 112 Z" fill="#3a3d44"/><path d="M102 120 L160 104" stroke="#c3c9d2" stroke-width="5" stroke-linecap="round"/>
-<path d="M186 95 L168 50" stroke="#9aa1ac" stroke-width="6" stroke-linecap="round"/><path d="M52 104 Q60 88 84 84 L90 92 Q70 94 62 108 Z" fill="${col}" stroke="${dk}"/>
-<path d="M80 84 Q96 74 118 74 L120 84 Q100 88 82 92 Z" fill="#202228"/><path d="M114 82 Q124 62 150 56 L170 50 Q182 50 178 62 L158 76 Q134 86 116 90 Z" fill="${col}" stroke="${dk}"/><path d="M122 74 Q132 62 150 58 L160 56" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M172 40 L158 38" stroke="#2b2e35" stroke-width="4" stroke-linecap="round"/><ellipse cx="176" cy="54" rx="6" ry="7" fill="#fff8dc" stroke="${dk}"/></svg>`;
-}
+const BRANDS=[
+ ['Fiat','FIAT',/\b(fiat|uno|mille|palio|siena|strada|toro|mobi|argo|cronos|pulse|fastback|fiorino|doblo|ducato|idea|punto|linea|stilo|147|premio|tempra|marea|brava)\b/],
+ ['Hyundai','HYUNDAI',/\b(hyundai|hb20s?|creta|ix35|tucson|azera|elantra|santa fe|veloster|i30|hr)\b/],
+ ['Chevrolet','CHEVROLET',/\b(chevrolet|chevy|gm|celta|onix|prisma|tracker|s10|spin|montana|cruze|cobalt|corsa|agile|vectra|kadett|equinox|trailblazer|silverado|meriva|astra|monza|opala|chevette|classic|zafira|blazer)\b/],
+ ['Volkswagen','VW',/\b(volkswagen|vw|gol|polo|virtus|t ?cross|nivus|saveiro|amarok|fox|crossfox|spacefox|voyage|jetta|taos|tiguan|fusca|kombi|up|parati|santana|golf|passat)\b/],
+ ['Honda','HONDA',/\b(honda|hrv|civic|city|fit|wrv|crv|accord|cg|biz|pcx|xre|titan|fan|pop|bros|twister|hornet|cb ?\d*|elite|adv)\b/],
+ ['Toyota','TOYOTA',/\b(toyota|corolla|hilux|sw4|yaris|etios|rav4|camry|prius|bandeirante)\b/],
+ ['Renault','RENAULT',/\b(renault|kwid|sandero|logan|duster|oroch|master|captur|clio|kangoo|symbol|fluence|megane|scenic|stepway)\b/],
+ ['Ford','FORD',/\b(ford|ka|fiesta|ecosport|ranger|focus|fusion|territory|maverick|bronco|transit|courier|escort|edge|f ?\d{3,4}|belina|corcel|del rey)\b/],
+ ['Mitsubishi','MITSUBISHI',/\b(mitsubishi|l200|triton|outlander|pajero|asx|lancer|eclipse cross)\b/],
+ ['Nissan','NISSAN',/\b(nissan|kicks|versa|sentra|frontier|march|livina|tiida)\b/],
+ ['Jeep','JEEP',/\b(jeep|renegade|compass|commander|wrangler)\b/],
+ ['Peugeot','PEUGEOT',/\b(peugeot|206|207|208|2008|3008|307|308|408|partner|expert|boxer|hoggar)\b/],
+ ['Citroën','CITROËN',/\b(citroen|c3|c4|cactus|aircross|jumpy|xsara|picasso|berlingo)\b/],
+ ['Kia','KIA',/\b(kia|sportage|sorento|bongo|cerato|picanto|soul|stonic)\b/],
+ ['Yamaha','YAMAHA',/\b(yamaha|fazer|ybr|factor|lander|crosser|nmax|xmax|neo|xj6|mt ?0\d|tenere|xtz)\b/],
+ ['Suzuki','SUZUKI',/\b(suzuki|jimny|vitara|grand vitara|burgman|intruder|yes|gsx)\b/],
+ ['Kawasaki','KAWASAKI',/\b(kawasaki|ninja|z ?\d{3})\b/],
+ ['Mercedes-Benz','MERCEDES',/\b(mercedes|benz|sprinter|accelo|atego)\b/],
+ ['BMW','BMW',/\b(bmw|x1|x3|x5|320i|gs)\b/],
+ ['Audi','AUDI',/\b(audi|a3|a4|q3|q5)\b/],
+ ['Chery','CHERY',/\b(chery|caoa|tiggo|arrizo)\b/],
+ ['Iveco','IVECO',/\b(iveco|daily)\b/],
+ ['GWM','GWM',/\b(gwm|haval|h6|ora)\b/],
+ ['BYD','BYD',/\b(byd|dolphin|song|seal|yuan|king)\b/],
+ ['Land Rover','LAND ROVER',/\b(land rover|discovery|evoque|defender|velar)\b/],
+ ['Dafra','DAFRA',/\b(dafra|citycom|apache)\b/],
+ ['Shineray','SHINERAY',/\b(shineray|jet|phoenix)\b/]
+];
+const brandOf=c=>{const m=fold(c&&c.model).replace(/hr[\s-]?v/g,'hrv').replace(/cr[\s-]?v/g,'crv').replace(/wr[\s-]?v/g,'wrv').replace(/t-cross/g,'t cross');for(const b of BRANDS)if(b[2].test(m))return b;return null};
+const BRAND_WORDS=/^(fiat|hyundai|chevrolet|chevy|gm|volkswagen|vw|honda|toyota|renault|ford|mitsubishi|nissan|jeep|peugeot|citro[eë]n|kia|yamaha|suzuki|kawasaki|mercedes(-| )benz|mercedes|bmw|audi|caoa chery|chery|iveco|gwm|byd|land rover|dafra|shineray)\b[\s-]*/i;
+const vname=c=>{const b=brandOf(c),m=String(c&&c.model||'').trim().replace(BRAND_WORDS,'').toUpperCase();return b?b[0]+' - '+(m||b[0].toUpperCase()):(m||'VEÍCULO')};
+const colorDot=c=>c&&c.color?`<i class="dot" style="background:${colorOf(c.color)}"></i>`:'';
+const fmtPlate=p=>esc(p);
+function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?24:n<=4?25:n<=5?21:n<=7?17:n<=8?15:13;return`<span class="bm" style="font-size:${fs}px">${esc(t)}</span>`}
+  return`<span class="bm"><svg><use href="#i-${kindOf(c)==='moto'?'moto':'carro'}"/></svg></span>`}
+const vrow=(c,attr,right,sub)=>`<${attr?'button':'div'} class="row vr" ${attr||''}>${markOf(c)}<span><div class="pl">${fmtPlate(c.plate)}</div><div class="nm">${esc(vname(c))}</div>${sub===''?'':`<div class="sub">${sub??(colorDot(c)+(c.color?esc(c.color)+' · ':'')+carOwner(c))}</div>`}</span>${right||''}</${attr?'button':'div'}>`;
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
@@ -442,7 +419,7 @@ function renderIn(){
     $('#inBox').innerHTML=list.length?`<div class="list">${list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="av t-${tp(p.type)}">${esc(ini(p.name))}</span><span><div class="nm">${esc(p.name)}</div><div class="sub">${subOf(p)}</div></span><span class="act"><svg><use href="#i-in"/></svg>Entrar</span></button>`).join('')}</div>`
       :`<div class="list"><div class="empty">${S.people.length?(q?'<b>Ninguém encontrado</b>Confira o nome digitado.':'<b>Todos já estão no local</b>Veja a aba Saída.'):'<b>Nenhuma pessoa cadastrada</b>Cadastre em Cadastros.'}</div></div>`;
   }else{
-    $('#inBox').innerHTML=cars.length?`<div class="grid">${cars.map(c=>`<button class="car" data-car="${esc(c.id)}"><div class="ill">${carSVG(c)}</div><div class="info">${plate(c.plate)}<div class="nm">${esc(c.model)}</div><div class="sub">${carOwner(c)}</div>${carsIn.has(c.id)?'<span class="badge">No local</span>':''}</div></button>`).join('')}</div>`
+    $('#inBox').innerHTML=cars.length?`<div class="list">${cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,carsIn.has(c.id)?'<span class="tag">No local</span>':'<span class="act"><svg><use href="#i-in"/></svg>Entrar</span>')).join('')}</div>`
       :`<div class="list"><div class="empty">${S.cars.length?'<b>Nenhum veículo encontrado</b>':'<b>Nenhum veículo cadastrado</b>Cadastre em Cadastros.'}</div></div>`;
   }
 }
@@ -452,7 +429,7 @@ function renderOut(){
   const g={};for(const v of o)if(v.group&&v.car)(g[v.group]=g[v.group]||[]).push(v);
   const gs=Object.values(g);
   let h='';
-  if(gs.length)h+=`<div class="sec"><span>Veículos no local</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="ingroup"><div class="big">${carSVG(c)}</div><div class="gb"><div class="bar" style="justify-content:space-between">${plate(a[0].plate,1)}<div style="text-align:right"><div class="nm" style="font-size:16px">${esc(a[0].model)}</div><div class="sub">Entrou às <b>${fHM(a[0].inAt)}</b></div></div></div><div class="sub">${a.map(v=>esc(v.name)).join(', ')}</div><button class="btn out full" data-gout="${esc(a[0].group)}"><svg><use href="#i-out"/></svg>Saída do veículo (${plural(a.length,'pessoa','pessoas')})</button></div></div>`}).join('');
+  if(gs.length)h+=`<div class="sec"><span>Veículos no local</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="ingroup">${vrow(c,'','<span class="sub" style="text-align:right">Entrou às<br><b>'+fHM(a[0].inAt)+'</b></span>','')}<div class="gb" style="padding-top:0"><div class="sub">${a.map(v=>esc(v.name)).join(', ')}</div><button class="btn out full" data-gout="${esc(a[0].group)}"><svg><use href="#i-out"/></svg>Saída do veículo (${plural(a.length,'pessoa','pessoas')})</button></div></div>`}).join('');
   h+=`<div class="sec"><span>Pessoas no local</span><span>${o.length||''}</span></div>`;
   h+=o.length?`<div class="list">${o.map(v=>`<button class="row" data-out="${esc(v.id)}"><span class="av t-${tp(v.type)}">${esc(ini(v.name))}</span><span><div class="nm">${esc(v.name)}</div><div class="sub">Entrou ${v.inAt>=day0()?'às':'em '+fD(v.inAt)+','} <b>${fHM(v.inAt)}</b> · <span data-since="${v.inAt}">${dur(Date.now()-v.inAt)}</span>${v.plate?' · '+esc(v.plate):''}</div></span><span class="act out"><svg><use href="#i-out"/></svg>Sair</span></button>`).join('')}</div>`
     :`<div class="list"><div class="empty"><b>Ninguém no local agora</b>Quem entrar aparece aqui.</div></div>`;
@@ -467,7 +444,7 @@ function renderCad(){
     $('#cadBox').innerHTML=`<div class="sec"><span>${plural(l.length,'pessoa','pessoas')}</span></div>`+(l.length?`<div class="list">${l.map(p=>`<button class="row" data-ep="${esc(p.id)}"><span class="av t-${tp(p.type)}">${esc(ini(p.name))}</span><span><div class="nm">${esc(p.name)}</div><div class="sub">${subOf(p)}</div></span><span class="act go"><svg><use href="#i-chev"/></svg></span></button>`).join('')}</div>`:`<div class="list"><div class="empty"><b>Nenhuma pessoa</b>Toque no + para cadastrar.</div></div>`);
   }else{
     const l=S.cars.filter(c=>carMatch(c,q)).sort((a,b)=>a.model.localeCompare(b.model,'pt'));
-    $('#cadBox').innerHTML=`<div class="sec"><span>${plural(l.length,'veículo','veículos')}</span></div>`+(l.length?`<div class="list">${l.map(c=>`<button class="row" data-ec="${esc(c.id)}"><span class="thumb">${carSVG(c)}</span><span><div class="nm">${esc(c.model)}</div><div class="sub">${esc(c.plate)}${c.color?' · '+esc(c.color):''} · ${carOwner(c)}</div></span><span class="act go"><svg><use href="#i-chev"/></svg></span></button>`).join('')}</div>`:`<div class="list"><div class="empty"><b>Nenhum veículo</b>Toque no + para cadastrar.</div></div>`);
+    $('#cadBox').innerHTML=`<div class="sec"><span>${plural(l.length,'veículo','veículos')}</span></div>`+(l.length?`<div class="list">${l.map(c=>vrow(c,`data-ec="${esc(c.id)}"`,'<span class="act go"><svg><use href="#i-chev"/></svg></span>')).join('')}</div>`:`<div class="list"><div class="empty"><b>Nenhum veículo</b>Toque no + para cadastrar.</div></div>`);
   }
 }
 function period(){
@@ -537,24 +514,22 @@ function carSheet(id){
   const c=id?byId('cars',id):{plate:'',model:'',color:'',owner:'',pass:[],body:''};
   const sel=[...(c.pass||[])];let body=c.body||'';
   sheet(`<form id="cf"><h2>${id?'Editar veículo':'Novo veículo'}</h2>
-  <div class="big" id="prev"></div>
+  <div class="vsel" id="prev"></div>
   <label class="f"><span>Modelo</span><input id="cModel" required value="${esc(c.model)}" list="dlModels" placeholder="Ex.: HB20, HR-V, Toro, Kwid" autocomplete="off" autofocus></label>
-  <label class="f"><span>Placa</span><input id="cPlate" required value="${esc(c.plate)}" placeholder="ABC1D23" autocapitalize="characters" maxlength="8" style="font:600 22px 'Barlow Condensed',sans-serif;letter-spacing:.08em"></label>
+  <label class="f"><span>Placa</span><input id="cPlate" required value="${esc(c.plate)}" placeholder="ABC1D23" autocapitalize="characters" maxlength="8" style="font:600 22px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase"></label>
   <div class="f"><span>Cor</span><div class="sw" id="sw">${COLORS.map(([n,h])=>`<button type="button" title="${n}" aria-label="${n}" data-col="${n}" style="background:${h}"></button>`).join('')}</div><input id="cColor" value="${esc(c.color)}" placeholder="Ou escreva a cor"></div>
-  <div class="f"><span>Desenho</span><div class="bodies" id="bodies"></div></div>
   <label class="f"><span>Responsável</span><select id="cOwn"><option value="">Sem responsável</option>${ppl().map(p=>`<option value="${esc(p.id)}" ${p.id===c.owner?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
   <div class="f"><span>Quem costuma vir junto</span><div class="sug" id="selBox"></div><div id="sugBox"></div>
   <label class="search"><svg><use href="#i-search"/></svg><input id="pq" placeholder="Adicionar pessoa" autocomplete="off"></label><div class="hits" id="hits"></div></div>
   <div class="acts"><button class="btn pri" type="submit">Salvar</button><button class="btn ghost" type="button" id="xC">Cancelar</button></div>
   ${id?`<div class="acts"><button class="btn ghost warn" type="button" id="xD">Apagar veículo</button></div>`:''}</form>`,r=>{
     const cur=()=>({model:r.querySelector('#cModel').value,color:r.querySelector('#cColor').value,body});
-    const drawPrev=()=>{const x=cur();r.querySelector('#prev').innerHTML=carSVG(x);
-      r.querySelector('#bodies').innerHTML=`<button type="button" data-body="" class="${body?'':'on'}">${carSVG({...x,body:''})}Automático</button>`+Object.keys(KINDS).map(k=>`<button type="button" data-body="${k}" class="${body===k?'on':''}">${carSVG({...x,body:k})}${KINDS[k]}</button>`).join('');
+    const drawPrev=()=>{const x=cur();r.querySelector('#prev').innerHTML=vrow({...x,plate:normPlate(r.querySelector('#cPlate').value)||'PLACA'},'','',x.color?colorDot(x)+esc(x.color):'Cor não informada');
       r.querySelectorAll('#sw [data-col]').forEach(b=>b.classList.toggle('on',fold(b.dataset.col)===fold(x.color)))};
     drawPrev();
     r.querySelector('#cModel').addEventListener('input',drawPrev);r.querySelector('#cColor').addEventListener('input',drawPrev);
     r.querySelector('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;r.querySelector('#cColor').value=b.dataset.col;drawPrev()});
-    r.querySelector('#bodies').addEventListener('click',e=>{const b=e.target.closest('[data-body]');if(!b)return;body=b.dataset.body;drawPrev()});
+    r.querySelector('#cPlate').addEventListener('input',drawPrev);
     const own=()=>r.querySelector('#cOwn').value;
     const draw=()=>{
       const f=id?freq(id):{};
@@ -585,8 +560,7 @@ function carEntry(id){
   const base=[c.owner,...(c.pass||[])].filter(x=>x&&byId('people',x));
   const sug=Object.entries(f).filter(([pid,n])=>n>=2&&!base.includes(pid)&&byId('people',pid)).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
   const row=(pid,lbl,chk)=>{const p=byId('people',pid);const d=!!inside[pid];return`<label class="${d?'dis':''}"><input type="checkbox" value="${esc(pid)}" ${chk&&!d?'checked':''} ${d?'disabled':''}><span class="av t-${tp(p.type)}">${esc(ini(p.name))}</span><span><div class="nm" style="font-size:16px">${esc(p.name)}</div><div class="sub">${d?'Já está no local':esc(lbl)}</div></span></label>`};
-  sheet(`<h2>${esc(c.model)}</h2><div class="big">${carSVG(c)}</div>
-  <div class="bar" style="justify-content:space-between">${plate(c.plate,1)}<span class="small">${c.color?esc(c.color):''}</span></div>
+  sheet(`<h2>Entrada de veículo</h2><div class="vsel">${vrow(c)}</div>
   <div class="sec"><span>Quem está no veículo</span></div>
   <div class="pick" id="pk">${base.map(pid=>row(pid,pid===c.owner?'Responsável':'Costuma vir junto',1)).join('')}${sug.map(pid=>row(pid,'Sugestão · veio '+f[pid]+' vezes',0)).join('')}</div>
   ${base.length+sug.length?'':'<p class="note">Ninguém vinculado ainda. Adicione abaixo.</p>'}
