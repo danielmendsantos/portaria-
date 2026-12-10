@@ -924,8 +924,12 @@ function pdf(){
     r.querySelector('#shf').onsubmit=e=>{e.preventDefault();const n=r.querySelector('#shN').value.trim();if(!n)return;CFG.op=n;saveCfg();close();makePdf(n)};
   });
 }
+function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
+  if(fD(a)===fD(b-1))return'Entradas e saídas do dia '+dm(x)+' de '+x.getFullYear();
+  if(x.getFullYear()===y.getFullYear())return x.getMonth()===y.getMonth()?`Entradas e saídas de ${x.getDate()} a ${dm(y)} de ${y.getFullYear()}`:`Entradas e saídas de ${dm(x)} a ${dm(y)} de ${y.getFullYear()}`;
+  return`Entradas e saídas de ${dm(x)} de ${x.getFullYear()} a ${dm(y)} de ${y.getFullYear()}`}
 async function makePdf(shift){
-  const r=relRows().slice().reverse(),[,,lbl]=period();
+  const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb);
   toast('Gerando PDF…');
   try{if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await loadScript('lib/jspdf.plugin.autotable.min.js')}catch(e){toast('Não foi possível gerar o PDF','Feche e abra o app de novo',0,1);return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),now=Date.now();
@@ -934,8 +938,8 @@ async function makePdf(shift){
   if(logo)doc.addImage(logo,'PNG',M,30,57,60);
   const tx=logo?M+74:M;
   doc.setTextColor(0,0,0);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Controle de acesso',tx,50);
-  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text('Registro de entrada e saída',tx,66);
-  doc.text('Período: '+lbl,tx,82);
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text(lbl,tx,66);
+  doc.setFontSize(9.5);doc.text('Gerado em '+fD(now)+' às '+fHM(now),tx,82);
   if(shift){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Plantão: '+shift,W-M,50,{align:'right'});doc.setFont('helvetica','normal')}
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
   const multi=new Set(r.map(v=>fD(v.inAt))).size>1;
