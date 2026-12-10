@@ -632,15 +632,15 @@ const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false
   if(!ok)toast('Não foi possível salvar','Verifique o espaço do celular',0,1);
   setTimeout(autoBackup,1500)};
 const backupJson=()=>JSON.stringify({app:'portaria',v:3,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits});
-const BK_OPTS=[[1,'A cada 1 hora'],[6,'A cada 6 horas'],[24,'Todo dia'],[168,'Toda semana']];
+const BK_NAME='NAS-Portaria-backup.json';
 function autoBackup(force){
   if(!(window.AndroidApp&&AndroidApp.save))return;
-  const every=(CFG.bkEvery||24)*3600e3,now=Date.now();
-  if(!force&&CFG.lastAuto&&now-CFG.lastAuto<every)return;
+  const now=Date.now();
+  if(!CFG.cleaned&&AndroidApp.cleanBackups){try{AndroidApp.cleanBackups()}catch(e){}CFG.cleaned=1;saveCfg()}
+  if(!force&&((CFG.lastAuto&&now-CFG.lastAuto<15*60e3)||(CFG.autoAt||0)>=(S.savedAt||0)))return;
   if(!S.people.length&&!S.visits.length)return;
-  const d=new Date(now),name='NAS-Portaria-backup-'+ymd(d)+(CFG.bkEvery<24?'-'+pad(d.getHours())+'h':'')+'.json';
-  try{const b64=btoa(unescape(encodeURIComponent(backupJson())));const res=String(AndroidApp.save(name,'application/json',b64)||'');
-    if(res.startsWith('ok:')){CFG.lastAuto=now;saveCfg();if(force)toast('Backup salvo no celular','Downloads/Portaria · '+name)}
+  try{const b64=btoa(unescape(encodeURIComponent(backupJson())));const res=String(AndroidApp.save(BK_NAME,'application/json',b64)||'');
+    if(res.startsWith('ok:')){CFG.lastAuto=now;CFG.autoAt=S.savedAt||now;saveCfg();if(force)toast('Backup atualizado','Downloads/Portaria · '+BK_NAME)}
     else if(force)toast('Não foi possível salvar o backup','',0,1)}catch(e){if(force)toast('Não foi possível salvar o backup','',0,1)}
 }
 setInterval(()=>autoBackup(),5*60e3);
@@ -1096,19 +1096,18 @@ function settings(){
   <div class="acts"><button class="btn pri full rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
   <p class="note" style="margin-top:0">Cada entrada e saída é gravada no celular na mesma hora. Se o celular desligar, nada se perde.</p>
-  <div class="f"><span>Cópia automática no celular (pasta Downloads/Portaria)</span><div class="opts" id="bkSel">${BK_OPTS.map(([h,l])=>`<button type="button" data-bk="${h}" class="rp${(CFG.bkEvery||24)===h?' on':''}">${l}</button>`).join('')}</div></div>
-  <p class="note" style="margin-top:-6px">Última cópia automática: ${CFG.lastAuto?fDT(CFG.lastAuto):'ainda não feita'}</p>
+  <p class="note">Além disso, o app mantém <b>um único arquivo</b> de cópia de segurança em Downloads/Portaria (${BK_NAME}). Ele é atualizado sozinho, no máximo a cada 15 minutos, sempre substituindo o anterior. Não acumula arquivos nem ocupa espaço.</p>
+  <p class="note">Última atualização: ${CFG.lastAuto?fDT(CFG.lastAuto):'ainda não feita'}</p>
   <div class="sec">Conta Google</div>
   <p class="note" style="margin-top:0">O Android guarda os dados do app na sua conta Google automaticamente (com o backup do Google ligado em Configurações › Google › Backup). Ao instalar o app de novo com a mesma conta, tudo volta.</p>
   <div class="acts"><button class="btn rp full" type="button" id="bkDrive">Enviar cópia agora para o Google Drive</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Fazer backup agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
+  <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Atualizar agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
   </form>`,r=>{
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
-    r.querySelector('#bkSel').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;r.querySelectorAll('[data-bk]').forEach(x=>x.classList.toggle('on',x===b));CFG.bkEvery=Number(b.dataset.bk);saveCfg();toast('Cópia automática: '+b.textContent.toLowerCase())});
-    r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name='NAS-Portaria-backup-'+ymd(new Date())+'.json',j=backupJson();
+    r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name=BK_NAME,j=backupJson();
       if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
-    r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){autoBackup(true)}else await save('NAS-Portaria-backup-'+ymd(new Date())+'.json',backupJson());CFG.lastBackup=Date.now();saveCfg()};
+    r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){autoBackup(true)}else await save(BK_NAME,backupJson());CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=Array.isArray(d.visits)?d.visits:[];for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'))}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.askShift=r.querySelector('#sAsk').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};

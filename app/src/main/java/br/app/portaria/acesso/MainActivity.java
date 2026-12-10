@@ -249,19 +249,38 @@ public class MainActivity extends Activity {
             }
         }
 
+        Uri downloads() { return Uri.parse("content://media/external/downloads"); }
+
+        Uri findOwn(ContentResolver cr, String name) {
+            android.database.Cursor c = null;
+            try {
+                c = cr.query(downloads(), new String[]{"_id"}, "_display_name=? AND relative_path LIKE ?",
+                        new String[]{name, "Download/Portaria%"}, null);
+                if (c != null && c.moveToFirst()) return android.content.ContentUris.withAppendedId(downloads(), c.getLong(0));
+            } catch (Exception e) {
+            } finally {
+                if (c != null) c.close();
+            }
+            return null;
+        }
+
         @JavascriptInterface
         public String save(String name, String type, String b64) {
             if (Build.VERSION.SDK_INT < 29) return "no";
             try {
                 byte[] d = Base64.decode(b64, Base64.DEFAULT);
-                ContentValues cv = new ContentValues();
-                cv.put("_display_name", safeName(name));
-                cv.put("mime_type", type);
-                cv.put("relative_path", "Download/Portaria");
                 ContentResolver cr = getContentResolver();
-                Uri u = cr.insert(Uri.parse("content://media/external/downloads"), cv);
+                String n = safeName(name);
+                Uri u = findOwn(cr, n);
+                if (u == null) {
+                    ContentValues cv = new ContentValues();
+                    cv.put("_display_name", n);
+                    cv.put("mime_type", type);
+                    cv.put("relative_path", "Download/Portaria");
+                    u = cr.insert(downloads(), cv);
+                }
                 if (u == null) return "no";
-                OutputStream o = cr.openOutputStream(u);
+                OutputStream o = cr.openOutputStream(u, "wt");
                 o.write(d);
                 o.close();
                 return "ok:Downloads/Portaria";
@@ -271,11 +290,25 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public int cleanBackups() {
+            if (Build.VERSION.SDK_INT < 29) return 0;
+            try {
+                return getContentResolver().delete(downloads(), "_display_name LIKE ? AND relative_path LIKE ?",
+                        new String[]{"NAS-Portaria-backup-%", "Download/Portaria%"});
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
         public void share(String name, final String type, String b64) {
             try {
                 byte[] d = Base64.decode(b64, Base64.DEFAULT);
                 File dir = new File(getCacheDir(), "share");
                 dir.mkdirs();
+                File[] old = dir.listFiles();
+                long lim = System.currentTimeMillis() - 3600000L;
+                if (old != null) for (File x : old) if (x.lastModified() < lim) x.delete();
                 final File f = new File(dir, safeName(name));
                 FileOutputStream o = new FileOutputStream(f);
                 o.write(d);
