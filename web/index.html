@@ -24,10 +24,10 @@
    COLOUR white surfaces, #f2f3f7 tonal fills, indigo #3b5bfd accent, green entry, red exit
    TYPE Plus Jakarta Sans; 30px screen titles, 17px names; Barlow Condensed for brands
    LAYOUT large title app bar, edge-to-edge lists, Material navigation bar, extended FAB */
-:root{--bg:#ffffff;--surf:#f1f4f7;--surf2:#e4e9ef;--ink:#0d1b2a;--mute:#5f6b7a;--line:#e8ecf0;--brand:#00467f;--brandsoft:#e1ecf6;--in:#00984a;--insoft:#e0f3e8;--out:#ee2e24;--outsoft:#fde8e6;--nav:#f5f7f9;--scrim:rgba(10,12,18,.42)}
+:root{--bg:#ffffff;--surf:#f1f4f7;--surf2:#e4e9ef;--ink:#0d1b2a;--mute:#5f6b7a;--line:#e8ecf0;--brand:#e3261c;--brandsoft:#fde8e6;--in:#00984a;--insoft:#e0f3e8;--out:#ee2e24;--outsoft:#fde8e6;--nav:#f5f7f9;--scrim:rgba(10,12,18,.42)}
 .x{}:root{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
-@media all{:root[data-theme=dark]{--bg:#0f1115;--surf:#1b1e25;--surf2:#252933;--ink:#eef0f4;--mute:#9aa0ad;--line:#22262e;--brand:#6aa8e0;--brandsoft:#132b42;--in:#2fbf73;--insoft:#12301f;--out:#ff5a50;--outsoft:#3a1b19;--nav:#161920;--scrim:rgba(0,0,0,.6)}}
+@media all{:root[data-theme=dark]{--bg:#0f1115;--surf:#1b1e25;--surf2:#252933;--ink:#eef0f4;--mute:#9aa0ad;--line:#22262e;--brand:#ff6a60;--brandsoft:#3a1b19;--in:#2fbf73;--insoft:#12301f;--out:#ff5a50;--outsoft:#3a1b19;--nav:#161920;--scrim:rgba(0,0,0,.6)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;overscroll-behavior-y:none;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:antialiased}
@@ -62,7 +62,7 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .pad{padding:0 20px}
 
 /* summary card */
-.hero{display:block;width:calc(100% - 40px);margin:6px 20px 16px;text-align:left;color:#fff;border-radius:26px;padding:18px 20px 16px;background:radial-gradient(120% 140% at 100% 0%,#7c5cff 0%,rgba(124,92,255,0) 55%),linear-gradient(140deg,#3b5bfd,#2f47d6);box-shadow:0 10px 24px -12px rgba(0,70,127,.7)}
+.hero{display:block;width:calc(100% - 40px);margin:6px 20px 16px;text-align:left;color:#fff;border-radius:26px;padding:18px 20px 16px;background:radial-gradient(120% 140% at 100% 0%,#7c5cff 0%,rgba(124,92,255,0) 55%),linear-gradient(140deg,#3b5bfd,#2f47d6);box-shadow:0 10px 24px -12px rgba(227,38,28,.7)}
 .hero .r1{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;opacity:.9}
 .hero .clock{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.16);padding:3px 10px;border-radius:999px}
 .hero .big{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}
@@ -137,7 +137,7 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .btn.warn{background:none;color:var(--out)}
 .btn.full{width:100%}
 .btn:disabled{opacity:.45}
-.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:18;height:58px;padding:0 22px 0 18px;border-radius:18px;background:var(--brand);color:#fff;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;box-shadow:0 8px 20px -6px rgba(0,70,127,.6),0 2px 6px rgba(0,0,0,.12)}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:18;height:58px;padding:0 22px 0 18px;border-radius:18px;background:var(--brand);color:#fff;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;box-shadow:0 8px 20px -6px rgba(227,38,28,.6),0 2px 6px rgba(0,0,0,.12)}
 .fab svg{width:24px;height:24px}
 
 /* report */
@@ -258,7 +258,7 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .kpis div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
 .kpis b{font-size:28px;font-weight:700}
 .sheet .kpis{margin:6px 0 4px}
-.hero{display:block;width:calc(100% - 40px);margin:8px 20px 18px;text-align:left;color:#fff;border-radius:28px;padding:18px 22px 16px;background:radial-gradient(120% 140% at 100% 0%,#7c5cff 0%,rgba(124,92,255,0) 55%),linear-gradient(140deg,#3b5bfd,#2f47d6);box-shadow:0 12px 28px -14px rgba(0,70,127,.75)}
+.hero{display:block;width:calc(100% - 40px);margin:8px 20px 18px;text-align:left;color:#fff;border-radius:28px;padding:18px 22px 16px;background:radial-gradient(120% 140% at 100% 0%,#7c5cff 0%,rgba(124,92,255,0) 55%),linear-gradient(140deg,#3b5bfd,#2f47d6);box-shadow:0 12px 28px -14px rgba(227,38,28,.75)}
 .hero:active{transform:scale(.99)}
 .hero .r1{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;font-weight:600;opacity:.92}
 .hero .live{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px}
@@ -276,8 +276,8 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 /* v2.2 motion + full-bleed header */
 body.home .appbar{display:none}
 body.home main{padding-top:0}
-.htop{margin:0 calc(50% - 50vw);padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,calc(50vw - 340px)) 48px;color:#fff;background:radial-gradient(70% 110% at 100% 0%,rgba(46,120,190,.55) 0%,rgba(46,120,190,0) 65%),linear-gradient(180deg,#00467f 0%,#003563 100%)}
-:root[data-theme=dark] .htop{background:radial-gradient(70% 110% at 100% 0%,rgba(46,120,190,.3) 0%,rgba(46,120,190,0) 65%),linear-gradient(180deg,#0a3358 0%,#07243f 100%)}
+.htop{margin:0 calc(50% - 50vw);padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,calc(50vw - 340px)) 48px;color:#fff;background:radial-gradient(70% 110% at 100% 0%,rgba(255,140,110,.45) 0%,rgba(255,140,110,0) 65%),linear-gradient(180deg,#ee2e24 0%,#cf2016 100%)}
+:root[data-theme=dark] .htop{background:radial-gradient(70% 110% at 100% 0%,rgba(255,120,90,.25) 0%,rgba(255,120,90,0) 65%),linear-gradient(180deg,#b81e16 0%,#8a150f 100%)}
 .hb{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700}
 .ib.glass{background:rgba(255,255,255,.16);color:#fff}
 .hdate{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:15px;font-weight:600;opacity:.92}
@@ -331,7 +331,7 @@ body.home main{padding-top:0}
 .snack i svg{width:16px;height:16px}
 .snack p{margin:0;flex:1;font-size:14.5px;line-height:1.3;font-weight:700}
 .snack p small{display:block;color:#a6abb8;font-size:13px;font-weight:500}
-.snack button{height:44px;padding:0 14px;border-radius:10px;color:#9cc6ee;font-weight:800;font-size:14.5px}
+.snack button{height:44px;padding:0 14px;border-radius:10px;color:#ffb3ad;font-weight:800;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -361,7 +361,7 @@ body.home main{padding-top:0}
 
 <section class="view" id="v-entrada">
   <div class="htop">
-    <div class="hb"><span class="brandrow"><span class="lchip"><img src="img/mark.png" alt="NAS"></span><span class="bt">Portaria<small id="placeH">Controle de acesso</small></span></span><button class="ib glass" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button></div>
+    <div class="hb"><span class="brandrow"><span class="bt">Portaria<small id="placeH">Controle de acesso</small></span></span><button class="ib glass" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button></div>
     <div class="hdate"><span id="today">Hoje</span></div>
     <div class="clockbig" id="clock">--:--</div>
     <button class="r3" data-go="saida"><span><b id="sIn">0</b>no local</span><span><b id="sEnt">0</b>entradas</span><span><b id="sOut">0</b>saídas</span></button>
@@ -514,7 +514,7 @@ var lastStatus='';
 function syncStatus(){
   const dark=document.documentElement.dataset.theme==='dark';
   const onHero=document.body&&document.body.classList.contains('home')&&scrollY<200;
-  const c=onHero?(dark?'#0A3358':'#00467F'):(dark?'#0F1115':'#FFFFFF'),key=c;
+  const c=onHero?(dark?'#B81E16':'#EE2E24'):(dark?'#0F1115':'#FFFFFF'),key=c;
   if(key===lastStatus)return;lastStatus=key;
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=c;
   try{window.AndroidApp&&AndroidApp.status&&AndroidApp.status(c,onHero||dark)}catch(e){}
