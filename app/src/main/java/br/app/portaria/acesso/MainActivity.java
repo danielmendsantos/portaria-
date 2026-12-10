@@ -1,6 +1,7 @@
 package br.app.portaria.acesso;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -9,6 +10,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -31,6 +33,8 @@ public class MainActivity extends Activity {
     static final int PICK = 7;
     WebView web;
     ValueCallback<Uri[]> fileCb;
+    Uri camUri;
+    File camFile;
 
     static String mime(String p) {
         String e = p.substring(p.lastIndexOf('.') + 1).toLowerCase();
@@ -98,11 +102,38 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
+                boolean img = false;
+                String[] at = params != null ? params.getAcceptTypes() : null;
+                if (at != null) for (String a : at) if (a != null && a.startsWith("image")) img = true;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("*/*");
+                i.setType(img ? "image/*" : "*/*");
+                Intent ch = Intent.createChooser(i, img ? "Adicionar foto" : "Escolher arquivo de backup");
+                camUri = null;
+                camFile = null;
+                if (img) {
+                    try {
+                        File dir = new File(getCacheDir(), "share");
+                        if (!dir.exists()) dir.mkdirs();
+                        File[] old = dir.listFiles();
+                        if (old != null) for (File o : old) if (o.getName().startsWith("cam_")) o.delete();
+                        File f = new File(dir, "cam_" + System.currentTimeMillis() + ".jpg");
+                        f.createNewFile();
+                        Uri u = Uri.parse("content://br.app.portaria.acesso.files/" + f.getName());
+                        Intent c = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        c.putExtra(MediaStore.EXTRA_OUTPUT, u);
+                        c.setClipData(ClipData.newRawUri("", u));
+                        c.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        ch.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{c});
+                        camUri = u;
+                        camFile = f;
+                    } catch (Exception e) {
+                        camUri = null;
+                        camFile = null;
+                    }
+                }
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Escolher arquivo de backup"), PICK);
+                    startActivityForResult(ch, PICK);
                 } catch (Exception e) {
                     fileCb = null;
                     return false;
@@ -152,6 +183,9 @@ public class MainActivity extends Activity {
         if (req == PICK && fileCb != null) {
             Uri[] r = null;
             if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
+            else if (res == RESULT_OK && camUri != null && camFile != null && camFile.length() > 0) r = new Uri[]{camUri};
+            camUri = null;
+            camFile = null;
             fileCb.onReceiveValue(r);
             fileCb = null;
             return;

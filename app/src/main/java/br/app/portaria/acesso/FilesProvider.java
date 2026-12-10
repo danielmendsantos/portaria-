@@ -23,7 +23,10 @@ public class FilesProvider extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        return ParcelFileDescriptor.open(fileFor(uri), ParcelFileDescriptor.MODE_READ_ONLY);
+        File f = fileFor(uri);
+        if (mode != null && mode.contains("w") && f.getName().startsWith("cam_"))
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.parseMode(mode));
+        return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override
@@ -44,6 +47,7 @@ public class FilesProvider extends ContentProvider {
         if (n.endsWith(".pdf")) return "application/pdf";
         if (n.endsWith(".csv")) return "text/csv";
         if (n.endsWith(".json")) return "application/json";
+        if (n.endsWith(".jpg")) return "image/jpeg";
         return "application/octet-stream";
     }
 
