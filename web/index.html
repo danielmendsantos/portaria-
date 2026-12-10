@@ -798,7 +798,8 @@ function renderIn(){
 function renderOut(){
   const q=$('#qOut').value.trim();
   const o=open().filter(v=>!q||fold(v.name+' '+v.plate+' '+v.unit+' '+v.model).includes(fold(q))).sort((a,b)=>b.inAt-a.inAt);
-  const g={};for(const v of o)if(v.group&&v.car)(g[v.group]=g[v.group]||[]).push(v);
+  const gone=new Set(S.visits.filter(v=>v.group&&v.car&&v.outAt).map(v=>v.group));
+  const g={};for(const v of o)if(v.group&&v.car&&!gone.has(v.group))(g[v.group]=g[v.group]||[]).push(v);
   const gs=Object.values(g);
   let h='';
   if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no local agora','Quem entrar aparece aqui.');return}
