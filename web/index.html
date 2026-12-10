@@ -422,6 +422,8 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 .warnbox{display:flex;flex-direction:column;gap:6px;background:#fff4e0;color:#7a4a00;border-radius:16px;padding:14px 16px;margin:4px 0 12px;font-size:14px;line-height:1.4}
 .warnbox b{font-size:15px}.warnbox .btn{align-self:flex-start;margin-top:4px;background:#fff;color:#7a4a00}
 :root[data-theme=dark] .warnbox{background:#3a2a10;color:#ffd79a}:root[data-theme=dark] .warnbox .btn{background:#4a3818;color:#ffd79a}
+.pick label.full{opacity:.4}
+.warnline{color:#a35b00;font-weight:600;position:sticky;bottom:64px;background:var(--bg);margin:8px 0 0;padding:6px 4px}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -547,6 +549,8 @@ const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const TYPES={funcionario:'Funcionário',terceirizado:'Terceirizado',teste:'Teste',visitante:'Visitante',entrevista:'Entrevista'};
 const TRANS={pe:'A pé',onibus:'Ônibus',bicicleta:'Bicicleta',moto:'Moto',carro:'Carro',carona:'Carona'};
+const seatsOf=c=>kindOf(c)==='moto'?2:6;
+const seatLimit=(r,max,n)=>{r.querySelectorAll('.pick input.ck').forEach(i=>{if(!i.checked){i.disabled=n>=max;i.closest('label').classList.toggle('full',n>=max)}});const m=r.querySelector('#seatMsg');if(m){m.hidden=n<max;m.textContent=max===2?'Moto: no máximo 2 pessoas (motorista + 1).':'Carro: no máximo 6 pessoas (motorista + 5).'}};
 const relX=v=>[pVeh(v),pInW(v)].filter(Boolean).join(' · ');
 const tpdf=v=>(!v||!v.trans||v.trans==='pe')?'':tlabel(v);
 const hasDrv=v=>!v.group||S.visits.some(x=>x.group===v.group&&x.trans!=='carona');
@@ -665,7 +669,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='6.0';
+const APP_VER='6.1';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1149,14 +1153,15 @@ function carExit(g){
   ${others.length?`<div class="sec">Outras pessoas no local</div>
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
   <div class="pick" id="oth">${others.map(v=>row(v,'Entrou às '+fHM(v.inAt),0)).join('')}</div>`:''}
+  <p class="note warnline" id="seatMsg" hidden></p>
   <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn out full" id="go">${I('out')}<span id="goL">Registrar saída</span></button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xR">Tirar da lista de entrada</button></div>`,r=>{
     confirmBtn(r.querySelector('#xR'),()=>{const ids=cks();const vs=(ids.length?ids:[drv.id]).map(i=>byId('visits',i)).filter(Boolean);vs.forEach(v=>del('visits',v.id));close();toast(vs.length>1?vs.length+' pessoas tiradas da lista':vs[0].name+' tirado da lista','Voltou para o Início',()=>vs.forEach(v=>put('visits',v)))});
     const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
-    const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar saída · '+plural(n,'pessoa','pessoas'):'Marque quem está saindo';r.querySelector('#go').disabled=!n};cnt();
+    const max=seatsOf(c);const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar saída · '+n+' de '+max:'Marque quem está saindo';r.querySelector('#go').disabled=!n||n>max;seatLimit(r,max,n)};cnt();
     r.addEventListener('change',cnt);
     const eq=r.querySelector('#eq');if(eq)eq.addEventListener('input',e=>{const q=fold(e.target.value.trim());r.querySelectorAll('#oth label').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))});
-    r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length)return;buzz();
+    r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length||ids.length>max)return;buzz();
       if(c.id){const pids=ids.map(i=>byId('visits',i)?.pid).filter(x=>x&&x!==c.owner);const pass=[...new Set([...(c.pass||[]),...pids])];if(pass.length!==(c.pass||[]).length)put('cars',{...byId('cars',c.id),pass})}
       close();doExit(ids)};
   });
@@ -1175,12 +1180,13 @@ function carEntry(id){
   <div class="sec">Outras pessoas que ainda não entraram</div>
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
   <div class="pick" id="oth">${others.map(p=>row(p,subOf(p).replace(/&amp;/g,'&'),0)).join('')||'<p class="note">Todo mundo já entrou hoje.</p>'}</div>
+  <p class="note warnline" id="seatMsg" hidden></p>
   <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn in full" id="go">${I('in')}<span id="goL">Registrar entrada</span></button></div>`,r=>{
     const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
-    const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar entrada · '+plural(n,'pessoa','pessoas'):'Marque quem está no veículo';r.querySelector('#go').disabled=!n};cnt();
+    const max=seatsOf(c);const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar entrada · '+n+' de '+max:'Marque quem está no veículo';r.querySelector('#go').disabled=!n||n>max;seatLimit(r,max,n)};cnt();
     r.addEventListener('change',cnt);
     r.querySelector('#eq').addEventListener('input',e=>{const q=fold(e.target.value.trim());r.querySelectorAll('#oth label').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))});
-    r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length)return;buzz();const g=uid();const drv=byId('people',ids.includes(c.owner)?c.owner:ids[0]);
+    r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length||ids.length>max)return;buzz();const g=uid();const drv=byId('people',ids.includes(c.owner)?c.owner:ids[0]);
       if(busy('ce'+id,2000))return;const vs=ids.map(pid=>enter(byId('people',pid),c,g,drv)).filter(Boolean);if(!vs.length){close();return}
       const pass=[...new Set([...(c.pass||[]),...ids])].filter(x=>x!==c.owner);if(pass.join()!==(c.pass||[]).join())put('cars',{...byId('cars',id),pass});
       close();toast((c.plate||vname(c))+' entrou com '+plural(vs.length,'pessoa','pessoas'),when(vs[0].inAt),()=>vs.forEach(v=>del('visits',v.id)))};
