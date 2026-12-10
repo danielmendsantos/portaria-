@@ -373,8 +373,9 @@ body,.appbar,.panel{background:var(--page)}
 .nav a{font-size:11.5px;gap:3px}
 .nav a .pill{width:58px;height:32px}
 .nav .ct{border-color:transparent}
-main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));min-height:100vh;box-sizing:border-box}
-.nav{transform:translateZ(0);will-change:transform}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#sc{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 .fab{bottom:calc(104px + env(safe-area-inset-bottom,0px));border-radius:20px}
 .snack{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .days{gap:8px;padding:6px 16px 4px}
@@ -438,6 +439,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 </svg>
 
+<div id="sc">
 <header class="appbar" id="appbar"><div class="wrap ab">
   <div class="ttl"><small id="place">Portaria</small><h1 id="title">Entrada</h1></div>
   <button class="ib rp" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button>
@@ -493,6 +495,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 </section>
 
 </div></main>
+</div>
 
 <button class="fab rp" id="fab" data-act="new" hidden><svg><use href="#i-plus"/></svg><span id="fabL">Nova pessoa</span></button>
 
@@ -509,6 +512,7 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 <div class="snack" id="toast"><i id="tIco"><svg><use href="#i-check"/></svg></i><p id="tMsg"></p><button id="tUndo">Desfazer</button></div>
 
 <script>
+const SC=document.getElementById("sc");
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -612,7 +616,7 @@ function applyTheme(){
 var lastStatus='';
 function syncStatus(){
   const dark=document.documentElement.dataset.theme==='dark';
-  const onHero=document.body&&document.body.classList.contains('home')&&scrollY<200;
+  const onHero=document.body&&document.body.classList.contains('home')&&SC.scrollTop<200;
   const c=onHero?(dark?'#2A3FC0':'#3B5BFD'):(dark?'#0B0D11':'#F2F4F8'),key=c;
   if(key===lastStatus)return;lastStatus=key;
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=c;
@@ -1212,9 +1216,9 @@ $('#qOut').addEventListener('input',renderOut);
 $('#qEx').addEventListener('input',renderEx);
 $('#qCad').addEventListener('input',renderCad);
 ['#qRel','#dFrom','#dTo'].forEach(s=>$(s).addEventListener('input',renderRel));
-addEventListener('hashchange',()=>{scrollTo({top:0,behavior:'instant'});render()});
-document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h='#'+a.dataset.v;if(location.hash===h){scrollTo({top:0,behavior:'smooth'});return}scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>{location.hash=h})}));
-addEventListener('scroll',()=>{$('#appbar').classList.toggle('sc',scrollY>4);syncStatus()},{passive:true});
+addEventListener('hashchange',()=>{SC.scrollTop=0;render()});
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h='#'+a.dataset.v;if(location.hash===h){SC.scrollTo({top:0,behavior:'smooth'});return}SC.scrollTop=0;location.hash=h}));
+SC.addEventListener('scroll',()=>{$('#appbar').classList.toggle('sc',SC.scrollTop>4);syncStatus()},{passive:true});
 
 let lastDay=day0();
 function tick(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>:'+pad(d.getSeconds())+'</small>';
