@@ -45,7 +45,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.parseColor("#2340E8"));
+        if (Build.VERSION.SDK_INT >= 23) {
+            int f = 0x2000;
+            getWindow().setStatusBarColor(Color.WHITE);
+            if (Build.VERSION.SDK_INT >= 27) { f |= 0x10; getWindow().setNavigationBarColor(Color.WHITE); }
+            getWindow().getDecorView().setSystemUiVisibility(f);
+        } else {
+            getWindow().setStatusBarColor(Color.parseColor("#3B5BFD"));
+        }
         web = new WebView(this);
         web.setBackgroundColor(Color.WHITE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
