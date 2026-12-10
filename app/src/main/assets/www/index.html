@@ -399,6 +399,11 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));min-height:100
 .vr .nocar{flex:none;align-self:center;height:32px;padding:0 10px;border-radius:16px;background:var(--surf);color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap;margin-left:8px}
 .group>.vr .nocar{background:var(--surf2)}
 .vr .nocar:active{transform:scale(.95)}
+.abc.ty{display:flex;flex-wrap:wrap;gap:6px}
+.abc.ty button{height:36px;padding:0 12px;font-size:13.5px}
+.abc.ty em{font-style:normal;opacity:.6;margin-left:3px}
+body:has(.snack.on) .fab{transform:translateY(-72px)}
+.fab{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -517,14 +522,15 @@ const normPlate=p=>String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const TYPES={funcionario:'Funcionário',teste:'Teste',visitante:'Visitante',entrevista:'Entrevista'};
+const TYPES={funcionario:'Funcionário',terceirizado:'Terceirizado',teste:'Teste',visitante:'Visitante',entrevista:'Entrevista'};
 const TRANS={pe:'A pé',onibus:'Ônibus',bicicleta:'Bicicleta',moto:'Moto',carro:'Carro',carona:'Carona'};
 const tpdf=v=>(!v||!v.trans||v.trans==='pe')?'':tlabel(v);
 const tlabel=v=>{const t=v&&v.trans;if(!t||!TRANS[t])return'Não informado';if(t==='carona')return v.ride?'Carona de '+v.ride:'Carona';if((t==='carro'||t==='moto')&&v.plate)return TRANS[t]+' · '+v.plate;return TRANS[t]};
 const transOpts=(id,cur)=>`<div class="opts" id="${id}">${Object.entries(TRANS).map(([k,l])=>`<button type="button" data-tr="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
-const PTYPES={funcionario:'Funcionário',teste:'Teste'};
+const PTYPES={funcionario:'Funcionário NAS',terceirizado:'Terceirizado',teste:'Teste'};
+const tlab=x=>tp(x.type)==='terceirizado'?'Terceirizado'+(x.company?' · '+x.company:''):TYPES[tp(x.type)];
 const tp=t=>TYPES[t]?t:'funcionario';
-const ptp=t=>t==='teste'||t==='entrevista'||t==='visitante'?'teste':'funcionario';
+const ptp=t=>t==='terceirizado'?'terceirizado':t==='teste'||t==='entrevista'||t==='visitante'?'teste':'funcionario';
 const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const longDay=t=>{const d=new Date(t);return cap(DIAS[d.getDay()])+', '+d.getDate()+' de '+MESES[d.getMonth()]};
@@ -627,16 +633,16 @@ function checkVisit(v){
     if(!v.outAt&&v.inAt>=t&&others.some(x=>x.pid===v.pid&&!x.outAt))return v.name+' já está na lista de Entrada';
     const a=v.inAt,b=v.outAt||Date.now();
     if(v.inAt>=t&&others.some(x=>x.pid===v.pid&&x.inAt<b&&(x.outAt||Date.now())>a))return v.name+' já tem um registro nesse horário';
-  }else if(!v.outAt&&v.inAt>=t&&others.some(x=>!x.pid&&!x.outAt&&fold(x.name)===fold(v.name)))return v.name+' já está na lista de Entrada';
+  }else if(!byId('visits',v.id)&&others.some(x=>!x.pid&&fold(x.name)===fold(v.name)&&Math.abs(x.inAt-v.inAt)<5000))return v.name+' acabou de ser registrado';
   return'';
 }
-function checkPerson(o){const n=cleanName(o.name);if(!n)return'Digite o nome';const d=S.people.find(x=>x.id!==o.id&&fold(cleanName(x.name))===fold(n));if(d)return'Já existe '+d.name+' no cadastro';return''}
+function checkPerson(o){const n=cleanName(o.name);if(!n)return'Digite o nome';if(o.allowDup)return'';const d=S.people.find(x=>x.id!==o.id&&fold(cleanName(x.name))===fold(n));if(d)return'Já existe '+d.name+' no cadastro';return''}
 function checkCar(o){if(!o.plate)return'Placa inválida';if(S.cars.some(x=>x.id!==o.id&&x.plate===o.plate))return'Placa já cadastrada';return''}
 let lastErr='';
 function put(col,obj){
   const err=col==='visits'?checkVisit(obj):col==='people'?checkPerson(obj):col==='cars'?checkCar(obj):'';
   if(err){lastErr=err;toast(err,'Nada foi alterado',0,1);render();return false}
-  if(col==='people')obj={...obj,name:cleanName(obj.name)};
+  if(col==='people'){obj={...obj,name:cleanName(obj.name)};delete obj.allowDup}
   apply(col,obj);saveLocal();render();return true}
 function del(col,id){apply(col,id,true);saveLocal();render()}
 
@@ -654,7 +660,7 @@ function repair(){
   const t=day0(),byKey={};let removed=0;
   S.visits.sort((a,b)=>a.inAt-b.inAt);
   S.visits=S.visits.filter(v=>{const k=v.pid||('t:'+fold(v.name));const prev=byKey[k];
-    if(prev&&(Math.abs(v.inAt-prev.inAt)<5000||(v.inAt>=t&&!prev.outAt&&!v.outAt))){removed++;return false}
+    if(prev&&(Math.abs(v.inAt-prev.inAt)<5000||(v.pid&&v.inAt>=t&&!prev.outAt&&!v.outAt))){removed++;return false}
     byKey[k]=v;return true});
   return removed}
 function start(){
@@ -679,15 +685,15 @@ function freq(carId){const c={};for(const v of S.visits)if(v.car===carId)c[v.pid
 function transFor(p,car,drv){if(car){if(drv&&drv.id!==p.id)return{trans:'carona',ride:drv.name};return{trans:kindOf(car)==='moto'?'moto':'carro',ride:''}}
   if(p.trans==='carona'){const rp=byId('people',p.ride);return{trans:'carona',ride:rp?rp.name:(p.rideName||'')}}
   return{trans:p.trans||'',ride:''}}
-function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',...transFor(p,car,drv),inAt:Date.now(),outAt:null,inBy:'',outBy:''}}
+function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),company:p.company||'',unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',...transFor(p,car,drv),inAt:Date.now(),outAt:null,inBy:'',outBy:''}}
 
 const U={segIn:'p',seg:'p',per:'hoje',abc:''};
 const ini1=n=>fold(String(n||'').replace(/^(sra?|dr|dra)\.?\s+/i,'')).charAt(0).toUpperCase();
 const abcBar=(names)=>{const L=[...new Set(names.map(ini1).filter(x=>/[A-Z]/.test(x)))].sort();if(L.length<2&&!U.abc)return'';return`<div class="abc"><button data-abc="" class="all${U.abc?'':' on'}">Todas</button>${L.map(x=>`<button data-abc="${x}" class="${U.abc===x?'on':''}">${x}</button>`).join('')}</div>`};
 const TITLES={entrada:'Funcionários',saida:'Entrada',saidos:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
-const vsub=v=>esc(v.type==='funcionario'?(v.unit||'Funcionário'):TYPES[tp(v.type)]+(v.unit?' · '+v.unit:''));
-const subOf=p=>esc(p.type==='funcionario'?(p.unit||'Funcionário'):TYPES[tp(p.type)]+(p.unit?' · '+p.unit:''));
+const vsub=v=>esc(v.type==='funcionario'?(v.unit||'Funcionário'):tlab(v)+(v.unit?' · '+v.unit:''));
+const subOf=p=>esc(p.type==='funcionario'?(p.unit||'Funcionário'):tlab(p)+(p.unit?' · '+p.unit:''));
 const carOwner=c=>{const ow=byId('people',c.owner);return ow?esc(ow.name):'Sem responsável'};
 const av=()=>'';
 const empty=(ic,t,s)=>`<div class="empty"><i>${I(ic)}</i><b>${t}</b>${s||''}</div>`;
@@ -804,8 +810,11 @@ function renderCad(){
   $('#qCad').placeholder=U.seg==='p'?'Buscar nome ou setor':'Buscar placa ou modelo';
   const q=$('#qCad').value.trim();
   if(U.seg==='p'){
-    const l=ppl().filter(p=>match(p,q));
-    $('#cadBox').innerHTML=l.length?`<div class="hint"><span>${plural(l.length,'pessoa','pessoas')}</span></div>`+l.map(p=>`<button class="row" data-ep="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join(''):empty('person','Nenhuma pessoa','Toque em Nova pessoa para cadastrar.');
+    const all=ppl().filter(p=>match(p,q)),F=[['','Todos'],['funcionario','Funcionários NAS'],['terceirizado','Terceirizados'],['teste','Em teste']];
+    if(U.cty&&!F.some(x=>x[0]===U.cty))U.cty='';
+    const l=all.filter(p=>!U.cty||ptp(p.type)===U.cty);
+    const chips=`<div class="abc ty">${F.map(([k,n])=>`<button data-cty="${k}" class="${(U.cty||'')===k?'on':''}">${n} <em>${k?all.filter(p=>ptp(p.type)===k).length:all.length}</em></button>`).join('')}</div>`;
+    $('#cadBox').innerHTML=chips+(l.length?`<div class="hint"><span>${plural(l.length,'pessoa','pessoas')}</span></div>`+l.map(p=>`<button class="row" data-ep="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join(''):empty('person','Nenhuma pessoa','Toque em Nova pessoa para cadastrar.'));
   }else{
     const l=S.cars.filter(c=>carMatch(c,q)).sort((a,b)=>vname(a).localeCompare(vname(b),'pt'));
     $('#cadBox').innerHTML=l.length?`<div class="hint"><span>${plural(l.length,'veículo','veículos')}</span></div>`+l.map(c=>vrow(c,`data-ec="${esc(c.id)}"`,'')).join(''):empty('carro','Nenhum veículo','Toque em Novo veículo para cadastrar.');
@@ -870,12 +879,14 @@ window.__back=()=>{if(ov.classList.contains('on')){close();return true}if(view()
 const confirmBtn=(b,fn)=>{b.onclick=()=>{if(b.dataset.c)fn();else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}}};
 
 function personSheet(id,opts={}){
-  const p=id?byId('people',id):{name:opts.name||'',type:'funcionario',unit:'',doc:'',phone:'',note:''};
+  const p=id?byId('people',id):{name:opts.name||'',type:U.cty||'funcionario',company:'',unit:'',doc:'',phone:'',note:''};
   const hist=id?S.visits.filter(v=>v.pid===id).sort((a,b)=>b.inAt-a.inAt).slice(0,5):[];
   sheet(`<form id="pf"><h2>${id?'Editar pessoa':'Nova pessoa'}</h2>
   <label class="f"><span>Nome completo</span><input id="pName" required value="${esc(p.name)}" autofocus autocomplete="off" placeholder="Nome e sobrenome"></label>
   <div class="f"><span>Tipo</span><div class="opts" id="tySel">${Object.entries(PTYPES).map(([k,l])=>`<button type="button" data-ty="${k}" class="rp${ptp(p.type)===k?' on':''}">${l}</button>`).join('')}</div></div>
-  <label class="f"><span>Setor</span><input id="pUnit" value="${esc(p.unit)}" placeholder="Ex.: Produção, Financeiro"></label>
+  <label class="f" id="pCoBox" ${p.type==='terceirizado'?'':'hidden'}><span>Empresa terceirizada</span><input id="pCo" value="${esc(p.company||'')}" placeholder="Nome da empresa" autocomplete="off"></label>
+  <label class="f"><span>Setor ou função</span><input id="pUnit" value="${esc(p.unit)}" placeholder="Ex.: Produção, Limpeza, Segurança"></label>
+  <p class="note" id="pDup" hidden></p>
   <div class="f"><span>Como costuma vir</span>${transOpts('pTr',p.trans||'')}</div>
   <label class="f" id="pRideBox" ${p.trans==='carona'?'':'hidden'}><span>Carona de quem</span><select id="pRide"><option value="">Escolha a pessoa</option>${ppl().filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}" ${x.id===p.ride?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
   <label class="f"><span>Documento</span><input id="pDoc" value="${esc(p.doc)}" placeholder="RG ou CPF (opcional)"></label>
@@ -887,11 +898,15 @@ function personSheet(id,opts={}){
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar cadastro</button></div>`:''}</form>`,r=>{
     const xf=r.querySelector('#xF');if(xf)xf.onclick=()=>{put('people',{...p,type:'funcionario'});close();buzz();toast(p.name+' agora é funcionário','Saiu do período de teste')};
     r.querySelector('#pTr').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;r.querySelectorAll('#pTr [data-tr]').forEach(x=>x.classList.toggle('on',x===b));r.querySelector('#pRideBox').hidden=b.dataset.tr!=='carona'});
-    r.querySelector('#tySel').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(b)r.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b))});
+    r.querySelector('#tySel').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(b){r.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));r.querySelector('#pCoBox').hidden=b.dataset.ty!=='terceirizado'}});
+    r.querySelector('#pName').addEventListener('input',()=>{delete r.dataset.dupOk;r.querySelector('#pDup').hidden=true;r.querySelector('[type=submit]').textContent='Salvar'});
     r.querySelector('#xC').onclick=close;
     const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{del('people',id);for(const c of S.cars){if(c.owner===id||(c.pass||[]).includes(id))put('cars',{...c,owner:c.owner===id?'':c.owner,pass:(c.pass||[]).filter(x=>x!==id)})}close();toast('Cadastro apagado','O histórico continua no relatório')});
     r.querySelector('#pf').onsubmit=e=>{e.preventDefault();const name=r.querySelector('#pName').value.trim();if(!name)return;
-      const o={...(id?p:{id:uid(),created:Date.now()}),name,type:r.querySelector('[data-ty].on')?.dataset.ty||'funcionario',unit:r.querySelector('#pUnit').value.trim(),doc:r.querySelector('#pDoc').value.trim(),phone:r.querySelector('#pPhone').value.trim(),note:r.querySelector('#pNote').value.trim(),trans:r.querySelector('#pTr .on')?.dataset.tr||'',ride:r.querySelector('#pTr .on')?.dataset.tr==='carona'?r.querySelector('#pRide').value:''};
+      const ty=r.querySelector('[data-ty].on')?.dataset.ty||'funcionario';
+      const same=S.people.filter(x=>x.id!==id&&fold(cleanName(x.name))===fold(cleanName(name)));
+      if(same.length&&!r.dataset.dupOk){r.dataset.dupOk=1;const n=r.querySelector('#pDup');n.hidden=false;n.innerHTML='<b>Já existe '+esc(same[0].name)+'</b> ('+same.map(x=>subOf(x)).join(', ')+'). Se for outra pessoa com o mesmo nome, coloque o sobrenome ou o setor para diferenciar e toque em <b>Salvar</b> de novo.';r.querySelector('[type=submit]').textContent='Salvar mesmo assim';n.scrollIntoView({block:'center'});return}
+      const o={...(id?p:{id:uid(),created:Date.now()}),name,type:ty,company:ty==='terceirizado'?cleanName(r.querySelector('#pCo').value):'',allowDup:same.length>0,unit:r.querySelector('#pUnit').value.trim(),doc:r.querySelector('#pDoc').value.trim(),phone:r.querySelector('#pPhone').value.trim(),note:r.querySelector('#pNote').value.trim(),trans:r.querySelector('#pTr .on')?.dataset.tr||'',ride:r.querySelector('#pTr .on')?.dataset.tr==='carona'?r.querySelector('#pRide').value:''};
       delete o.sample;if(!put('people',o))return;close();toast(id?'Cadastro atualizado':'Pessoa cadastrada',o.name)};
   });
 }
@@ -1070,7 +1085,7 @@ async function save(filename,data){
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const lines=[['Nome','Tipo','Transporte','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,TYPES[tp(v.type)],tlabel(v),v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
+  const lines=[['Nome','Tipo','Transporte','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,tlab(v),tlabel(v),v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';'))];
   save('portaria_'+ymd(new Date())+'.csv','﻿'+lines.join('\r\n'));
 }
 function pdf(){
@@ -1103,7 +1118,7 @@ async function makePdf(shift){
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('Ao final de todo expediente, envie esta folha para o contato “RH NAS” no WhatsApp do celular da empresa.',M,122);doc.setFont('helvetica','normal');
   doc.autoTable({startY:134,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Transporte','Entrada','Saída']],
-    body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],tpdf(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
+    body:r.map((v,i)=>[i+1,v.name,tlab(v),tpdf(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:6,bottom:6,left:4,right:4},textColor:[0,0,0],lineColor:[0,0,0]},
     headStyles:{fontStyle:'bold',lineWidth:{bottom:.8},lineColor:[0,0,0]},
     bodyStyles:{lineWidth:{bottom:.25},lineColor:[150,150,150]},
@@ -1117,8 +1132,9 @@ async function makePdf(shift){
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
+  if(t.matches('[data-cty]')){U.cty=d.cty;buzz();renderCad();return}
   if(d.abc!==undefined&&t.matches('[data-abc]')){U.abc=U.abc===d.abc?'':d.abc;buzz();renderIn();return}
   if(d.nocar){if(PEND.has('tapIn')||busy('c'+d.nocar,1500))return;busy('tapIn',800);const c=byId('cars',d.nocar),p=c&&byId('people',c.owner);if(!p)return;buzz();const row=t.closest('.row');leave(row,()=>{const v=mkVisit(p);v.trans='';v.ride='';if(!put('visits',v))return;toast(p.name+' entrou sem carro',when(v.inAt),()=>del('visits',v.id))},'--insoft');return}
   if(d.re)reEnter(d.re);
