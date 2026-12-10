@@ -373,7 +373,8 @@ body,.appbar,.panel{background:var(--page)}
 .nav a{font-size:11.5px;gap:3px}
 .nav a .pill{width:58px;height:32px}
 .nav .ct{border-color:transparent}
-main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));min-height:100vh;box-sizing:border-box}
+.nav{transform:translateZ(0);will-change:transform}
 .fab{bottom:calc(104px + env(safe-area-inset-bottom,0px));border-radius:20px}
 .snack{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .days{gap:8px;padding:6px 16px 4px}
@@ -1106,7 +1107,8 @@ $('#qOut').addEventListener('input',renderOut);
 $('#qEx').addEventListener('input',renderEx);
 $('#qCad').addEventListener('input',renderCad);
 ['#qRel','#dFrom','#dTo'].forEach(s=>$(s).addEventListener('input',renderRel));
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{scrollTo({top:0,behavior:'instant'});render()});
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h='#'+a.dataset.v;if(location.hash===h){scrollTo({top:0,behavior:'smooth'});return}scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>{location.hash=h})}));
 addEventListener('scroll',()=>{$('#appbar').classList.toggle('sc',scrollY>4);syncStatus()},{passive:true});
 
 let lastDay=day0();
