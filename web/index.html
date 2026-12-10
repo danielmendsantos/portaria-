@@ -1208,6 +1208,12 @@ function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' d
   if(fD(a)===fD(b-1))return'Entradas e saídas do dia '+dm(x)+' de '+x.getFullYear();
   if(x.getFullYear()===y.getFullYear())return x.getMonth()===y.getMonth()?`Entradas e saídas de ${x.getDate()} a ${dm(y)} de ${y.getFullYear()}`:`Entradas e saídas de ${dm(x)} a ${dm(y)} de ${y.getFullYear()}`;
   return`Entradas e saídas de ${dm(x)} de ${x.getFullYear()} a ${dm(y)} de ${y.getFullYear()}`}
+const pVeh=v=>{if(!v)return'';const c=v.car&&byId('cars',v.car);const m=cleanName(v.model||(c&&c.model)||'');if(m)return m.replace(/^vw\b/i,'VW');return v.trans==='carro'?'Carro':v.trans==='moto'?'Moto':''};
+const pWith=ns=>{ns=[...new Set(ns.filter(Boolean))];return!ns.length?'':'com '+(ns.length<=2?ns.join(' e '):ns[0]+' +'+(ns.length-1))};
+const pInW=v=>v.group?pWith(S.visits.filter(x=>x!==v&&x.id!==v.id&&x.group===v.group).map(x=>x.name)):(v.trans==='carona'&&v.ride?'com '+v.ride:'');
+const pOutW=v=>v.group&&v.outAt?pWith(S.visits.filter(x=>x.id!==v.id&&x.group===v.group&&x.outAt&&Math.abs(x.outAt-v.outAt)<5000).map(x=>x.name)):'';
+const pIn=v=>{const w=pInW(v);return fT(v.inAt)+(v.edited?' *':'')+(w?'\n'+w:'')};
+const pOut=v=>{if(!v.outAt)return'Sem saída';const w=pOutW(v);return fT(v.outAt)+(w?'\n'+w:'')};
 async function makePdf(shift){
   const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb);
   toast('Gerando PDF…');
@@ -1223,12 +1229,13 @@ async function makePdf(shift){
   if(shift){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Plantão: '+shift,W-M,50,{align:'right'});doc.setFont('helvetica','normal')}
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('Ao final de todo expediente, envie esta folha para o contato “RH NAS” no WhatsApp do celular da empresa.',M,122);doc.setFont('helvetica','normal');
-  doc.autoTable({startY:134,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Transporte','Entrada','Saída']],
-    body:U.rmode==='m'?(()=>{const out=[];let ld=0,n=0;for(const v of r){const d=day0(new Date(v.inAt));if(d!==ld){ld=d;n=0;const c=r.filter(x=>day0(new Date(x.inAt))===d).length;out.push([{content:longDay(d)+' de '+new Date(d).getFullYear()+'  ·  '+plural(c,'registro','registros'),colSpan:6,styles:{fontStyle:'bold',fillColor:[232,232,232],cellPadding:{top:7,bottom:7,left:6,right:4}}}])}out.push([++n,v.name,tlab(v),tpdf(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída'])}return out})():r.map((v,i)=>[i+1,v.name,tlab(v),tpdf(v),fT(v.inAt)+(v.edited?' *':''),v.outAt?fT(v.outAt):'Sem saída']),
+  doc.autoTable({startY:134,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Veículo','Entrada','Saída']],
+    body:U.rmode==='m'?(()=>{const out=[];let ld=0,n=0;for(const v of r){const d=day0(new Date(v.inAt));if(d!==ld){ld=d;n=0;const c=r.filter(x=>day0(new Date(x.inAt))===d).length;out.push([{content:longDay(d)+' de '+new Date(d).getFullYear()+'  ·  '+plural(c,'registro','registros'),colSpan:6,styles:{fontStyle:'bold',fillColor:[232,232,232],cellPadding:{top:7,bottom:7,left:6,right:4}}}])}out.push([++n,v.name,tlab(v),pVeh(v),pIn(v),pOut(v)])}return out})():r.map((v,i)=>[i+1,v.name,tlab(v),pVeh(v),pIn(v),pOut(v)]),
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:6,bottom:6,left:4,right:4},textColor:[0,0,0],lineColor:[0,0,0]},
     headStyles:{fontStyle:'bold',lineWidth:{bottom:.8},lineColor:[0,0,0]},
     bodyStyles:{lineWidth:{bottom:.25},lineColor:[150,150,150]},
-    columnStyles:{0:{cellWidth:24},2:{cellWidth:66},3:{cellWidth:128},4:{cellWidth:56},5:{cellWidth:62}},
+    columnStyles:{0:{cellWidth:24},2:{cellWidth:66},3:{cellWidth:96},4:{cellWidth:82},5:{cellWidth:82}},
+    didParseCell:d=>{if(d.section==='body'&&(d.column.index===4||d.column.index===5)&&Array.isArray(d.cell.text)&&d.cell.text.length>1)d.cell.styles.fontSize=9},
     didDrawPage:()=>{const H=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})}});
   let y=doc.lastAutoTable.finalY+18;
   if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,y);y+=14}
