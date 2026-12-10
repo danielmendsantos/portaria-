@@ -56,7 +56,8 @@ svg{flex:none}
 
 main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .view{display:none}
-.view.on{display:block;animation:fadein .22s ease-out}
+.view.on{display:block;animation:vin .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateX(var(--dx,0px))}}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}}
 .pad{padding:0 20px}
 
@@ -82,7 +83,7 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .tabs{display:flex;border-bottom:1px solid var(--line);margin:8px 0 0;padding:0 8px}
 .tabs button{flex:1;height:50px;font-size:15px;font-weight:700;color:var(--mute);position:relative}
 .tabs button.on{color:var(--brand)}
-.tabs button.on::after{content:"";position:absolute;left:28%;right:28%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--brand)}
+
 .tabs button em{font-style:normal;font-weight:600;font-size:13px;margin-left:5px;opacity:.75}
 
 /* lists */
@@ -171,11 +172,15 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 
 /* bottom sheet */
 .ov{position:fixed;inset:0;z-index:40;background:var(--scrim);display:none;align-items:flex-end;justify-content:center}
-.ov.on{display:flex;animation:fade .2s}
+.ov.on{display:flex;animation:fade .25s ease-out}
+.ov.closing{opacity:0;transition:opacity .26s ease-in}
 @keyframes fade{from{opacity:0}}
 .sheet{background:var(--bg);width:100%;max-width:600px;max-height:94%;overflow:auto;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
-.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:9px;background:var(--surf2);margin:0 auto 18px}
+.grab{height:28px;margin:-10px -20px 8px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.grab::before{content:"";width:36px;height:4px;border-radius:9px;background:var(--surf2)}
+.ov.closing .sheet{transform:translateY(100%)!important;transition:transform .28s cubic-bezier(.4,0,1,1)}
 @keyframes up{from{transform:translateY(100%)}}
+.sheet{animation-duration:.42s!important;animation-timing-function:cubic-bezier(.32,.72,0,1)!important}
 @media(prefers-reduced-motion:reduce){.sheet,.view.on,.ov.on{animation:none}}
 .sheet h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
 .sheet .lead{color:var(--mute);font-size:14.5px;margin:0 0 8px}
@@ -268,6 +273,43 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .hero .r3 span{font-size:13px;opacity:.85;font-weight:600}
 :root[data-theme=dark] .hero{box-shadow:none}
 @media(prefers-reduced-motion:reduce){.hero .live i{animation:none}}
+/* v2.2 motion + full-bleed header */
+body.home .appbar{display:none}
+body.home main{padding-top:0}
+.htop{margin:0 calc(50% - 50vw);padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,calc(50vw - 340px)) 48px;color:#fff;background:radial-gradient(90% 120% at 100% 0%,rgba(140,110,255,.55) 0%,rgba(140,110,255,0) 60%),linear-gradient(180deg,#3b5bfd 0%,#2c44d4 100%)}
+:root[data-theme=dark] .htop{background:radial-gradient(90% 120% at 100% 0%,rgba(120,90,255,.35) 0%,rgba(120,90,255,0) 60%),linear-gradient(180deg,#2a3fc0 0%,#1b2785 100%)}
+.hb{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700}
+.ib.glass{background:rgba(255,255,255,.16);color:#fff}
+.hdate{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:15px;font-weight:600;opacity:.92}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:999px}
+.live i{width:7px;height:7px;border-radius:50%;background:#5dff9b;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.clockbig{font-size:76px;font-weight:800;letter-spacing:-.045em;line-height:1;margin:6px 0 20px;font-variant-numeric:tabular-nums}
+.clockbig small{font-size:34px;font-weight:700;opacity:.5;letter-spacing:-.02em;margin-left:4px}
+.r3{display:grid;grid-template-columns:repeat(3,1fr);width:100%;color:#fff;text-align:left}
+.r3 span{display:grid;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.8)}
+.r3 span+span{border-left:1px solid rgba(255,255,255,.22);padding-left:16px}
+.r3 b{font-size:26px;font-weight:800;color:#fff;line-height:1.15;font-variant-numeric:tabular-nums;display:inline-block;transform-origin:left center}
+.bump{animation:bump .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes bump{30%{transform:scale(1.22)}}
+.panel{position:relative;margin-top:-26px;background:var(--bg);border-radius:28px 28px 0 0;padding-top:20px}
+.tabs{position:relative}
+.tabs .ink{position:absolute;bottom:-1px;left:0;width:50%;height:3px;display:flex;justify-content:center;transform:translateX(calc(var(--i,0) * 100%));transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.tabs .ink::before{content:"";width:44%;height:3px;border-radius:3px 3px 0 0;background:var(--brand)}
+.tabs button{transition:color .25s}
+.nav a .pill{position:relative;background:none!important}
+.nav a .pill::before{content:"";position:absolute;inset:0;border-radius:999px;background:var(--brandsoft);transform:scaleX(.3);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.nav a.on .pill::before{transform:none;opacity:1}
+.nav a .pill svg{position:relative;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.nav a:active .pill svg{transform:scale(.88)}
+.nav a{transition:color .25s}
+.row{transition:background-color .4s ease}
+.row:active{background:var(--surf);transition:none}
+.btn,.fab,.ib,.opts button,.chips button,.chipset button,.r3{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s}
+.btn:active,.fab:active,.ib:active,.opts button:active,.chips button:active,.chipset button:active{transform:scale(.96)}
+.ripple{display:none}
+.snack{transition:transform .42s cubic-bezier(.2,.9,.25,1.12),opacity .25s}
+@media(prefers-reduced-motion:reduce){.view.on,.sheet,.live i,.bump{animation:none!important}.tabs .ink,.snack{transition:none}}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -306,14 +348,17 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 <main><div class="wrap">
 
 <section class="view" id="v-entrada">
-  <button class="hero" data-go="saida">
-    <div class="r1"><span id="today">Hoje</span><span class="live"><i></i>ao vivo</span></div>
+  <div class="htop">
+    <div class="hb"><span id="placeH">Portaria</span><button class="ib glass" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button></div>
+    <div class="hdate"><span id="today">Hoje</span><span class="live"><i></i>ao vivo</span></div>
     <div class="clockbig" id="clock">--:--</div>
-    <div class="r3"><div><b id="sIn">0</b><span>no local</span></div><div><b id="sEnt">0</b><span>entradas</span></div><div><b id="sOut">0</b><span>saídas</span></div></div>
-  </button>
+    <button class="r3" data-go="saida"><span><b id="sIn">0</b>no local</span><span><b id="sEnt">0</b>entradas</span><span><b id="sOut">0</b>saídas</span></button>
+  </div>
+  <div class="panel">
   <label class="search"><svg><use href="#i-search"/></svg><input id="qIn" type="search" placeholder="Buscar nome ou placa" autocomplete="off"></label>
-  <div class="tabs" id="segIn"><button data-segin="p" class="rp on">Pessoas<em id="nP"></em></button><button data-segin="c" class="rp">Veículos<em id="nC"></em></button></div>
+  <div class="tabs" id="segIn"><button data-segin="p" class="on">Pessoas<em id="nP"></em></button><button data-segin="c">Veículos<em id="nC"></em></button><i class="ink"></i></div>
   <div id="inBox"></div>
+  </div>
 </section>
 
 <section class="view" id="v-saida">
@@ -323,7 +368,7 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 
 <section class="view" id="v-cadastros">
   <label class="search" style="margin-top:6px"><svg><use href="#i-search"/></svg><input id="qCad" type="search" placeholder="Buscar" autocomplete="off"></label>
-  <div class="tabs" id="segCad"><button data-seg="p" class="rp on">Pessoas</button><button data-seg="c" class="rp">Veículos</button></div>
+  <div class="tabs" id="segCad"><button data-seg="p" class="on">Pessoas</button><button data-seg="c">Veículos</button><i class="ink"></i></div>
   <div id="cadBox"></div>
 </section>
 
@@ -449,6 +494,16 @@ function applyTheme(){
   document.documentElement.dataset.theme=dark?'dark':'light';
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?'#0f1115':'#ffffff';
   try{window.AndroidApp&&AndroidApp.bars&&AndroidApp.bars(dark)}catch(e){}
+  lastStatus='';syncStatus();
+}
+var lastStatus='';
+function syncStatus(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  const onHero=document.body&&document.body.classList.contains('home')&&scrollY<200;
+  const c=onHero?(dark?'#2A3FC0':'#3B5BFD'):(dark?'#0F1115':'#FFFFFF'),key=c;
+  if(key===lastStatus)return;lastStatus=key;
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=c;
+  try{window.AndroidApp&&AndroidApp.status&&AndroidApp.status(c,onHero||dark)}catch(e){}
 }
 applyTheme();
 window.__sysTheme=applyTheme;
@@ -494,8 +549,12 @@ const empty=(ic,t,s)=>`<div class="empty"><i>${I(ic)}</i><b>${t}</b>${s||''}</di
 const letter=n=>{const c=fold(n).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
 const vrow=(c,attr,right,sub)=>`<${attr?'button':'div'} class="row vr" ${attr||''}>${markOf(c)}<span class="tx"><span class="pl">${esc(c.plate)}</span><span class="nm">${esc(vname(c))}</span>${sub===''?'':`<span class="sub">${sub??(colorDot(c)+(c.color?esc(c.color)+' · ':'')+carOwner(c))}</span>`}</span>${right||''}</${attr?'button':'div'}>`;
 
+const ORDER=['entrada','saida','cadastros','relatorio'];let lastView='';
+const setNum=(el,n)=>{n=String(n);if(el.textContent===n)return;const first=el.textContent==='';el.textContent=n;if(first||mode==='wait')return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')};
+function syncTabs(id,i){const t=$(id);if(t)t.style.setProperty('--i',i)}
 function render(){
   const v=view();
+  if(v!==lastView){const el=$('#v-'+v);el.style.setProperty('--dx',lastView?(ORDER.indexOf(v)>ORDER.indexOf(lastView)?'28px':'-28px'):'0px');document.body.classList.toggle('home',v==='entrada');lastView=v;syncStatus()}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   $('#title').textContent=TITLES[v];
@@ -504,9 +563,10 @@ function render(){
   $('#fabL').textContent=U.seg==='p'?'Nova pessoa':'Novo veículo';
   const t0=day0(),o=open();
   $('#today').textContent=longDay(Date.now());
-  $('#sIn').textContent=o.length;
-  $('#sEnt').textContent=S.visits.filter(x=>x.inAt>=t0).length;
-  $('#sOut').textContent=S.visits.filter(x=>x.outAt&&x.outAt>=t0).length;
+  $('#placeH').textContent=CFG.place||'Portaria';
+  setNum($('#sIn'),o.length);
+  setNum($('#sEnt'),S.visits.filter(x=>x.inAt>=t0).length);
+  setNum($('#sOut'),S.visits.filter(x=>x.outAt&&x.outAt>=t0).length);
   const ct=$('#navCt');ct.hidden=!o.length;ct.textContent=o.length;
   if(mode==='wait')return;
   renderIn();renderOut();renderCad();renderRel();
@@ -515,7 +575,7 @@ function alphaList(list,rowFn){let last='',h='';for(const p of list){const L=let
 
 function renderIn(){
   const q=$('#qIn').value.trim(),inside=insideMap();
-  document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));
+  document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',U.segIn==='p'?0:1);
   const list=ppl().filter(p=>!inside[p.id]&&match(p,q));
   const carsIn=new Set(open().map(v=>v.car).filter(Boolean));
   const cars=S.cars.filter(c=>carMatch(c,q)).sort((a,b)=>(carsIn.has(a.id)-carsIn.has(b.id))||vname(a).localeCompare(vname(b),'pt'));
@@ -542,7 +602,7 @@ function renderOut(){
   $('#outBox').innerHTML=h;
 }
 function renderCad(){
-  document.querySelectorAll('#segCad button').forEach(b=>b.classList.toggle('on',b.dataset.seg===U.seg));
+  document.querySelectorAll('#segCad button').forEach(b=>b.classList.toggle('on',b.dataset.seg===U.seg));syncTabs('#segCad',U.seg==='p'?0:1);
   $('#qCad').placeholder=U.seg==='p'?'Buscar nome ou setor':'Buscar placa ou modelo';
   const q=$('#qCad').value.trim();
   if(U.seg==='p'){
@@ -581,13 +641,23 @@ let undoFn=null,tTimer=0;
 function toast(msg,sub,undo,isOut,label){const t=$('#toast');$('#tUndo').textContent=label||'Desfazer';$('#tMsg').innerHTML=esc(msg)+(sub?'<small>'+esc(sub)+'</small>':'');$('#tIco').className=isOut?'o':'';undoFn=undo||null;$('#tUndo').hidden=!undo;t.classList.toggle('hi',ov.classList.contains('on'));t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),undo?6500:3200)}
 $('#tUndo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
 function enter(p,car,g){const v=mkVisit(p,car,g);put('visits',v);return v}
-const leave=(el,fn)=>{if(!el||el.classList.contains('leaving'))return;buzz();el.classList.add('leaving');setTimeout(fn,230)};
+const leave=(el,fn,tint)=>{if(!el||el.dataset.l)return;el.dataset.l=1;buzz();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){fn();return}
+  const h=el.offsetHeight;el.style.cssText+=`;height:${h}px;min-height:0;overflow:hidden;background:var(${tint||'--insoft'});transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .22s ease .06s,height .3s cubic-bezier(.4,0,.2,1) .14s,padding .3s cubic-bezier(.4,0,.2,1) .14s`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform='translateX(56px)';el.style.opacity='0';el.style.height='0px';el.style.paddingTop='0px';el.style.paddingBottom='0px'}));
+  setTimeout(fn,440)};
 function doEnter(pid){const p=byId('people',pid);if(!p)return;const v=enter(p);toast(p.name+' entrou',when(v.inAt),()=>del('visits',v.id))}
 function doExit(ids){const t=Date.now();const vs=ids.map(id=>byId('visits',id)).filter(Boolean);for(const v of vs)put('visits',{...v,outAt:t,outBy:''});toast(vs.length>1?vs.length+' pessoas saíram':(vs[0]?.name||'')+' saiu',when(t),()=>{for(const v of vs)put('visits',{...v,outAt:null,outBy:''})},1)}
 
 const ov=$('#ov'),sh=$('#sheet');
-function sheet(html,bind){$('#toast').classList.remove('on');sh.innerHTML=html;ov.classList.add('on');sh.scrollTop=0;bind&&bind(sh);const f=sh.querySelector('[autofocus]');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
-const close=()=>{ov.classList.remove('on');sh.innerHTML=''};
+function sheet(html,bind){$('#toast').classList.remove('on');clearTimeout(closeT);ov.classList.remove('closing');sh.style.transform='';sh.style.transition='';sh.innerHTML='<div class="grab"></div>'+html;ov.classList.add('on');sh.scrollTop=0;bind&&bind(sh);const f=sh.querySelector('[autofocus]');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
+let closeT=0;
+const close=()=>{if(!ov.classList.contains('on')||ov.classList.contains('closing'))return;ov.classList.add('closing');closeT=setTimeout(()=>{ov.classList.remove('on','closing');sh.innerHTML='';sh.style.transform='';sh.style.transition=''},280)};
+{let y0=null,t0=0,dy=0;
+ sh.addEventListener('pointerdown',e=>{const top=sh.getBoundingClientRect().top;if(!(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-top<64&&!e.target.closest('input,select,textarea,button'))))return;y0=e.clientY;t0=Date.now();dy=0;sh.style.transition='none';try{sh.setPointerCapture(e.pointerId)}catch(_){}});
+ sh.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`;ov.style.backgroundColor=''});
+ const end=()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;if(dy>120||v>.7){sh.style.transition='';close()}else{sh.style.transition='transform .35s cubic-bezier(.2,.8,.2,1)';sh.style.transform=''}};
+ sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
 window.__back=()=>{if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
@@ -787,13 +857,12 @@ async function makePdf(shift){
 
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('.rp');if(!el||el.disabled)return;const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;const s=document.createElement('span');s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;el.appendChild(s);setTimeout(()=>s.remove(),600)},{passive:true});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-per],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
   if(d.in)leave(t,()=>doEnter(d.in));
-  else if(d.out)leave(t,()=>doExit([d.out]));
-  else if(d.gout){buzz();doExit(open().filter(v=>v.group===d.gout).map(v=>v.id))}
+  else if(d.out)leave(t,()=>doExit([d.out]),'--outsoft');
+  else if(d.gout)leave(t,()=>doExit(open().filter(v=>v.group===d.gout).map(v=>v.id)),'--outsoft');
   else if(d.car)carEntry(d.car);
   else if(d.ep)personSheet(d.ep);
   else if(d.ec)carSheet(d.ec);
@@ -812,7 +881,7 @@ $('#qOut').addEventListener('input',renderOut);
 $('#qCad').addEventListener('input',renderCad);
 ['#qRel','#dFrom','#dTo'].forEach(s=>$(s).addEventListener('input',renderRel));
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-addEventListener('scroll',()=>$('#appbar').classList.toggle('sc',scrollY>4),{passive:true});
+addEventListener('scroll',()=>{$('#appbar').classList.toggle('sc',scrollY>4);syncStatus()},{passive:true});
 
 let lastDay=day0();
 function tick(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>:'+pad(d.getSeconds())+'</small>';

@@ -182,6 +182,24 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void status(final String color, final boolean lightIcons) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        getWindow().setStatusBarColor(Color.parseColor(color));
+                        if (Build.VERSION.SDK_INT >= 23) {
+                            View d = getWindow().getDecorView();
+                            int f = d.getSystemUiVisibility();
+                            f = lightIcons ? (f & ~0x2000) : (f | 0x2000);
+                            d.setSystemUiVisibility(f);
+                        }
+                    } catch (Exception e) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void bars(final boolean dark) {
             runOnUiThread(new Runnable() {
                 @Override
