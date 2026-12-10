@@ -663,7 +663,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='5.7';
+const APP_VER='5.8';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1298,7 +1298,7 @@ function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' d
   if(fD(a)===fD(b-1))return'Entradas e saídas do dia '+dm(x)+' de '+x.getFullYear();
   if(x.getFullYear()===y.getFullYear())return x.getMonth()===y.getMonth()?`Entradas e saídas de ${x.getDate()} a ${dm(y)} de ${y.getFullYear()}`:`Entradas e saídas de ${dm(x)} a ${dm(y)} de ${y.getFullYear()}`;
   return`Entradas e saídas de ${dm(x)} de ${x.getFullYear()} a ${dm(y)} de ${y.getFullYear()}`}
-const pVeh=v=>{if(!v)return'';const c=v.car&&byId('cars',v.car);const raw=v.model||(c&&c.model)||'';if(raw){const b=brandOf(c&&c.model?c:{model:raw}),m=cleanName(stripBrand(raw,c&&c.brand)).split(' ').filter(Boolean).map(w=>/[\d-]/.test(w)||w.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ');return b?(m?b[0]+' '+m:b[0]):cleanName(raw)}return v.trans==='carro'?'Carro':v.trans==='moto'?'Moto':''};
+const pVeh=v=>{if(!v||v.trans==='carona')return'';const c=v.car&&byId('cars',v.car);const raw=v.model||(c&&c.model)||'';if(raw){const b=brandOf(c&&c.model?c:{model:raw}),m=cleanName(stripBrand(raw,c&&c.brand)).split(' ').filter(Boolean).map(w=>/[\d-]/.test(w)||w.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ');return b?(m?b[0]+' '+m:b[0]):cleanName(raw)}return v.trans==='carro'?'Carro':v.trans==='moto'?'Moto':''};
 const pWith=ns=>{ns=[...new Set(ns.filter(Boolean))];return!ns.length?'':'com '+(ns.length<=2?ns.join(' e '):ns[0]+' +'+(ns.length-1))};
 const pDrv=v=>v.group?S.visits.find(x=>x.group===v.group&&x.trans!=='carona'&&x.id!==v.id&&v.trans==='carona'):null;
 const pInW=v=>{if(v.group){const d=pDrv(v);return d?'com '+d.name:''}return v.trans==='carona'&&v.ride?'com '+v.ride:''};
