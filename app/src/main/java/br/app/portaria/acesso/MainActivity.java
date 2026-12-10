@@ -119,19 +119,19 @@ public class MainActivity extends Activity {
     }
 
     void applyBars(boolean dark) {
-        if (web != null) web.setBackgroundColor(dark ? Color.parseColor("#0F1115") : Color.WHITE);
+        if (web != null) web.setBackgroundColor(dark ? Color.parseColor("#0B0D11") : Color.WHITE);
         if (Build.VERSION.SDK_INT >= 23) {
             int f = dark ? 0 : 0x2000;
-            getWindow().setStatusBarColor(dark ? Color.parseColor("#0F1115") : Color.WHITE);
+            getWindow().setStatusBarColor(dark ? Color.parseColor("#0B0D11") : Color.WHITE);
             if (Build.VERSION.SDK_INT >= 27) {
                 if (!dark) f |= 0x10;
-                getWindow().setNavigationBarColor(dark ? Color.parseColor("#161920") : Color.parseColor("#F6F7FA"));
+                getWindow().setNavigationBarColor(dark ? Color.parseColor("#0B0D11") : Color.parseColor("#F2F4F8"));
             } else if (dark) {
-                getWindow().setNavigationBarColor(Color.parseColor("#161920"));
+                getWindow().setNavigationBarColor(Color.parseColor("#0B0D11"));
             }
             getWindow().getDecorView().setSystemUiVisibility(f);
         } else {
-            getWindow().setStatusBarColor(dark ? Color.parseColor("#0F1115") : Color.parseColor("#3B5BFD"));
+            getWindow().setStatusBarColor(dark ? Color.parseColor("#0B0D11") : Color.parseColor("#3B5BFD"));
         }
     }
 
