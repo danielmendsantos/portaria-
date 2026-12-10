@@ -365,6 +365,7 @@ body,.appbar,.panel{background:var(--page)}
 .sheet .btn{background:var(--surf)}
 .sheet .btn.pri,.btn.pri{background:var(--brand);color:#fff}
 .sheet .btn.in,.btn.in{background:var(--in);color:#fff}
+.sheet .btn.out,.btn.out{background:var(--out);color:#fff}
 .sheet .btn.warn,.btn.warn{background:none}
 .sheet .btn.tin{background:var(--insoft)}
 .nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:8px 6px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 10px 30px -8px rgba(16,24,40,.22),0 0 0 1px rgba(16,24,40,.05);max-width:520px;margin:0 auto}
@@ -709,7 +710,7 @@ function renderOut(){
   const gs=Object.values(g);
   let h='';
   if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no local agora','Quem entrar aparece aqui.');return}
-  if(gs.length)h+=`<div class="hint"><span>Toque no veículo para registrar a <b>saída</b> de todos</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,`data-gout="${esc(a[0].group)}"`,`<span class="meta">entrou<b>${fHM(a[0].inAt)}</b></span>`,esc(a.map(v=>v.name.split(' ')[0]).join(', ')))}</div>`}).join('');
+  if(gs.length)h+=`<div class="hint"><span>Toque no veículo para escolher <b>quem sai</b> nele</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,`data-gout="${esc(a[0].group)}"`,`<span class="meta">entrou<b>${fHM(a[0].inAt)}</b></span>`,esc((a.find(v=>v.trans!=='carona')||a[0]).name.split(' ').slice(0,2).join(' '))+(a.length>1?' +'+(a.length-1):''))}</div>`}).join('');
   h+=`<div class="hint"><span>Toque no nome para registrar a <b>saída</b></span><span>${o.length}</span></div>`;
   h+=o.map(v=>`<button class="row" data-out="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta">${v.inAt>=day0()?'entrou':fD(v.inAt).slice(0,5)}<b>${fHM(v.inAt)}</b></span></button>`).join('');
   $('#outBox').innerHTML=h;
@@ -891,6 +892,30 @@ function carSheet(id){
   });
 }
 
+function carExit(g){
+  const o=open(),grp=o.filter(v=>v.group===g);if(!grp.length)return;
+  const c=byId('cars',grp[0].car)||{id:'',plate:grp[0].plate,model:grp[0].model,color:'',pass:[]};
+  const drv=grp.find(v=>v.trans!=='carona')||grp[0],mates=grp.filter(v=>v!==drv);
+  const f=c.id?freq(c.id):{},usualIds=new Set([...(c.pass||[]),...Object.entries(f).filter(([,n])=>n>=2).map(x=>x[0])]);
+  const rest=o.filter(v=>!grp.includes(v)),usual=rest.filter(v=>v.pid&&usualIds.has(v.pid)),others=rest.filter(v=>!usual.includes(v));
+  const row=(v,lbl,chk,hl)=>`<label class="${hl?'hl':''}" data-n="${esc(fold(v.name))}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${esc(lbl)}</span></span><input class="ck" type="checkbox" value="${esc(v.id)}" ${chk?'checked':''}></label>`;
+  sheet(`<h2>Saída de veículo</h2><div class="vsel">${vrow(c)}</div>
+  <div class="sec">${drv.trans==='carona'?'Entrou neste veículo':'Motorista'}</div><div class="pick">${row(drv,'Entrou às '+fHM(drv.inAt),1)}</div>
+  ${mates.length?`<div class="sec">Entraram juntos</div><div class="pick">${mates.map(v=>row(v,'Entrou às '+fHM(v.inAt),1)).join('')}</div>`:''}
+  ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(v=>row(v,'Carona de costume · no local',0,1)).join('')}</div>`:''}
+  ${others.length?`<div class="sec">Outras pessoas no local</div>
+  <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
+  <div class="pick" id="oth">${others.map(v=>row(v,'Entrou às '+fHM(v.inAt),0)).join('')}</div>`:''}
+  <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn out full" id="go">${I('out')}<span id="goL">Registrar saída</span></button></div>`,r=>{
+    const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
+    const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar saída · '+plural(n,'pessoa','pessoas'):'Marque quem está saindo';r.querySelector('#go').disabled=!n};cnt();
+    r.addEventListener('change',cnt);
+    const eq=r.querySelector('#eq');if(eq)eq.addEventListener('input',e=>{const q=fold(e.target.value.trim());r.querySelectorAll('#oth label').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))});
+    r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length)return;buzz();
+      if(c.id){const pids=ids.map(i=>byId('visits',i)?.pid).filter(x=>x&&x!==c.owner);const pass=[...new Set([...(c.pass||[]),...pids])];if(pass.length!==(c.pass||[]).length)put('cars',{...byId('cars',c.id),pass})}
+      close();doExit(ids)};
+  });
+}
 function carEntry(id){
   const c=byId('cars',id);if(!c)return;
   const st=statusMap(),f=freq(id),free=p=>p&&!st[p.id];
@@ -1040,7 +1065,7 @@ document.addEventListener('click',e=>{
   else if(d.vt)$('#vType').querySelectorAll('[data-vt]').forEach(b=>b.classList.toggle('on',b===t));
   else if(d.in)leave(t,()=>doEnter(d.in));
   else if(d.out)leave(t,()=>doExit([d.out]),'--outsoft');
-  else if(d.gout)leave(t,()=>doExit(open().filter(v=>v.group===d.gout).map(v=>v.id)),'--outsoft');
+  else if(d.gout)carExit(d.gout);
   else if(d.car)carEntry(d.car);
   else if(d.ep)personSheet(d.ep);
   else if(d.ec)carSheet(d.ec);
