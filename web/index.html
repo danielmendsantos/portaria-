@@ -375,7 +375,11 @@ body,.appbar,.panel{background:var(--page)}
 .nav .ct{border-color:transparent}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-#sc{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+body{display:flex;flex-direction:column}
+#sc{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.nav{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;flex:none;margin:4px 12px calc(10px + env(safe-area-inset-bottom,0px));-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important;transform:none!important;will-change:auto!important}
+main{padding-bottom:24px!important}
+.fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .fab{bottom:calc(104px + env(safe-area-inset-bottom,0px));border-radius:20px}
 .snack{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .days{gap:8px;padding:6px 16px 4px}

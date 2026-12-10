@@ -188,7 +188,11 @@ public class MainActivity extends Activity {
                 public void run() {
                     try {
                         getWindow().setStatusBarColor(Color.parseColor(color));
-                        if (Build.VERSION.SDK_INT >= 23) {
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            android.view.WindowInsetsController wc = getWindow().getInsetsController();
+                            if (wc != null) wc.setSystemBarsAppearance(lightIcons ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+                                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+                        } else if (Build.VERSION.SDK_INT >= 23) {
                             View d = getWindow().getDecorView();
                             int f = d.getSystemUiVisibility();
                             f = lightIcons ? (f & ~0x2000) : (f | 0x2000);
