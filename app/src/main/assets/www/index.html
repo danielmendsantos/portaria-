@@ -223,6 +223,35 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .small{font-size:13.5px;color:var(--mute)}
 .hist{background:var(--surf);border-radius:18px;padding:10px 16px;font-size:14px;line-height:1.9;font-variant-numeric:tabular-nums}
 
+/* v1.7 quiet lists: typography only, no avatars, no per-row buttons */
+.row{gap:14px;min-height:68px;padding:12px 20px}
+.row::after{left:20px;right:0}
+.vr::after{left:20px}
+.row:active{background:var(--surf)}
+.nm{font-weight:600;font-size:17px;letter-spacing:-.005em}
+.meta{flex:none;text-align:right;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4}
+.meta b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.meta.g b{color:var(--in)}
+.hint{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 6px;font-size:13.5px;color:var(--mute);font-weight:500}
+.hint b{font-weight:700;color:var(--ink)}
+.bm{background:none;width:64px;justify-content:start;place-items:center start;color:var(--mute);height:auto}
+.vsel .bm,.vg .bm{background:none}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 20px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sum div{padding:14px 0 12px;display:grid;gap:0}
+.sum div+div{border-left:1px solid var(--line);padding-left:16px}
+.sum b{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.sum span{font-size:13.5px;color:var(--mute);font-weight:500}
+.sum .live b{color:var(--in)}
+.vg{background:none;margin:0;border-radius:0}
+.vg .row{padding:12px 20px}
+.pick label::after{content:"";position:absolute;left:20px;right:0;bottom:0;height:1px;background:var(--line)}
+.pick label:last-child::after{display:none}
+.tabs{margin-top:10px}
+.kpis{gap:0;margin:6px 20px 16px;padding:0;border-top:1px solid var(--line)}
+.kpis div{background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0}
+.kpis div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+.kpis b{font-size:28px;font-weight:700}
+.sheet .kpis{margin:6px 0 4px}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -254,18 +283,18 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 </svg>
 
 <header class="appbar" id="appbar"><div class="wrap ab">
-  <div class="ttl"><small id="place">Portaria</small><h1 id="title">Entrada</h1></div>
+  <div class="ttl"><small id="place">Portaria</small><h1 id="title">Entrada</h1></div><span id="clock" hidden></span>
   <button class="ib rp" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button>
 </div></header>
 
 <main><div class="wrap">
 
 <section class="view" id="v-entrada">
-  <button class="hero rp" data-go="saida">
-    <div class="r1"><span id="today">Hoje</span><span class="clock" id="clock">--:--</span></div>
-    <div class="big"><b id="sIn">0</b><span id="sInL">pessoas no local agora</span></div>
-    <div class="r2"><div><b id="sEnt">0</b><span>entraram</span></div><div><b id="sOut">0</b><span>saíram</span></div><span class="go"><svg><use href="#i-chev"/></svg></span></div>
-  </button>
+  <div class="sum">
+    <div class="live"><b id="sIn">0</b><span>no local</span></div>
+    <div><b id="sEnt">0</b><span>entradas hoje</span></div>
+    <div><b id="sOut">0</b><span>saídas hoje</span></div>
+  </div>
   <label class="search"><svg><use href="#i-search"/></svg><input id="qIn" type="search" placeholder="Buscar nome ou placa" autocomplete="off"></label>
   <div class="tabs" id="segIn"><button data-segin="p" class="rp on">Pessoas<em id="nP"></em></button><button data-segin="c" class="rp">Veículos<em id="nC"></em></button></div>
   <div id="inBox"></div>
@@ -433,23 +462,21 @@ const TITLES={entrada:'Entrada',saida:'Saída',cadastros:'Cadastros',relatorio:'
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
 const subOf=p=>esc(p.type==='funcionario'?(p.unit||'Funcionário'):TYPES[tp(p.type)]+(p.unit?' · '+p.unit:''));
 const carOwner=c=>{const ow=byId('people',c.owner);return ow?esc(ow.name):'Sem responsável'};
-const av=(name,type,dot)=>`<span class="av t-${tp(type)}">${esc(ini(name))}${dot?'<i class="dot"></i>':''}</span>`;
+const av=()=>'';
 const empty=(ic,t,s)=>`<div class="empty"><i>${I(ic)}</i><b>${t}</b>${s||''}</div>`;
 const letter=n=>{const c=fold(n).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
-const vrow=(c,attr,right,sub)=>`<${attr?'button':'div'} class="row vr${attr?' rp':''}" ${attr||''}>${markOf(c)}<span class="tx"><span class="pl">${esc(c.plate)}</span><span class="nm">${esc(vname(c))}</span>${sub===''?'':`<span class="sub">${sub??(colorDot(c)+(c.color?esc(c.color)+' · ':'')+carOwner(c))}</span>`}</span>${right||''}</${attr?'button':'div'}>`;
+const vrow=(c,attr,right,sub)=>`<${attr?'button':'div'} class="row vr" ${attr||''}>${markOf(c)}<span class="tx"><span class="pl">${esc(c.plate)}</span><span class="nm">${esc(vname(c))}</span>${sub===''?'':`<span class="sub">${sub??(colorDot(c)+(c.color?esc(c.color)+' · ':'')+carOwner(c))}</span>`}</span>${right||''}</${attr?'button':'div'}>`;
 
 function render(){
   const v=view();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   $('#title').textContent=TITLES[v];
-  $('#place').textContent=(CFG.place||'Portaria')+(CFG.op?' · plantão de '+CFG.op:'');
+  {const d=new Date();$('#place').textContent=(CFG.place||'Portaria')+' · '+DIAS[d.getDay()].split('-')[0]+', '+d.getDate()+' de '+MESES[d.getMonth()]}
   $('#fab').hidden=v!=='cadastros';
   $('#fabL').textContent=U.seg==='p'?'Nova pessoa':'Novo veículo';
   const t0=day0(),o=open();
-  $('#today').textContent=longDay(Date.now());
   $('#sIn').textContent=o.length;
-  $('#sInL').textContent=o.length===1?'pessoa no local agora':'pessoas no local agora';
   $('#sEnt').textContent=S.visits.filter(x=>x.inAt>=t0).length;
   $('#sOut').textContent=S.visits.filter(x=>x.outAt&&x.outAt>=t0).length;
   const ct=$('#navCt');ct.hidden=!o.length;ct.textContent=o.length;
@@ -465,11 +492,12 @@ function renderIn(){
   const carsIn=new Set(open().map(v=>v.car).filter(Boolean));
   const cars=S.cars.filter(c=>carMatch(c,q)).sort((a,b)=>(carsIn.has(a.id)-carsIn.has(b.id))||vname(a).localeCompare(vname(b),'pt'));
   $('#nP').textContent=list.length;$('#nC').textContent=cars.length;
+  const t0=day0(),leftAt={};for(const v of S.visits)if(v.outAt&&v.outAt>=t0&&(!leftAt[v.pid]||v.outAt>leftAt[v.pid]))leftAt[v.pid]=v.outAt;
   if(U.segIn==='p'){
-    $('#inBox').innerHTML=list.length?alphaList(list,p=>`<button class="row rp" data-in="${esc(p.id)}">${av(p.name,p.type)}<span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span><span class="cb">${I('in')}</span></button>`)
+    $('#inBox').innerHTML=list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span>${leftAt[p.id]?`<span class="meta">saiu<b>${fHM(leftAt[p.id])}</b></span>`:''}</button>`).join('')
       :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já estão no local','Veja a aba Saída.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.');
   }else{
-    $('#inBox').innerHTML=cars.length?'<div style="height:8px"></div>'+cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,carsIn.has(c.id)?'<span class="tag">No local</span>':`<span class="cb">${I('in')}</span>`)).join('')
+    $('#inBox').innerHTML=cars.length?`<div class="hint"><span>Toque no veículo para registrar a <b>entrada</b></span><span>${cars.length}</span></div>`+cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,carsIn.has(c.id)?'<span class="meta g"><b>no local</b></span>':'')).join('')
       :empty('carro',S.cars.length?'Nenhum veículo encontrado':'Nenhum veículo cadastrado',S.cars.length?'':'Cadastre em Cadastros.');
   }
 }
@@ -479,10 +507,10 @@ function renderOut(){
   const g={};for(const v of o)if(v.group&&v.car)(g[v.group]=g[v.group]||[]).push(v);
   const gs=Object.values(g);
   let h='';
-  if(gs.length)h+=`<div class="lh m"><span>Veículos no local</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,'',`<span class="times">Entrou<br><b>${fHM(a[0].inAt)}</b></span>`,'')}<div class="who">${a.map(v=>esc(v.name)).join(', ')}</div><div><button class="btn tout full rp" data-gout="${esc(a[0].group)}">${I('out')}Registrar saída do veículo</button></div></div>`}).join('');
-  h+=`<div class="lh m"><span>Pessoas no local</span><span>${o.length||''}</span></div>`;
-  h+=o.length?o.map(v=>`<button class="row rp" data-out="${esc(v.id)}">${av(v.name,v.type,1)}<span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${v.inAt>=day0()?'Entrou':'Entrou em '+fD(v.inAt)+','} às <b>${fHM(v.inAt)}</b> · há <span data-since="${v.inAt}">${dur(Date.now()-v.inAt)}</span></span></span><span class="cb out">${I('out')}</span></button>`).join('')
-    :empty('check','Ninguém no local agora','Quem entrar aparece aqui.');
+  if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no local agora','Quem entrar aparece aqui.');return}
+  if(gs.length)h+=`<div class="hint"><span>Toque no veículo para registrar a <b>saída</b> de todos</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,`data-gout="${esc(a[0].group)}"`,`<span class="meta">entrou<b>${fHM(a[0].inAt)}</b></span>`,esc(a.map(v=>v.name.split(' ')[0]).join(', ')))}</div>`}).join('');
+  h+=`<div class="hint"><span>Toque no nome para registrar a <b>saída</b></span><span>${o.length}</span></div>`;
+  h+=o.map(v=>`<button class="row" data-out="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta">${v.inAt>=day0()?'entrou':fD(v.inAt).slice(0,5)}<b>${fHM(v.inAt)}</b></span></button>`).join('');
   $('#outBox').innerHTML=h;
 }
 function renderCad(){
@@ -491,10 +519,10 @@ function renderCad(){
   const q=$('#qCad').value.trim();
   if(U.seg==='p'){
     const l=ppl().filter(p=>match(p,q));
-    $('#cadBox').innerHTML=l.length?alphaList(l,p=>`<button class="row rp" data-ep="${esc(p.id)}">${av(p.name,p.type)}<span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span>${I('chev','chev')}</button>`):empty('person','Nenhuma pessoa','Toque em Nova pessoa para cadastrar.');
+    $('#cadBox').innerHTML=l.length?`<div class="hint"><span>${plural(l.length,'pessoa','pessoas')}</span></div>`+l.map(p=>`<button class="row" data-ep="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join(''):empty('person','Nenhuma pessoa','Toque em Nova pessoa para cadastrar.');
   }else{
     const l=S.cars.filter(c=>carMatch(c,q)).sort((a,b)=>vname(a).localeCompare(vname(b),'pt'));
-    $('#cadBox').innerHTML=l.length?'<div style="height:8px"></div>'+l.map(c=>vrow(c,`data-ec="${esc(c.id)}"`,I('chev','chev'))).join(''):empty('carro','Nenhum veículo','Toque em Novo veículo para cadastrar.');
+    $('#cadBox').innerHTML=l.length?`<div class="hint"><span>${plural(l.length,'veículo','veículos')}</span></div>`+l.map(c=>vrow(c,`data-ec="${esc(c.id)}"`,'')).join(''):empty('carro','Nenhum veículo','Toque em Novo veículo para cadastrar.');
   }
 }
 function period(){
@@ -516,7 +544,7 @@ function renderRel(){
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div><div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
   let last='',h='';
   for(const v of r){const d=fD(v.inAt);if(d!==last){h+=`<div class="dh">${longDay(v.inAt)}</div>`;last=d}
-    h+=`<button class="row rp" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate):''}</span></span><span class="times">Entrada <b>${fHM(v.inAt)}</b>${v.edited?'*':''}<br>${v.outAt?'Saída <b>'+fHM(v.outAt)+'</b>':'<b class="pend">Sem saída</b>'}</span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
   $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação','Escolha outro período.');
 }
 
