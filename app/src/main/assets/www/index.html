@@ -390,11 +390,11 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .nav a .pill{width:52px}
 .pick label.hl{background:var(--brandsoft)}
 .pick label.hl::after{display:none}
-.abc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 10px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;padding:2px 16px 10px}
 .abc::-webkit-scrollbar{display:none}
-.abc button{flex:none;min-width:38px;height:38px;padding:0 10px;border-radius:19px;background:var(--surf);color:var(--ink);font-size:15px;font-weight:700}
-.abc button.on{background:var(--brand);color:#fff}
-.abc button.all{background:var(--brandsoft);color:var(--brand);font-size:14px}
+.abc button{height:38px;padding:0;border-radius:12px;background:var(--surf);color:var(--ink);font-size:15px;font-weight:700}
+.abc button.on,.abc button.all.on{background:var(--brand);color:#fff}
+.abc button.all{background:var(--brandsoft);color:var(--brand);font-size:13px;grid-column:span 2}
 .vr .nocar{flex:none;align-self:center;height:32px;padding:0 10px;border-radius:16px;background:var(--surf);color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap;margin-left:8px}
 .group>.vr .nocar{background:var(--surf2)}
 .vr .nocar:active{transform:scale(.95)}
@@ -645,7 +645,7 @@ function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.typ
 
 const U={segIn:'p',seg:'p',per:'hoje',abc:''};
 const ini1=n=>fold(String(n||'').replace(/^(sra?|dr|dra)\.?\s+/i,'')).charAt(0).toUpperCase();
-const abcBar=(names)=>{const L=[...new Set(names.map(ini1).filter(x=>/[A-Z]/.test(x)))].sort();if(L.length<2&&!U.abc)return'';return`<div class="abc">${U.abc?'<button data-abc="" class="all">Todas</button>':''}${L.map(x=>`<button data-abc="${x}" class="${U.abc===x?'on':''}">${x}</button>`).join('')}</div>`};
+const abcBar=(names)=>{const L=[...new Set(names.map(ini1).filter(x=>/[A-Z]/.test(x)))].sort();if(L.length<2&&!U.abc)return'';return`<div class="abc"><button data-abc="" class="all${U.abc?'':' on'}">Todas</button>${L.map(x=>`<button data-abc="${x}" class="${U.abc===x?'on':''}">${x}</button>`).join('')}</div>`};
 const TITLES={entrada:'Funcionários',saida:'Entrada',saidos:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
 const vsub=v=>esc(v.type==='funcionario'?(v.unit||'Funcionário'):TYPES[tp(v.type)]+(v.unit?' · '+v.unit:''));
@@ -791,7 +791,7 @@ function renderRel(){
 
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
   let g=null;for(const el of [...box.children]){if(el.classList.contains('row')){if(!g){g=document.createElement('div');g.className='group';el.before(g)}g.appendChild(el)}else g=null}}
-renderIn=(f=>function(){f();groupify($('#inBox'));const o=document.querySelector('#inBox .abc .on');if(o){const b=o.parentNode;b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2}})(renderIn);
+renderIn=(f=>function(){f();groupify($('#inBox'))})(renderIn);
 renderOut=(f=>function(){f();groupify($('#outBox'))})(renderOut);
 renderCad=(f=>function(){f();groupify($('#cadBox'))})(renderCad);
 renderEx=(f=>function(){f();groupify($('#exBox'))})(renderEx);
