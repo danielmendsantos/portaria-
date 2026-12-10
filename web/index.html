@@ -674,7 +674,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='6.6';
+const APP_VER='6.7';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1315,11 +1315,12 @@ async function save(filename,data){
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast('Arquivo salvo',filename);
 }
+const fileWhen=a=>{const d=new Date(a);return U.rmode==='m'?'Folha do mês - '+MESES[d.getMonth()]+' de '+d.getFullYear():'Folha do dia - '+fD(a).replace(/\//g,'-')};
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência','Corrigido'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';')})];
-  const [pa]=period();save('planilha_portaria_'+(U.rmode==='m'?ymd(new Date(pa)).slice(0,7):ymd(new Date(pa)))+'.csv','﻿'+lines.join('\r\n'));
+  const [pa]=period();save(fileWhen(pa)+'.csv','﻿'+lines.join('\r\n'));
 }
 function pdf(){
   if(!relRows().length){toast('Nada para exportar','Não há registros neste período',0,1);return}
@@ -1375,7 +1376,7 @@ async function makePdf(shift){
     didDrawPage:()=>{const H=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})}});
   let y=doc.lastAutoTable.finalY+18;
   if(r.some(v=>v.edited)){doc.setFontSize(8);doc.text('* horário corrigido manualmente',M,y);y+=14}
-  await save('relatorio_portaria_'+(U.rmode==='m'?ymd(new Date(pa)).slice(0,7):ymd(new Date(pa)))+'.pdf',doc.output('blob'));
+  await save(fileWhen(pa)+'.pdf',doc.output('blob'));
 }
 
 /* ---------- events ---------- */

@@ -171,7 +171,9 @@ public class MainActivity extends Activity {
     }
 
     static String safeName(String n) {
-        String s = n.replaceAll("[^A-Za-z0-9._-]", "_");
+        String s = n == null ? "" : n.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").replaceAll("\\s+", " ").trim();
+        if (s.startsWith(".")) s = "_" + s;
+        if (s.length() > 120) s = s.substring(0, 120);
         return s.isEmpty() ? "arquivo" : s;
     }
 
