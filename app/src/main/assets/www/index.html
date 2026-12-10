@@ -359,8 +359,8 @@ const normPlate=p=>String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const TYPES={funcionario:'Funcionário',visitante:'Visitante',prestador:'Prestador de serviço'};
-const tp=t=>TYPES[t]?t:'funcionario';
+const TYPES={funcionario:'Funcionário',teste:'Em teste',entrevista:'Entrevista'};
+const tp=t=>TYPES[t]?t:t==='visitante'?'entrevista':'funcionario';
 const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const longDay=t=>{const d=new Date(t);return cap(DIAS[d.getDay()])+', '+d.getDate()+' de '+MESES[d.getMonth()]};
@@ -435,7 +435,7 @@ function del(col,id){apply(col,id,true);saveLocal();render()}
 
 function seedLocal(){
   const ago=m=>Date.now()-m*60000;
-  const P=[['Ana Beatriz Souza','funcionario','Financeiro','RG 12.345.678-9','(11) 98765-4321'],['Carlos Henrique Lima','funcionario','Produção','CPF 321.654.987-00','(11) 99876-1234'],['Pedro Lima','funcionario','Produção','',''],['Luiza Lima','funcionario','Expedição','',''],['Fernanda Costa','funcionario','Recursos Humanos','RG 22.111.333-4',''],['Juliana Prado','funcionario','Limpeza','RG 33.222.111-0','(11) 97654-0001'],['Sérgio Mendes','funcionario','Manutenção','',''],['Roberto Alves','prestador','Volt Serviços Elétricos','CPF 111.222.333-44','(11) 95555-0123'],['Marcos Vinícius Rocha','visitante','Reunião com a diretoria','RG 44.555.666-7',''],['Patrícia Nogueira','visitante','Fornecedor · Papelaria Central','','']];
+  const P=[['Ana Beatriz Souza','funcionario','Financeiro','RG 12.345.678-9','(11) 98765-4321'],['Carlos Henrique Lima','funcionario','Produção','CPF 321.654.987-00','(11) 99876-1234'],['Pedro Lima','funcionario','Produção','',''],['Luiza Lima','funcionario','Expedição','',''],['Fernanda Costa','funcionario','Recursos Humanos','RG 22.111.333-4',''],['Juliana Prado','funcionario','Limpeza','RG 33.222.111-0','(11) 97654-0001'],['Sérgio Mendes','funcionario','Manutenção','',''],['Roberto Alves','funcionario','Manutenção elétrica','CPF 111.222.333-44','(11) 95555-0123'],['Marcos Vinícius Rocha','entrevista','Vaga: auxiliar de produção','RG 44.555.666-7',''],['Patrícia Nogueira','teste','Produção','','']];
   S.people=P.map((p,i)=>({id:'s'+i,name:p[0],type:p[1],unit:p[2],doc:p[3],phone:p[4],note:'',sample:1,created:Date.now()}));
   S.cars=[['c1','RTA1B23','Hyundai HB20','Prata','s1',['s2','s3']],['c2','QWE4F56','Fiat Toro','Branco','s7',[]],['c3','BRA2E19','Honda HR-V 2026','Cinza','s0',[]],['c4','KJH3C45','Chevrolet Celta','Vermelho','s5',[]],['c5','PLM7A88','Fiat Palio Fire','Preto','s4',[]],['c6','IXS3G51','Hyundai ix35','Azul','s4',[]],['c7','MIT0L20','Mitsubishi L200 Triton','Grafite','s6',[]],['c8','KWD9E02','Renault Kwid','Laranja','s9',[]],['c9','DYY2E21','Yamaha YBR 125K','Vermelho','s8',[]]].map(c=>({id:c[0],plate:c[1],model:c[2],color:c[3],owner:c[4],pass:c[5],sample:1}));
   const V=(pid,inM,outM,car,g)=>{const p=byId('people',pid),c=car&&byId('cars',car);return{id:uid(),pid,name:p.name,type:p.type,unit:p.unit,doc:p.doc,car:car||'',plate:c?c.plate:'',model:c?c.model:'',group:g||'',inAt:ago(inM),outAt:outM==null?null:ago(outM),inBy:'Exemplo',outBy:outM==null?'':'Exemplo',sample:1}};
@@ -571,7 +571,7 @@ function personSheet(id,opts={}){
   sheet(`<form id="pf"><h2>${id?'Editar pessoa':'Nova pessoa'}</h2>
   <label class="f"><span>Nome completo</span><input id="pName" required value="${esc(p.name)}" autofocus autocomplete="off" placeholder="Nome e sobrenome"></label>
   <div class="f"><span>Tipo</span><div class="opts" id="tySel">${Object.entries(TYPES).map(([k,l])=>`<button type="button" data-ty="${k}" class="rp${tp(p.type)===k?' on':''}">${l}</button>`).join('')}</div></div>
-  <label class="f"><span>Setor ou empresa</span><input id="pUnit" value="${esc(p.unit)}" placeholder="Ex.: Produção, Financeiro"></label>
+  <label class="f"><span>Setor ou vaga</span><input id="pUnit" value="${esc(p.unit)}" placeholder="Ex.: Produção, Financeiro"></label>
   <label class="f"><span>Documento</span><input id="pDoc" value="${esc(p.doc)}" placeholder="RG ou CPF (opcional)"></label>
   <label class="f"><span>Telefone</span><input id="pPhone" type="tel" value="${esc(p.phone)}" placeholder="Opcional"></label>
   <label class="f"><span>Observação</span><textarea id="pNote" placeholder="Opcional">${esc(p.note)}</textarea></label>
@@ -620,7 +620,7 @@ function carSheet(id){
     r.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),m=e.target.closest('[data-rm]'),n=e.target.closest('[data-newp]');
       if(a){sel.push(a.dataset.add);r.querySelector('#pq').value='';draw()}
       if(m){sel.splice(sel.indexOf(m.dataset.rm),1);draw()}
-      if(n){const o={id:uid(),name:n.dataset.newp,type:'visitante',unit:'',doc:'',phone:'',note:'',created:Date.now()};put('people',o);sel.push(o.id);r.querySelector('#pq').value='';draw()}});
+      if(n){const o={id:uid(),name:n.dataset.newp,type:'funcionario',unit:'',doc:'',phone:'',note:'',created:Date.now()};put('people',o);sel.push(o.id);r.querySelector('#pq').value='';draw()}});
     r.querySelector('#xC').onclick=close;
     const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{del('cars',id);close();toast('Veículo apagado')});
     r.querySelector('#cf').onsubmit=e=>{e.preventDefault();const pl=normPlate(r.querySelector('#cPlate').value),model=r.querySelector('#cModel').value.trim();if(!pl||!model)return;
@@ -651,7 +651,7 @@ function carEntry(id){
     eq.addEventListener('input',()=>{const q=eq.value.trim();const s=shown();const hits=q?ppl().filter(p=>match(p,q)&&!s.includes(p.id)).slice(0,6):[];eh.innerHTML=hits.map(p=>`<button type="button" class="rp" data-ad="${esc(p.id)}">${I('plus')}<span style="color:var(--ink);font-weight:700;font-size:15.5px">${esc(p.name)}</span> <span>${inside[p.id]?'já está no local':subOf(p)}</span></button>`).join('')+(q?`<button type="button" class="rp" data-nw="1">${I('plus')}Cadastrar “${esc(q)}” e adicionar</button>`:'')});
     eh.addEventListener('click',e=>{const a=e.target.closest('[data-ad]'),n=e.target.closest('[data-nw]');let pid;
       if(a)pid=a.dataset.ad;
-      if(n){const o={id:uid(),name:eq.value.trim(),type:'visitante',unit:'',doc:'',phone:'',note:'',created:Date.now()};put('people',o);pid=o.id}
+      if(n){const o={id:uid(),name:eq.value.trim(),type:'funcionario',unit:'',doc:'',phone:'',note:'',created:Date.now()};put('people',o);pid=o.id}
       if(pid){pk.insertAdjacentHTML('beforeend',row(pid,'Adicionado agora',1));eq.value='';eh.innerHTML='';cnt()}});
     r.querySelector('#go').onclick=()=>{const ids=[...pk.querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length)return;buzz();const g=uid();const vs=ids.map(pid=>enter(byId('people',pid),c,g));
       if(r.querySelector('#keep').checked)put('cars',{...c,pass:[...new Set([...(c.pass||[]),...ids])].filter(x=>x!==c.owner)});
@@ -718,7 +718,7 @@ async function save(filename,data){
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const lines=[['Nome','Tipo','Setor/empresa','Documento','Placa','Veículo','Entrada','Saída','Permanência','Porteiro entrada','Porteiro saída','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,TYPES[tp(v.type)],v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.inBy,v.outBy,v.edited?'Sim':''].map(q).join(';'))];
+  const lines=[['Nome','Tipo','Setor/vaga','Documento','Placa','Veículo','Entrada','Saída','Permanência','Porteiro entrada','Porteiro saída','Corrigido'].map(q).join(';'),...r.map(v=>[v.name,TYPES[tp(v.type)],v.unit,v.doc,v.plate,v.model,fDT(v.inAt),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',v.inBy,v.outBy,v.edited?'Sim':''].map(q).join(';'))];
   save('portaria_'+ymd(new Date())+'.csv','﻿'+lines.join('\r\n'));
 }
 async function pdf(){
@@ -735,7 +735,7 @@ async function pdf(){
   doc.setTextColor(17,19,24);
   const k=[['Entradas',r.length],['Saídas',done.length],['Sem saída',r.length-done.length],['Tempo médio',done.length?dur(done.reduce((s,v)=>s+v.outAt-v.inAt,0)/done.length):'–']];
   k.forEach(([a,b],i)=>{const x=36+i*150;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(String(b),x,110);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(107,112,128);doc.text(a,x,124);doc.setTextColor(17,19,24)});
-  doc.autoTable({startY:140,margin:{left:36,right:36},head:[['#','Nome','Tipo','Setor / empresa','Documento','Veículo','Entrada','Saída','Permanência','Porteiro']],
+  doc.autoTable({startY:140,margin:{left:36,right:36},head:[['#','Nome','Tipo','Setor / vaga','Documento','Veículo','Entrada','Saída','Permanência','Porteiro']],
     body:r.map((v,i)=>[i+1,v.name,TYPES[tp(v.type)],v.unit||'',v.doc||'',v.plate?v.plate+(v.model?' · '+v.model:''):'',fDT(v.inAt)+(v.edited?' *':''),v.outAt?fDT(v.outAt):'Sem saída',v.outAt?dur(v.outAt-v.inAt):'',[v.inBy,v.outBy].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')]),
     styles:{font:'helvetica',fontSize:8.5,cellPadding:5,textColor:[17,19,24],lineColor:[236,238,242],lineWidth:.5},headStyles:{fillColor:[17,19,24],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[246,247,250]},
     columnStyles:{0:{cellWidth:24},6:{cellWidth:92},7:{cellWidth:92},8:{cellWidth:62}},
