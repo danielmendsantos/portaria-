@@ -439,8 +439,8 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 .snack p{margin:0;flex:1;font-size:14.5px;line-height:1.3;font-weight:700}
 .snack p small{display:block;color:#a6abb8;font-size:13px;font-weight:500}
 .snack button{height:44px;padding:0 14px;border-radius:10px;color:#a9b8ff;font-weight:800;font-size:14.5px}
-.plt{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 11px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;margin-right:8px;max-width:170px;text-align:left}
-.plt svg{width:18px;height:18px}.pltx{display:grid;line-height:1.15;min-width:0}.pltx b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pltx small{font-size:11.5px;font-weight:600;opacity:.85;white-space:nowrap}
+.plt{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;margin-right:8px;max-width:170px;text-align:left}
+.plt svg{width:18px;height:18px}.plt .pav{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.24);display:grid;place-items:center;font-size:12.5px;font-weight:800}.pltx{display:grid;line-height:1.15;min-width:0}.pltx b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pltx small{font-size:11.5px;font-weight:600;opacity:.85;white-space:nowrap}
 .bt small{white-space:nowrap}
 .hbr{display:flex;align-items:center;min-width:0}
 .aban{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:0 16px 12px;padding:12px 14px;border-radius:16px;background:var(--brandsoft);color:var(--brand);font-size:14.5px;font-weight:700;text-align:left}
@@ -462,7 +462,43 @@ body:has(.snack.on) .fab{transform:translateY(-72px)}
 .nimx{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .nadd{justify-self:start}
 .psel{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surf);border-radius:16px;padding:8px 8px 8px 16px}.psel b{font-size:16.5px}
-.blk{color:var(--out);font-weight:700}
+.blk{color:#b45309;font-weight:700}:root[data-theme=dark] .blk{color:#fbbf24}
+/* listas de ação e ícones (padrão de app) */
+.mlist{margin:8px -20px 0;display:flex;flex-direction:column}
+.mi{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:10px 20px;text-align:left;color:var(--ink);position:relative;transition:background-color .2s}
+.mi:active{background:var(--surf)}
+.mi::after{content:"";position:absolute;left:78px;right:0;bottom:0;height:1px;background:var(--line)}
+.mi:last-child::after{display:none}
+.mic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--c,var(--brand));position:relative;flex:none}
+.mic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--c,var(--brand));opacity:.13}
+.mic svg{width:22px;height:22px;position:relative}
+.mi .tx{flex:1;display:grid;gap:2px;min-width:0}
+.mi .tx b{font-size:16px;font-weight:700}
+.mi .tx small{font-size:13.5px;color:var(--mute);line-height:1.3}
+.mi>svg{width:20px;height:20px;color:var(--mute);flex:none}
+.mi.dng b{color:var(--out)}
+.mi .lav{width:42px;height:42px}
+.qa{display:flex;justify-content:space-around;gap:4px;margin:18px -10px 2px}
+.qa button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink);padding:4px 0;min-width:0;line-height:1.2;text-align:center}
+.qi{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--c,var(--brand));position:relative;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.qi::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--c,var(--brand));opacity:.13}
+.qi svg{width:24px;height:24px;position:relative}
+.qa button:active .qi{transform:scale(.92)}
+.qa button.pri .qi{background:var(--c,var(--brand));color:#fff}.qa button.pri .qi::before{display:none}
+.qa button.cf .qi{background:var(--out);color:#fff}.qa button.cf .qi::before{display:none}.qa button.cf{color:var(--out)}
+.stb{display:flex;align-items:center;gap:6px;margin:-6px -10px 10px}.stb h2{flex:1;margin:0;min-width:0}
+.ibt{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);flex:none;transition:transform .2s,background-color .2s}
+.ibt:active{transform:scale(.9);background:var(--surf)}
+.ibt svg{width:22px;height:22px}
+.ibt.pri{background:var(--brand);color:#fff}
+.ibt.dng{color:var(--out)}
+.ibt.cf{background:var(--out);color:#fff}
+.ibt.big{width:60px;height:60px}.ibt.big svg{width:26px;height:26px}
+.nadd2{aspect-ratio:1/1;border-radius:14px;border:2px dashed var(--surf2);display:grid;place-items:center;color:var(--mute);align-content:center;gap:4px;font-size:11.5px;font-weight:700}
+.nadd2 svg{width:26px;height:26px}
+.prof{display:flex;align-items:center;gap:14px;margin:2px 0 4px}.prof .lav{width:56px;height:56px;font-size:19px}.prof h2{margin:0}.prof p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.lk-go{display:flex;justify-content:flex-end;margin-top:18px}
+.opts button svg{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
 .cal{margin:4px 16px 8px;background:var(--surf);border-radius:22px;padding:10px 10px 12px}
 .calh{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px}.calh b{font-size:16px;font-weight:800}
 .calh .ib{width:40px;height:40px;background:var(--bg);font-size:22px;font-weight:700}
@@ -530,6 +566,16 @@ body.locked{overflow:hidden}
 <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11.5l-2 4 2 4H5"/></symbol>
 <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3.5l2-3h6l2 3h3.5v11h-17z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5 20 7.5l-4 4M20 7.5H8M8 20.5l-4-4 4-4M4 16.5h12"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-away" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/><path d="M12 3v1"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8M12 8v4l3 2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 </svg>
 
@@ -543,7 +589,7 @@ body.locked{overflow:hidden}
 
 <section class="view" id="v-entrada">
   <div class="htop">
-    <div class="hb"><span class="brandrow"><span class="bt">Portaria<small id="placeH">Controle de acesso</small></span></span><span class="hbr"><button class="plt rp" data-act="shift" id="plt" hidden aria-label="Plantão"><svg><use href="#i-person"/></svg><span class="pltx"><b id="pltN"></b><small id="pltS"></small></span></button><button class="ib glass" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button></span></div>
+    <div class="hb"><span class="brandrow"><span class="bt">Portaria<small id="placeH">Controle de acesso</small></span></span><span class="hbr"><button class="plt rp" data-act="shift" id="plt" hidden aria-label="Perfil"><span class="pav" id="pltA"></span><span class="pltx"><b id="pltN"></b></span></button><button class="ib glass" data-act="settings" aria-label="Configurações"><svg><use href="#i-gear"/></svg></button></span></div>
     <div class="hdate"><span id="today">Hoje</span></div>
     <div class="clockbig" id="clock">--:--</div>
     <button class="r3" data-go="saida"><span><b id="sIn">0</b>no local</span><span><b id="sEnt">0</b>entradas</span><span><b id="sOut">0</b>saídas</span></button>
@@ -749,7 +795,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='7.2';
+const APP_VER='7.3';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -778,7 +824,8 @@ function syncStatus(){
 applyTheme();
 window.__sysTheme=applyTheme;
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}};
+const PREFK=['theme','showWith','pdfNotes','pdfImgs'];
+const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}try{const u=typeof me==='function'&&me();if(u){const p={};for(const k of PREFK)if(CFG[k]!==undefined)p[k]=CFG[k];if(JSON.stringify(p)!==JSON.stringify(u.prefs||{})){u.prefs=p;saveLocal()}}}catch(e){}};
 const NATIVE=!!(window.AndroidApp&&AndroidApp.store);
 const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
   if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
@@ -896,8 +943,7 @@ function render(){
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   $('#title').textContent=TITLES[v];
   {const d=new Date();$('#place').textContent=(CFG.place||'Portaria')+(v==='entrada'?'':' · '+DIAS[d.getDay()].split('-')[0]+', '+d.getDate()+' de '+MESES[d.getMonth()])}
-  $('#fab').hidden=v!=='cadastros';
-  $('#fabL').textContent=U.seg==='p'?'Nova pessoa':'Novo veículo';
+  fabSync(v);
   const t0=day0(),o=open();
   $('#today').textContent=longDay(Date.now());
   $('#placeH').textContent=CFG.place&&CFG.place!=='Portaria'?CFG.place:'Controle de acesso';
@@ -909,15 +955,17 @@ function render(){
   if(mode==='wait')return;
   renderIn();renderOut();renderEx();renderCad();renderRel();
 }
-function pltDraw(){const b=$('#plt'),u=me();if(!b)return;b.hidden=!u;if(u){$('#pltN').textContent=u.name;$('#pltS').textContent=lockedNow()?'plantão até '+fHM(CFG.sess.lockTo):'plantão'}}
+function fabSync(v){v=v||view();const f=$('#fab'),a=v==='entrada'&&U.segIn==='a';f.hidden=!(v==='cadastros'||a);f.dataset.act=a?'newnote':'new';$('#fabL').textContent=a?'Novo aviso':U.seg==='p'?'Nova pessoa':'Novo veículo'}
+function pltDraw(){const b=$('#plt'),u=me();if(!b)return;b.hidden=!u;if(u){$('#pltN').textContent=u.name.split(' ')[0];$('#pltA').textContent=ini(u.name)}}
 function alphaList(list,rowFn){let last='',h='';for(const p of list){const L=letter(p.name);if(L!==last){h+=`<div class="lh">${L}</div>`;last=L}h+=rowFn(p)}return h}
 
 function renderIn(){
   if(U.segIn==='t')U.segIn='v';if(U.segIn==='c')U.segIn='p';
   const q=$('#qIn').value.trim(),st=statusMap(),own=ownersSet();
   document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',{p:0,v:1,a:2}[U.segIn]);$('#qIn').closest('.search').hidden=U.segIn!=='p';
-  {const un=unreadNotes().length,at=S.notes.filter(n=>n.cat==='atencao'&&n.st!=='done').length,bl=S.notes.filter(blockActive).length,ps=[];if(un)ps.push(plural(un,'aviso não lido','avisos não lidos'));if(at)ps.push(at+' em atenção');if(bl)ps.push(plural(bl,'pessoa bloqueada','pessoas bloqueadas'));
+  {const un=unreadNotes().length,at=S.notes.filter(n=>n.cat==='atencao'&&n.st!=='done').length,bl=0,ps=[];if(un)ps.push(plural(un,'aviso não lido','avisos não lidos'));if(at)ps.push(at+' em atenção');
    const ab=$('#aBan');ab.hidden=!ps.length||U.segIn==='a';ab.classList.toggle('hot',!!(at||bl));ab.innerHTML=I(at||bl?'alert':'msg')+'<span>'+esc(ps.join(' · '))+'</span>'+I('chev');$('#nA').textContent=un||''}
+  fabSync();
   if(U.segIn==='a'){$('#inBox').innerHTML=renderAvisos();return}
   const isT=p=>ptp(p.type)==='teste';
   const carsBy={};for(const c of S.cars)if(c.owner)(carsBy[c.owner]=carsBy[c.owner]||[]).push(c);
@@ -958,7 +1006,7 @@ function renderIn(){
     $('#vSw').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;$('#vColor').value=b.dataset.col;vPrev()});return;
   }
   if(U.segIn==='p'){
-    $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>{const cs=carsBy[p.id]||[],hasC=cs.some(c=>!isMoto(c)),hasM=cs.some(isMoto);return`<button class="row" ${cs.length?`data-own="${esc(p.id)}"`:`data-in="${esc(p.id)}"`}><span class="tx"><span class="nm">${esc(p.name)}${hasC?`<i class="vic">${I('carro')}</i>`:''}${hasM?`<i class="vic">${I('moto')}</i>`:''}</span><span class="sub">${(b=>b?`<span class="blk">Bloqueado · ${esc(blockTxt(b))}</span> · `:'')(blockOf(p.id))}${subOf(p)}</span></span></button>`}).join('')+(loose.length&&!U.abc?`<div class="hint" style="margin-top:14px"><span>Veículos sem dono cadastrado</span><span>${loose.length}</span></div>`+loose.map(x=>vrow(x.car,`data-car="${esc(x.car.id)}"`)).join(''):'')
+    $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>{const cs=carsBy[p.id]||[],hasC=cs.some(c=>!isMoto(c)),hasM=cs.some(isMoto);return`<button class="row" ${cs.length?`data-own="${esc(p.id)}"`:`data-in="${esc(p.id)}"`}><span class="tx"><span class="nm">${esc(p.name)}${hasC?`<i class="vic">${I('carro')}</i>`:''}${hasM?`<i class="vic">${I('moto')}</i>`:''}</span><span class="sub">${(b=>b?`<span class="blk">${esc(blockTxt(b))}</span> · `:'')(blockOf(p.id))}${subOf(p)}</span></span></button>`}).join('')+(loose.length&&!U.abc?`<div class="hint" style="margin-top:14px"><span>Veículos sem dono cadastrado</span><span>${loose.length}</span></div>`+loose.map(x=>vrow(x.car,`data-car="${esc(x.car.id)}"`)).join(''):'')
       :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já entraram hoje','Veja a aba Entrada.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.'));
   }else{
     const ownRow=x=>`<div class="row ownr" role="button" tabindex="0" data-own="${esc(x.own)}"><span class="bm">${I(x.cars.every(isMoto)?'moto':'carro')}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">${x.cars.length} veículos</span></span><button type="button" class="nocar" data-nocar="${esc(x.cars[0].id)}">Sem carro</button></div>`;
@@ -1377,14 +1425,14 @@ function settings(){
   <p class="note" style="margin-top:-4px">Aparecem no fim do PDF, depois da lista de entradas e saídas.</p>
   <label class="sw2" style="margin-top:4px" id="sImgsB" ${CFG.pdfNotes!==false?'':'hidden'}>Incluir as fotos dos avisos<input type="checkbox" id="sImgs" ${CFG.pdfImgs!==false?'checked':''}></label>
   <p class="note" style="margin-top:-4px" id="sImgsN" ${CFG.pdfNotes!==false?'':'hidden'}>Com fotos o PDF fica maior para mandar no WhatsApp.</p>
-  <div class="sec">Plantão</div>
-  ${me()?`<p class="note" style="margin-top:0">Agora: <b>${esc(me().name)}</b> · ${esc(shiftTxt(shiftAt(CFG.sess.at+30*6e4)))}</p>`:''}
-  <div class="acts"><button class="btn rp" type="button" id="sShift">Finalizar turno</button><button class="btn rp" type="button" id="sPin">Trocar minha senha</button></div>
+  <div class="sec">Meu perfil${me()?' · '+esc(me().name):''}</div>
+  <p class="note" style="margin-top:0">O tema e as opções do PDF ficam salvos no seu perfil.</p>
+  <div class="mlist" style="margin-top:0">${mi('sShift','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('sPin','key','Trocar minha senha','')}</div>
   <div class="sec">Porteiros</div>
   <div id="ptList"></div>
-  <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo porteiro" autocomplete="off"><button type="button" class="btn rp" id="ptAddB">Adicionar</button></div>
+  <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo porteiro" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar porteiro">${I('plus')}</button></div>
   <p class="note">Porteiro novo entra com a senha 2026 e cria a dele no primeiro acesso.</p>
-  ${isDev()?`<div class="sec">Sistema</div><div class="acts"><button class="btn full rp" type="button" id="audB">Histórico do sistema</button></div><div class="acts" style="margin-top:8px"><button class="btn full rp" type="button" id="recB">Gerar novo código de recuperação</button></div>`:''}
+  ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}${mi('recB','shield','Novo código de recuperação','O código antigo deixa de valer')}</div>`:''}
   <div class="acts"><button class="btn pri full rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
   <p class="note" style="margin-top:0">Cada entrada e saída é gravada no celular na mesma hora. Se o celular desligar, nada se perde.</p>
@@ -1397,20 +1445,20 @@ function settings(){
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
   <p class="about">NAS Portaria · versão ${APP_VER}<br>Desenvolvido por <b>Daniel Mendonça</b></p>
   </form>`,r=>{
-    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${x.dev||(u&&x.id===u.id)?'':`${x.must?'':`<button type="button" class="shx rp ptr" data-ptr="${esc(x.id)}">Senha 2026</button>`}<button type="button" class="shx rp" data-ptx="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">✕</button>`}</div>`).join('')};
+    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${x.dev||(u&&x.id===u.id)?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">${I('trash')}</button>`}</div>`).join('')};
     ptDraw();
     r.querySelector('#ptList').addEventListener('click',e=>{const b=e.target.closest('[data-ptr],[data-ptx]');if(!b)return;const x=S.users.find(y=>y.id===(b.dataset.ptr||b.dataset.ptx));if(!x||x.dev)return;
-      if(!b.dataset.c){b.dataset.c=1;b.textContent=b.dataset.ptr?'Confirmar?':'Remover?';b.classList.add('warnx');return}
+      if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?'Toque de novo para voltar a senha de '+x.name+' para 2026':'Toque de novo para remover '+x.name,'',0,1);return}
       if(b.dataset.ptr){resetUser(x);audit('Senha de '+x.name+' voltou para 2026');saveLocal();ptDraw();toast('Senha de '+x.name+' voltou para 2026','No próximo acesso ele cria uma nova')}
       else{S.users=S.users.filter(y=>y.id!==x.id);audit('Porteiro removido: '+x.name);saveLocal();ptDraw();toast(x.name+' removido dos porteiros')}});
     const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é porteiro','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Porteiro adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
     r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
-    r.querySelector('#sShift').onclick=()=>{close();setTimeout(shiftSheet,300)};
+    r.querySelector('#sShift').onclick=logout;
     r.querySelector('#sPin').onclick=()=>{close();setTimeout(changePin,300)};
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
     r.querySelector('#sImgs').onchange=e=>{CFG.pdfImgs=e.target.checked;saveCfg()};
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
-    const recB=r.querySelector('#recB');if(recB)confirmBtn(recB,()=>{const c=newRecovery();audit('Novo código de recuperação gerado');saveLocal();sheet(`<h2>Código de recuperação</h2><p class="lead">Anote e guarde num lugar seguro. O código antigo não vale mais.</p><div class="lk-code">${esc(c)}</div><div class="acts"><button class="btn pri full rp" id="xC">Anotei</button></div>`,r2=>{r2.querySelector('#xC').onclick=close})});
+    const recB=r.querySelector('#recB');if(recB)recB.onclick=()=>{close();setTimeout(recSheet,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
     r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name=BK_NAME,j=backupJson();
@@ -1461,11 +1509,14 @@ const notesIn=(a,b)=>CFG.pdfNotes===false?[]:S.notes.filter(n=>n.at>=a&&n.at<b).
 function pdf(){
   const [pa,pb]=period();
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,who=me()?me().name:'';
-  if(!pend)return makePdf(who);
-  sheet(`<h2>Gerar PDF</h2><div class="warnbox"><b>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no local</b><span>No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. Amanhã ${pend===1?'ela volta':'elas voltam'} normalmente para o Início.</span><button type="button" class="btn rp" data-gopend>Ver lista de Entrada</button></div>
-  <div class="acts"><button class="btn pri rp" id="gp">Gerar mesmo assim</button><button class="btn rp" id="xC">Cancelar</button></div>`,r=>{
-    r.querySelector('[data-gopend]').onclick=()=>{close();location.hash='#saida'};r.querySelector('#xC').onclick=close;r.querySelector('#gp').onclick=()=>{if(busy('pdfgo',1500))return;close();makePdf(who)}});
+  const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,u=me();
+  const go=who=>{if(!pend)return makePdf(who);
+    sheet(`<h2>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no local</h2><p class="lead">No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. Amanhã ${pend===1?'ela volta':'elas voltam'} normalmente para o Início.</p>
+    <div class="mlist">${mi('gp','doc','Gerar mesmo assim','Plantão: '+esc(who))}${mi('gpV','out','Ver quem está no local','Abre a lista de Saída','var(--out)')}</div>`,r=>{
+      r.querySelector('#gpV').onclick=()=>{close();location.hash='#saida'};r.querySelector('#gp').onclick=()=>{if(busy('pdfgo',1500))return;close();makePdf(who)}})};
+  const us=usersSorted();if(u){const i=us.findIndex(x=>x.id===u.id);if(i>0)us.unshift(...us.splice(i,1))}
+  sheet(`<h2>Quem está de plantão?</h2><p class="lead">O nome sai no PDF.</p><div class="mlist">${us.map(x=>`<button type="button" class="mi rp" data-shn="${esc(x.name)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><b>${esc(x.name)}</b>${u&&x.id===u.id?'<small>Perfil aberto agora</small>':''}</span>${I('chev')}</button>`).join('')}</div>`,r=>{
+    r.addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(!b||busy('shn',800))return;const who=b.dataset.shn;close();setTimeout(()=>go(who),pend?300:0)})});
 }
 function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
   if(U.rmode==='m')return'Entradas e saídas do mês de '+MESES[x.getMonth()]+' de '+x.getFullYear();
@@ -1509,7 +1560,7 @@ async function makePdf(shift){
     const foot=()=>{doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})};
     const need=h=>{if(y+h>H-52){doc.addPage();foot();y=50}};
     need(70);y+=12;doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,y,W-M,y);y+=22;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(U.rmode==='m'?'Avisos e ocorrências do mês':'Avisos e ocorrências',M,y);y+=4;
-    for(const n of ns){const c=CATS[n.cat]||CATS.recado,head=c[0]+'  ·  '+fD(n.at)+' às '+fHM(n.at)+(n.by?'  ·  '+n.by:'')+(n.st==='done'?(n.cat==='bloqueio'?'  ·  acesso liberado':'  ·  resolvido'):'');
+    for(const n of ns){const c=CATS[n.cat]||CATS.recado,head=c[0]+'  ·  '+fD(n.at)+' às '+fHM(n.at)+(n.by?'  ·  '+n.by:'')+(n.st==='done'?(n.cat==='bloqueio'?'  ·  voltou':'  ·  resolvido'):'');
       doc.setFont('helvetica','normal');doc.setFontSize(10);
       const lines=[];if(n.cat==='bloqueio')lines.push(...doc.splitTextToSize((n.pname||'')+' — '+blockTxt(n)+(n.until?'':(n.why==='desligado'?'':' (sem data para terminar)')),CW));if(n.text)lines.push(...doc.splitTextToSize(String(n.text),CW));
       need(30+Math.min(lines.length,4)*13);y+=18;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(head,M,y);doc.setFont('helvetica','normal');doc.setFontSize(10);
@@ -1566,20 +1617,10 @@ function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
     if(o.name!==cleanName(n.name))return'Nome alterado: '+o.name+' → '+cleanName(n.name);return'Cadastro editado: '+n.name}
   if(col==='cars'){const c=n||o,ow=byId('people',c.owner),d=vnice(c)+(c.plate?' '+c.plate:'')+(ow?' · '+ow.name:'');if(rm)return'Veículo apagado: '+d;return(o?'Veículo editado: ':'Veículo cadastrado: ')+d}
   if(col==='notes'){const x=n||o,d=(CATS[x.cat]||CATS.recado)[0]+' · '+noteTitle(x);if(rm)return'Aviso apagado: '+d;if(!o)return'Aviso criado: '+d;
-    if(o.st!==n.st)return(n.st==='done'?(n.cat==='bloqueio'?'Acesso liberado: ':'Aviso resolvido: '):'Aviso reaberto: ')+d;
+    if(o.st!==n.st)return(n.st==='done'?(n.cat==='bloqueio'?'Tirou a marcação de ausência: ':'Aviso resolvido: '):'Aviso reaberto: ')+d;
     if(JSON.stringify(o.seen||{})!==JSON.stringify(n.seen||{}))return'Ciente no aviso: '+d;return'Aviso editado: '+d}
   return'Alteração em '+col}
 
-/* turnos: segunda a sexta · 06:00–12:00 · 12:00–18:45 · 18:45–06:00 */
-const SHL={manha:['Manhã','06:00','12:00'],tarde:['Tarde','12:00','18:45'],noite:['Noite','18:45','06:00']};
-function shiftAt(t){const d=new Date(t),m=d.getHours()*60+d.getMinutes(),z=day0(d),wk=x=>{const g=new Date(x).getDay();return g>=1&&g<=5};
-  if(m<360){const p=z-12*3600e3;return wk(p)?{k:'noite',a:day0(new Date(p))+1125*6e4,b:z+360*6e4}:null}
-  if(!wk(t))return null;
-  if(m<720)return{k:'manha',a:z+360*6e4,b:z+720*6e4};
-  if(m<1125)return{k:'tarde',a:z+720*6e4,b:z+1125*6e4};
-  return{k:'noite',a:z+1125*6e4,b:z+864e5+360*6e4}}
-const shiftTxt=s=>s?'Turno da '+SHL[s.k][0].toLowerCase()+' · '+SHL[s.k][1]+' às '+SHL[s.k][2]:'Fim de semana · sem turno';
-const lockedNow=()=>!!(CFG.sess&&CFG.sess.lockTo&&Date.now()<CFG.sess.lockTo);
 
 /* ---------- tela de login ---------- */
 const LK={st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',fails:0,until:0,code:''};
@@ -1592,18 +1633,17 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   const msg=(t)=>`<p class="lead${LK.err?' err':''}">${esc(LK.err||t)}</p>`;
   const back=(to,t)=>`<button type="button" class="lk-back" data-lb="${to}">‹ ${t||'Voltar'}</button>`;
   let b='';
-  if(LK.st==='pick')b=`<h2>Quem está assumindo o plantão?</h2><p class="lead">Toque no seu nome.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
+  if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada porteiro tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
   else if(LK.st==='pin'&&u)b=back('pick')+who(u)+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Digite sua senha')+dots(u.len||4)+kp(0)+`<div class="lk-foot"><button type="button" class="btn text" data-lf>Esqueci a senha</button></div>`;
   else if(LK.st==='new'&&u)b=who(u)+`<h2>Crie sua senha</h2>`+msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1);
   else if(LK.st==='new2'&&u)b=who(u)+`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0);
-  else if(LK.st==='code')b=`<h2>Código de recuperação</h2><p class="lead">Anote este código e guarde num lugar seguro. Se um dia você esquecer a senha, ele cria uma nova. Ele aparece só agora.</p><div class="lk-code">${esc(LK.code)}</div><button type="button" class="btn pri full rp" data-lok>Anotei, continuar</button>`;
-  else if(LK.st==='forgot'&&u&&u.dev)b=back('pin')+`<h2>Esqueci a senha</h2><p class="lead">Para criar uma senha nova, use o código de recuperação que apareceu no seu primeiro acesso.</p><div class="acts"><button type="button" class="btn pri full rp" data-lr>Usar código de recuperação</button></div>`;
-  else if(LK.st==='forgot'&&u)b=back('pin')+`<h2>Esqueci a senha</h2><p class="lead">Para ${esc(u.name)} criar uma senha nova, outro porteiro confirma com a senha dele.</p><div class="lk-list">${usersSorted().filter(x=>x.id!==u.id&&!x.must).map(x=>`<button type="button" class="row rp" data-la="${esc(x.id)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">Confirma com a senha dele</span></span>${I('chev')}</button>`).join('')||'<p class="note">Nenhum outro porteiro com senha criada.</p>'}</div><div class="acts"><button type="button" class="btn full rp" data-lr>Usar código de recuperação</button></div>`;
+  else if(LK.st==='code')b=`<h2>Código de recuperação</h2><p class="lead">Anote este código e guarde num lugar seguro. Se um dia você esquecer a senha, ele cria uma nova. Ele aparece só agora.</p><div class="lk-code">${esc(LK.code)}</div><div class="lk-go"><button type="button" class="ibt pri big rp" data-lok aria-label="Anotei, continuar">${I('arrow')}</button></div>`;
+  else if(LK.st==='forgot'&&u&&u.dev)b=back('pin')+`<h2>Esqueci a senha</h2><p class="lead">Para criar uma senha nova, use o código de recuperação que apareceu no seu primeiro acesso.</p><div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar código de recuperação</b><small>O código anotado no primeiro acesso</small></span>${I('chev')}</button></div>`;
+  else if(LK.st==='forgot'&&u)b=back('pin')+`<h2>Esqueci a senha</h2><p class="lead">Para ${esc(u.name)} criar uma senha nova, outro porteiro confirma com a senha dele.</p><div class="lk-list">${usersSorted().filter(x=>x.id!==u.id&&!x.must).map(x=>`<button type="button" class="row rp" data-la="${esc(x.id)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">Confirma com a senha dele</span></span>${I('chev')}</button>`).join('')||'<p class="note">Nenhum outro porteiro com senha criada.</p>'}</div><div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar código de recuperação</b><small>Só se você tiver o código</small></span>${I('chev')}</button></div>`;
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Senha de '+(a?a.name:'')+' para liberar '+(u?u.name:''))+dots(a?a.len||4:4)+kp(0)}
-  else if(LK.st==='rcode')b=back('forgot')+`<h2>Código de recuperação</h2>`+msg('Digite o código anotado no primeiro acesso.')+`<label class="f"><input id="lkRc" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" style="text-transform:uppercase;font:600 26px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-align:center"></label><button type="button" class="btn pri full rp" data-lrc>Confirmar</button>`;
+  else if(LK.st==='rcode')b=back('forgot')+`<h2>Código de recuperação</h2>`+msg('Digite o código anotado no primeiro acesso.')+`<label class="f"><input id="lkRc" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" style="text-transform:uppercase;font:600 26px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-align:center"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
-  const s=shiftAt(now);
-  L.innerHTML=`<div class="lk-top"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div><div class="lk-clock" id="lkClock">${fHM(now)}</div><div class="lk-sh">${esc(shiftTxt(s))}</div></div><div class="lk-body">${b}</div>`;}
+  L.innerHTML=`<div class="lk-top"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div><div class="lk-clock" id="lkClock">${fHM(now)}</div><div class="lk-sh">${esc(cap(longDay(now)))}</div></div><div class="lk-body">${b}</div>`;}
 function lockKey(k){if(Date.now()<LK.until)return;const u=S.users.find(x=>x.id===LK.u),a=S.users.find(x=>x.id===LK.for);
   const max=LK.st==='pin'?(u&&u.len)||4:LK.st==='auth'?(a&&a.len)||4:LK.st==='new2'?LK.tmp.length:LK.st==='new'?6:0;if(!max)return;
   if(k==='del'){LK.pin=LK.pin.slice(0,-1);LK.err='';lockDraw();return}
@@ -1622,8 +1662,8 @@ function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
     if(u.dev&&!S.rec){LK.code=newRecovery();saveLocal();LK.st='code';return lockDraw()}saveLocal();return finishLogin()}
   lockDraw()}
 function newRecovery(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(8);try{crypto.getRandomValues(r)}catch(e){for(let i=0;i<8;i++)r[i]=Math.random()*256|0}const c=[...r].map(x=>A[x%A.length]).join('');const salt=rndHex(8);S.rec={salt,h:pinHash(c,salt)};return c.slice(0,4)+'-'+c.slice(4)}
-function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now(),s=shiftAt(now+30*6e4);
-  CFG.sess={u:u.id,at:now,lockTo:s?s.b:0};saveCfg();audit('Assumiu o plantão · '+shiftTxt(s),u.name);saveLocal();
+function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now();
+  CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
   hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:''});render();
   setTimeout(()=>{const un=unreadNotes();if(un.length&&$('#lock').hidden)briefSheet(un)},400)}
 $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc]');if(!b||b.disabled)return;const d=b.dataset;
@@ -1637,30 +1677,30 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
   if(d.k!==undefined)lockKey(d.k)});
 document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.matches('input,textarea'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lockKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();lockKey('del')}else if(e.key==='Enter'){lockKey('ok')}});
 
-/* ---------- plantão ---------- */
-function shiftSheet(){const u=me();if(!u)return showLock();const s=CFG.sess,lk=lockedNow(),o=open(),op=S.notes.filter(isOpenN);
-  sheet(`<h2>Plantão de ${esc(u.name)}</h2><p class="lead">${esc(shiftTxt(shiftAt(s.at+30*6e4)))} · desde ${fHM(s.at)}${fD(s.at)!==fD(Date.now())?' de '+fD(s.at).slice(0,5):''}</p>
-  <div class="kpis" style="padding:6px 0"><div><b>${o.length}</b><span>No local agora</span></div><div><b>${op.length}</b><span>Avisos em aberto</span></div></div>
-  ${o.length?`<p class="note" style="margin-top:0">No local: ${esc(o.slice(0,10).map(v=>v.name).join(', '))}${o.length>10?' e mais '+(o.length-10):''}</p>`:''}
-  <div class="acts" style="margin-top:10px"><button class="btn full rp" id="shN">${I('msg')}Deixar recado para o próximo plantão</button></div>
-  <div class="sec">Finalizar turno</div>
-  ${lk?`<p class="note" style="margin-top:0">O turno vai até ${fHM(s.lockTo)}. Para finalizar antes, digite a senha de ${esc(u.name)}.</p><label class="f"><span>Senha</span><input id="fPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>`
-   :`<p class="note" style="margin-top:0">${s.lockTo?'O horário deste turno já terminou. Qualquer porteiro pode finalizar.':'Fim de semana: qualquer porteiro pode finalizar.'}</p>`}
-  <div class="acts"><button class="btn out full rp" id="fin">Finalizar turno</button></div>`,r=>{
-    r.querySelector('#shN').onclick=()=>{close();setTimeout(()=>noteForm(null,{cat:'recado'}),300)};
-    r.querySelector('#fin').onclick=()=>{if(lk){const x=r.querySelector('#fPin');if(!pinOk(u,x.value)){toast('Senha errada','',0,1);x.value='';x.focus();return}}
-      audit(lk?'Finalizou o turno antes do horário (com senha)':'Turno finalizado');CFG.sess=null;saveCfg();saveLocal();close();setTimeout(showLock,300)};
+/* ---------- perfil ---------- */
+const mi=(id,ic,t,sub,c,x='')=>`<button type="button" class="mi rp${x}" id="${id}"${c?` style="--c:${c}"`:''}><span class="mic">${I(ic)}</span><span class="tx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${I('chev')}</button>`;
+function recSheet(){if(!isDev())return;
+  sheet(`<h2>Novo código de recuperação</h2><p class="lead">O código antigo deixa de valer. Anote o novo num lugar seguro.</p><div class="mlist">${mi('rcY','shield','Gerar o novo código','')}</div>`,r=>{
+    r.querySelector('#rcY').onclick=()=>{const c=newRecovery();audit('Novo código de recuperação gerado');saveLocal();
+      sheet(`<div class="stb"><h2>Código de recuperação</h2><button type="button" class="ibt pri rp" id="xC" aria-label="Anotei">${I('check')}</button></div><p class="lead">Anote e guarde num lugar seguro. Ele aparece só agora.</p><div class="lk-code">${esc(c)}</div>`,r2=>{r2.querySelector('#xC').onclick=close})}})}
+function logout(){audit('Saiu do perfil');CFG.sess=null;saveCfg();saveLocal();close();setTimeout(showLock,300)}
+function shiftSheet(){const u=me();if(!u)return showLock();
+  sheet(`<div class="prof"><span class="lav">${esc(ini(u.name))}</span><div><h2>${esc(u.name)}</h2><p>Perfil aberto desde ${fD(CFG.sess.at)===fD(Date.now())?'hoje':fD(CFG.sess.at).slice(0,5)} às ${fHM(CFG.sess.at)}</p></div></div>
+  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê')+mi('pfRec','shield','Novo código de recuperação','O código antigo deixa de valer'):''}</div>`,r=>{
+    r.querySelector('#pfSw').onclick=logout;
+    r.querySelector('#pfPin').onclick=()=>{close();setTimeout(changePin,300)};
+    const a=r.querySelector('#pfAud');if(a)a.onclick=()=>{close();setTimeout(auditSheet,300)};
+    const c=r.querySelector('#pfRec');if(c)c.onclick=()=>{close();setTimeout(recSheet,300)};
   })}
 function changePin(){const u=me();if(!u)return;
-  sheet(`<form id="cpf"><h2>Trocar minha senha</h2><p class="lead">${esc(u.name)}</p>
+  sheet(`<form id="cpf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Trocar minha senha</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div><p class="lead">${esc(u.name)}</p>
   <label class="f"><span>Senha atual</span><input id="cp0" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
   <label class="f"><span>Nova senha (4 a 6 números)</span><input id="cp1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
-  <label class="f"><span>Repita a nova senha</span><input id="cp2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
-  <div class="acts"><button class="btn pri rp" type="submit">Salvar</button><button class="btn rp" type="button" id="xC">Cancelar</button></div></form>`,r=>{
+  <label class="f"><span>Repita a nova senha</span><input id="cp2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></form>`,r=>{
     r.querySelector('#xC').onclick=close;
     r.querySelector('#cpf').onsubmit=e=>{e.preventDefault();const v=s=>r.querySelector(s).value.trim(),a=v('#cp0'),b=v('#cp1'),c=v('#cp2'),err=t=>toast(t,'',0,1);
       if(!pinOk(u,a))return err('Senha atual errada');const bp=badPin(b);if(bp)return err(bp);if(b!==c)return err('As senhas novas não são iguais');
-      setPin(u,b);audit('Trocou a própria senha');saveLocal();close();toast('Senha trocada','Use a nova senha no próximo plantão')};
+      setPin(u,b);audit('Trocou a própria senha');saveLocal();close();toast('Senha trocada','Use a nova senha no próximo acesso')};
   })}
 function auditSheet(){if(!isDev())return;let q='',lim=300;
   const draw=r=>{const all=(S.audit||[]).slice().reverse().filter(x=>!q||fold(x.u+' '+x.a).includes(fold(q)));let h='',ld='';
@@ -1668,10 +1708,9 @@ function auditSheet(){if(!isDev())return;let q='',lim=300;
     r.querySelector('#audL').innerHTML=h||'<p class="note">Nada encontrado.</p>';r.querySelector('#audM').hidden=all.length<=lim};
   sheet(`<h2>Histórico do sistema</h2><p class="lead">${plural((S.audit||[]).length,'registro','registros')} · quem fez o quê</p>
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="audQ" placeholder="Buscar nome ou ação" autocomplete="off"></label>
-  <div id="audL"></div><div class="acts" style="margin-top:10px"><button class="btn full rp" id="audM">Mostrar mais</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn full rp" id="xC">Fechar</button></div>`,r=>{draw(r);
+  <div id="audL"></div><div class="mlist"><button type="button" class="mi rp" id="audM"><span class="mic">${I('hist')}</span><span class="tx"><b>Mostrar mais antigos</b></span></button></div>`,r=>{draw(r);
     r.querySelector('#audQ').addEventListener('input',e=>{q=e.target.value.trim();lim=300;draw(r)});
-    r.querySelector('#audM').onclick=()=>{lim+=300;draw(r)};r.querySelector('#xC').onclick=close})}
+    r.querySelector('#audM').onclick=()=>{lim+=300;draw(r)}})}
 
 /* ---------- fotos (guardadas no celular, fora do backup) ---------- */
 const IDB=(()=>{let dp=null;const db=()=>dp||(dp=new Promise((ok,no)=>{try{const r=indexedDB.open('portaria-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
@@ -1688,19 +1727,20 @@ async function gcImgs(){try{const ks=await IDB.keys();const used=new Set();for(c
   for(const k of ks){if(used.has(k))continue;const t=parseInt(String(k).slice(3,11),36);if(Number.isFinite(t)&&t>old)continue;IDB.del(k).catch(()=>{});IMC.delete(k)}}catch(e){}}
 
 /* ---------- avisos ---------- */
-const CATS={recado:['Recado','#3b5bfd'],atencao:['Atenção','#d97706'],ocorrencia:['Ocorrência','#7c3aed'],bloqueio:['Acesso bloqueado','#dc2626']};
-const NIC={recado:'msg',atencao:'alert',ocorrencia:'flag',bloqueio:'ban'};
+const CATS={recado:['Recado','#3b5bfd'],atencao:['Atenção','#d97706'],ocorrencia:['Ocorrência','#7c3aed'],bloqueio:['Férias e afastamento','#0d9488']};
+const NIC={recado:'msg',atencao:'alert',ocorrencia:'flag',bloqueio:'away'};
 const WHY={ferias:'Férias',desligado:'Desligado',afastado:'Afastado',outro:'Outro motivo'};
 const blockActive=n=>n.cat==='bloqueio'&&n.st!=='done'&&(!n.until||Date.now()<=n.until);
 const isOpenN=n=>n.cat==='bloqueio'?blockActive(n):n.st!=='done';
 const blockOf=pid=>pid&&Array.isArray(S.notes)?S.notes.filter(n=>n.pid===pid&&blockActive(n)).sort((a,b)=>b.at-a.at)[0]||null:null;
-const blockTxt=n=>(WHY[n.why]||'Bloqueado')+(n.until?' até '+fD(n.until).slice(0,5):'');
+const AWAY={ferias:'De férias',desligado:'Desligado',afastado:'Afastado',outro:'Ausente'},AWAYL={ferias:'de férias',desligado:'desligado',afastado:'afastado',outro:'ausente'},AWAYX={ferias:'Tirar das férias',desligado:'Tirar a marcação de desligado',afastado:'Tirar do afastamento',outro:'Tirar a marcação'};
+const blockTxt=n=>(AWAY[n.why]||'Ausente')+(n.until?' até '+fD(n.until).slice(0,5):'');
 const noteTitle=n=>n.cat==='bloqueio'?(n.pname||'Pessoa')+' · '+blockTxt(n):(String(n.text||'').split('\n')[0].trim().slice(0,90)||(CATS[n.cat]||CATS.recado)[0]);
 const unreadN=n=>{const u=me();return!!u&&isOpenN(n)&&n.byU!==u.id&&!(n.seen&&n.seen[u.id])};
 const unreadNotes=()=>(S.notes||[]).filter(unreadN).sort((a,b)=>(b.cat==='bloqueio')-(a.cat==='bloqueio')||(b.cat==='atencao')-(a.cat==='atencao')||b.at-a.at);
 const whenN=t=>{if(!t)return'';const d0=day0(),y=new Date(t).getFullYear();return t>=d0&&t<d0+864e5?'hoje '+fHM(t):t>=d0-864e5&&t<d0?'ontem '+fHM(t):fD(t).slice(0,5)+(y!==new Date().getFullYear()?'/'+y:'')+' '+fHM(t)};
-const nrow=n=>{const c=CATS[n.cat]||CATS.recado;return`<button type="button" class="row nrow rp" data-nt="${esc(n.id)}"><span class="ncat" style="--c:${c[1]}">${I(NIC[n.cat]||'msg')}</span><span class="tx"><span class="nm">${esc(noteTitle(n))}</span><span class="sub"><b style="color:${c[1]}">${c[0]}</b> · ${esc(whenN(n.at))}${n.by?' · '+esc(n.by):''}${n.imgs&&n.imgs.length?' · '+plural(n.imgs.length,'foto','fotos'):''}${n.st==='done'?' · '+(n.cat==='bloqueio'?'liberado':'resolvido'):n.cat==='bloqueio'&&!blockActive(n)?' · encerrado':''}</span></span>${unreadN(n)?'<i class="udot" aria-label="Não lido"></i>':''}</button>`};
-function checkNote(o){if(!CATS[o.cat])return'Escolha o tipo do aviso';if(!Number.isFinite(o.at))return'Data inválida';if(o.cat==='bloqueio'){if(!o.pid)return'Escolha quem não pode entrar'}else if(!String(o.text||'').trim())return'Escreva o aviso';return''}
+const nrow=n=>{const c=CATS[n.cat]||CATS.recado;return`<button type="button" class="row nrow rp" data-nt="${esc(n.id)}"><span class="ncat" style="--c:${c[1]}">${I(NIC[n.cat]||'msg')}</span><span class="tx"><span class="nm">${esc(noteTitle(n))}</span><span class="sub"><b style="color:${c[1]}">${c[0]}</b> · ${esc(whenN(n.at))}${n.by?' · '+esc(n.by):''}${n.imgs&&n.imgs.length?' · '+plural(n.imgs.length,'foto','fotos'):''}${n.st==='done'?' · '+(n.cat==='bloqueio'?'voltou':'resolvido'):n.cat==='bloqueio'&&!blockActive(n)?' · encerrado':''}</span></span>${unreadN(n)?'<i class="udot" aria-label="Não lido"></i>':''}</button>`};
+function checkNote(o){if(!CATS[o.cat])return'Escolha o tipo do aviso';if(!Number.isFinite(o.at))return'Data inválida';if(o.cat==='bloqueio'){if(!o.pid)return'Escolha a pessoa'}else if(!String(o.text||'').trim())return'Escreva o aviso';return''}
 function calHtml(){if(!U.calM){const d=new Date();U.calM=new Date(d.getFullYear(),d.getMonth(),1).getTime()}
   const d=new Date(U.calM),y=d.getFullYear(),mo=d.getMonth(),days=new Date(y,mo+1,0).getDate(),first=d.getDay(),t0=day0(),by={};
   for(const n of S.notes){const k=day0(new Date(n.at));(by[k]=by[k]||new Set()).add(n.cat)}
@@ -1709,56 +1749,54 @@ function calHtml(){if(!U.calM){const d=new Date();U.calM=new Date(d.getFullYear(
   return`<div class="hint" style="margin-top:8px"><span>Calendário · toque no dia para ver tudo</span></div><div class="cal"><div class="calh"><button type="button" class="ib rp" data-calm="-1" aria-label="Mês anterior">‹</button><b>${cap(MESES[mo])} de ${y}</b><button type="button" class="ib rp" data-calm="1" aria-label="Próximo mês">›</button></div><div class="calw">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div>
   <div class="calk">${Object.entries(CATS).map(([k,c])=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div></div>`}
 function renderAvisos(){const blocks=S.notes.filter(blockActive).sort((a,b)=>b.at-a.at),opens=S.notes.filter(n=>n.cat!=='bloqueio'&&n.st!=='done').sort((a,b)=>(unreadN(b)-unreadN(a))||(b.at-a.at));
-  let h=`<div class="ntop"><button type="button" class="btn pri full rp" data-act="newnote">${I('plus')}Novo aviso</button></div>`;
-  if(blocks.length)h+=`<div class="hint"><span>Acesso bloqueado</span><span>${blocks.length}</span></div>`+blocks.map(nrow).join('');
+  let h='';
+  if(blocks.length)h+=`<div class="hint"><span>Férias e afastamentos</span><span>${blocks.length}</span></div>`+blocks.map(nrow).join('');
   if(opens.length)h+=`<div class="hint"><span>Em aberto · fica aqui até marcarem como resolvido</span><span>${opens.length}</span></div>`+opens.map(nrow).join('');
-  if(!blocks.length&&!opens.length)h+=`<p class="note" style="margin:14px 20px 4px">Nenhum aviso em aberto. O que você registrar aqui fica para o próximo plantão.</p>`;
-  return h+calHtml()}
+  if(!blocks.length&&!opens.length)h+=`<p class="note" style="margin:14px 20px 4px">Nenhum aviso em aberto. Toque no + para registrar um recado, ocorrência ou quem está de férias.</p>`;
+  return h+calHtml()+'<div style="height:84px"></div>'}
 function noteSheet(id){const n=byId('notes',id);if(!n)return;const u=me(),c=CATS[n.cat]||CATS.recado,un=unreadN(n),act=blockActive(n);
   const seen=Object.entries(n.seen||{}).map(([k,t])=>{const x=S.users.find(y=>y.id===k);return x?x.name+' ('+whenN(t)+')':''}).filter(Boolean);
   sheet(`<span class="ntag" style="--c:${c[1]}">${I(NIC[n.cat]||'msg')}${c[0]}</span>
   <h2 style="margin-top:10px">${esc(n.cat==='bloqueio'?(n.pname||'Pessoa'):noteTitle(n))}</h2>
   <p class="lead">${longDay(n.at)} de ${new Date(n.at).getFullYear()} às ${fHM(n.at)}${n.by?' · por '+esc(n.by):''}${n.edited?' · editado':''}</p>
-  ${n.cat==='bloqueio'?`<div class="warnbox"${act?'':' style="opacity:.75"'}><b>${act?'Não pode entrar':'Bloqueio encerrado'} · ${esc(blockTxt(n))}</b><span>${act?'Quando tocarem no nome para dar entrada, o app avisa antes.':n.st==='done'?'Acesso liberado por '+esc(n.doneBy||'—')+' · '+esc(whenN(n.doneAt)):'Terminou em '+fD(n.until)}</span></div>`:''}
+  ${n.cat==='bloqueio'?`<p class="note" style="margin-top:0">${act?'Quando tocarem no nome para registrar a entrada, o app avisa que está '+esc(AWAYL[n.why]||'ausente')+'. A entrada não é bloqueada.':n.st==='done'?'Voltou · marcado por '+esc(n.doneBy||'—')+' · '+esc(whenN(n.doneAt)):'Terminou em '+fD(n.until)}</p>`:''}
   ${n.text?`<p class="ntext">${esc(n.text)}</p>`:''}
   ${n.imgs&&n.imgs.length?`<div class="nimgs" id="nsI">${n.imgs.map(x=>`<button type="button" class="nim" data-imv="${esc(x.id)}"><img data-im="${esc(x.id)}" alt="Foto"></button>`).join('')}</div>`:''}
   ${n.cat!=='bloqueio'&&n.st==='done'?`<p class="note">Resolvido por ${esc(n.doneBy||'—')} · ${esc(whenN(n.doneAt))}</p>`:''}
   ${seen.length?`<p class="note">Ciente: ${esc(seen.join(', '))}</p>`:''}
-  <div class="acts" style="margin-top:14px">${un?`<button class="btn pri rp" id="nCi">${I('check')}Ciente</button>`:''}${n.cat==='bloqueio'?(act?`<button class="btn tin rp" id="nDone">Liberar acesso</button>`:''):`<button class="btn ${n.st==='done'?'':'tin '}rp" id="nDone">${n.st==='done'?'Reabrir':'Marcar como resolvido'}</button>`}</div>
-  <div class="acts" style="margin-top:8px"><button class="btn rp" id="nEd">Editar</button><button class="btn rp" id="xC">Fechar</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="nDel">Apagar aviso</button></div>`,r=>{
-    hydrate(r);r.querySelector('#xC').onclick=close;
+  <div class="qa">${un?`<button type="button" class="pri rp" id="nCi" style="--c:${c[1]}"><span class="qi">${I('check')}</span>Ciente</button>`:''}${n.cat==='bloqueio'?(act?`<button type="button" class="rp" id="nDone" style="--c:var(--in)"><span class="qi">${I('check')}</span>Voltou</button>`:''):`<button type="button" class="rp" id="nDone" style="--c:${n.st==='done'?'var(--mute)':'var(--in)'}"><span class="qi">${I(n.st==='done'?'undo':'check')}</span>${n.st==='done'?'Reabrir':'Resolvido'}</button>`}<button type="button" class="rp" id="nEd"><span class="qi">${I('edit')}</span>Editar</button><button type="button" class="rp" id="nDel" style="--c:var(--out)"><span class="qi">${I('trash')}</span><span class="ql">Apagar</span></button></div>`,r=>{
+    hydrate(r);
     const im=r.querySelector('#nsI');if(im)im.addEventListener('click',e=>{const b=e.target.closest('[data-imv]');if(b)viewImg(b.dataset.imv)});
     const ci=r.querySelector('#nCi');if(ci)ci.onclick=()=>{const cur=byId('notes',id);if(!cur||!u)return;put('notes',{...cur,seen:{...(cur.seen||{}),[u.id]:Date.now()}});buzz();noteSheet(id)};
-    const dn=r.querySelector('#nDone');if(dn)dn.onclick=()=>{const cur=byId('notes',id);if(!cur)return;const done=cur.st!=='done';if(!put('notes',{...cur,st:done?'done':'open',doneAt:done?Date.now():0,doneBy:done&&u?u.name:''}))return;close();toast(done?(cur.cat==='bloqueio'?'Acesso liberado':'Aviso resolvido'):'Aviso reaberto',noteTitle(cur),()=>put('notes',cur))};
+    const dn=r.querySelector('#nDone');if(dn)dn.onclick=()=>{const cur=byId('notes',id);if(!cur)return;const done=cur.st!=='done';if(!put('notes',{...cur,st:done?'done':'open',doneAt:done?Date.now():0,doneBy:done&&u?u.name:''}))return;close();toast(done?(cur.cat==='bloqueio'?(cur.pname||'Pessoa')+' voltou':'Aviso resolvido'):'Aviso reaberto',cur.cat==='bloqueio'?'Marcação tirada':noteTitle(cur),()=>put('notes',cur))};
     r.querySelector('#nEd').onclick=()=>{close();setTimeout(()=>noteForm(id),300)};
-    confirmBtn(r.querySelector('#nDel'),()=>{const cur=byId('notes',id);if(!cur)return;del('notes',id);close();toast('Aviso apagado',noteTitle(cur),()=>put('notes',cur))});
+    confirmIc(r.querySelector('#nDel'),()=>{const cur=byId('notes',id);if(!cur)return;del('notes',id);close();toast('Aviso apagado',noteTitle(cur),()=>put('notes',cur))});
   })}
+const confirmIc=(b,fn)=>{b.onclick=()=>{if(b.dataset.c)return fn();b.dataset.c=1;b.classList.add('cf');const l=b.querySelector('.ql');if(l)l.textContent='Confirmar?';buzz()}};
 function noteForm(id,pre={}){const o=id?byId('notes',id):null;if(id&&!o)return;
   const n=o?JSON.parse(JSON.stringify(o)):{cat:pre.cat||'recado',at:pre.at||Date.now(),text:'',imgs:[],why:'ferias',until:0,pid:pre.pid||'',pname:pre.pid&&byId('people',pre.pid)?byId('people',pre.pid).name:''};
   if(!n.why)n.why='ferias';const added=[];
-  sheet(`<form id="nf"><h2>${o?'Editar aviso':'Novo aviso'}</h2>
-  <div class="f"><span>Tipo</span><div class="opts" id="nCat">${Object.entries(CATS).map(([k,c])=>`<button type="button" data-nc="${k}" class="rp">${c[0]}</button>`).join('')}</div></div>
+  sheet(`<form id="nf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Cancelar">${I('x')}</button><h2>${o?'Editar aviso':'Novo aviso'}</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div>
+  <div class="f"><span>Tipo</span><div class="opts" id="nCat">${Object.entries(CATS).map(([k,c])=>`<button type="button" data-nc="${k}" class="rp">${I(NIC[k])}${c[0]}</button>`).join('')}</div></div>
   <div id="nBlk">
-   <div class="f"><span>Quem não pode entrar</span><div id="nPsel"></div><label class="search" style="margin:6px 0 0"><svg><use href="#i-search"/></svg><input id="nPq" placeholder="Buscar no cadastro" autocomplete="off"></label><div class="hits" id="nHits"></div></div>
+   <div class="f"><span>Quem</span><div id="nPsel"></div><label class="search" style="margin:6px 0 0"><svg><use href="#i-search"/></svg><input id="nPq" placeholder="Buscar no cadastro" autocomplete="off"></label><div class="hits" id="nHits"></div></div>
    <div class="f"><span>Motivo</span><div class="opts" id="nWhy">${Object.entries(WHY).map(([k,l])=>`<button type="button" data-nw="${k}" class="rp">${l}</button>`).join('')}</div></div>
-   <label class="f" id="nUnB"><span>Bloqueado até (opcional)</span><input type="date" id="nUn" value="${n.until?ymd(new Date(n.until)):''}" min="${ymd(new Date())}"></label>
+   <label class="f" id="nUnB"><span>Volta quando (opcional)</span><input type="date" id="nUn" value="${n.until?ymd(new Date(n.until)):''}" min="${ymd(new Date())}"></label>
   </div>
   <label class="f"><span id="nAtL">Quando aconteceu</span><input type="datetime-local" id="nAt" value="${toLocal(n.at)}"></label>
   <label class="f"><span id="nTxL">Recado</span><textarea id="nTx">${esc(n.text)}</textarea></label>
-  <div class="f"><span>Fotos (até 4)</span><div class="nimgs" id="nIm"></div><label class="btn rp nadd" for="nFile" id="nAddB">${I('cam')}Adicionar foto</label><input type="file" id="nFile" accept="image/*" hidden></div>
-  <div class="acts"><button class="btn pri rp" type="submit">Salvar</button><button class="btn rp" type="button" id="xC">Cancelar</button></div></form>`,r=>{
+  <div class="f"><span>Fotos (até 4)</span><div class="nimgs" id="nIm"></div><input type="file" id="nFile" accept="image/*" hidden></div></form>`,r=>{
     const q=s=>r.querySelector(s);
     const ui=()=>{const b=n.cat==='bloqueio';q('#nBlk').hidden=!b;q('#nUnB').hidden=!b||n.why==='desligado';
       q('#nAtL').textContent=b?'A partir de quando':n.cat==='ocorrencia'?'Quando aconteceu':'Data e hora do aviso';
       q('#nTxL').textContent=b?'Observação (opcional)':n.cat==='ocorrencia'?'O que aconteceu':n.cat==='atencao'?'O que o próximo plantão precisa saber':'Recado';
-      q('#nTx').placeholder=b?'Ex.: desligado no dia 08/12, não liberar entrada':n.cat==='ocorrencia'?'Ex.: o portão 2 travou às 14h e o técnico foi chamado':n.cat==='atencao'?'Ex.: não liberar retirada de máquina sem falar com o gerente':'Ex.: o caminhão 3 só volta amanhã';
+      q('#nTx').placeholder=b?'Ex.: volta dia 05/01':n.cat==='ocorrencia'?'Ex.: o portão 2 travou às 14h e o técnico foi chamado':n.cat==='atencao'?'Ex.: não liberar retirada de máquina sem falar com o gerente':'Ex.: o caminhão 3 só volta amanhã';
       q('#nPsel').innerHTML=n.pid?`<div class="psel"><b>${esc(n.pname)}</b><button type="button" class="shx rp" data-npx aria-label="Trocar pessoa">✕</button></div>`:'';
       q('#nPq').closest('.search').hidden=!!n.pid;
       q('#nCat').querySelectorAll('[data-nc]').forEach(x=>x.classList.toggle('on',x.dataset.nc===n.cat));
       q('#nWhy').querySelectorAll('[data-nw]').forEach(x=>x.classList.toggle('on',x.dataset.nw===n.why))};
     const hits=()=>{const s=q('#nPq').value.trim();q('#nHits').innerHTML=s?ppl().filter(p=>match(p,s)).slice(0,6).map(p=>`<button type="button" class="rp" data-np="${esc(p.id)}">${I('person')}<span style="color:var(--ink);font-weight:700;font-size:15.5px">${esc(p.name)}</span> <span>${subOf(p)}</span></button>`).join('')||'<p class="note">Ninguém com esse nome no cadastro.</p>':''};
-    const imDraw=()=>{q('#nIm').innerHTML=n.imgs.map(x=>`<span class="nim"><img data-im="${esc(x.id)}" alt="Foto"><button type="button" class="nimx" data-nix="${esc(x.id)}" aria-label="Tirar foto">✕</button></span>`).join('');q('#nIm').hidden=!n.imgs.length;hydrate(q('#nIm'));q('#nAddB').hidden=n.imgs.length>=4};
+    const imDraw=()=>{q('#nIm').innerHTML=n.imgs.map(x=>`<span class="nim"><img data-im="${esc(x.id)}" alt="Foto"><button type="button" class="nimx" data-nix="${esc(x.id)}" aria-label="Tirar foto">✕</button></span>`).join('')+(n.imgs.length<4?`<label class="nadd2 rp" for="nFile" id="nAddB" aria-label="Adicionar foto">${I('cam')}Foto</label>`:'');hydrate(q('#nIm'))};
     ui();imDraw();
     q('#nPq').addEventListener('input',hits);
     r.addEventListener('click',e=>{const t=e.target.closest('[data-nc],[data-nw],[data-np],[data-npx],[data-nix]');if(!t)return;const d=t.dataset;
@@ -1779,28 +1817,26 @@ function noteForm(id,pre={}){const o=id?byId('notes',id):null;if(id&&!o)return;
       if(!put('notes',obj))return;close();buzz();toast(o?'Aviso atualizado':'Aviso registrado',CATS[obj.cat][0]+' · '+noteTitle(obj))};
   })}
 function daySheet(k){const ns=S.notes.filter(n=>n.at>=k&&n.at<k+864e5).sort((a,b)=>a.at-b.at);
-  sheet(`<h2>${longDay(k)}</h2><p class="lead">${new Date(k).getFullYear()} · ${ns.length?plural(ns.length,'registro','registros'):'nenhum registro neste dia'}</p>
-  <div class="pick" id="dl">${ns.map(nrow).join('')}</div>
-  <div class="acts" style="margin-top:12px"><button class="btn pri full rp" id="dn">${I('plus')}Novo aviso neste dia</button></div>`,r=>{
+  sheet(`<div class="stb"><h2>${longDay(k)}</h2><button type="button" class="ibt pri rp" id="dn" aria-label="Novo aviso neste dia">${I('plus')}</button></div><p class="lead">${new Date(k).getFullYear()} · ${ns.length?plural(ns.length,'registro','registros'):'nenhum registro neste dia'}</p>
+  <div class="pick" id="dl">${ns.map(nrow).join('')}</div>`,r=>{
     r.querySelector('#dl').addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(b){close();setTimeout(()=>noteSheet(b.dataset.nt),300)}});
     r.querySelector('#dn').onclick=()=>{const t=new Date(),d=new Date(k);d.setHours(t.getHours(),t.getMinutes(),0,0);close();setTimeout(()=>noteForm(null,{at:d.getTime()}),300)};
   })}
 function briefSheet(list){
-  sheet(`<h2>Avisos para o seu plantão</h2><p class="lead">${plural(list.length,'aviso que você ainda não viu','avisos que você ainda não viu')}</p>
+  sheet(`<div class="stb"><h2>Avisos que você não viu</h2><button type="button" class="ibt rp" id="xC" aria-label="Ver depois">${I('x')}</button></div><p class="lead">${plural(list.length,'aviso','avisos')} · toque para abrir</p>
   <div class="pick" id="bl">${list.map(nrow).join('')}</div>
-  <div class="acts" style="margin-top:12px"><button class="btn pri full rp" id="bAll">${I('check')}Ciente de todos</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn full rp" id="xC">Ver depois</button></div>`,r=>{
+  <div class="mlist">${mi('bAll','check','Ciente de todos','Marca que você viu','var(--in)')}</div>`,r=>{
     r.querySelector('#bl').addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(b){close();setTimeout(()=>noteSheet(b.dataset.nt),300)}});
     r.querySelector('#xC').onclick=close;
-    r.querySelector('#bAll').onclick=()=>{const u=me();if(!u)return;const t=Date.now();let c=0;for(const n of list){const x=byId('notes',n.id);if(x){apply('notes',{...x,seen:{...(x.seen||{}),[u.id]:t}});c++}}audit('Ciente de '+plural(c,'aviso','avisos')+' ao assumir o plantão');saveLocal();render();close();buzz();toast('Ciente registrado',plural(c,'aviso','avisos'))};
+    r.querySelector('#bAll').onclick=()=>{const u=me();if(!u)return;const t=Date.now();let c=0;for(const n of list){const x=byId('notes',n.id);if(x){apply('notes',{...x,seen:{...(x.seen||{}),[u.id]:t}});c++}}audit('Ciente de '+plural(c,'aviso','avisos')+' ao entrar');saveLocal();render();close();buzz();toast('Ciente registrado',plural(c,'aviso','avisos'))};
   })}
-function blockWarn(n,go){
-  sheet(`<span class="ntag" style="--c:${CATS.bloqueio[1]}">${I('ban')}Acesso bloqueado</span><h2 style="margin-top:10px">${esc(n.pname||'')}</h2>
-  <div class="warnbox" style="margin-top:8px"><b>${esc(blockTxt(n))}</b><span>${n.text?esc(n.text)+'<br>':''}Registrado por ${esc(n.by||'—')} · ${esc(whenN(n.at))}</span></div>
-  <p class="note">Essa pessoa não deveria entrar. Só libere se alguém autorizou.</p>
-  <div class="acts" style="margin-top:12px"><button class="btn pri full rp" id="xC">Não liberar</button></div><div class="acts" style="margin-top:8px"><button class="btn tout full rp" id="bGo">Liberar mesmo assim</button></div>`,r=>{
-    r.querySelector('#xC').onclick=close;
-    confirmBtn(r.querySelector('#bGo'),()=>{audit('Entrada liberada apesar do bloqueio: '+(n.pname||''));close();go()});
+function blockWarn(n,go){const c=CATS.bloqueio[1],nm=n.pname||'Essa pessoa';
+  sheet(`<span class="ntag" style="--c:${c}">${I('away')}${CATS.bloqueio[0]}</span><h2 style="margin-top:10px">${esc(nm)}</h2>
+  <p class="lead">Foi marcado como ${esc(AWAYL[n.why]||'ausente')}${n.until?' até '+fD(n.until).slice(0,5):''} · por ${esc(n.by||'—')}, ${esc(whenN(n.at))}</p>
+  ${n.text?`<p class="ntext">${esc(n.text)}</p>`:''}
+  <div class="mlist">${mi('bGo','in','Registrar entrada','Continua marcado como '+esc(AWAYL[n.why]||'ausente'),'var(--in)')}${mi('bBack','check',AWAYX[n.why]||'Tirar a marcação','Já voltou · tira a marcação e registra a entrada',c)}</div>`,r=>{
+    r.querySelector('#bGo').onclick=()=>{audit('Entrada registrada com marcação de ausência: '+nm);close();go()};
+    r.querySelector('#bBack').onclick=()=>{const cur=byId('notes',n.id);const u=me();if(cur&&!put('notes',{...cur,st:'done',doneAt:Date.now(),doneBy:u?u.name:''}))return;close();go();toast(nm+' voltou','Marcação tirada',cur?()=>put('notes',cur):0)};
   })}
 
 /* ---------- events ---------- */
