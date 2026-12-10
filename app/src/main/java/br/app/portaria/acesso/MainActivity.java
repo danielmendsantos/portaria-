@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -45,16 +46,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (Build.VERSION.SDK_INT >= 23) {
-            int f = 0x2000;
-            getWindow().setStatusBarColor(Color.WHITE);
-            if (Build.VERSION.SDK_INT >= 27) { f |= 0x10; getWindow().setNavigationBarColor(Color.parseColor("#F6F7FA")); }
-            getWindow().getDecorView().setSystemUiVisibility(f);
-        } else {
-            getWindow().setStatusBarColor(Color.parseColor("#3B5BFD"));
-        }
         web = new WebView(this);
-        web.setBackgroundColor(Color.WHITE);
+        applyBars(isNight());
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -121,6 +114,33 @@ public class MainActivity extends Activity {
         if (web.getUrl() == null) web.loadUrl("https://" + HOST + "/index.html");
     }
 
+    boolean isNight() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    void applyBars(boolean dark) {
+        if (web != null) web.setBackgroundColor(dark ? Color.parseColor("#0F1115") : Color.WHITE);
+        if (Build.VERSION.SDK_INT >= 23) {
+            int f = dark ? 0 : 0x2000;
+            getWindow().setStatusBarColor(dark ? Color.parseColor("#0F1115") : Color.WHITE);
+            if (Build.VERSION.SDK_INT >= 27) {
+                if (!dark) f |= 0x10;
+                getWindow().setNavigationBarColor(dark ? Color.parseColor("#161920") : Color.parseColor("#F6F7FA"));
+            } else if (dark) {
+                getWindow().setNavigationBarColor(Color.parseColor("#161920"));
+            }
+            getWindow().getDecorView().setSystemUiVisibility(f);
+        } else {
+            getWindow().setStatusBarColor(dark ? Color.parseColor("#0F1115") : Color.parseColor("#3B5BFD"));
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (web != null) web.evaluateJavascript("window.__sysTheme&&window.__sysTheme()", null);
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
@@ -156,6 +176,19 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface
+        public boolean sysDark() {
+            return isNight();
+        }
+
+        @JavascriptInterface
+        public void bars(final boolean dark) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { applyBars(dark); }
+            });
+        }
+
         @JavascriptInterface
         public String save(String name, String type, String b64) {
             if (Build.VERSION.SDK_INT < 29) return "no";

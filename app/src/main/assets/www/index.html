@@ -25,7 +25,9 @@
    TYPE Plus Jakarta Sans; 30px screen titles, 17px names; Barlow Condensed for brands
    LAYOUT large title app bar, edge-to-edge lists, Material navigation bar, extended FAB */
 :root{--bg:#ffffff;--surf:#f2f3f7;--surf2:#e9ebf1;--ink:#111318;--mute:#6b7080;--line:#eceef2;--brand:#3b5bfd;--brandsoft:#e8ecff;--in:#14a352;--insoft:#e3f6eb;--out:#e5484d;--outsoft:#fdeaea;--nav:#f6f7fa;--scrim:rgba(10,12,18,.42)}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--surf:#1b1e25;--surf2:#252933;--ink:#eef0f4;--mute:#9aa0ad;--line:#22262e;--brand:#7a8cff;--brandsoft:#232a4a;--in:#34c374;--insoft:#163222;--out:#ff6b6f;--outsoft:#3a1d1f;--nav:#161920;--scrim:rgba(0,0,0,.6)}}
+.x{}:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media all{:root[data-theme=dark]{--bg:#0f1115;--surf:#1b1e25;--surf2:#252933;--ink:#eef0f4;--mute:#9aa0ad;--line:#22262e;--brand:#7a8cff;--brandsoft:#232a4a;--in:#34c374;--insoft:#163222;--out:#ff6b6f;--outsoft:#3a1d1f;--nav:#161920;--scrim:rgba(0,0,0,.6)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;overscroll-behavior-y:none;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:antialiased}
@@ -94,7 +96,6 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 @keyframes leave{to{opacity:0;transform:translateX(36px)}}
 .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;position:relative}
 .t-funcionario{background:#e5e9ff;color:#3046c9}.t-visitante{background:#fff0d6;color:#a35b00}.t-prestador{background:#efe6ff;color:#6b3fd0}
-@media(prefers-color-scheme:dark){.t-funcionario{background:#232a4a;color:#9fb0ff}.t-visitante{background:#3a2a10;color:#ffc56b}.t-prestador{background:#2d2245;color:#c7aaff}}
 .av .dot{position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:var(--in);border:3px solid var(--bg)}
 .tx{flex:1;display:grid;gap:1px}
 .nm{font-weight:700;font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
@@ -426,6 +427,17 @@ const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(LSC))||{})}catch(e){}
+function applyTheme(){
+  const m=CFG.theme||'auto';let sys=false;
+  try{sys=window.AndroidApp&&AndroidApp.sysDark?!!AndroidApp.sysDark():matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}
+  const dark=m==='dark'||(m==='auto'&&sys);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?'#0f1115':'#ffffff';
+  try{window.AndroidApp&&AndroidApp.bars&&AndroidApp.bars(dark)}catch(e){}
+}
+applyTheme();
+window.__sysTheme=applyTheme;
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}};
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const byId=(col,id)=>S[col].find(x=>x.id===id);
@@ -681,6 +693,8 @@ function settings(){
   const ns=S.people.filter(p=>p.sample).length+S.cars.filter(c=>c.sample).length+S.visits.filter(v=>v.sample).length;
   sheet(`<form id="sf"><h2>Configurações</h2>
   <label class="f"><span>Nome da empresa</span><input id="sPl" value="${esc(CFG.place==='Portaria'?'':CFG.place)}" placeholder="Ex.: Metalúrgica Silva"></label>
+  <div class="f"><span>Tema</span><div class="opts" id="thSel">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button type="button" data-th="${k}" class="rp${(CFG.theme||'auto')===k?' on':''}">${l}</button>`).join('')}</div></div>
+  <p class="note" style="margin-top:-6px">Automático segue o modo claro ou escuro do celular.</p>
   <label class="sw2" style="margin-top:8px">Perguntar quem está no plantão ao gerar o PDF<input type="checkbox" id="sAsk" ${CFG.askShift?'checked':''}></label>
   <p class="note" style="margin-top:-4px">Quando ligado, o nome de quem está no plantão aparece no PDF.</p>
   <div class="acts"><button class="btn pri full rp" type="submit">Salvar</button></div>
@@ -690,6 +704,7 @@ function settings(){
   <p class="note">Último backup: ${CFG.lastBackup?fDT(CFG.lastBackup):'nunca'}</p>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
   </form>`,r=>{
+    r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
     r.querySelector('#bkOut').onclick=async()=>{await save('portaria_backup_'+ymd(new Date())+'.json',JSON.stringify({app:'portaria',v:2,at:Date.now(),cfg:{place:CFG.place},...S}));CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=tp(p.type);if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;saveCfg();saveLocal();close();render();toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'))}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
