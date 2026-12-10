@@ -669,7 +669,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[]};
-const APP_VER='6.2';
+const APP_VER='6.3';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -946,10 +946,10 @@ function renderRel(){
   $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp do celular da empresa.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
   const r=relRows(),done=r.filter(v=>v.outAt);
   const avg=done.length?done.reduce((s,v)=>s+(v.outAt-v.inAt),0)/done.length:0;
-  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div><div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
+  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>No local agora</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
   let h='';
   for(const v of r){
-    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
   $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
@@ -960,10 +960,10 @@ function renderRelMonth(){
   $('#rangeBox').hidden=true;
   const x=new Date(a),r=relRows(),done=r.filter(v=>v.outAt),nd=new Set(r.map(v=>day0(new Date(v.inAt)))).size;
   $('#dayInfo').innerHTML=`<b>${MESES[x.getMonth()][0].toUpperCase()+MESES[x.getMonth()].slice(1)} de ${x.getFullYear()}</b><span>${a===cur?'Mês em andamento. ':''}O PDF mensal traz todos os dias do mês, separados por dia.</span>`;
-  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b>${nd}</b><span>Dias com registro</span></div><div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div>`;
+  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b>${nd}</b><span>Dias com registro</span></div><div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`;
   let h='',lastD=0;
   for(const v of r){const d=day0(new Date(v.inAt));if(d!==lastD){lastD=d;h+=`<div class="hint"><span><b>${longDay(d)}</b></span><span>${r.filter(x=>day0(new Date(x.inAt))===d).length}</span></div>`}
-    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''} – ${v.outAt?fHM(v.outAt):'<span class="pend">sem saída</span>'}</b></span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.edited?'*':''}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b></span></button>`}
   $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação neste mês','');
 }
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
@@ -1197,7 +1197,7 @@ const toLocal=t=>{const d=new Date(t);return ymd(d)+'T'+pad(d.getHours())+':'+pa
 function visitSheet(id){
   const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate)+' '+esc(v.model):''}</p>
-  <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):'Sem saída'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no local'}</span></div></div>
+  <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):locked(v)?'—':'No local'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no local'}</span></div></div>
   ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`${v.temp?`<div class="sec">Transporte</div>${transOpts('eTr',v.trans||'')}`:''}
   <label class="f" id="eRideBox" hidden><span>Carona de quem</span><input id="eRide" value="${esc(v.ride||'')}" autocomplete="off"></label>
   <div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
@@ -1291,13 +1291,13 @@ async function save(filename,data){
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência','Corrigido'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'Sem saída',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';')})];
+  const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência','Corrigido'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):'',v.edited?'Sim':''].map(q).join(';')})];
   const [pa]=period();save('planilha_portaria_'+(U.rmode==='m'?ymd(new Date(pa)).slice(0,7):ymd(new Date(pa)))+'.csv','﻿'+lines.join('\r\n'));
 }
 function pdf(){
   if(!relRows().length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const [pa,pb]=period(),pend=Date.now()>=pa&&Date.now()<pb?open().length:0;
-  const warn=pend?`<div class="warnbox"><b>${plural(pend,'pessoa ainda está','pessoas ainda estão')} sem saída</b><span>No PDF ${pend===1?'ela aparece':'elas aparecem'} como “Sem saída”. Depois da meia-noite não dá mais para corrigir.</span><button type="button" class="btn rp" data-gopend>Ver lista de Entrada</button></div>`:'';
+  const warn=pend?`<div class="warnbox"><b>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no local</b><span>No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. Amanhã ${pend===1?'ela volta':'elas voltam'} normalmente para o Início.</span><button type="button" class="btn rp" data-gopend>Ver lista de Entrada</button></div>`:'';
   const bindWarn=r=>{const g=r.querySelector('[data-gopend]');if(g)g.onclick=()=>{close();location.hash='#saida'}};
   if(!CFG.askShift){if(!pend)return makePdf('');
     sheet(`<h2>Gerar PDF</h2>${warn}<div class="acts"><button class="btn pri rp" id="gp">Gerar mesmo assim</button><button class="btn rp" id="xC">Cancelar</button></div>`,r=>{bindWarn(r);r.querySelector('#xC').onclick=close;r.querySelector('#gp').onclick=()=>{close();makePdf('')}});return}
@@ -1322,7 +1322,7 @@ const pDrv=v=>v.group?S.visits.find(x=>x.group===v.group&&x.trans!=='carona'&&x.
 const pInW=v=>{if(v.group){const d=pDrv(v);return d?'com '+d.name:''}return v.trans==='carona'&&v.ride?'com '+v.ride:''};
 const pOutW=v=>{if(!v.group||!v.outAt)return'';const d=pDrv(v);return d&&d.outAt&&d.outAt===v.outAt?'com '+d.name:''};
 const pIn=v=>{const w=CFG.showWith?pInW(v):'';return fT(v.inAt)+(v.edited?' *':'')+(w?'\n'+w:'')};
-const pOut=v=>{if(!v.outAt)return'Sem saída';const w=CFG.showWith?pOutW(v):'';return fT(v.outAt)+(w?'\n'+w:'')};
+const pOut=v=>{if(!v.outAt)return'';const w=CFG.showWith?pOutW(v):'';return fT(v.outAt)+(w?'\n'+w:'')};
 async function makePdf(shift){
   const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb);
   toast('Gerando PDF…');
