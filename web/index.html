@@ -390,6 +390,14 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .nav a .pill{width:52px}
 .pick label.hl{background:var(--brandsoft)}
 .pick label.hl::after{display:none}
+.abc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 10px}
+.abc::-webkit-scrollbar{display:none}
+.abc button{flex:none;min-width:38px;height:38px;padding:0 10px;border-radius:19px;background:var(--surf);color:var(--ink);font-size:15px;font-weight:700}
+.abc button.on{background:var(--brand);color:#fff}
+.abc button.all{background:var(--brandsoft);color:var(--brand);font-size:14px}
+.vr .nocar{flex:none;align-self:center;height:32px;padding:0 10px;border-radius:16px;background:var(--surf);color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap;margin-left:8px}
+.group>.vr .nocar{background:var(--surf2)}
+.vr .nocar:active{transform:scale(.95)}
 /* snackbar */
 .snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#24262d;color:#f1f2f5;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:min(560px,calc(100% - 32px));min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .22s,opacity .22s}
 .snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -635,7 +643,9 @@ function transFor(p,car,drv){if(car){if(drv&&drv.id!==p.id)return{trans:'carona'
   return{trans:p.trans||'',ride:''}}
 function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',...transFor(p,car,drv),inAt:Date.now(),outAt:null,inBy:'',outBy:''}}
 
-const U={segIn:'p',seg:'p',per:'hoje'};
+const U={segIn:'p',seg:'p',per:'hoje',abc:''};
+const ini1=n=>fold(String(n||'').replace(/^(sra?|dr|dra)\.?\s+/i,'')).charAt(0).toUpperCase();
+const abcBar=(names)=>{const L=[...new Set(names.map(ini1).filter(x=>/[A-Z]/.test(x)))].sort();if(L.length<2&&!U.abc)return'';return`<div class="abc">${U.abc?'<button data-abc="" class="all">Todas</button>':''}${L.map(x=>`<button data-abc="${x}" class="${U.abc===x?'on':''}">${x}</button>`).join('')}</div>`};
 const TITLES={entrada:'Funcionários',saida:'Entrada',saidos:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
 const vsub=v=>esc(v.type==='funcionario'?(v.unit||'Funcionário'):TYPES[tp(v.type)]+(v.unit?' · '+v.unit:''));
@@ -673,10 +683,15 @@ function alphaList(list,rowFn){let last='',h='';for(const p of list){const L=let
 function renderIn(){
   const q=$('#qIn').value.trim(),st=statusMap(),own=ownersSet();
   document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',{p:0,c:1,v:2}[U.segIn]);$('#qIn').closest('.search').hidden=U.segIn==='v';
-  const list=ppl().filter(p=>!st[p.id]&&!own.has(p.id)&&match(p,q));
+  const list0=ppl().filter(p=>!st[p.id]&&!own.has(p.id)&&match(p,q));
   const carsIn=new Set(open().map(v=>v.car).filter(Boolean));
-  const cars=S.cars.filter(c=>carMatch(c,q)&&!carsIn.has(c.id)&&!(c.owner&&st[c.owner])).sort((a,b)=>vname(a).localeCompare(vname(b),'pt'));
-  $('#nP').textContent=list.length;$('#nC').textContent=cars.length;
+  const cars0=S.cars.filter(c=>carMatch(c,q)&&!carsIn.has(c.id)&&!(c.owner&&st[c.owner])).sort((a,b)=>(byId('people',a.owner)?.name||vname(a)).localeCompare(byId('people',b.owner)?.name||vname(b),'pt'));
+  const cname=c=>byId('people',c.owner)?.name||vname(c);
+  const pool=U.segIn==='c'?cars0.map(cname):list0.map(p=>p.name);
+  if(U.abc&&!pool.some(n=>ini1(n)===U.abc))U.abc='';
+  const list=list0.filter(p=>!U.abc||ini1(p.name)===U.abc),cars=cars0.filter(c=>!U.abc||ini1(cname(c))===U.abc);
+  const bar=abcBar(pool);
+  $('#nP').textContent=list0.length;$('#nC').textContent=cars0.length;
   if(U.segIn==='v'){
     if($('#vName'))return;
     $('#inBox').innerHTML=`<div class="vform"><p class="note">Visitante e entrevista não ficam no cadastro. O nome vale só para este registro.</p>
@@ -689,11 +704,11 @@ function renderIn(){
     return;
   }
   if(U.segIn==='p'){
-    $('#inBox').innerHTML=list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')
-      :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já entraram hoje','Veja a aba Entrada.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.');
+    $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>`<button class="row" data-in="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')
+      :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já entraram hoje','Veja a aba Entrada.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.'));
   }else{
-    $('#inBox').innerHTML=cars.length?`<div class="hint"><span>Toque no veículo para registrar a <b>entrada</b></span><span>${cars.length}</span></div>`+cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,'')).join('')
-      :empty('carro',!S.cars.length?'Nenhum veículo cadastrado':q?'Nenhum veículo encontrado':'Todos os veículos já entraram',S.cars.length?'':'Cadastre em Cadastros.');
+    $('#inBox').innerHTML=bar+(cars.length?`<div class="hint"><span>Toque no veículo para registrar a <b>entrada</b></span><span>${cars.length}</span></div>`+cars.map(c=>vrow(c,`data-car="${esc(c.id)}"`,c.owner&&byId('people',c.owner)?`<button type="button" class="nocar" data-nocar="${esc(c.id)}">Veio sem carro</button>`:'').replace(/^<button/,'<div role="button" tabindex="0"').replace(/<\/button>$/,'</div>')).join('')
+      :empty('carro',!S.cars.length?'Nenhum veículo cadastrado':q?'Nenhum veículo encontrado':'Todos os veículos já entraram',S.cars.length?'':'Cadastre em Cadastros.'));
   }
 }
 function renderOut(){
@@ -776,7 +791,7 @@ function renderRel(){
 
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
   let g=null;for(const el of [...box.children]){if(el.classList.contains('row')){if(!g){g=document.createElement('div');g.className='group';el.before(g)}g.appendChild(el)}else g=null}}
-renderIn=(f=>function(){f();groupify($('#inBox'))})(renderIn);
+renderIn=(f=>function(){f();groupify($('#inBox'));const o=document.querySelector('#inBox .abc .on');if(o){const b=o.parentNode;b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2}})(renderIn);
 renderOut=(f=>function(){f();groupify($('#outBox'))})(renderOut);
 renderCad=(f=>function(){f();groupify($('#cadBox'))})(renderCad);
 renderEx=(f=>function(){f();groupify($('#exBox'))})(renderEx);
@@ -1061,8 +1076,10 @@ async function makePdf(shift){
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
+  if(d.abc!==undefined&&t.matches('[data-abc]')){U.abc=U.abc===d.abc?'':d.abc;buzz();renderIn();return}
+  if(d.nocar){const c=byId('cars',d.nocar),p=c&&byId('people',c.owner);if(!p)return;buzz();const row=t.closest('.row');leave(row,()=>{const v=enter(p);put('visits',{...v,trans:'',ride:''});toast(p.name+' entrou sem carro',when(v.inAt),()=>del('visits',v.id))},'--insoft');return}
   if(d.re)reEnter(d.re);
   else if(t.id==='vGo')doTemp();
   else if(d.tr){$('#vTr').querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',b===t));$('#vRideBox').hidden=d.tr!=='carona'}
@@ -1075,7 +1092,7 @@ document.addEventListener('click',e=>{
   else if(d.ec)carSheet(d.ec);
   else if(d.rv)visitSheet(d.rv);
   else if(d.go)location.hash='#'+d.go;
-  else if(d.segin){if(U.segIn!==d.segin){U.segIn=d.segin;$('#inBox').innerHTML='';renderIn()}}
+  else if(d.segin){if(U.segIn!==d.segin){U.segIn=d.segin;U.abc='';$('#inBox').innerHTML='';renderIn()}}
   else if(d.seg){U.seg=d.seg;$('#qCad').value='';render()}
   else if(d.day){U.day=Number(d.day);renderRel()}
   else if(d.act==='settings')settings();
