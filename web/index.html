@@ -673,7 +673,7 @@ function alphaList(list,rowFn){let last='',h='';for(const p of list){const L=let
 function renderIn(){
   const q=$('#qIn').value.trim(),st=statusMap(),own=ownersSet();
   document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',{p:0,c:1,v:2}[U.segIn]);$('#qIn').closest('.search').hidden=U.segIn==='v';
-  const list=ppl().filter(p=>!st[p.id]&&(q?match(p,q):!own.has(p.id)));
+  const list=ppl().filter(p=>!st[p.id]&&!own.has(p.id)&&match(p,q));
   const carsIn=new Set(open().map(v=>v.car).filter(Boolean));
   const cars=S.cars.filter(c=>carMatch(c,q)&&!carsIn.has(c.id)&&!(c.owner&&st[c.owner])).sort((a,b)=>vname(a).localeCompare(vname(b),'pt'));
   $('#nP').textContent=list.length;$('#nC').textContent=cars.length;
@@ -703,36 +703,36 @@ function renderOut(){
   const gs=Object.values(g);
   let h='';
   if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no local agora','Quem entrar aparece aqui.');return}
-  if(gs.length)h+=`<div class="hint"><span>Toque no veículo para escolher <b>quem sai</b> nele</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,`data-gout="${esc(a[0].group)}"`,`<span class="meta">entrou<b>${fHM(a[0].inAt)}</b></span>`,esc((a.find(v=>v.trans!=='carona')||a[0]).name.split(' ').slice(0,2).join(' '))+(a.length>1?' +'+(a.length-1):''))}</div>`}).join('');
-  h+=`<div class="hint"><span>Toque no nome para registrar a <b>saída</b></span><span>${o.length}</span></div>`;
-  h+=o.map(v=>`<button class="row" data-out="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta">${v.inAt>=day0()?'entrou':fD(v.inAt).slice(0,5)}<b>${fHM(v.inAt)}</b></span></button>`).join('');
+  if(gs.length)h+=`<div class="hint"><span>Toque no veículo para escolher <b>quem sai</b> nele</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,`data-gout="${esc(a[0].group)}"`,`<span class="meta">entrou<b>${fHM(a[0].inAt)}</b></span>`,esc([a.find(v=>v.trans!=='carona')||a[0],...a.filter(v=>v!==(a.find(x=>x.trans!=='carona')||a[0]))].map(v=>v.name).join(', ')))}</div>`}).join('');
+  const solo=o.filter(v=>!(v.group&&v.car&&g[v.group]));
+  if(solo.length)h+=`<div class="hint"><span>Toque no nome para marcar a <b>saída</b></span><span>${solo.length}</span></div>`;
+  h+=solo.map(v=>`<button class="row" data-out="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta">${v.inAt>=day0()?'entrou':fD(v.inAt).slice(0,5)}<b>${fHM(v.inAt)}</b></span></button>`).join('');
   $('#outBox').innerHTML=h;
 }
 function renderEx(){
   const q=$('#qEx').value.trim(),t=day0(),st=statusMap(),last={};
   for(const v of S.visits){if(v.inAt<t||!v.outAt)continue;if(v.pid&&st[v.pid]==='in')continue;const k=v.pid||v.id;if(!last[k]||v.outAt>last[k].outAt)last[k]=v}
   const l=Object.values(last).filter(v=>!q||fold(v.name+' '+v.unit).includes(fold(q))).sort((a,b)=>b.outAt-a.outAt);
-  $('#exBox').innerHTML=l.length?`<div class="hint"><span>Toque no nome para <b>corrigir</b></span><span>${l.length}</span></div>`+l.map(v=>`<button class="row" data-re="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)} · entrou ${fHM(v.inAt)}</span></span><span class="meta">saiu<b>${fHM(v.outAt)}</b></span></button>`).join('')
+  $('#exBox').innerHTML=l.length?`<div class="hint"><span>Toque no nome para <b>voltar para Entrada</b> ou corrigir</span><span>${l.length}</span></div>`+l.map(v=>`<button class="row" data-re="${esc(v.id)}"><span class="tx"><span class="nm">${esc(v.name)}</span><span class="sub">${vsub(v)} · entrou ${fHM(v.inAt)}</span></span><span class="meta">saiu<b>${fHM(v.outAt)}</b></span></button>`).join('')
     :empty('out',q?'Ninguém encontrado':'Ninguém saiu ainda hoje',q?'':'Quem sair aparece aqui.');
 }
 function reEnter(id){const v=byId('visits',id);if(!v)return;
   const hm=t=>pad(new Date(t).getHours())+':'+pad(new Date(t).getMinutes());
   const st=statusMap(),cand=ppl().filter(p=>!st[p.id]);
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])} · ${esc(tlabel(v))}</p>
-  <div class="sec">Horário</div>
+  <div class="acts"><button class="btn pri full rp" id="un">Tirar da lista de saída · volta para Entrada</button></div>
+  <div class="sec">Corrigir horário</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <label class="f"><span>Entrada</span><input type="time" id="eIn" value="${hm(v.inAt)}"></label>
     <label class="f"><span>Saída</span><input type="time" id="eOut" value="${hm(v.outAt)}"></label>
   </div>
-  <div class="acts"><button class="btn pri full rp" id="sv">Salvar horário</button></div>
+  <div class="acts"><button class="btn full rp" id="sv">Salvar horário</button></div>
   ${v.pid?`<div class="sec">Pessoa errada?</div>
   <div class="acts"><button class="btn full rp" id="sw">Trocar por outra pessoa</button></div>
   <div id="swBox" hidden><label class="search" style="margin:8px 0 4px"><svg><use href="#i-search"/></svg><input id="swq" placeholder="Buscar quem era de verdade" autocomplete="off"></label>
   <div class="pick" id="swl">${cand.map(p=>`<button type="button" class="rp" data-sw="${esc(p.id)}" data-n="${esc(fold(p.name))}" style="display:flex;width:100%;text-align:left;padding:12px 16px;background:var(--surf2);border:0;border-radius:14px;margin-top:4px;color:inherit"><span class="tx"><span class="nm" style="font-size:16px">${esc(p.name)}</span><span class="sub">${subOf(p)}</span></span></button>`).join('')||'<p class="note">Não há outra pessoa disponível.</p>'}</div></div>`:''}
-  <div class="sec">Outras ações</div>
-  <div class="acts"><button class="btn full rp" id="un">Desfazer saída · volta para Entrada</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn in full rp" id="go">${I('in')}Registrar nova entrada</button></div>
-  <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xD">Apagar registro · volta para Funcionários</button></div>`,r=>{
+  <div class="sec">Apagar</div>
+  <div class="acts"><button class="btn warn full rp" id="xD">Apagar registro · volta para Funcionários</button></div>`,r=>{
     const at=(t,base)=>{const [h,m]=t.split(':').map(Number);const d=new Date(base);d.setHours(h,m,0,0);return d.getTime()};
     r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a||!b){toast('Preencha entrada e saída','',0,1);return}
       const ia=at(a,v.inAt),ob=at(b,v.inAt);if(ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}if(ob>Date.now()+60000){toast('A saída não pode ser no futuro','',0,1);return}
@@ -743,8 +743,6 @@ function reEnter(id){const v=byId('visits',id);if(!v)return;
       r.querySelector('#swl').addEventListener('click',e=>{const bt=e.target.closest('[data-sw]');if(!bt)return;const p=byId('people',bt.dataset.sw);const old=byId('visits',id);
         put('visits',{...old,pid:p.id,name:p.name,type:tp(p.type),unit:p.unit||'',doc:p.doc||'',edited:true,editedAt:Date.now()});close();buzz();toast(old.name+' trocado por '+p.name,'',()=>put('visits',old))})}
     r.querySelector('#un').onclick=()=>{const old=byId('visits',id);put('visits',{...old,outAt:null,outBy:''});close();buzz();toast(old.name+' voltou para Entrada','',()=>put('visits',old))};
-    r.querySelector('#go').onclick=()=>{close();buzz();if(v.pid&&byId('people',v.pid)){doEnter(v.pid);return}
-      const n={...v,id:uid(),inAt:Date.now(),outAt:null,edited:false,group:'',sample:undefined};put('visits',n);toast(v.name+' entrou',when(n.inAt),()=>del('visits',n.id))};
     confirmBtn(r.querySelector('#xD'),()=>{const old=byId('visits',id);del('visits',id);close();toast('Registro apagado','',()=>put('visits',old))});
   });
 }
@@ -885,6 +883,17 @@ function carSheet(id){
   });
 }
 
+function outSheet(id){const v=byId('visits',id);if(!v)return;
+  sheet(`<h2>${esc(v.name)}</h2><p class="lead">Entrou hoje às ${fHM(v.inAt)}${v.plate?' · '+esc(v.plate):''}</p>
+  <div class="acts"><button class="btn out full" id="go">${I('out')}Marcar saída</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xR">Tirar da lista de entrada</button></div>
+  <p class="note">Tirar da lista apaga a entrada e a pessoa volta para Funcionários. Use quando marcou a pessoa errada.</p>
+  <div class="acts" style="margin-top:8px"><button class="btn full" id="xC">Cancelar</button></div>`,r=>{
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#go').onclick=()=>{close();buzz();doExit([id])};
+    confirmBtn(r.querySelector('#xR'),()=>{const old=byId('visits',id);del('visits',id);close();toast(old.name+' tirado da lista','Voltou para Funcionários',()=>put('visits',old))});
+  });
+}
 function carExit(g){
   const o=open(),grp=o.filter(v=>v.group===g);if(!grp.length)return;
   const c=byId('cars',grp[0].car)||{id:'',plate:grp[0].plate,model:grp[0].model,color:'',pass:[]};
@@ -894,12 +903,14 @@ function carExit(g){
   const row=(v,lbl,chk,hl)=>`<label class="${hl?'hl':''}" data-n="${esc(fold(v.name))}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${esc(lbl)}</span></span><input class="ck" type="checkbox" value="${esc(v.id)}" ${chk?'checked':''}></label>`;
   sheet(`<h2>Saída de veículo</h2><div class="vsel">${vrow(c)}</div>
   <div class="sec">${drv.trans==='carona'?'Entrou neste veículo':'Motorista'}</div><div class="pick">${row(drv,'Entrou às '+fHM(drv.inAt),1)}</div>
-  ${mates.length?`<div class="sec">Entraram juntos</div><div class="pick">${mates.map(v=>row(v,'Entrou às '+fHM(v.inAt),1)).join('')}</div>`:''}
+  ${mates.length?`<div class="sec">Entraram juntos · marque se saírem juntos</div><div class="pick">${mates.map(v=>row(v,'Entrou junto às '+fHM(v.inAt),0,1)).join('')}</div>`:''}
   ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(v=>row(v,'Carona de costume · no local',0,1)).join('')}</div>`:''}
   ${others.length?`<div class="sec">Outras pessoas no local</div>
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
   <div class="pick" id="oth">${others.map(v=>row(v,'Entrou às '+fHM(v.inAt),0)).join('')}</div>`:''}
-  <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn out full" id="go">${I('out')}<span id="goL">Registrar saída</span></button></div>`,r=>{
+  <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn out full" id="go">${I('out')}<span id="goL">Registrar saída</span></button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xR">Tirar da lista de entrada</button></div>`,r=>{
+    confirmBtn(r.querySelector('#xR'),()=>{const ids=cks();const vs=(ids.length?ids:[drv.id]).map(i=>byId('visits',i)).filter(Boolean);vs.forEach(v=>del('visits',v.id));close();toast(vs.length>1?vs.length+' pessoas tiradas da lista':vs[0].name+' tirado da lista','Voltou para Funcionários',()=>vs.forEach(v=>put('visits',v)))});
     const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
     const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar saída · '+plural(n,'pessoa','pessoas'):'Marque quem está saindo';r.querySelector('#go').disabled=!n};cnt();
     r.addEventListener('change',cnt);
@@ -919,7 +930,7 @@ function carEntry(id){
   sheet(`<h2>Entrada de veículo</h2><div class="vsel">${vrow(c)}</div>
   <div class="sec">Motorista</div>
   ${free(owner)?`<div class="pick">${row(owner,'Responsável pelo veículo',1)}</div>`:`<p class="note">${owner?esc(owner.name)+' já entrou hoje.':'Veículo sem responsável cadastrado.'} Marque quem está dirigindo abaixo.</p>`}
-  ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(p=>row(p,'Carona de costume',1,1)).join('')}</div>`:''}
+  ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(p=>row(p,'Já veio de carona neste veículo',0,1)).join('')}</div>`:''}
   <div class="sec">Outras pessoas que ainda não entraram</div>
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
   <div class="pick" id="oth">${others.map(p=>row(p,subOf(p).replace(/&amp;/g,'&'),0)).join('')||'<p class="note">Todo mundo já entrou hoje.</p>'}</div>
@@ -1057,7 +1068,7 @@ document.addEventListener('click',e=>{
   else if(d.tr){$('#vTr').querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',b===t));$('#vRideBox').hidden=d.tr!=='carona'}
   else if(d.vt)$('#vType').querySelectorAll('[data-vt]').forEach(b=>b.classList.toggle('on',b===t));
   else if(d.in)leave(t,()=>doEnter(d.in));
-  else if(d.out)leave(t,()=>doExit([d.out]),'--outsoft');
+  else if(d.out)outSheet(d.out);
   else if(d.gout)carExit(d.gout);
   else if(d.car)carEntry(d.car);
   else if(d.ep)personSheet(d.ep);
