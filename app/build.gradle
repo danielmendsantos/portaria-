@@ -10,8 +10,8 @@ android {
         applicationId 'br.app.portaria.acesso'
         minSdk 21
         targetSdk 34
-        versionCode 81
-        versionName '9.0'
+        versionCode 82
+        versionName '9.1'
     }
 
     signingConfigs {
