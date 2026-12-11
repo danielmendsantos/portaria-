@@ -652,6 +652,19 @@ main{padding-bottom:110px}
 .kpad button[data-k=ok]:not(:disabled){background:var(--p)}
 .pdots i.on{background:var(--p)}
 
+
+/* Início: azul de ponta a ponta, sem cartão */
+.htop{color:#fff!important;padding:calc(env(safe-area-inset-top,0px) + 6px) 20px 26px!important;border-radius:0 0 34px 34px;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(60% 70% at 100% 0%,rgba(157,176,255,.85) 0%,rgba(111,136,255,.35) 40%,rgba(59,91,253,0) 72%),radial-gradient(55% 60% at 0% 100%,rgba(106,92,255,.55) 0%,rgba(106,92,255,0) 70%),#3b5bfd!important;box-shadow:0 18px 40px -22px rgba(59,91,253,.8)}
+:root[data-theme=dark] .htop{background:radial-gradient(60% 70% at 100% 0%,rgba(140,160,255,.5) 0%,rgba(59,91,253,0) 72%),#2a40c8!important}
+.hb{padding:0}
+.htop .bt{color:#fff}.htop .bt small{color:rgba(255,255,255,.78)}
+.htop .plt{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.htop .plt .pav{background:#fff;color:#3b5bfd}
+.htop .ib.glass,.htop .ib{background:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important}
+.hcard{margin:6px 0 0;padding:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.hcard .glow,.hcard::after{display:none}
+:root[data-theme=dark] .hcard{background:none}
+.panel{padding-top:12px}
 </style>
 </head>
 <body>
@@ -925,7 +938,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.3';
+const APP_VER='8.4';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -945,11 +958,11 @@ function applyTheme(){
 var lastStatus='';
 function syncStatus(){
   const dark=document.documentElement.dataset.theme==='dark';
-  const onHero=document.body&&(document.body.classList.contains('home')||document.body.classList.contains('locked'))&&(SC.scrollTop<200||document.body.classList.contains('locked'));
-  const c=dark?'#10142A':'#DCE2FD',key=c+onHero;
+  const onHero=document.body&&document.body.classList.contains('home')&&!document.body.classList.contains('locked')&&SC.scrollTop<200;
+  const c=onHero?(dark?'#2A40C8':'#3B5BFD'):(dark?'#10142A':'#DCE2FD'),key=c;
   if(key===lastStatus)return;lastStatus=key;
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=c;
-  try{window.AndroidApp&&AndroidApp.status&&AndroidApp.status(c,dark)}catch(e){}
+  try{window.AndroidApp&&AndroidApp.status&&AndroidApp.status(c,onHero||dark)}catch(e){}
 }
 applyTheme();
 window.__sysTheme=applyTheme;
