@@ -945,7 +945,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='9.8';
+const APP_VER='9.9';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -981,10 +981,13 @@ const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false
   if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
   if(!ok)setTimeout(()=>toast('Não foi possível salvar','Verifique o espaço do celular',0,1),60);
   setTimeout(autoBackup,1500)};
-const backupJson=()=>JSON.stringify({app:'portaria',v:4,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],dpdf:S.dpdf||{},rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
+const usedImgs=()=>{const u=new Set();for(const n of S.notes||[])for(const x of n.imgs||[])if(x&&x.id)u.add(x.id);return[...u]};
+async function loadAllImgs(){for(const k of usedImgs())if(!IMC.get(k)){try{await imgSrc(k)}catch(e){}}}
+const backupJson=()=>JSON.stringify({app:'portaria',v:5,imgs:Object.fromEntries(usedImgs().map(k=>[k,IMC.get(k)]).filter(x=>typeof x[1]==='string'&&x[1].startsWith('data:'))),at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],dpdf:S.dpdf||{},rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
 const BK_NAME='NAS-Portaria-backup.json';
-function autoBackup(force){
+async function autoBackup(force){
   if(!(window.AndroidApp&&AndroidApp.save))return;
+  try{await loadAllImgs()}catch(e){}
   const now=Date.now();
   if(!CFG.cleaned&&AndroidApp.cleanBackups){try{AndroidApp.cleanBackups()}catch(e){}CFG.cleaned=1;saveCfg()}
   if(!force&&((CFG.lastAuto&&now-CFG.lastAuto<15*60e3)||(CFG.autoAt||0)>=(S.savedAt||0)))return;
@@ -1616,9 +1619,9 @@ function settings(){
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
-    r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name=BK_NAME,j=backupJson();
+    r.querySelector('#bkDrive').onclick=async()=>{if(busy('drive',2000))return;await loadAllImgs();const name=BK_NAME,j=backupJson();
       if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
-    r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){autoBackup(true)}else await save(BK_NAME,backupJson());CFG.lastBackup=Date.now();saveCfg()};
+    r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){await autoBackup(true)}else{await loadAllImgs();await save(BK_NAME,backupJson())}CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='portaria'||!Array.isArray(d.people))throw 0;
       const nv=Array.isArray(d.visits)?d.visits:[],lastB=nv.reduce((m,v)=>Math.max(m,v.inAt||0),0),lastC=S.visits.reduce((m,v)=>Math.max(m,v.inAt||0),0),older=lastB<lastC;
       sheet(`<h2>Restaurar backup?</h2><p class="lead">Arquivo de ${d.at?fDT(d.at):'data desconhecida'}</p>
@@ -1628,6 +1631,7 @@ function settings(){
       <div class="acts"><button class="btn pri rp" id="rsY">Restaurar</button><button class="btn rp" id="rsN">Cancelar</button></div>`,r2=>{
         r2.querySelector('#rsN').onclick=close;
         r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq,gone:S.gone,dpdf:S.dpdf,audit:S.audit,rec:S.rec}));
+          if(d.imgs&&typeof d.imgs==='object')for(const[k,v]of Object.entries(d.imgs))if(typeof v==='string'&&v.startsWith('data:image')){IMC.set(k,v);IDB.put(k,v).catch(()=>{})}
           S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
           toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400);}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
