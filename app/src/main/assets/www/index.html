@@ -925,7 +925,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.2';
+const APP_VER='8.3';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1232,10 +1232,10 @@ function renderRel(){
   $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp do celular da empresa.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
   const r=relRows(),done=r.filter(v=>v.outAt);
   const avg=done.length?done.reduce((s,v)=>s+(v.outAt-v.inAt),0)/done.length:0;
-  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>No QTH agora</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
+  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
   let h='';
   for(const v of r){
-    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no QTH</span>':''}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):' · <span class="pend">sem saída</span>'}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
   $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
@@ -1249,7 +1249,7 @@ function renderRelMonth(){
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b>${nd}</b><span>Dias com registro</span></div><div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`;
   let h='',lastD=0;
   for(const v of r){const d=day0(new Date(v.inAt));if(d!==lastD){lastD=d;h+=`<div class="hint"><span><b>${longDay(d)}</b></span><span>${r.filter(x=>day0(new Date(x.inAt))===d).length}</span></div>`}
-    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no QTH</span>':''}</b></span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):' · <span class="pend">sem saída</span>'}</b></span></button>`}
   $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação neste mês','');
 }
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
