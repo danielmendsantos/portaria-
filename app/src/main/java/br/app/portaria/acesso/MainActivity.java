@@ -150,19 +150,21 @@ public class MainActivity extends Activity {
     }
 
     void applyBars(boolean dark) {
-        if (web != null) web.setBackgroundColor(dark ? Color.parseColor("#0B0D11") : Color.WHITE);
+        int surface = Color.parseColor(dark ? "#121318" : "#FBF8FF");
+        int navBar = Color.parseColor(dark ? "#1F1F25" : "#EFEDF4");
+        if (web != null) web.setBackgroundColor(surface);
         if (Build.VERSION.SDK_INT >= 23) {
             int f = dark ? 0 : 0x2000;
-            getWindow().setStatusBarColor(dark ? Color.parseColor("#0B0D11") : Color.WHITE);
+            getWindow().setStatusBarColor(surface);
             if (Build.VERSION.SDK_INT >= 27) {
                 if (!dark) f |= 0x10;
-                getWindow().setNavigationBarColor(dark ? Color.parseColor("#0B0D11") : Color.parseColor("#F2F4F8"));
-            } else if (dark) {
-                getWindow().setNavigationBarColor(Color.parseColor("#0B0D11"));
+                getWindow().setNavigationBarColor(navBar);
+            } else {
+                getWindow().setNavigationBarColor(Color.parseColor("#1F1F25"));
             }
             getWindow().getDecorView().setSystemUiVisibility(f);
         } else {
-            getWindow().setStatusBarColor(dark ? Color.parseColor("#0B0D11") : Color.parseColor("#3B5BFD"));
+            getWindow().setStatusBarColor(Color.parseColor("#2549ED"));
         }
     }
 
