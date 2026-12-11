@@ -112,7 +112,6 @@ body.home .appbar{display:none}
 .r3 span{display:grid;padding:0 16px;font-size:12.5px;line-height:18px;font-weight:600;color:rgba(255,255,255,.8)}
 .r3 span+span{border-left:1px solid rgba(255,255,255,.2)}
 .r3 b{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em;color:#fff;display:inline-block;transform-origin:left center}
-.r3 span:first-child b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#5dfca0;margin-left:6px;vertical-align:6px;box-shadow:0 0 0 4px rgba(93,252,160,.22)}
 .bump{animation:bump .45s var(--spring)}
 @keyframes bump{30%{transform:scale(1.18)}}
 .panel{position:relative;z-index:2;margin-top:-28px;background:var(--s);border-radius:28px 28px 0 0;padding-top:14px}
@@ -523,7 +522,6 @@ body{font:500 15px/22px Jakarta,system-ui,sans-serif;letter-spacing:-.01em;backg
 .r3 span:first-child b{color:#3b5bfd}
 .r3 span+span{border-left:0}
 .r3 b{font-size:26px;line-height:34px;font-weight:600;letter-spacing:-.03em}
-.r3 span:first-child b::after{background:#12a150;box-shadow:0 0 0 4px rgba(18,161,80,.18)}
 .panel{margin-top:0;background:none;border-radius:0;padding-top:6px}
 
 /* busca em pílula */
@@ -722,7 +720,7 @@ main{padding-bottom:110px}
     <div class="hcard"><i class="glow"></i>
     <div class="hdate"><span id="today">Hoje</span></div>
     <div class="clockbig" id="clock">--:--</div>
-    <button class="r3" data-go="saida"><span><b id="sIn">0</b>no local</span><span><b id="sEnt">0</b>entradas</span><span><b id="sOut">0</b>saídas</span></button>
+    <button class="r3" data-go="saida"><span><b id="sIn">0</b>no QTH</span><span><b id="sEnt">0</b>entradas</span><span><b id="sOut">0</b>saídas</span></button>
     </div>
   </div>
   <div class="panel">
@@ -927,7 +925,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.0';
+const APP_VER='8.1';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
