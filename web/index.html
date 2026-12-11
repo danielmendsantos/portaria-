@@ -942,7 +942,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.6';
+const APP_VER='8.7';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1572,10 +1572,6 @@ function settings(){
   <p class="note" style="margin-top:-4px">Aparecem no fim do PDF, depois da lista de entradas e saídas.</p>
   <label class="sw2" style="margin-top:4px" id="sImgsB" ${CFG.pdfNotes!==false?'':'hidden'}>Incluir as fotos dos avisos<input type="checkbox" id="sImgs" ${CFG.pdfImgs!==false?'checked':''}></label>
   <p class="note" style="margin-top:-4px" id="sImgsN" ${CFG.pdfNotes!==false?'':'hidden'}>Com fotos o PDF fica maior para mandar no WhatsApp.</p>
-  <div class="sec">Porteiros</div>
-  <div id="ptList"></div>
-  <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo porteiro" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar porteiro">${I('plus')}</button></div>
-  <p class="note">Esses nomes aparecem na pergunta “Quem está de plantão?” ao gerar o PDF.</p>
   ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}${mi('recB','shield','Novo código de recuperação','O código antigo deixa de valer')}</div>`:''}
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
@@ -1589,14 +1585,6 @@ function settings(){
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
   <p class="about">NAS Portaria · versão ${APP_VER}<br>Desenvolvido por <b>Daniel Mendonça</b></p>
   </form>`,r=>{
-    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span></span>${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">${I('trash')}</button>`}</div>`).join('')};
-    ptDraw();
-    r.querySelector('#ptList').addEventListener('click',e=>{const b=e.target.closest('[data-ptr],[data-ptx]');if(!b)return;const x=S.users.find(y=>y.id===(b.dataset.ptr||b.dataset.ptx));if(!x||x.dev)return;
-      if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?'Toque de novo para voltar a senha de '+x.name+' para 2026':'Toque de novo para remover '+x.name,'',0,1);return}
-      if(b.dataset.ptr){resetUser(x);audit('Senha de '+x.name+' voltou para 2026');saveLocal();ptDraw();toast('Senha de '+x.name+' voltou para 2026','No próximo acesso ele cria uma nova')}
-      else{S.users=S.users.filter(y=>y.id!==x.id);audit('Porteiro removido: '+x.name);saveLocal();ptDraw();toast(x.name+' removido dos porteiros')}});
-    const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é porteiro','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Porteiro adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Aparece no plantão do PDF')};
-    r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
     r.querySelector('#sImgs').onchange=e=>{CFG.pdfImgs=e.target.checked;saveCfg()};
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
@@ -1656,9 +1644,16 @@ function pdf(){
     sheet(`<h2>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no QTH</h2><p class="lead">No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. Amanhã ${pend===1?'ela volta':'elas voltam'} normalmente para o Início.</p>
     <div class="mlist">${mi('gp','doc','Gerar mesmo assim','Plantão: '+esc(who))}${mi('gpV','out','Ver quem está no QTH','Abre a lista de Saída','var(--out)')}</div>`,r=>{
       r.querySelector('#gpV').onclick=()=>{close();location.hash='#saida'};r.querySelector('#gp').onclick=()=>{if(busy('pdfgo',1500))return;close();makePdf(who)}})};
-  const us=usersSorted();if(u){const i=us.findIndex(x=>x.id===u.id);if(i>0)us.unshift(...us.splice(i,1))}
-  sheet(`<h2>Quem está de plantão?</h2><p class="lead">O nome sai no PDF.</p><div class="mlist">${us.map(x=>`<button type="button" class="mi rp" data-shn="${esc(x.name)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><b>${esc(x.name)}</b>${u&&x.id===u.id?'<small>Perfil aberto agora</small>':''}</span>${I('chev')}</button>`).join('')}</div>`,r=>{
-    r.addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(!b||busy('shn',800))return;const who=b.dataset.shn;close();setTimeout(()=>go(who),pend?300:0)})});
+  const rec=(Array.isArray(CFG.plantao)?CFG.plantao:[]).filter(Boolean).slice(0,6);
+  sheet(`<form id="shF"><h2>Quem está de plantão?</h2><p class="lead">O nome sai no PDF.</p>
+  <label class="f"><span>Nome</span><input id="shN" value="" placeholder="Digite o nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
+  ${rec.length?`<div class="opts" style="margin-top:4px">${rec.map(n=>`<button type="button" class="rp" data-shn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+  <div class="acts"><button class="btn pri full rp" type="submit">${I('doc')}Gerar PDF</button></div></form>`,r=>{
+    const done=who=>{who=cleanName(who).split(' ').map((w,i)=>i&&/^(da|de|do|das|dos|e)$/i.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');if(!who){toast('Digite o nome de quem está de plantão','',0,1);r.querySelector('#shN').focus();return}if(busy('shn',800))return;
+      CFG.plantao=[who,...rec.filter(x=>fold(x)!==fold(who))].slice(0,6);saveCfg();close();setTimeout(()=>go(who),pend?300:0)};
+    r.addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(b)done(b.dataset.shn)});
+    r.querySelector('#shF').onsubmit=e=>{e.preventDefault();done(r.querySelector('#shN').value)};
+    setTimeout(()=>{const i=r.querySelector('#shN');if(i&&!rec.length)i.focus()},350)});
 }
 function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
   if(U.rmode==='m')return'Entradas e saídas do mês de '+MESES[x.getMonth()]+' de '+x.getFullYear();
