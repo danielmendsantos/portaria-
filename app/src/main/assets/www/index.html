@@ -694,8 +694,18 @@ body.tut:not(.tsh) .nav{z-index:75}
 .tu-t{margin:8px 0 2px;font-size:17px;line-height:25px;font-weight:500}
 .tu-b{display:flex;justify-content:flex-end;margin-top:10px}.tu-b .btn{height:44px;padding:0 26px}.tu-b .btn[hidden]{display:none}
 .tu-tip:has(#tuN[hidden]) .tu-b{display:none}
-#tuC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s var(--ease)}
-#tuC.on{opacity:1;transform:none}
+#tuC,#fdC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s var(--ease)}
+#tuC.on,#fdC.on{opacity:1;transform:none}
+#fdC{z-index:82}
+.tc-f .btn.lnk{background:none;color:var(--on-sv);box-shadow:none;height:46px;margin-top:4px}
+.fz{background:var(--s-hi);border-radius:22px;padding:6px 14px;margin:4px 0 10px}
+.fz-t{display:flex;align-items:baseline;gap:8px;padding:12px 2px 10px;border-bottom:1px solid var(--olv)}
+.fz-t b{white-space:nowrap;font-size:30px;letter-spacing:-.02em;font-weight:800}.fz-t span{color:var(--on-sv);font-size:13.5px;font-weight:600}
+.fz-r{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--olv)}.fz-r:last-child{border-bottom:0}
+.fz-r .ic{flex:none;width:38px;height:38px;border-radius:13px;background:var(--pc);display:grid;place-items:center}.fz-r .ic svg{width:20px;height:20px;fill:var(--p)}
+.fz-r .tx{flex:1;min-width:0;display:flex;flex-direction:column}.fz-r .tx b{font-size:15px}.fz-r .tx small{color:var(--on-sv);font-size:12.5px;line-height:17px}
+.fz-r .sz{font-weight:800;font-size:15px;white-space:nowrap}
+.fz-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--s-hst);margin:2px 0 12px}.fz-bar i{display:block;height:100%}
 .tc-b{padding:calc(env(safe-area-inset-top,0px) + 18px) 22px 8px;flex:1;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
 .tc-hd{display:flex;align-items:center;gap:14px;min-height:36px}
 .tc-prog{flex:1;display:flex;gap:5px}.tc-prog i{flex:1;height:6px;border-radius:3px;background:var(--s-hst)}.tc-prog i.ok{background:var(--p);opacity:.35}.tc-prog i.on{background:var(--p)}
@@ -778,7 +788,7 @@ body.tut:not(.tsh) .nav{z-index:75}
 <symbol id="i-wa-f" viewBox="0 0 256 256"><path d="M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-40,24a8,8,0,0,0-4.42-7.16l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88A40,40,0,0,0,192,152Z"/></symbol>
 <symbol id="i-cam-d" viewBox="0 0 256 256"><path d="M208,64H176L160,40H96L80,64H48A16,16,0,0,0,32,80V192a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V80A16,16,0,0,0,208,64ZM128,168a36,36,0,1,1,36-36A36,36,0,0,1,128,168Z" opacity="0.2"/><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></symbol>
 <symbol id="i-steer" viewBox="0 0 256 256"><path d="M128,152a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm104-24A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128ZM40,128v.33a135.93,135.93,0,0,1,176,0V128a88,88,0,0,0-176,0Zm67.5,85.58L90.45,168H49.63A88.35,88.35,0,0,0,107.5,213.58ZM128,216c.83,0,1.66,0,2.49,0l20.07-53.57a16.07,16.07,0,0,1,15-10.39h47.12c.38-1.31.72-2.64,1-4a120,120,0,0,0-171.4,0c.31,1.34.65,2.67,1,4H90.45a16.08,16.08,0,0,1,15,10.4l20,53.56C126.31,216,127.15,216,128,216Zm78.37-48H165.55l-17.09,45.59A88.34,88.34,0,0,0,206.37,168Z"/></symbol>
-<symbol id="i-bell" viewBox="0 0 256 256"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></symbol>
+<symbol id="i-fold" viewBox="0 0 256 256"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z"/></symbol><symbol id="i-img" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z"/></symbol><symbol id="i-bell" viewBox="0 0 256 256"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></symbol>
 <symbol id="i-sun" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
 <symbol id="i-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
 </svg>
@@ -858,7 +868,7 @@ body.tut:not(.tsh) .nav{z-index:75}
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="lock" id="lock" hidden></div>
 <div class="imgv" id="imgv" hidden></div>
-<div id="tut"><div class="tu-hole"></div><div class="tu-tip" role="dialog" aria-live="polite"><div class="tu-h"><b class="tu-ch"></b><span class="tu-n"></span></div><p class="tu-t"></p><div class="tu-b"><button type="button" class="btn pri" id="tuN">Próximo</button></div></div></div><div id="tuR"></div><div id="tuC" hidden></div>
+<div id="tut"><div class="tu-hole"></div><div class="tu-tip" role="dialog" aria-live="polite"><div class="tu-h"><b class="tu-ch"></b><span class="tu-n"></span></div><p class="tu-t"></p><div class="tu-b"><button type="button" class="btn pri" id="tuN">Próximo</button></div></div></div><div id="tuR"></div><div id="tuC" hidden></div><div id="fdC" hidden></div>
 <div class="snack" id="toast"><i id="tIco"><svg><use href="#i-check"/></svg></i><p id="tMsg"></p><button id="tUndo">Desfazer</button></div>
 
 <script>
@@ -1004,7 +1014,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
 const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0};
-const APP_VER='10.6';
+const APP_VER='10.7';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1112,11 +1122,13 @@ function start(){
   const onlySamples=d&&d.people&&!d.resetAt&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
   if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
-  else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
+  else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal();FRESH=!d||!(d.visits||[]).length}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
   const fixed=repair();const nu=ensureUsers();if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
+  if(FRESH&&folderOk()&&loadFromFolder()){mode='local';setTimeout(autoBackup,3000);return}
+  if(hasFolderApi()&&!folderOk()&&(FRESH||!CFG.fAsk))setTimeout(()=>folderAsk(FRESH),400);
   mode='local';render();if(!me())showLock();else if(me().tutPend&&!localStorage.getItem('portaria.notut'))setTimeout(()=>tutStart(true),700);else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
-  if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE)setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
+  if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE&&!hasFolderApi())setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
 
 const open=()=>{const t=day0();return S.visits.filter(v=>!v.outAt&&v.inAt>=t)};
@@ -1403,7 +1415,7 @@ const close=()=>{if(!ov.classList.contains('on')||ov.classList.contains('closing
  sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
-window.__back=()=>{if(TUT.on)return true;if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
+window.__back=()=>{if(!$('#fdC').hidden)return true;if(TUT.on)return true;if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
 const confirmBtn=(b,fn)=>{b.onclick=()=>{if(b.dataset.c)fn();else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}}};
 
 function personSheet(id,opts={}){
@@ -1625,6 +1637,56 @@ function visitSheet(id){
   });
 }
 
+function applyBk(d,msg){
+  if(d.imgs&&typeof d.imgs==='object')for(const[k,v]of Object.entries(d.imgs))if(typeof v==='string'&&v.startsWith('data:image')){IMC.set(k,v);IDB.put(k,v).catch(()=>{})}
+  S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=Array.isArray(d.visits)?d.visits:[];if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit(msg);for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal()}
+/* pasta Downloads/Portaria */
+let FRESH=false;
+const hasFolderApi=()=>!!(window.AndroidApp&&AndroidApp.folderOk);
+const folderOk=()=>{try{return hasFolderApi()&&!!AndroidApp.folderOk()}catch(e){return false}};
+function loadFromFolder(){let d=null;try{const raw=AndroidApp.readFolder(BK_NAME);d=raw?JSON.parse(raw):null}catch(e){}
+  if(!d||d.app!=='portaria'||!Array.isArray(d.people))return false;
+  applyBk(d,'Dados carregados da pasta Downloads/Portaria (backup de '+(d.at?fDT(d.at):'data desconhecida')+')');FRESH=false;CFG.sess=null;saveCfg();render();showLock();
+  setTimeout(()=>toast('Dados encontrados na pasta Portaria',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros')),500);return true}
+function folderAsk(fresh){const C=$('#fdC');
+  C.innerHTML=`<div class="tc-b">
+   <div class="tc-ti"><span class="tc-ic">${I('fold')}</span><div><div class="tc-k">${fresh?'Antes de começar':'Atualização do app'}</div><h2>Pasta Portaria</h2></div></div>
+   <p>O app guarda tudo numa pasta só no celular: <b>Downloads/Portaria</b>. Lá ficam o backup, os PDFs dos dias e as fotos dos avisos.</p>
+   ${fresh?`<p>Se você já usava o app e instalou de novo, ele encontra os dados dessa pasta e continua de onde parou. Não precisa restaurar nada.</p>`:`<p>Assim, se um dia você apagar o app e instalar uma versão nova, ele encontra os dados dessa pasta e continua de onde parou.</p>`}
+   <div class="tc-l"><b>Como liberar</b><span><i>1</i>Toque em Permitir acesso à pasta</span><span><i>2</i>Ligue a opção Permitir acesso para gerenciar todos os arquivos</span><span><i>3</i>Volte para o app</span></div></div>
+   <div class="tc-f"><button type="button" class="btn pri rp" id="fdGo">Permitir acesso à pasta${I('arrow')}</button><button type="button" class="btn lnk rp" id="fdNo">Agora não</button></div>`;
+  C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>C.classList.add('on'));
+  $('#fdGo').onclick=()=>{try{AndroidApp.askFolder()}catch(e){}};
+  $('#fdNo').onclick=()=>{folderClose();CFG.fAsk=1;saveCfg()}}
+function folderClose(){const C=$('#fdC');if(C.hidden)return;C.classList.remove('on');setTimeout(()=>{C.hidden=true;C.innerHTML=''},220)}
+window.__folder=ok=>{if(!ok)return;CFG.fAsk=1;saveCfg();folderClose();
+  if(FRESH&&!S.visits.length){if(!loadFromFolder())toast('Acesso à pasta liberado','Nenhum backup encontrado. O app começa do zero.')}
+  else{toast('Acesso à pasta liberado','O backup agora fica sempre em Downloads/Portaria');setTimeout(()=>autoBackup(true),800)}
+  const b=$('#fzBox');if(b)fzDraw(b)};
+const fmtB=b=>{b=b||0;if(b<1024)return b+' B';if(b<1048576)return Math.max(1,Math.round(b/1024))+' KB';if(b<1073741824)return(b/1048576).toFixed(b<10485760?1:0).replace('.',',')+' MB';return(b/1073741824).toFixed(2).replace('.',',')+' GB'};
+async function fzDraw(box){
+  if(!hasFolderApi()){box.innerHTML=`<p class="note" style="margin-top:0">O tamanho da pasta só aparece no app do celular.</p>`;return}
+  let o={};try{o=JSON.parse(AndroidApp.folderInfo())||{}}catch(e){}
+  const fs=(o.files||[]).filter(f=>!/^\./.test(String(f[0]).split('/').pop())),isBk=f=>/^NAS-Portaria-backup.*\.json$/i.test(f[0]),isPdf=f=>/\.pdf$/i.test(f[0]);
+  const bk=fs.filter(isBk),pdf=fs.filter(isPdf),oth=fs.filter(f=>!isBk(f)&&!isPdf(f)),sum=a=>a.reduce((m,f)=>m+(+f[1]||0),0);
+  const old=Date.now()-90*864e5,oldPdf=pdf.filter(f=>(+f[2]||0)<old),dupBk=bk.filter(f=>f[0]!==BK_NAME);
+  let nImg=0,szImg=0;try{const ks=await IDB.keys();nImg=ks.length;for(const k of ks){const v=await IDB.get(k);if(typeof v==='string')szImg+=Math.round(v.length*.75)}}catch(e){}
+  const tot=sum(fs);
+  const row=(ic,t,sub,sz)=>`<div class="fz-r"><span class="ic">${I(ic)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="sz">${fmtB(sz)}</span></div>`;
+  box.innerHTML=`${o.ok?'':`<div class="warnbox"><b>O app ainda não tem acesso à pasta</b><span>Sem o acesso, se o app for apagado e instalado de novo, ele não consegue achar os dados sozinho.</span></div><div class="acts" style="margin-top:0"><button type="button" class="btn pri rp full" id="fzAsk">Permitir acesso à pasta</button></div>`}
+  <div class="fz"><div class="fz-t"><b>${fmtB(tot)}</b><span>${plural(fs.length,'arquivo','arquivos')} em Downloads/Portaria</span></div>
+  ${row('shield','Backup',bk.length?(bk.length>1?plural(bk.length,'arquivo','arquivos'):BK_NAME)+(CFG.lastAuto?' · atualizado '+fDT(CFG.lastAuto).replace(/:\d\d$/,''):''):'Ainda não foi criado',sum(bk))}
+  ${row('doc','PDFs dos dias',pdf.length?plural(pdf.length,'arquivo','arquivos'):'Nenhum PDF salvo',sum(pdf))}
+  ${oth.length?row('fold','Outros arquivos',plural(oth.length,'arquivo','arquivos'),sum(oth)):''}</div>
+  <div class="fz"><div class="fz-t"><b>${fmtB(o.app||0)}</b><span>dentro do app</span></div>
+  ${row('img','Fotos dos avisos',nImg?plural(nImg,'foto','fotos'):'Nenhuma foto',szImg)}
+  ${row('list','Cadastros e registros',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),JSON.stringify(S).length)}</div>
+  ${o.free?`<p class="note" style="margin-top:0">Espaço livre no celular: <b>${fmtB(o.free)}</b>${o.total?' de '+fmtB(o.total):''}</p>`:''}
+  ${oldPdf.length?`<div class="acts"><button type="button" class="btn warn rp full" id="fzOld">Apagar PDFs antigos (${oldPdf.length} · ${fmtB(sum(oldPdf))})</button></div><p class="note">Apaga os PDFs com mais de 3 meses. Eles podem ser gerados de novo a qualquer hora em Relatório. Os registros continuam no app.</p>`:''}
+  ${dupBk.length?`<div class="acts"><button type="button" class="btn rp full" id="fzDup">Apagar cópias repetidas do backup (${dupBk.length} · ${fmtB(sum(dupBk))})</button></div>`:''}`;
+  const a=box.querySelector('#fzAsk');if(a)a.onclick=()=>{try{AndroidApp.askFolder()}catch(e){}};
+  const del=(b,list,msg)=>{if(b)confirmBtn(b,()=>{let n=0;try{n=AndroidApp.delFolder(JSON.stringify(list.map(f=>f[0])))}catch(e){}toast(msg,plural(n,'arquivo apagado','arquivos apagados'));fzDraw(box)})};
+  del(box.querySelector('#fzOld'),oldPdf,'PDFs antigos apagados');del(box.querySelector('#fzDup'),dupBk,'Cópias repetidas apagadas')}
 function settings(){
   const ns=S.people.filter(p=>p.sample).length+S.cars.filter(c=>c.sample).length+S.visits.filter(v=>v.sample).length;
   sheet(`<form id="sf"><h2>Configurações</h2>
@@ -1647,6 +1709,8 @@ function settings(){
   <p class="note">Porteiro novo entra com a senha 2026 e cria a dele no primeiro acesso. Se alguém esquecer a senha, toque na chave para voltar para 2026.</p>
   ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}</div>`:''}
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button></div>
+  <div class="sec">Pasta Portaria e espaço</div>
+  <div id="fzBox"><p class="note" style="margin-top:0">Calculando…</p></div>
   <div class="sec">Backup</div>
   <p class="note" style="margin-top:0">Cada entrada e saída é gravada no celular na mesma hora. Se o celular desligar, nada se perde.</p>
   <p class="note">Além disso, o app mantém <b>um único arquivo</b> de cópia de segurança em Downloads/Portaria (${BK_NAME}). Ele é atualizado sozinho, no máximo a cada 15 minutos, sempre substituindo o anterior. Não acumula arquivos nem ocupa espaço.</p>
@@ -1675,6 +1739,7 @@ function settings(){
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
+    fzDraw(r.querySelector('#fzBox'));
     r.querySelector('#bkDrive').onclick=async()=>{if(busy('drive',2000))return;await loadAllImgs();const name=BK_NAME,j=backupJson();
       if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){await autoBackup(true)}else{await loadAllImgs();await save(BK_NAME,backupJson())}CFG.lastBackup=Date.now();saveCfg()};
@@ -1687,8 +1752,7 @@ function settings(){
       <div class="acts"><button class="btn pri rp" id="rsY">Restaurar</button><button class="btn rp" id="rsN">Cancelar</button></div>`,r2=>{
         r2.querySelector('#rsN').onclick=close;
         r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq,gone:S.gone,dpdf:S.dpdf,audit:S.audit,rec:S.rec}));
-          if(d.imgs&&typeof d.imgs==='object')for(const[k,v]of Object.entries(d.imgs))if(typeof v==='string'&&v.startsWith('data:image')){IMC.set(k,v);IDB.put(k,v).catch(()=>{})}
-          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
+          applyBk(d,'Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');close();render();
           toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400);}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const rstB=r.querySelector('#rstB');if(rstB)rstB.onclick=()=>{close();setTimeout(resetSheet,300)};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
@@ -2582,7 +2646,7 @@ function tutEnd(){if(!TUT.on)return;clearInterval(TUT.tick);
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;applyTheme();
   const u=me();if(u&&(first||u.tutPend)){u.tut=Date.now();delete u.tutPend;audit('Concluiu o tutorial do primeiro acesso')}saveLocal();render();
   setTimeout(()=>{if(!$('#lock').hidden||TUT.on)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},700)}
-['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{if(!TUT.on)return;const t=e.target;if(t&&t.closest&&(t.closest('#tut .tu-tip')||t.closest('#tuC')))return;
+['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{if(!TUT.on)return;const t=e.target;if(t&&t.closest&&(t.closest('#tut .tu-tip')||t.closest('#tuC')||t.closest('#fdC')))return;
   const s=TUT.L&&TUT.L[TUT.i],el=TUT.e;
   if(s&&el&&(s.t==='tap'||s.t==='type')&&(el===t||el.contains(t))){if(ev==='click'&&s.t==='tap'&&!TUT.adv){TUT.adv=1;const i=TUT.i;setTimeout(()=>tutAfter(i),s.wait||480)}return}
   e.stopPropagation();e.preventDefault()},true));

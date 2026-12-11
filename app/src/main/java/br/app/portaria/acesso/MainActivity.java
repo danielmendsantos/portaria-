@@ -222,6 +222,63 @@ public class MainActivity extends Activity {
         });
     }
 
+    static File folder() {
+        return new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "Portaria");
+    }
+
+    boolean canFiles() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) return android.os.Environment.isExternalStorageManager();
+            if (Build.VERSION.SDK_INT >= 23) return checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    boolean lastCan;
+
+    void folderChanged() {
+        boolean c = canFiles();
+        if (c == lastCan || web == null) return;
+        lastCan = c;
+        web.evaluateJavascript("window.__folder&&window.__folder(" + c + ")", null);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        folderChanged();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        folderChanged();
+    }
+
+    static long sizeOf(File f) {
+        if (f == null || !f.exists()) return 0;
+        if (f.isFile()) return f.length();
+        long n = 0;
+        File[] l = f.listFiles();
+        if (l != null) for (File x : l) n += sizeOf(x);
+        return n;
+    }
+
+    static void listInto(File dir, String pre, JSONArray a) {
+        File[] l = dir.listFiles();
+        if (l == null) return;
+        for (File x : l) {
+            if (x.isDirectory()) { listInto(x, pre + x.getName() + "/", a); continue; }
+            JSONArray r = new JSONArray();
+            r.put(pre + x.getName());
+            r.put(x.length());
+            r.put(x.lastModified());
+            a.put(r);
+        }
+    }
+
     static String safeName(String n) {
         String s = n == null ? "" : n.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").replaceAll("\\s+", " ").trim();
         if (s.startsWith(".")) s = "_" + s;
@@ -307,6 +364,126 @@ public class MainActivity extends Activity {
             }
         }
 
+        @JavascriptInterface
+        public boolean folderOk() {
+            lastCan = canFiles();
+            return lastCan;
+        }
+
+        @JavascriptInterface
+        public void askFolder() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            try {
+                                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
+                            } catch (Exception e) {
+                                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                            }
+                        } else if (Build.VERSION.SDK_INT >= 23) {
+                            requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE, android.Manifest.permission.READ_EXTERNAL_STORAGE}, 9);
+                        }
+                    } catch (Exception e) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String readFolder(String name) {
+            if (!canFiles()) return "";
+            try {
+                File f = new File(folder(), safeName(name));
+                String nm = f.getName();
+                int dot = nm.lastIndexOf('.');
+                String base = dot > 0 ? nm.substring(0, dot) : nm;
+                File[] l = folder().listFiles();
+                if (l != null) for (File x : l)
+                    if (x.isFile() && x.getName().startsWith(base) && x.getName().endsWith(".json") && (!f.isFile() || x.lastModified() > f.lastModified())) f = x;
+                if (!f.isFile()) return "";
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+                in.close();
+                return b.toString("UTF-8");
+            } catch (Throwable e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String folderInfo() {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                JSONArray a = new JSONArray();
+                boolean ok = canFiles();
+                o.put("ok", ok);
+                if (ok) {
+                    File d = folder();
+                    if (d.isDirectory()) listInto(d, "", a);
+                } else if (Build.VERSION.SDK_INT >= 29) {
+                    android.database.Cursor c = null;
+                    try {
+                        c = getContentResolver().query(downloads(), new String[]{"_display_name", "_size", "date_modified"}, "relative_path LIKE ?", new String[]{"Download/Portaria%"}, null);
+                        while (c != null && c.moveToNext()) {
+                            JSONArray r = new JSONArray();
+                            r.put(c.getString(0));
+                            r.put(c.getLong(1));
+                            r.put(c.getLong(2) * 1000L);
+                            a.put(r);
+                        }
+                    } catch (Exception e) {
+                    } finally {
+                        if (c != null) c.close();
+                    }
+                }
+                o.put("files", a);
+                long app = 0;
+                try {
+                    app = sizeOf(getFilesDir().getParentFile()) + sizeOf(getCacheDir());
+                } catch (Exception e) { }
+                o.put("app", app);
+                try {
+                    android.os.StatFs st = new android.os.StatFs(android.os.Environment.getExternalStorageDirectory().getPath());
+                    o.put("free", st.getAvailableBytes());
+                    o.put("total", st.getTotalBytes());
+                } catch (Exception e) { }
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public int delFolder(String namesJson) {
+            int n = 0;
+            try {
+                JSONArray a = new JSONArray(namesJson);
+                File d = folder();
+                for (int i = 0; i < a.length(); i++) {
+                    String nm = a.getString(i);
+                    if (nm.contains("..")) continue;
+                    boolean done = false;
+                    if (canFiles()) {
+                        File f = new File(d, nm);
+                        if (f.isFile() && f.delete()) { n++; done = true; scan(f); }
+                    }
+                    if (!done && Build.VERSION.SDK_INT >= 29) {
+                        Uri u = findOwn(getContentResolver(), new File(nm).getName());
+                        if (u != null) try { n += getContentResolver().delete(u, null, null); } catch (Exception e) { }
+                    }
+                }
+            } catch (Exception e) { }
+            return n;
+        }
+
+        void scan(File f) {
+            try { android.media.MediaScannerConnection.scanFile(MainActivity.this, new String[]{f.getAbsolutePath()}, null, null); } catch (Exception e) { }
+        }
+
         Uri downloads() { return Uri.parse("content://media/external/downloads"); }
 
         Uri findOwn(ContentResolver cr, String name) {
@@ -324,6 +501,25 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String save(String name, String type, String b64) {
+            if (canFiles()) {
+                try {
+                    byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                    File dir = folder();
+                    if (!dir.isDirectory()) dir.mkdirs();
+                    File f = new File(dir, safeName(name));
+                    File tmp = new File(dir, "." + f.getName() + ".tmp");
+                    FileOutputStream o = new FileOutputStream(tmp);
+                    o.write(d);
+                    o.getFD().sync();
+                    o.close();
+                    if (!tmp.renameTo(f)) {
+                        f.delete();
+                        if (!tmp.renameTo(f)) { tmp.delete(); throw new IOException("rename"); }
+                    }
+                    scan(f);
+                    return "ok:Downloads/Portaria";
+                } catch (Throwable e) { }
+            }
             if (Build.VERSION.SDK_INT < 29) return "no";
             try {
                 byte[] d = Base64.decode(b64, Base64.DEFAULT);
@@ -380,9 +576,13 @@ public class MainActivity extends Activity {
                 File[] old = dir.listFiles();
                 if (old != null) for (File x : old) x.delete();
             } catch (Exception e) { }
+            if (canFiles()) {
+                File[] l = folder().listFiles();
+                if (l != null) for (File x : l) if (x.isFile() && x.delete()) { n++; scan(x); }
+            }
             if (Build.VERSION.SDK_INT < 29) return n;
             try {
-                n = getContentResolver().delete(downloads(), "relative_path LIKE ?", new String[]{"Download/Portaria%"});
+                n += getContentResolver().delete(downloads(), "relative_path LIKE ?", new String[]{"Download/Portaria%"});
             } catch (Exception e) { }
             return n;
         }
