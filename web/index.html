@@ -442,6 +442,15 @@ body.locked{overflow:hidden}
 .lk-code{font:600 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-align:center;background:var(--s-hi);border-radius:16px;padding:20px;margin:16px 0 20px;user-select:text;-webkit-user-select:text}
 .lock .f{--fbg:var(--s)}
 
+/* letras e "Todos" como antes */
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;padding:8px 16px 10px}
+.abc button{height:38px;min-width:0;padding:0;border-radius:12px;box-shadow:none;background:var(--s-hi);color:var(--on-s);font-size:15px;font-weight:700;letter-spacing:0}
+.abc button.all{background:var(--pc);color:var(--on-pc);font-size:13px;grid-column:span 2;padding:0}
+.abc button.on,.abc button.all.on{background:#3b5bfd;color:#fff;box-shadow:none}
+:root[data-theme=dark] .abc button.on,:root[data-theme=dark] .abc button.all.on{background:#7a8cff;color:#fff}
+.abc.ty{display:flex;flex-wrap:wrap;gap:6px}
+.abc.ty button{height:36px;padding:0 12px;font-size:13.5px}
+.abc.ty em{font-style:normal;opacity:.6;margin-left:3px}
 /* Início com fundo azul */
 .htop{color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 52px;background:radial-gradient(80% 120% at 100% 0%,rgba(140,110,255,.55) 0%,rgba(140,110,255,0) 60%),linear-gradient(180deg,#3b5bfd 0%,#2c44d4 100%)}
 :root[data-theme=dark] .htop,:root[data-theme=dark] .lk-top{background:radial-gradient(80% 120% at 100% 0%,rgba(120,90,255,.35) 0%,rgba(120,90,255,0) 60%),linear-gradient(180deg,#2a3fc0 0%,#1b2785 100%)}
@@ -724,7 +733,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='7.5';
+const APP_VER='7.6';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
