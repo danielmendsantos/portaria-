@@ -441,6 +441,27 @@ body.locked{overflow:hidden}
 .lk-go{display:flex;justify-content:flex-end;margin-top:24px}
 .lk-code{font:600 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-align:center;background:var(--s-hi);border-radius:16px;padding:20px;margin:16px 0 20px;user-select:text;-webkit-user-select:text}
 .lock .f{--fbg:var(--s)}
+
+/* Início com fundo azul */
+.htop{color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 52px;background:radial-gradient(80% 120% at 100% 0%,rgba(140,110,255,.55) 0%,rgba(140,110,255,0) 60%),linear-gradient(180deg,#3b5bfd 0%,#2c44d4 100%)}
+:root[data-theme=dark] .htop,:root[data-theme=dark] .lk-top{background:radial-gradient(80% 120% at 100% 0%,rgba(120,90,255,.35) 0%,rgba(120,90,255,0) 60%),linear-gradient(180deg,#2a3fc0 0%,#1b2785 100%)}
+.htop .bt{font-weight:500}
+.htop .bt small,.htop .hdate{color:rgba(255,255,255,.85)}
+.htop .ib.glass{color:#fff;background:rgba(255,255,255,.16);width:44px;height:44px;margin-left:8px}
+.htop .plt .pav{width:36px;height:36px;background:#fff;color:#2c44d4;font-weight:700}
+.htop .hdate{margin-top:16px;font-weight:500}
+.htop .clockbig{font-size:80px;line-height:84px;font-weight:600;letter-spacing:-.025em;margin:4px 0 20px;color:#fff}
+.htop .clockbig small{font-size:34px;font-weight:500;color:rgba(255,255,255,.55);letter-spacing:0}
+.htop .r3{background:rgba(255,255,255,.14);color:#fff;border-radius:20px;padding:14px 0}
+.htop .r3 span{color:rgba(255,255,255,.82);font-weight:500}
+.htop .r3 span+span{border-left:1px solid rgba(255,255,255,.22)}
+.htop .r3 b,.htop .r3 span:first-child b{color:#fff;font-size:30px;font-weight:600}
+.panel{position:relative;margin-top:-28px;background:var(--s);border-radius:28px 28px 0 0;padding-top:12px}
+.lk-top{color:#fff;padding:calc(env(safe-area-inset-top,0px) + 28px) 24px 52px;background:radial-gradient(80% 120% at 100% 0%,rgba(140,110,255,.55) 0%,rgba(140,110,255,0) 60%),linear-gradient(180deg,#3b5bfd 0%,#2c44d4 100%)}
+.lk-brand{color:#fff;opacity:.95;font-size:16px}
+.lk-clock{font-size:64px;line-height:72px;font-weight:600;letter-spacing:-.02em}
+.lk-sh{color:rgba(255,255,255,.85);font-weight:500}
+.lk-body{position:relative;margin-top:-28px;background:var(--s);border-radius:28px 28px 0 0;padding-top:20px}
 </style>
 </head>
 <body>
@@ -703,7 +724,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='7.4';
+const APP_VER='7.5';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -723,10 +744,11 @@ function applyTheme(){
 var lastStatus='';
 function syncStatus(){
   const dark=document.documentElement.dataset.theme==='dark';
-  const c=dark?'#121318':'#FBF8FF',key=c;
+  const onHero=document.body&&(document.body.classList.contains('home')||document.body.classList.contains('locked'))&&(SC.scrollTop<200||document.body.classList.contains('locked'));
+  const c=onHero?(dark?'#2A3FC0':'#3B5BFD'):(dark?'#121318':'#FBF8FF'),key=c;
   if(key===lastStatus)return;lastStatus=key;
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=c;
-  try{window.AndroidApp&&AndroidApp.status&&AndroidApp.status(c,dark)}catch(e){}
+  try{window.AndroidApp&&AndroidApp.status&&AndroidApp.status(c,onHero||dark)}catch(e){}
 }
 applyTheme();
 window.__sysTheme=applyTheme;
@@ -1531,8 +1553,8 @@ function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
 
 /* ---------- tela de login ---------- */
 const LK={st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',fails:0,until:0,code:''};
-function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:''});$('#lock').hidden=false;document.body.classList.add('locked');lockDraw()}
-function hideLock(){$('#lock').hidden=true;document.body.classList.remove('locked')}
+function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:''});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
+function hideLock(){$('#lock').hidden=true;document.body.classList.remove('locked');syncStatus()}
 function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u=S.users.find(x=>x.id===LK.u),wait=now<LK.until;
   const dots=n=>`<div class="pdots${LK.err&&!wait?' shake':''}">${Array.from({length:n},(_,i)=>`<i class="${i<LK.pin.length?'on':''}"></i>`).join('')}</div>`;
   const kp=ok=>`<div class="kpad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button type="button" class="rp" data-k="${k}"${wait?' disabled':''}>${k}</button>`).join('')}${ok?`<button type="button" class="rp kx" data-k="ok"${LK.pin.length<4?' disabled':''}>OK</button>`:'<span></span>'}<button type="button" class="rp" data-k="0"${wait?' disabled':''}>0</button><button type="button" class="rp kx" data-k="del" aria-label="Apagar">${I('bksp')}</button></div>`;
