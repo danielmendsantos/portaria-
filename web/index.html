@@ -1014,7 +1014,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
 const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0};
-const APP_VER='10.7';
+const APP_VER='10.8';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1651,7 +1651,7 @@ function loadFromFolder(){let d=null;try{const raw=AndroidApp.readFolder(BK_NAME
 function folderAsk(fresh){const C=$('#fdC');
   C.innerHTML=`<div class="tc-b">
    <div class="tc-ti"><span class="tc-ic">${I('fold')}</span><div><div class="tc-k">${fresh?'Antes de começar':'Atualização do app'}</div><h2>Pasta Portaria</h2></div></div>
-   <p>O app guarda tudo numa pasta só no celular: <b>Downloads/Portaria</b>. Lá ficam o backup, os PDFs dos dias e as fotos dos avisos.</p>
+   <p>O app guarda tudo numa pasta só no celular: <b>Downloads/Portaria</b>. Lá ficam o backup, com as fotos dos avisos, e os PDFs dos dias.</p>
    ${fresh?`<p>Se você já usava o app e instalou de novo, ele encontra os dados dessa pasta e continua de onde parou. Não precisa restaurar nada.</p>`:`<p>Assim, se um dia você apagar o app e instalar uma versão nova, ele encontra os dados dessa pasta e continua de onde parou.</p>`}
    <div class="tc-l"><b>Como liberar</b><span><i>1</i>Toque em Permitir acesso à pasta</span><span><i>2</i>Ligue a opção Permitir acesso para gerenciar todos os arquivos</span><span><i>3</i>Volte para o app</span></div></div>
    <div class="tc-f"><button type="button" class="btn pri rp" id="fdGo">Permitir acesso à pasta${I('arrow')}</button><button type="button" class="btn lnk rp" id="fdNo">Agora não</button></div>`;
@@ -1702,21 +1702,20 @@ function settings(){
   <p class="note" style="margin-top:-4px" id="sImgsN" ${CFG.pdfNotes!==false?'':'hidden'}>Com fotos o PDF fica maior para mandar no WhatsApp.</p>
   <div class="sec">Meu perfil${me()?' · '+esc(me().name):''}</div>
   <p class="note" style="margin-top:0">O tema e as opções do PDF ficam salvos no seu perfil.</p>
-  <div class="mlist" style="margin-top:0">${mi('sShift','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('sPin','key','Trocar minha senha','')}</div>
-  <div class="sec">Porteiros</div>
+  <div class="mlist" style="margin-top:0">${mi('sShift','swap','Trocar de perfil','Outro controlador de acesso entra com a senha dele')}${mi('sPin','key','Trocar minha senha','')}</div>
+  <div class="sec">Controladores de acesso</div>
   <div id="ptList"></div>
-  <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo porteiro" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar porteiro">${I('plus')}</button></div>
-  <p class="note">Porteiro novo entra com a senha 2026 e cria a dele no primeiro acesso. Se alguém esquecer a senha, toque na chave para voltar para 2026.</p>
+  <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo controlador de acesso" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar controlador de acesso">${I('plus')}</button></div>
+  <p class="note">Quem é novo entra com a senha 2026 e cria a dele no primeiro acesso. Se alguém esquecer a senha, toque na chave para voltar para 2026.</p>
   ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}</div>`:''}
-  <div class="acts"><button class="btn pri rp" type="submit">Salvar</button></div>
   <div class="sec">Pasta Portaria e espaço</div>
   <div id="fzBox"><p class="note" style="margin-top:0">Calculando…</p></div>
   <div class="sec">Backup</div>
   <p class="note" style="margin-top:0">Cada entrada e saída é gravada no celular na mesma hora. Se o celular desligar, nada se perde.</p>
-  <p class="note">Além disso, o app mantém <b>um único arquivo</b> de cópia de segurança em Downloads/Portaria (${BK_NAME}). Ele é atualizado sozinho, no máximo a cada 15 minutos, sempre substituindo o anterior. Não acumula arquivos nem ocupa espaço.</p>
+  <p class="note">Além disso, o app mantém <b>um único arquivo</b> de cópia de segurança em Downloads/Portaria (${BK_NAME}). Ele é atualizado sozinho, no máximo a cada 15 minutos, sempre substituindo o anterior. Não acumula arquivos.</p>
   <p class="note">Última atualização: ${CFG.lastAuto?fDT(CFG.lastAuto):'ainda não feita'}</p>
   <div class="sec">Conta Google</div>
-  <p class="note" style="margin-top:0">O Android guarda os dados do app na sua conta Google automaticamente (com o backup do Google ligado em Configurações › Google › Backup). Ao instalar o app de novo com a mesma conta, tudo volta.</p>
+  <p class="note" style="margin-top:0">O Android também pode guardar os dados do app na sua conta Google, se o backup do Google estiver ligado em Configurações › Google › Backup. Para ter uma cópia garantida fora do celular, use o botão abaixo e salve no Google Drive.</p>
   <div class="acts"><button class="btn rp full" type="button" id="bkDrive">Enviar cópia agora para o Google Drive</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Atualizar agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
@@ -1732,7 +1731,7 @@ function settings(){
       if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?'Toque de novo para voltar a senha de '+x.name+' para 2026':'Toque de novo para remover '+x.name,'',0,1);return}
       if(b.dataset.ptr){resetUser(x);audit('Senha de '+x.name+' voltou para 2026');saveLocal();ptDraw();toast('Senha de '+x.name+' voltou para 2026','No próximo acesso ele cria uma nova')}
 });
-    const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é porteiro','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Porteiro adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
+    const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é controlador de acesso','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Controlador de acesso adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
     r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
     r.querySelector('#sShift').onclick=logout;
     r.querySelector('#sPin').onclick=()=>{close();setTimeout(changePin,300)};
@@ -1756,7 +1755,9 @@ function settings(){
           toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400);}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const rstB=r.querySelector('#rstB');if(rstB)rstB.onclick=()=>{close();setTimeout(resetSheet,300)};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
-    r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
+    const plSave=()=>{const v=r.querySelector('#sPl').value.trim()||'Portaria';CFG.place=v;saveCfg();render();toast('Nome da empresa salvo',v==='Portaria'?'':v)};
+    r.querySelector('#sPl').addEventListener('change',plSave);r.querySelector('#sPl').addEventListener('input',e=>{CFG.place=e.target.value.trim()||'Portaria';saveCfg();clearTimeout(plSave.t);plSave.t=setTimeout(render,400)});
+    r.querySelector('#sf').onsubmit=e=>{e.preventDefault();plSave();r.querySelector('#sPl').blur()};
   });
 }
 
@@ -1872,7 +1873,7 @@ async function makePdf(shift,opt={}){
 function pdfViewer(blob,fname){const url=URL.createObjectURL(blob);
   sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>${esc(fname.replace(/\.pdf$/,''))}</h2></div><iframe src="${url}" title="PDF" style="width:100%;height:70vh;border:0;border-radius:16px;background:#fff"></iframe>`,r=>{r.querySelector('#xC').onclick=()=>{close();setTimeout(()=>URL.revokeObjectURL(url),1000)}})}
 const b64of=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
-async function pdfShare(pa,blob,opt={}){if(TUT.on){toast(opt.view?'Aqui o PDF abriria para você conferir':'Aqui o WhatsApp abriria',opt.view?'No treino não tem arquivo de verdade':'Você escolhe o contato RH NAS e envia');return}const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
+async function pdfShare(pa,blob,opt={}){if(TUT.on){toast(opt.view?'Aqui o PDF abriria para você conferir':'Aqui o WhatsApp abriria',opt.view?'No tutorial não tem arquivo de verdade':'Você escolhe o contato RH NAS e envia');return}const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
   if(!blob){try{blob=await IDB.get('pdf:'+pa)}catch(e){}}
   if(!blob){U.rmode='d';U.day=pa;try{blob=await makePdf(g.who,{again:true,at:g.at})}finally{U.rmode=sv;U.day=sd}}
   if(!blob){toast('Não foi possível abrir o PDF','',0,1);return}
@@ -1961,7 +1962,7 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   const step=n=>`<div class="ob-step"><span>Passo ${n} de 4</span><i style="--w:${n*25}%"></i></div>`;
   const back=(to,t)=>`<button type="button" class="lk-back" data-lb="${to}" aria-label="${t||'Voltar'}">${I('back')}</button>`;
   let b='';
-  if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada porteiro tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
+  if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada controlador de acesso tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
   else if(LK.st==='pin'&&u)b=back('pick')+who(u)+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Digite sua senha')+dots(u.len||4)+kp(0)+`<div class="lk-foot"><button type="button" class="btn text" data-lf>Esqueci a senha</button></div>`;
   else if(LK.st==='obName'&&u)b=step(1)+`<h2>Como você quer ser chamado?</h2>`+msg('Confira o seu nome. Pode deixar como está, completar com o sobrenome ou usar um apelido. É assim que você aparece no app.')+`<label class="f"><input id="lkNm" autocomplete="off" maxlength="40" value="${esc(u.name)}" placeholder="Seu nome"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-obn aria-label="Próximo">${I('arrow')}</button></div>`;
   else if(LK.st==='obPhoto'&&u)b=back('obName')+step(2)+`<h2>Escolha sua foto</h2>`+msg('Tire uma foto, escolha uma da galeria ou use um dos bonequinhos.')+`<div class="ob-prev">${lav(u,' big')}</div>
@@ -1971,8 +1972,8 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   else if(LK.st==='new'&&u)b=(LK.ob?step(3):who(u))+`<h2>Crie sua senha</h2>`+msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1);
   else if(LK.st==='new2'&&u)b=who(u)+`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0);
   else if(LK.st==='tour'&&u)b=welcomeBody(u.name);
-  else if(LK.st==='word'&&u)b=(LK.ob?step(4):who(u))+`<h2>Crie sua palavra de segurança</h2>`+msg('Pode ser qualquer coisa simples que você vá lembrar, como o nome de um bicho de estimação ou do seu time. Se esquecer a senha, é com ela que você cria uma nova.')+`<div class="warnbox" style="margin:4px 0 12px"><b>Guarde bem</b><span>O app não envia código por SMS nem por e-mail. Se você esquecer a senha e a palavra, outro porteiro vai ter que voltar sua senha para 2026 ou apagar seu usuário e criar de novo.</span></div>`+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
-  else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para quem estiver com o app aberto ir em Configurações › Porteiros e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
+  else if(LK.st==='word'&&u)b=(LK.ob?step(4):who(u))+`<h2>Crie sua palavra de recuperação</h2>`+msg('Pode ser qualquer coisa simples que você vá lembrar, como o nome de um bicho de estimação ou do seu time. Se esquecer a senha, é com ela que você cria uma nova.')+`<div class="warnbox" style="margin:4px 0 12px"><b>Guarde bem</b><span>O app não envia código por SMS nem por e-mail. Se você esquecer a senha e a palavra, outro controlador de acesso vai ter que voltar sua senha para 2026 ou apagar seu usuário e criar de novo.</span></div>`+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
+  else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para quem estiver com o app aberto ir em Configurações › Controladores de acesso e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Senha de '+(a?a.name:'')+' para liberar '+(u?u.name:''))+dots(a?a.len||4:4)+kp(0)}
   else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
@@ -2005,8 +2006,8 @@ function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const n
 $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw],[data-obn],[data-obp],[data-avp],#obCam,#obIni,[data-tr-n],[data-tr-b],[data-tr-s]');if(!b||b.disabled)return;const d=b.dataset;
   {const u=S.users.find(x=>x.id===LK.u);
    if(d.obn!==undefined&&u){const n=cleanName($('#lkNm').value);if(n.replace(/[^\p{L}]/gu,'').length<2){LK.err='Escreva o seu nome.';return lockDraw()}
-     if(S.users.some(x=>x.id!==u.id&&fold(x.name)===fold(n))){LK.err='Já tem um porteiro com esse nome. Coloque o sobrenome ou um apelido.';return lockDraw()}
-     if(n!==u.name){audit('Nome do porteiro alterado: '+u.name+' → '+n,u.name);u.name=n;saveLocal()}LK.err='';LK.st='obPhoto';buzz();return lockDraw()}
+     if(S.users.some(x=>x.id!==u.id&&fold(x.name)===fold(n))){LK.err='Já tem um controlador de acesso com esse nome. Coloque o sobrenome ou um apelido.';return lockDraw()}
+     if(n!==u.name){audit('Nome do controlador de acesso alterado: '+u.name+' → '+n,u.name);u.name=n;saveLocal()}LK.err='';LK.st='obPhoto';buzz();return lockDraw()}
    if(d.avp!==undefined&&u){u.avp=+d.avp;delete u.photo;saveLocal();buzz();return lockDraw()}
    if(b.id==='obIni'&&u){delete u.avp;delete u.photo;saveLocal();return lockDraw()}
    if(b.id==='obCam'){const f=$('#obF');if(f){f.onchange=async ev=>{const fl=ev.target.files[0];if(!fl||!u)return;try{u.photo=await cropSq(fl);delete u.avp;saveLocal();lockDraw()}catch(err){toast('Não foi possível usar essa foto','',0,1)}};f.click()}return}
@@ -2030,7 +2031,7 @@ const mi=(id,ic,t,sub,c,x='')=>`<button type="button" class="mi rp${x}" id="${id
 function logout(){audit('Saiu do perfil');CFG.sess=null;saveCfg();saveLocal();close();setTimeout(showLock,300)}
 function shiftSheet(){const u=me();if(!u)return showLock();
   sheet(`<div class="prof">${lav(u)}<div><h2>${esc(u.name)}</h2><p>Perfil aberto desde ${fD(CFG.sess.at)===fD(Date.now())?'hoje':fD(CFG.sess.at).slice(0,5)} às ${fHM(CFG.sess.at)}</p></div></div>
-  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${mi('pfPh','cam','Trocar minha foto','')}${mi('pfTour','hist','Como usar o app','Faça o tutorial de novo')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
+  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro controlador de acesso entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${mi('pfPh','cam','Trocar minha foto','')}${mi('pfTour','flag','Como usar o app','Faça o tutorial de novo')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
     r.querySelector('#pfSw').onclick=logout;
     r.querySelector('#pfPin').onclick=()=>{close();setTimeout(changePin,300)};
     const a=r.querySelector('#pfAud');if(a)a.onclick=()=>{close();setTimeout(auditSheet,300)};
@@ -2042,7 +2043,7 @@ function resetSheet(){const u=me();if(!u||!u.dev)return;
   const cnt=`${plural(S.people.length,'pessoa','pessoas')}, ${plural(S.cars.length,'veículo','veículos')}, ${plural(S.visits.length,'registro','registros')} e ${plural(S.notes.length,'aviso','avisos')}`;
   sheet(`<form id="rsf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Cancelar">${I('x')}</button><h2>Resetar aplicativo</h2></div>
   <div class="warnbox"><b>Isso apaga tudo e não tem volta</b><span>Vai apagar ${cnt}, todas as fotos, os PDFs, o histórico, os pedidos e os arquivos de backup em Downloads/Portaria.</span></div>
-  <p class="note">Ficam só os porteiros <b>Daniel, Edmilson, Bruno e Carlos Henrique</b>, todos com a senha <b>2026</b>. Cada um cria a senha e a palavra de recuperação de novo no próximo acesso.</p>
+  <p class="note">Ficam só os controladores de acesso <b>Daniel, Edmilson, Bruno e Carlos Henrique</b>, todos com a senha <b>2026</b>. Cada um cria a senha e a palavra de recuperação de novo no próximo acesso.</p>
   <p class="note">Se quiser guardar alguma coisa, faça um backup e mande para o Drive antes.</p>
   <label class="f"><span>Sua senha, para confirmar</span><input id="rsP" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
   <label class="f"><span>Digite APAGAR TUDO</span><input id="rsW" autocomplete="off" autocapitalize="characters" placeholder="APAGAR TUDO"></label>
@@ -2059,7 +2060,7 @@ async function factoryReset(who){
   const now=Date.now();
   Object.assign(S,{people:[],cars:[],visits:[],notes:[],rmq:[],gone:[],dpdf:{},audit:[],users:[],rec:null,resetAt:now});
   for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,{op:'',place:'Portaria'});
-  ensureUsers();S.audit=[{t:now,u:who,a:'App resetado: tudo apagado, porteiros com a senha 2026'}];
+  ensureUsers();S.audit=[{t:now,u:who,a:'App resetado: tudo apagado, controladores de acesso com a senha 2026'}];
   saveLocal();try{localStorage.removeItem(LSC);localStorage.setItem('portaria.roster1','1')}catch(e){}
   setTimeout(()=>{history.replaceState(null,'',location.pathname+'#entrada');location.reload()},300)}
 /* ---------- cadastro em lote pela foto de uma lista ---------- */
@@ -2193,14 +2194,14 @@ function calHtml(){if(!U.calM){const d=new Date();U.calM=new Date(d.getFullYear(
   for(let i=1;i<=days;i++){const k=new Date(y,mo,i).getTime(),s=by[k];cells+=`<button type="button" class="cd${k===t0?' td':''}${s?' has':''}" data-cal="${k}">${i}<em>${s?TIPOS.filter(c=>s.has(c[0])).map(c=>`<i style="background:${c[2]}"></i>`).join(''):''}</em></button>`}
   return`<div class="hint" style="margin-top:8px"><span>Calendário · toque no dia para ver tudo</span></div><div class="cal"><div class="calh"><button type="button" class="ib rp" data-calm="-1" aria-label="Mês anterior">${I('left')}</button><b>${cap(MESES[mo])} de ${y}</b><button type="button" class="ib rp" data-calm="1" aria-label="Próximo mês">${I('chev')}</button></div><div class="calw">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div>
   <div class="calk">${TIPOS.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]}</span>`).join('')}</div></div>`}
-/* ---------- pedidos de remoção de porteiro ---------- */
+/* ---------- pedidos de remoção de controlador de acesso ---------- */
 const uname=id=>{const x=S.users.find(y=>y.id===id);if(x)return x.name;const g=(S.gone||[]).find(y=>y.id===id);return g?g.name:''};
 const rmVoters=q=>S.users.filter(u=>u.id!==q.target);
 const rmCount=q=>{const vs=rmVoters(q),ids=new Set(vs.map(u=>u.id));let ok=0,no=0;for(const[k,v]of Object.entries(q.votes||{}))if(ids.has(k)){if(v.v==='ok')ok++;else no++}const need=Math.floor(vs.length/2)+1;return{ok,no,need,total:vs.length,left:vs.length-ok-no}};
 const rmState=q=>{if(q.st!=='open')return q.st;if(!S.users.some(u=>u.id===q.target))return 'gone';const c=rmCount(q);if(c.ok>=c.need)return 'approved';if(c.ok+c.left<c.need)return 'rejected';return 'open'};
 const rmAll=()=>(S.rmq||[]).filter(q=>q.st==='open'&&S.users.some(u=>u.id===q.target)).sort((a,b)=>b.at-a.at);
 const rmOpen=()=>{const u=me();return rmAll().filter(q=>!u||q.target!==u.id)};
-/* o que este porteiro precisa ver: votos pendentes dele e novidades dos pedidos que ele fez */
+/* o que este controlador de acesso precisa ver: votos pendentes dele e novidades dos pedidos que ele fez */
 const rmNews=q=>{const u=me();if(!u||q.by!==u.id)return[];return Object.entries(q.votes||{}).filter(([k,v])=>k!==u.id&&!(q.told||{})[k]).map(([k,v])=>({id:k,v:v.v,at:v.at}))};
 const rmMine=()=>{const u=me();if(!u)return[];return rmOpen().filter(q=>(q.target!==u.id&&!(q.votes||{})[u.id])||rmNews(q).length||(q.by===u.id&&rmState(q)!=='open'))};
 const rmLabel=q=>{const st=rmState(q),c=rmCount(q);return st==='approved'?'Aprovado · falta '+esc(uname(q.by))+' confirmar':st==='rejected'?'Rejeitado pela maioria':c.ok+' de '+c.need+' aprovações'+(c.left?' · '+c.left+' sem votar':'')};
@@ -2210,7 +2211,7 @@ function rmAsk(tid){const u=me(),t=S.users.find(x=>x.id===tid);if(!u||!t||t.dev|
   const ex=rmAll().find(q=>q.target===tid);if(ex){toast('Já existe um pedido para remover '+t.name,'Veja em Avisos',0,1);return rmSheet(ex.id)}
   const n=rmVoters({target:tid}).length,need=Math.floor(n/2)+1;
   sheet(`<form id="rmf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Remover ${esc(t.name)}</h2><button class="ibt pri rp" type="submit" aria-label="Enviar pedido">${I('check')}</button></div>
-  <p class="lead">Todos os porteiros recebem o pedido em Avisos e votam. Precisa de ${plural(need,'aprovação','aprovações')} de ${n} (${esc(t.name)} não vota). O seu pedido já conta como aprovação.</p>
+  <p class="lead">Todos os controladores de acesso recebem o pedido em Avisos e votam. Precisa de ${plural(need,'aprovação','aprovações')} de ${n} (${esc(t.name)} não vota). O seu pedido já conta como aprovação.</p>
   <label class="f"><span>Motivo</span><textarea id="rmW" rows="3" maxlength="300" placeholder="Explique por que ${esc(t.name)} deve sair. Todos vão ler."></textarea></label>
   <div class="acts"><button class="btn warn full rp" type="submit">Enviar pedido</button></div></form>`,r=>{
     r.querySelector('#xC').onclick=close;setTimeout(()=>r.querySelector('#rmW').focus(),250);
@@ -2242,17 +2243,17 @@ function rmSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u
     const un=r.querySelector('#rmUn');if(un)un.onclick=()=>{const cur=(S.rmq||[]).find(x=>x.id===id);if(!cur)return;const v={...cur.votes};delete v[u.id];cur.votes=v;if(cur.told)delete cur.told[u.id];saveLocal();render();rmSheet(id)};
     const g=r.querySelector('#rmGo');if(g)confirmBtn(g,()=>{const cur=(S.rmq||[]).find(x=>x.id===id),t=cur&&S.users.find(x=>x.id===cur.target);if(!cur||!t||t.dev||rmState(cur)!=='approved')return;
       S.users=S.users.filter(x=>x.id!==t.id);S.gone=[...(S.gone||[]).filter(x=>x.id!==t.id),{id:t.id,name:t.name,at:Date.now(),why:cur.why}];cur.st='done';cur.doneAt=Date.now();
-      audit('Porteiro removido: '+t.name+' (aprovado pela maioria). Motivo: '+cur.why);saveLocal();close();render();buzz();toast(t.name+' removido','O histórico dele continua salvo')});
+      audit('Controlador de acesso removido: '+t.name+' (aprovado pela maioria). Motivo: '+cur.why);saveLocal();close();render();buzz();toast(t.name+' removido','O histórico dele continua salvo')});
     const x=r.querySelector('#rmCx');if(x)confirmBtn(x,()=>{const cur=(S.rmq||[]).find(y=>y.id===id);if(!cur)return;const was=rmState(cur);cur.st=was==='rejected'?'rejected':'cancel';audit((was==='rejected'?'Fechou o pedido rejeitado':'Cancelou o pedido')+' para remover '+cur.tname);saveLocal();close();render();toast(was==='rejected'?'Pedido fechado':'Pedido cancelado')});
   })}
 function rmBrief(list){const u=me();
-  sheet(`<div class="stb"><h2>Pedidos de remoção</h2><button type="button" class="ibt rp" id="xC" aria-label="Ver depois">${I('x')}</button></div><p class="lead">${list.some(q=>q.by===u.id)?'Novidades nos seus pedidos e votos que faltam':'Os porteiros pediram o seu voto'}</p>
+  sheet(`<div class="stb"><h2>Pedidos de remoção</h2><button type="button" class="ibt rp" id="xC" aria-label="Ver depois">${I('x')}</button></div><p class="lead">${list.some(q=>q.by===u.id)?'Novidades nos seus pedidos e votos que faltam':'Os controladores de acesso pediram o seu voto'}</p>
   <div class="pick" id="rbl">${list.map(q=>{const nw=rmNews(q);return rmRow(q)+(nw.length?`<p class="note" style="margin:0 20px 8px">${nw.map(x=>esc(uname(x.id))+(x.v==='ok'?' aprovou':' rejeitou')).join(' · ')}</p>`:'')}).join('')}</div>`,r=>{
     r.querySelector('#xC').onclick=()=>{close();setTimeout(()=>{const un=unreadNotes();if(un.length)briefSheet(un)},350)};
     r.querySelector('#rbl').addEventListener('click',e=>{const b=e.target.closest('[data-rmq]');if(b){close();setTimeout(()=>rmSheet(b.dataset.rmq),300)}});
   })}
 function renderAvisos(){const blocks=S.notes.filter(blockActive).sort((a,b)=>b.at-a.at),opens=S.notes.filter(n=>n.cat==='ocorrencia'&&n.st!=='done').sort((a,b)=>(unreadN(b)-unreadN(a))||(b.at-a.at)),fixed=S.notes.filter(FIXN).sort((a,b)=>(unreadN(b)-unreadN(a))||((b.cat==='atencao')-(a.cat==='atencao'))||(b.at-a.at));
-  let h='';{const rq=rmOpen();if(rq.length)h+=`<div class="hint"><span>Pedidos para remover porteiro</span><span>${rq.length}</span></div>`+rq.map(rmRow).join('')}
+  let h='';{const rq=rmOpen();if(rq.length)h+=`<div class="hint"><span>Pedidos para remover controlador de acesso</span><span>${rq.length}</span></div>`+rq.map(rmRow).join('')}
   {const fe=blocks.filter(n=>n.why==='ferias'),af=blocks.filter(n=>n.why!=='ferias');
   if(fe.length)h+=`<div class="hint"><span>Férias</span><span>${fe.length}</span></div>`+fe.map(nrow).join('');
   if(af.length)h+=`<div class="hint"><span>Afastamentos</span><span>${af.length}</span></div>`+af.map(nrow).join('');}
@@ -2420,7 +2421,7 @@ function tutSteps(){
    {t:'tap',el:nav('entrada'),m:'Toque em Início, no menu aqui embaixo.'},
    {el:'#clock',m:'Em cima ficam a data e a hora. Todo registro usa a hora do celular.'},
    {el:'.r3',m:'No QTH: quantas pessoas estão dentro agora. Entradas e saídas: quantas teve hoje. Tocando aqui você vai direto para a lista de quem está dentro.'},
-   {el:'#plt',m:'Este é o seu perfil, o porteiro que está usando o app. Na parte Plantão e perfil você vai ver como trocar.'},
+   {el:'#plt',m:'Este é o seu perfil, o controlador de acesso que está usando o app. Na parte Plantão e perfil você vai ver como trocar.'},
    {el:'#v-entrada [data-act=settings]',m:'A engrenagem abre as Configurações. Elas têm uma parte só delas no fim do tutorial.'},
    {el:'#aBan',m:'Quando tem aviso que você ainda não leu, aparece esta faixa. Toque nela para ir direto aos avisos.'},
    {el:'#segIn',m:'O Início tem 3 abas. Funcionários: quem está cadastrado e ainda não entrou hoje. Outros: visitantes, entrevistas e quem está em teste. Avisos: recados, ocorrências, férias e afastamentos.'},
@@ -2474,12 +2475,12 @@ function tutSteps(){
    {t:'tap',el:'#vToday [data-tst="tu6"]',m:'Agora ele está em Entraram hoje. Toque nele de novo.'},
    {t:'tap',el:'#sheet #prom',done:tutClosed,m:'O Rafael foi efetivado. Toque em Promover a funcionário.'},
    {el:toastEl,m:'O Rafael agora é funcionário. Dá para efetivar também pelo cadastro dele, em Cadastros, no botão Efetivar como funcionário.'}]},
-  {intro:['Avisos é como os porteiros conversam entre um plantão e outro.','Recado: uma informação para os outros porteiros.','Atenção: algo importante que o próximo plantão precisa saber.','Ocorrência: algo que aconteceu na portaria.','Férias e Afastamento: marcam uma pessoa, e o app avisa quando ela chegar.','Quando você entra no app, aparecem os avisos que você ainda não leu. Eles continuam aparecendo até você tocar em Ciente.'],learn:['Ler um aviso e marcar Ciente','Registrar uma ocorrência','Resolver uma ocorrência','Marcar alguém de férias','Usar o calendário de avisos'],steps:[
+  {intro:['Avisos é como os controladores de acesso conversam entre um plantão e outro.','Recado: uma informação para os outros controladores de acesso.','Atenção: algo importante que o próximo plantão precisa saber.','Ocorrência: algo que aconteceu na portaria.','Férias e Afastamento: marcam uma pessoa, e o app avisa quando ela chegar.','Quando você entra no app, aparecem os avisos que você ainda não leu. Eles continuam aparecendo até você tocar em Ciente.'],learn:['Ler um aviso e marcar Ciente','Registrar uma ocorrência','Resolver uma ocorrência','Marcar alguém de férias','Usar o calendário de avisos'],steps:[
    {t:'tap',el:'#segIn [data-segin=a]',m:'Toque na aba Avisos. O número vermelho é quantos avisos você ainda não leu.'},
    {el:'#inBox [data-nt="tun1"]',m:'A lista é separada em grupos: quem está de férias ou afastado; Recados e Atenção, que ficam sempre aqui; e Ocorrências em aberto, que saem quando alguém resolve. A bolinha vermelha marca o que você não leu.'},
    {t:'tap',el:'#inBox [data-nt="tun1"]',m:'Toque no recado do Supervisor.'},
    {el:'#sheet .ntext',m:'O aviso mostra o tipo, o texto, quem escreveu e quando.'},
-   {el:'#sheet #nCi',m:'Ciente marca que você leu. Os outros porteiros veem quem já está ciente.'},
+   {el:'#sheet #nCi',m:'Ciente marca que você leu. Os outros controladores de acesso veem quem já está ciente.'},
    {t:'tap',el:'#sheet #nCi',m:'Toque em Ciente.'},
    {el:'#sheet .qa',m:'Recado e Atenção não têm Resolvido: ficam sempre na lista. Editar muda o texto. Só quem escreveu pode remover, por isso aqui não tem o botão Remover.'},
    {el:'#inBox [data-nt="tun2"]',pre:close,m:'O aviso de Atenção funciona igual ao recado, com a cor laranja para chamar mais atenção.'},
@@ -2537,11 +2538,11 @@ function tutSteps(){
    {t:'tap',el:'#sheet #sw',m:'Marcou a pessoa errada? Toque em Trocar por outra pessoa.'},
    {el:'#sheet #swBox',m:'Busque e toque na pessoa certa. O registro passa para ela.'},
    {el:'#sheet #xD',m:'Apagar registro apaga a entrada e a saída, e a pessoa volta para o Início. Pede um segundo toque para confirmar.'}]},
-  {intro:['Cada porteiro tem o seu perfil, com a sua senha. Ao assumir o plantão, troque para o seu perfil. Assim cada entrada, saída e PDF fica com o nome de quem estava na portaria.','Esqueceu a senha? Na tela de entrada, toque em Esqueci a senha e use a sua palavra de segurança. Se não lembrar dela, outro porteiro volta a sua senha para 2026, nas Configurações.'],learn:['Trocar de perfil no plantão','Trocar senha, palavra de segurança e foto','Fazer o tutorial de novo'],steps:[
+  {intro:['Cada controlador de acesso tem o seu perfil, com a sua senha. Ao assumir o plantão, troque para o seu perfil. Assim cada entrada, saída e PDF fica com o nome de quem estava na portaria.','Esqueceu a senha? Na tela de entrada, toque em Esqueci a senha e use a sua palavra de recuperação. Se não lembrar dela, outro controlador de acesso volta a sua senha para 2026, nas Configurações.'],learn:['Trocar de perfil no plantão','Trocar senha, palavra de recuperação e foto','Fazer o tutorial de novo'],steps:[
    {t:'tap',el:nav('entrada'),pre:close,m:'Toque em Início.'},
    {t:'tap',el:'#plt',m:'Toque no seu nome, lá em cima.'},
    {el:'#sheet .prof',m:'Aqui aparece o seu perfil e desde quando ele está aberto.'},
-   {el:'#sheet #pfSw',m:'Trocar de perfil: o próximo porteiro escolhe o nome dele e entra com a senha. Faça isso toda vez que o plantão mudar.'},
+   {el:'#sheet #pfSw',m:'Trocar de perfil: o próximo controlador de acesso escolhe o nome dele e entra com a senha. Faça isso toda vez que o plantão mudar.'},
    {el:'#sheet #pfPin',m:'Trocar minha senha: pede a senha atual e a nova.'},
    {el:'#sheet #pfRw',m:'Trocar palavra de recuperação: é com ela que você cria uma senha nova se esquecer a sua.'},
    {el:'#sheet #pfPh',m:'Trocar minha foto: tire uma foto, escolha da galeria ou pegue um bonequinho.'},
@@ -2567,7 +2568,7 @@ function tutSteps(){
    {el:'[data-act=pdfwa]',m:'Enviar PDF abre o WhatsApp direto, com o PDF pronto. Escolha o contato RH NAS e envie.'},
    {el:'[data-act=pdfview]',m:'Ver PDF abre o arquivo para você conferir.'},
    {el:'[data-act=csv]',m:'Planilha salva os registros num arquivo para abrir no Excel.'}]},
-  {intro:['Nas Configurações ficam o nome da empresa, o tema, o que sai no PDF, os porteiros e o backup.','Remover um porteiro precisa de votação: quem pede escreve o motivo, todos recebem o pedido em Avisos e votam, e o porteiro só sai se a maioria aprovar.'],learn:['Nome da empresa e tema','O que sai no PDF','Adicionar porteiro, voltar senha e pedir remoção','Backup e restaurar'],steps:[
+  {intro:['Nas Configurações ficam o nome da empresa, o tema, o que sai no PDF, os controladores de acesso, o espaço ocupado pela pasta Portaria e o backup.','Remover um controlador de acesso precisa de votação: quem pede escreve o motivo, todos recebem o pedido em Avisos e votam, e o controlador de acesso só sai se a maioria aprovar.'],learn:['Nome da empresa e tema','O que sai no PDF','Adicionar controlador de acesso, voltar senha e pedir remoção','Espaço da pasta Portaria','Backup e restaurar'],steps:[
    {t:'tap',el:'#appbar [data-act=settings]',m:'Toque na engrenagem, lá em cima.'},
    {el:cl('#sPl','label'),m:'Nome da empresa: aparece no topo do app e no PDF.'},
    {el:cl('#thSel','.f'),m:'Tema: claro, escuro ou automático, que segue o celular. Fica salvo no seu perfil.'},
@@ -2575,10 +2576,11 @@ function tutSteps(){
    {el:cl('#sNotes','label'),m:'Incluir avisos e ocorrências: eles aparecem no fim do PDF.'},
    {el:'#sImgsB',m:'Incluir as fotos dos avisos. Com fotos o PDF fica maior para mandar.'},
    {el:cl('#sShift','.mlist'),m:'Meu perfil: trocar de perfil e trocar a senha, os mesmos do botão com o seu nome.'},
-   {el:'#ptList',m:'Porteiros: todos que usam o app, e se já criaram a senha.'},
-   {el:'#ptList [data-ptr]',m:'A chave volta a senha do porteiro para 2026, se ele esquecer. Ele cria uma nova no próximo acesso.'},
-   {el:'#ptList [data-ptx]',m:'A lixeira pede para remover o porteiro. Você escreve o motivo e todos votam em Avisos.'},
-   {el:()=>{const x=$('#ptAdd');return x&&x.closest('.shrow')},m:'Para adicionar um porteiro, escreva o nome e toque no +. Ele entra a primeira vez com a senha 2026 e faz este tutorial.'},
+   {el:'#ptList',m:'Controladores de acesso: todos que usam o app, e se já criaram a senha.'},
+   {el:'#ptList [data-ptr]',m:'A chave volta a senha do controlador de acesso para 2026, se ele esquecer. Ele cria uma nova no próximo acesso.'},
+   {el:'#ptList [data-ptx]',m:'A lixeira pede para remover o controlador de acesso. Você escreve o motivo e todos votam em Avisos.'},
+   {el:()=>{const x=$('#ptAdd');return x&&x.closest('.shrow')},m:'Para adicionar um controlador de acesso, escreva o nome e toque no +. Ele entra a primeira vez com a senha 2026 e faz este tutorial.'},
+   {el:'#sheet #fzBox',m:'Pasta Portaria e espaço: mostra quanto ocupam o backup, os PDFs e as fotos, e quanto espaço livre ainda tem no celular. Quando tiver PDFs com mais de 3 meses, aparece um botão para apagar e liberar espaço.'},
    {el:'#sheet #bkDrive',m:'Backup: cada registro é gravado no celular na mesma hora. O app também mantém uma cópia em Downloads/Portaria, atualizada sozinha. Este botão manda uma cópia para o Google Drive.'},
    {el:cl('#sheet #bkOut','.acts'),m:'Atualizar agora: faz a cópia na hora. Restaurar: volta os dados de um arquivo de backup, com as fotos.'}]}];
   const L=[];P.forEach((p,k)=>{const [ic,ti]=TUT_PARTS[k];L.push({t:'ch',k,ic,ti,intro:p.intro,learn:p.learn});p.steps.forEach((s,j)=>L.push({t:'info',...s,c:ti,k,j:j+1,n:p.steps.length}))});
