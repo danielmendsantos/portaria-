@@ -350,6 +350,35 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void view(String name, final String type, String b64) {
+            try {
+                byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                final File f = new File(dir, safeName(name));
+                FileOutputStream o = new FileOutputStream(f);
+                o.write(d);
+                o.close();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Uri u = Uri.parse("content://br.app.portaria.acesso.files/" + Uri.encode(f.getName()));
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(u, type);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try {
+                            startActivity(i);
+                        } catch (Exception e) {
+                            Intent c = Intent.createChooser(i, "Abrir " + f.getName());
+                            c.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            try { startActivity(c); } catch (Exception e2) { }
+                        }
+                    }
+                });
+            } catch (Exception e) { }
+        }
+
+        @JavascriptInterface
         public void shareWa(String name, final String type, String b64) {
             try {
                 byte[] d = Base64.decode(b64, Base64.DEFAULT);
