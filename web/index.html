@@ -694,23 +694,27 @@ body.tut:not(.tsh) .nav{z-index:75}
 .tu-t{margin:8px 0 2px;font-size:17px;line-height:25px;font-weight:500}
 .tu-b{display:flex;justify-content:flex-end;margin-top:10px}.tu-b .btn{height:44px;padding:0 26px}.tu-b .btn[hidden]{display:none}
 .tu-tip:has(#tuN[hidden]) .tu-b{display:none}
-#tuC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:opacity .22s,transform .22s var(--ease)}
+#tuC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s var(--ease)}
 #tuC.on{opacity:1;transform:none}
-.tc-top{position:relative;min-height:128px;padding:calc(env(safe-area-inset-top,0px) + 22px) 24px 20px;background:radial-gradient(120% 90% at 85% 0%,#7b93ff 0%,rgba(123,147,255,0) 55%),linear-gradient(160deg,#3b5bfd,#2f4ee8);border-radius:0 0 34px 34px;display:flex;align-items:flex-end}
-.tc-ic{width:76px;height:76px;border-radius:26px;background:rgba(255,255,255,.18);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.tc-ic svg{width:40px;height:40px;fill:#fff}
-.tc-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;height:38px;padding:0 16px;border-radius:19px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px}
-.tc-b{padding:22px 24px 8px;flex:1;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
-.tc-prog{display:flex;gap:5px;margin-bottom:16px}.tc-prog i{flex:1;height:5px;border-radius:3px;background:var(--s-hst)}.tc-prog i.ok{background:#9fb0ff}.tc-prog i.on{background:var(--p)}
-.tc-k{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--p)}
-.tc-b h2{font-size:27px;line-height:33px;margin:6px 0 12px;letter-spacing:-.02em}
-.tc-b p{font-size:17px;line-height:26px;margin:0 0 12px;color:var(--on-s)}
-.tc-l{margin-top:16px;background:var(--s-c,#fff);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh1)}
-.tc-l b{font-size:14px;color:var(--on-sv);font-weight:700}
-.tc-l span{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:22px;font-weight:600}
-.tc-l span svg{flex:none;width:20px;height:20px;padding:3px;border-radius:50%;background:var(--okc);fill:var(--ok);margin-top:1px}
-.tc-f{position:sticky;bottom:0;padding:14px 24px calc(18px + env(safe-area-inset-bottom,0px));background:var(--s);box-shadow:0 -12px 18px -6px var(--s);max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
-.tc-f .btn{width:100%;height:56px;border-radius:18px;font-size:16.5px}
+.tc-b{padding:calc(env(safe-area-inset-top,0px) + 18px) 22px 8px;flex:1;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.tc-hd{display:flex;align-items:center;gap:14px;min-height:36px}
+.tc-prog{flex:1;display:flex;gap:5px}.tc-prog i{flex:1;height:6px;border-radius:3px;background:var(--s-hst)}.tc-prog i.ok{background:var(--p);opacity:.35}.tc-prog i.on{background:var(--p)}
+.tc-x{height:34px;padding:0 14px;border-radius:17px;background:var(--s-c,#fff);color:var(--on-sv);font-weight:700;font-size:13.5px;box-shadow:var(--sh1)}
+.tc-ti{display:flex;align-items:center;gap:16px;margin:30px 0 18px}
+.tc-ic{flex:none;width:64px;height:64px;border-radius:22px;background:var(--pc);display:grid;place-items:center}
+.tc-ic svg{width:32px;height:32px;fill:var(--p)}.tc-ic.ok{background:var(--okc)}.tc-ic.ok svg{fill:var(--ok)}
+.tc-k{font-size:13px;font-weight:700;color:var(--on-sv);margin-bottom:2px}
+.tc-ti h2{font-size:25px;line-height:30px;margin:0;letter-spacing:-.02em}
+.tc-b>p{font-size:17px;line-height:26px;margin:0 0 12px;color:var(--on-s)}
+.tc-d{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px}
+.tc-d div{background:var(--s-c,#fff);border-radius:18px;padding:13px 16px;box-shadow:var(--sh1);display:flex;flex-direction:column;gap:2px}
+.tc-d b{font-size:15.5px;color:var(--p)}.tc-d span{font-size:15.5px;line-height:22px}
+.tc-l{margin:18px 0 6px;display:flex;flex-direction:column;gap:2px}
+.tc-l>b{font-size:13px;color:var(--on-sv);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.tc-l span{display:flex;gap:14px;align-items:center;font-size:16px;line-height:22px;font-weight:600;padding:9px 0;border-bottom:1px solid var(--olv)}.tc-l span:last-child{border-bottom:0}
+.tc-l span i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--s-c,#fff);box-shadow:var(--sh1);color:var(--p);font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+.tc-f{position:sticky;bottom:0;padding:12px 22px calc(18px + env(safe-area-inset-bottom,0px));background:var(--s);box-shadow:0 -14px 18px -8px var(--s);max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.tc-f .btn{width:100%;height:56px;border-radius:18px;font-size:16.5px;gap:10px}.tc-f .btn svg{width:20px;height:20px;fill:#fff}
 .tr-parts{display:flex;flex-direction:column;gap:7px;width:100%;max-width:420px;margin:8px 0 0;text-align:left}
 .tr-parts span{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;padding:9px 12px;border-radius:14px;background:var(--s-c,#fff)}
 .tr-parts i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pc);color:var(--on-pc);font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
@@ -1000,7 +1004,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
 const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0};
-const APP_VER='10.5';
+const APP_VER='10.6';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1477,8 +1481,6 @@ function carSheet(id,opts={}){
   <label class="f"><span>Placa (opcional)</span><input id="cPlate" value="${esc(c.plate)}" placeholder="ABC1D23" autocapitalize="characters" maxlength="8" style="font:600 24px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase" autofocus></label>
   <div class="f"><span>Cor</span><div class="sw" id="sw">${COLORS.map(([n,h])=>`<button type="button" title="${n}" aria-label="${n}" data-col="${n}" style="background:${h}"></button>`).join('')}</div><input class="fi" id="cColor" value="${esc(c.color)}" placeholder="Ou escreva a cor" style="margin-top:6px"></div>
   ${opts.today?`<div class="pick" style="margin-top:6px"><label class="hl"><span class="tx"><span class="nm" style="font-size:16px">Veio com ${c.body==='moto'?'esta moto':'este veículo'} hoje</span><span class="sub">Liga à entrada das ${fHM(opts.today.inAt)}</span></span><input class="ck" type="checkbox" id="cToday" checked></label></div>`:''}
-  <div class="f"${opts.owner?' hidden':''}><span>Quem costuma vir junto</span><div class="chipset" id="selBox"></div><div id="sugBox"></div>
-  <label class="search" style="margin:8px 0 0"><svg><use href="#i-search"/></svg><input id="pq" placeholder="Adicionar pessoa" autocomplete="off"></label><div class="hits" id="hits"></div></div>
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button><button class="btn rp" type="button" id="xC">Cancelar</button></div>
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar veículo</button></div>`:''}</form>`,r=>{
     const brBox=r.querySelector('#cBrBox');const cur=()=>{const model=r.querySelector('#cModel').value,br=r.querySelector('#cBrand').value.trim();brBox.hidden=!(br||(model.trim()&&!autoBrand(model,c)));return{model,brand:brBox.hidden?'':br,color:r.querySelector('#cColor').value,body}};
@@ -1488,20 +1490,6 @@ function carSheet(id,opts={}){
     ['#cModel','#cColor','#cPlate','#cBrand'].forEach(s=>r.querySelector(s).addEventListener('input',drawPrev));
     r.querySelector('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;r.querySelector('#cColor').value=b.dataset.col;drawPrev()});
     const own=()=>r.querySelector('#cOwn').value;
-    const draw=()=>{
-      const f=id?freq(id):{};
-      const sug=Object.entries(f).filter(([pid,n])=>n>=2&&!sel.includes(pid)&&pid!==own()&&byId('people',pid)).sort((a,b)=>b[1]-a[1]).slice(0,6);
-      r.querySelector('#selBox').innerHTML=sel.map(pid=>{const p=byId('people',pid);return p?`<button type="button" class="sel rp" data-rm="${esc(pid)}">${esc(dname(p))} ✕</button>`:''}).join('')||'<span class="small" style="padding-left:4px">Ninguém ainda.</span>';
-      r.querySelector('#sugBox').innerHTML=sug.length?`<div class="small" style="margin:10px 4px 6px">Sugestões pelo histórico</div><div class="chipset">${sug.map(([pid,n])=>`<button type="button" class="sg rp" data-add="${esc(pid)}">+ ${esc(byId('people',pid).name)} · ${n}×</button>`).join('')}</div>`:'';
-      const q=r.querySelector('#pq').value.trim();
-      const hits=q?ppl().filter(p=>match(p,q)&&!sel.includes(p.id)&&p.id!==own()).slice(0,6):[];
-      r.querySelector('#hits').innerHTML=hits.map(p=>`<button type="button" class="rp" data-add="${esc(p.id)}">${I('plus')}<span style="color:var(--ink);font-weight:700;font-size:15.5px">${esc(dname(p))}</span> <span>${subOf(p)}</span></button>`).join('')+(q?`<button type="button" class="rp" data-newp="${esc(q)}">${I('plus')}Cadastrar “${esc(q)}”</button>`:'');
-    };
-    draw();r.querySelector('#cOwn').onchange=draw;r.querySelector('#pq').addEventListener('input',draw);
-    r.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),m=e.target.closest('[data-rm]'),n=e.target.closest('[data-newp]');
-      if(a){sel.push(a.dataset.add);r.querySelector('#pq').value='';draw()}
-      if(m){sel.splice(sel.indexOf(m.dataset.rm),1);draw()}
-      if(n){const o={id:uid(),name:n.dataset.newp,type:'funcionario',unit:'',doc:'',phone:'',note:'',created:Date.now()};if(!put('people',o))return;sel.push(o.id);r.querySelector('#pq').value='';draw()}});
     r.querySelector('#xC').onclick=close;
     const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{del('cars',id);close();toast('Veículo apagado')});
     r.querySelector('#cf').onsubmit=e=>{e.preventDefault();const pl=normPlate(r.querySelector('#cPlate').value),model=r.querySelector('#cModel').value.trim();if(!model){toast('Informe o modelo','Ex.: Fiat Argo',0,1);return}if(!own()){toast('Escolha de quem é o veículo','',0,1);return}
@@ -2351,19 +2339,19 @@ function tutSteps(){
    {el:'#ltTy',m:'Escolha o tipo de todas as pessoas da lista.'},
    {t:'tap',el:'#sheet #ltOk',done:tutClosed,m:'Toque em Cadastrar.'},
    {el:toastEl,m:'Pronto: as duas pessoas foram cadastradas de uma vez.'}]},
-  {intro:['Todo carro e moto tem um dono, que é o motorista.','No cadastro do veículo você também marca quem costuma vir de carona nele. Na entrada, essas pessoas já aparecem como sugestão.'],learn:['Ver todos os veículos','Abrir e editar um veículo','Marcar quem costuma vir de carona','Cadastrar um veículo novo'],steps:[
+  {intro:['Todo carro e moto cadastrado tem um dono, que é o motorista.','Em Veículos você vê todos os carros e motos da empresa, muda a placa, o modelo ou a cor, troca o dono ou apaga o veículo.'],learn:['Ver todos os veículos','Abrir e editar um veículo','Cadastrar um veículo novo','Apagar um veículo'],steps:[
    {t:'tap',el:'#segCad [data-seg=c]',m:'Toque na aba Veículos.'},
    {el:'[data-ec="tuc1"]',m:'Cada veículo mostra o símbolo da marca, o modelo, a placa, a cor e o dono.'},
    {el:'#fab',m:'Novo veículo cadastra um carro ou moto. O app pede para escolher o dono.'},
    {t:'tap',el:'[data-ec="tuc1"]',m:'Toque no Fiat Strada do Pedro.'},
    {el:'#sheet #prev',m:'Este cartão mostra como o veículo aparece no app.'},
    {el:cl('#cOwn','label'),m:'De quem é o veículo: o dono. É ele que aparece como motorista na entrada.'},
-   {el:cl('#cModel','label'),m:'Marca e modelo, placa e cor funcionam igual ao cadastro da pessoa.'},
-   {el:cl('#selBox','.f'),m:'Quem costuma vir junto: quem pega carona neste carro. A Ana já está aqui. Para tirar alguém, toque no nome com ✕. O app também sugere quem já veio de carona várias vezes.'},
-   {t:'type',el:'#pq',val:'Carlos',m:'Para colocar mais alguém, busque o nome. Escreva Carlos, ou toque em Próximo.'},
-   {t:'tap',el:'#hits [data-add="tu1"]',m:'Toque em Carlos Souza.'},
+   {el:cl('#cModel','label'),m:'Marca e modelo. O app reconhece a marca e mostra o símbolo dela no cartão de cima.'},
+   {el:cl('#cPlate','label'),m:'A placa é opcional, mas ajuda a achar o veículo na busca.'},
+   {t:'tap',el:'#sw [data-col="Prata"]',m:'Vamos mudar a cor. Toque no prata.'},
+   {el:'#cf #xD',m:'Apagar veículo tira o veículo do cadastro. Para confirmar, o botão pede um segundo toque.'},
    {t:'tap',el:'#cf [type=submit]',done:tutClosed,m:'Toque em Salvar.'},
-   {m:'Pronto. Quando o Pedro chegar de carro, a Ana e o Carlos aparecem como sugestão de carona.'}]},
+   {el:'[data-ec="tuc1"]',m:'Pronto: o Fiat Strada agora está prata.'}]},
   {intro:['O Início é a tela principal. É nela que você registra a entrada de quem chega.','Quem entra sai da lista. No dia seguinte, todo mundo volta.'],learn:['O que tem no topo da tela','As 3 abas do Início','Registrar a entrada com um toque','Desfazer um toque errado','Entrada de carro com carona','Pessoa de férias ou afastada','Veículos sem dono'],steps:[
    {t:'tap',el:nav('entrada'),m:'Toque em Início, no menu aqui embaixo.'},
    {el:'#clock',m:'Em cima ficam a data e a hora. Todo registro usa a hora do celular.'},
@@ -2380,8 +2368,8 @@ function tutSteps(){
    {t:'tap',el:'[data-own="tu4"]',m:'O Pedro chegou de carro. Toque em Pedro Santos.'},
    {el:'#sheet .vsel',m:'Abre a entrada do carro do Pedro, com a placa e a cor. Se a pessoa tiver mais de um veículo, o app pergunta antes com qual ela veio.'},
    {el:'#sheet .pick',m:'O Pedro é o dono, então já vem marcado como motorista.'},
-   {el:()=>{const l=lab('tu2')();return l&&l.closest('.pick')},m:'Aqui aparecem as pessoas que costumam vir de carona com ele, como no cadastro do veículo.'},
-   {t:'tap',el:lab('tu2'),m:'A Ana veio com ele. Marque a Ana.'},
+   {el:()=>{const l=lab('tu2')();return l&&l.closest('.pick')},m:'O app lembra quem já veio de carona neste carro nas outras vezes e mostra essas pessoas aqui primeiro.'},
+   {t:'tap',el:lab('tu2'),m:'A Ana veio com ele hoje. Marque a Ana.'},
    {el:cl('#sheet #eq','.search'),m:'Veio alguém que não está na lista de costume? Busque o nome aqui e marque. Cabem até 6 pessoas no carro e 2 na moto. Passou disso, o app avisa.'},
    {el:'#sheet #noV',m:'Se o Pedro chegou sem o carro hoje, toque aqui. A entrada é registrada sem veículo.'},
    {t:'tap',el:'#sheet #go',done:tutClosed,m:'O botão mostra quantas pessoas vão entrar. Toque em Registrar entrada.'},
@@ -2422,7 +2410,7 @@ function tutSteps(){
    {t:'tap',el:'#vToday [data-tst="tu6"]',m:'Agora ele está em Entraram hoje. Toque nele de novo.'},
    {t:'tap',el:'#sheet #prom',done:tutClosed,m:'O Rafael foi efetivado. Toque em Promover a funcionário.'},
    {el:toastEl,m:'O Rafael agora é funcionário. Dá para efetivar também pelo cadastro dele, em Cadastros, no botão Efetivar como funcionário.'}]},
-  {intro:['Avisos é como os porteiros conversam entre um plantão e outro.','Recado: uma informação para os outros porteiros. Atenção: algo importante que o próximo plantão precisa saber. Ocorrência: algo que aconteceu na portaria. Férias e Afastamento: marcam uma pessoa, e o app avisa quando ela chegar.','Quando você entra no app, aparecem os avisos que você ainda não leu. Eles continuam aparecendo até você tocar em Ciente.'],learn:['Ler um aviso e marcar Ciente','Registrar uma ocorrência','Resolver uma ocorrência','Marcar alguém de férias','Usar o calendário de avisos'],steps:[
+  {intro:['Avisos é como os porteiros conversam entre um plantão e outro.','Recado: uma informação para os outros porteiros.','Atenção: algo importante que o próximo plantão precisa saber.','Ocorrência: algo que aconteceu na portaria.','Férias e Afastamento: marcam uma pessoa, e o app avisa quando ela chegar.','Quando você entra no app, aparecem os avisos que você ainda não leu. Eles continuam aparecendo até você tocar em Ciente.'],learn:['Ler um aviso e marcar Ciente','Registrar uma ocorrência','Resolver uma ocorrência','Marcar alguém de férias','Usar o calendário de avisos'],steps:[
    {t:'tap',el:'#segIn [data-segin=a]',m:'Toque na aba Avisos. O número vermelho é quantos avisos você ainda não leu.'},
    {el:'#inBox [data-nt="tun1"]',m:'A lista é separada em grupos: quem está de férias ou afastado; Recados e Atenção, que ficam sempre aqui; e Ocorrências em aberto, que saem quando alguém resolve. A bolinha vermelha marca o que você não leu.'},
    {t:'tap',el:'#inBox [data-nt="tun1"]',m:'Toque no recado do Supervisor.'},
@@ -2472,7 +2460,7 @@ function tutSteps(){
    {t:'tap',el:()=>{const v=openV('tu3');return v&&lab(v.id)()},m:'O Roberto vai embora de carona com o Pedro. Marque o Roberto.'},
    {t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Registrar saída. Os três saem juntos.'},
    {el:toastEl,m:'Pronto. No relatório aparece que a Ana e o Roberto saíram com o Pedro.'}]},
-  {intro:['A aba Saída mostra quem já foi embora hoje. É aqui que você corrige o que foi marcado errado.','Saiu por engano: a pessoa volta para dentro. Saiu de carona: marca com quem ela foi embora. Horário errado: corrige a entrada e a saída. Pessoa errada: troca pela pessoa certa. Apagar: tira o registro.'],learn:['Voltar alguém para dentro','Marcar com quem a pessoa saiu','Corrigir horário','Trocar a pessoa','Apagar um registro'],steps:[
+  {intro:['A aba Saída mostra quem já foi embora hoje. É aqui que você corrige o que foi marcado errado.','Saiu por engano: a pessoa volta para dentro.','Saiu de carona: marca com quem ela foi embora.','Horário errado: corrige a entrada e a saída.','Pessoa errada: troca pela pessoa certa.','Apagar: tira o registro.'],learn:['Voltar alguém para dentro','Marcar com quem a pessoa saiu','Corrigir horário','Trocar a pessoa','Apagar um registro'],steps:[
    {t:'tap',el:nav('saidos'),m:'Toque em Saída, no menu aqui embaixo.'},
    {el:'#exBox [data-re]',m:'Cada linha mostra a pessoa, a hora que entrou e a hora que saiu.'},
    {t:'tap',el:()=>{const v=todayV('tu1');return v&&`[data-re="${v.id}"]`},m:'Toque no Carlos.'},
@@ -2541,12 +2529,13 @@ function tutStart(first){if(TUT.on)return;
   TUT.L=tutSteps();document.body.classList.add('tut');
   clearInterval(TUT.tick);TUT.tick=setInterval(tutPos,120);tutGo(0)}
 function tutCard(s){const C=$('#tuC'),end=s.t==='end',N=TUT_PARTS.length;
-  C.innerHTML=`<div class="tc-top"><span class="tc-ic">${I(end?'check':s.ic)}</span>${!TUT.first?`<button type="button" class="tc-x" id="tcX">Sair</button>`:''}</div><div class="tc-b">
-   <div class="tc-prog">${TUT_PARTS.map((_,i)=>`<i class="${end||i<s.k?'ok':i===s.k?'on':''}"></i>`).join('')}</div>
-   <div class="tc-k">${end?'Tutorial concluído':'Parte '+(s.k+1)+' de '+N}</div><h2>${end?'Tudo pronto!':esc(s.ti)}</h2>
+  const dm=x=>{const m=/^([^:]{2,40}):\s(.+)$/.exec(x);return m&&m[1].split(' ').length<=3?m:null},para=x=>dm(x)?null:`<p>${esc(x)}</p>`,defs=s.intro?s.intro.map(dm).filter(Boolean):[];
+  C.innerHTML=`<div class="tc-b">
+   <div class="tc-hd"><div class="tc-prog">${TUT_PARTS.map((_,i)=>`<i class="${end||i<s.k?'ok':i===s.k?'on':''}"></i>`).join('')}</div>${!TUT.first?`<button type="button" class="tc-x" id="tcX">Sair</button>`:''}</div>
+   <div class="tc-ti"><span class="tc-ic${end?' ok':''}">${I(end?'check':s.ic)}</span><div><div class="tc-k">${end?'Tutorial concluído':'Parte '+(s.k+1)+' de '+N}</div><h2>${end?'Tudo pronto!':esc(s.ti)}</h2></div></div>
    ${end?`<p>Você passou por todas as partes do app: cadastros, entrada, saída, caronas, avisos, plantão, relatório e configurações.</p><p>Os nomes usados para praticar já foram tirados, e o app está pronto para o seu plantão. Se quiser rever alguma parte, toque no seu nome lá em cima e em Como usar o app.</p>`
-   :s.intro.map(x=>`<p>${esc(x)}</p>`).join('')+`<div class="tc-l"><b>Nesta parte você vai ver</b>${s.learn.map(x=>`<span>${I('check')}${esc(x)}</span>`).join('')}</div>`}</div>
-   <div class="tc-f"><button type="button" class="btn pri rp" id="tcGo">${end?'Começar a usar o app':'Começar esta parte'}</button></div>`;
+   :s.intro.map(para).filter(Boolean).join('')+(defs.length?`<div class="tc-d">${defs.map(m=>`<div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join('')}</div>`:'')+`<div class="tc-l"><b>Nesta parte você vai ver</b>${s.learn.map((x,i)=>`<span><i>${i+1}</i>${esc(x)}</span>`).join('')}</div>`}</div>
+   <div class="tc-f"><button type="button" class="btn pri rp" id="tcGo">${end?'Começar a usar o app':'Começar esta parte'}${I('arrow')}</button></div>`;
   C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>C.classList.add('on'));
   $('#tcGo').onclick=()=>{C.classList.remove('on');setTimeout(()=>{C.hidden=true},220);if(end)tutEnd();else tutGo(TUT.i+1)};
   const x=$('#tcX');if(x)x.onclick=()=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='Sair do tutorial?';return}C.hidden=true;C.classList.remove('on');tutEnd()}}
