@@ -665,6 +665,10 @@ main{padding-bottom:110px}
 .hcard .glow,.hcard::after{display:none}
 :root[data-theme=dark] .hcard{background:none}
 .panel{padding-top:12px}
+
+/* botões de apagar e remover: vermelhos */
+.sheet .btn.full.warn:not(.pri):not(.in):not(.out),.btn.full.warn{background:#e5384f!important;color:#fff!important;box-shadow:0 12px 24px -12px rgba(229,56,79,.7)}
+:root[data-theme=dark] .sheet .btn.full.warn:not(.pri):not(.in):not(.out){background:#d92f46!important}
 </style>
 </head>
 <body>
@@ -938,7 +942,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.5';
+const APP_VER='8.6';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1045,7 +1049,7 @@ function start(){
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
   const fixed=repair();const nu=ensureUsers();if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
-  mode='local';render();if(!me())showLock();else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
+  if(CFG.sess){CFG.sess=null;saveCfg()}mode='local';render();
   if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE)setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
 
@@ -1568,13 +1572,10 @@ function settings(){
   <p class="note" style="margin-top:-4px">Aparecem no fim do PDF, depois da lista de entradas e saídas.</p>
   <label class="sw2" style="margin-top:4px" id="sImgsB" ${CFG.pdfNotes!==false?'':'hidden'}>Incluir as fotos dos avisos<input type="checkbox" id="sImgs" ${CFG.pdfImgs!==false?'checked':''}></label>
   <p class="note" style="margin-top:-4px" id="sImgsN" ${CFG.pdfNotes!==false?'':'hidden'}>Com fotos o PDF fica maior para mandar no WhatsApp.</p>
-  <div class="sec">Meu perfil${me()?' · '+esc(me().name):''}</div>
-  <p class="note" style="margin-top:0">O tema e as opções do PDF ficam salvos no seu perfil.</p>
-  <div class="mlist" style="margin-top:0">${mi('sShift','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('sPin','key','Trocar minha senha','')}</div>
   <div class="sec">Porteiros</div>
   <div id="ptList"></div>
   <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo porteiro" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar porteiro">${I('plus')}</button></div>
-  <p class="note">Porteiro novo entra com a senha 2026 e cria a dele no primeiro acesso.</p>
+  <p class="note">Esses nomes aparecem na pergunta “Quem está de plantão?” ao gerar o PDF.</p>
   ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}${mi('recB','shield','Novo código de recuperação','O código antigo deixa de valer')}</div>`:''}
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
@@ -1588,16 +1589,14 @@ function settings(){
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
   <p class="about">NAS Portaria · versão ${APP_VER}<br>Desenvolvido por <b>Daniel Mendonça</b></p>
   </form>`,r=>{
-    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${x.dev||(u&&x.id===u.id)?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">${I('trash')}</button>`}</div>`).join('')};
+    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span></span>${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">${I('trash')}</button>`}</div>`).join('')};
     ptDraw();
     r.querySelector('#ptList').addEventListener('click',e=>{const b=e.target.closest('[data-ptr],[data-ptx]');if(!b)return;const x=S.users.find(y=>y.id===(b.dataset.ptr||b.dataset.ptx));if(!x||x.dev)return;
       if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?'Toque de novo para voltar a senha de '+x.name+' para 2026':'Toque de novo para remover '+x.name,'',0,1);return}
       if(b.dataset.ptr){resetUser(x);audit('Senha de '+x.name+' voltou para 2026');saveLocal();ptDraw();toast('Senha de '+x.name+' voltou para 2026','No próximo acesso ele cria uma nova')}
       else{S.users=S.users.filter(y=>y.id!==x.id);audit('Porteiro removido: '+x.name);saveLocal();ptDraw();toast(x.name+' removido dos porteiros')}});
-    const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é porteiro','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Porteiro adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
+    const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é porteiro','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Porteiro adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Aparece no plantão do PDF')};
     r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
-    r.querySelector('#sShift').onclick=logout;
-    r.querySelector('#sPin').onclick=()=>{close();setTimeout(changePin,300)};
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
     r.querySelector('#sImgs').onchange=e=>{CFG.pdfImgs=e.target.checked;saveCfg()};
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
@@ -1617,7 +1616,7 @@ function settings(){
         r2.querySelector('#rsN').onclick=close;
         r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,audit:S.audit,rec:S.rec}));
           S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec}if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
-          toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400)}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
+          toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
   });
@@ -1740,10 +1739,10 @@ function ensureUsers(){let ch=false;if(!Array.isArray(S.users)){S.users=[];ch=tr
   if(!S.users.length){const ns=[...new Set((CFG.shifts&&CFG.shifts.length?CFG.shifts:['Daniel','Edmilson','Bruno','Carlos Henrique']).map(cleanName).filter(Boolean))];if(!ns.some(n=>fold(n)==='daniel'))ns.unshift('Daniel');S.users=ns.map(n=>mkUser(n,fold(n)==='daniel'));ch=true}
   if(!S.users.some(u=>u.dev)){const d=S.users.find(u=>fold(u.name)==='daniel');if(d)d.dev=true;else S.users.unshift(mkUser('Daniel',true));ch=true}
   return ch}
-const me=()=>CFG.sess&&Array.isArray(S.users)?S.users.find(u=>u.id===CFG.sess.u)||null:null;
+const me=()=>null; /* sem login: o app abre direto */
 const isDev=()=>!!(me()&&me().dev);
 const usersSorted=()=>S.users.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
-function audit(a,who){if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||(me()?me().name:'Sem login'),a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
+function audit(a,who){if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||'Portaria',a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
 function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
   if(col==='visits'){const v=n||o,nm=v.name;
     if(rm)return'Registro apagado: '+nm+' (entrada '+fD(o.inAt)+' '+hm(o.inAt)+(o.outAt?', saída '+hm(o.outAt):'')+')';
