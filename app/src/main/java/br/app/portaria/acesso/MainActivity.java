@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
                 Intent ch = Intent.createChooser(i, img ? "Adicionar foto" : "Escolher arquivo de backup");
                 camUri = null;
                 camFile = null;
+                Intent camI = null;
                 if (img) {
                     try {
                         File dir = new File(getCacheDir(), "share");
@@ -125,6 +126,7 @@ public class MainActivity extends Activity {
                         c.setClipData(ClipData.newRawUri("", u));
                         c.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         ch.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{c});
+                        camI = c;
                         camUri = u;
                         camFile = f;
                     } catch (Exception e) {
@@ -132,11 +134,16 @@ public class MainActivity extends Activity {
                         camFile = null;
                     }
                 }
+                boolean direct = camI != null && params != null && params.isCaptureEnabled();
                 try {
-                    startActivityForResult(ch, PICK);
+                    startActivityForResult(direct ? camI : ch, PICK);
                 } catch (Exception e) {
-                    fileCb = null;
-                    return false;
+                    try {
+                        startActivityForResult(ch, PICK);
+                    } catch (Exception e2) {
+                        fileCb = null;
+                        return false;
+                    }
                 }
                 return true;
             }
@@ -150,8 +157,8 @@ public class MainActivity extends Activity {
     }
 
     void applyBars(boolean dark) {
-        int surface = Color.parseColor(dark ? "#121318" : "#FBF8FF");
-        int navBar = Color.parseColor(dark ? "#1F1F25" : "#EFEDF4");
+        int surface = Color.parseColor(dark ? "#0B0E17" : "#F2F4FA");
+        int navBar = Color.parseColor(dark ? "#0B0E17" : "#F2F4FA");
         if (web != null) web.setBackgroundColor(surface);
         if (Build.VERSION.SDK_INT >= 23) {
             int f = dark ? 0 : 0x2000;
@@ -160,7 +167,7 @@ public class MainActivity extends Activity {
                 if (!dark) f |= 0x10;
                 getWindow().setNavigationBarColor(navBar);
             } else {
-                getWindow().setNavigationBarColor(Color.parseColor("#1F1F25"));
+                getWindow().setNavigationBarColor(Color.parseColor("#0B0E17"));
             }
             getWindow().getDecorView().setSystemUiVisibility(f);
         } else {
@@ -339,6 +346,66 @@ public class MainActivity extends Activity {
                         new String[]{"NAS-Portaria-backup-%", "Download/Portaria%"});
             } catch (Exception e) {
                 return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public void shareWa(String name, String b64, final String text, final String pkg) {
+            try {
+                Uri img = null;
+                if (b64 != null && b64.length() > 0) {
+                    byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                    File dir = new File(getCacheDir(), "share");
+                    dir.mkdirs();
+                    File[] old = dir.listFiles();
+                    long lim = System.currentTimeMillis() - 3600000L;
+                    if (old != null) for (File x : old) if (x.lastModified() < lim) x.delete();
+                    File f = new File(dir, safeName(name));
+                    FileOutputStream o = new FileOutputStream(f);
+                    o.write(d);
+                    o.close();
+                    img = Uri.parse("content://br.app.portaria.acesso.files/" + Uri.encode(f.getName()));
+                }
+                final Uri u = img;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                            if (cm != null && text != null) cm.setPrimaryClip(ClipData.newPlainText("Mensagem", text));
+                        } catch (Exception e) { }
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        if (u != null) {
+                            i.setType("image/jpeg");
+                            i.putExtra(Intent.EXTRA_STREAM, u);
+                            i.setClipData(ClipData.newRawUri("", u));
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        } else {
+                            i.setType("text/plain");
+                        }
+                        if (text != null) i.putExtra(Intent.EXTRA_TEXT, text);
+                        if (pkg != null && pkg.length() > 0) {
+                            Intent w = new Intent(i);
+                            w.setPackage(pkg);
+                            try { startActivity(w); return; } catch (Exception e) { }
+                        }
+                        Intent c = Intent.createChooser(i, "Enviar no WhatsApp");
+                        c.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try { startActivity(c); } catch (Exception e) { }
+                    }
+                });
+            } catch (Exception e) { }
+        }
+
+        @JavascriptInterface
+        public boolean hasApp(String pkg) {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.setPackage(pkg);
+                return i.resolveActivity(getPackageManager()) != null;
+            } catch (Exception e) {
+                return false;
             }
         }
 

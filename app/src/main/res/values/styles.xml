@@ -2,7 +2,7 @@
 <resources>
     <color name="brand">#2549ED</color>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FBF8FF</item>
+        <item name="android:windowBackground">#F2F4FA</item>
         <item name="android:statusBarColor">@color/brand</item>
         <item name="android:colorPrimary">@color/brand</item>
         <item name="android:colorPrimaryDark">@color/brand</item>
