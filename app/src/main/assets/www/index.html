@@ -683,57 +683,8 @@ main{padding-bottom:110px}
 .ob-prev{display:flex;justify-content:center;margin:6px 0 14px}
 .ob-av{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 12px}.ob-av button{aspect-ratio:1;border:0;padding:0;border-radius:50%;overflow:hidden;background:none;box-shadow:0 0 0 3px transparent;transition:box-shadow .15s}
 .ob-av button svg{width:100%;height:100%;display:block}.ob-av button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #3b5bfd}
-.tour{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px}.tour .tr-ic{width:76px;height:76px;border-radius:50%;background:#e8ecff;display:grid;place-items:center;margin:8px 0 14px}
-.tour .tr-ic svg{width:36px;height:36px;fill:#3b5bfd}.tour h2{margin:0 0 6px}.tour .lead{max-width:420px}
-.tr-dots{display:flex;gap:7px;margin:18px 0}.tr-dots i{width:8px;height:8px;border-radius:4px;background:var(--fbg,#dfe3f3);transition:width .2s}.tr-dots i.on{width:22px;background:#3b5bfd}
-.tr-nav{display:flex;gap:10px;width:100%}.tr-nav .btn{flex:1}
-/* tutorial guiado */
-#tut{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
-#tut.show{opacity:1;visibility:visible}
-body.tut:not(.tsh) .nav{z-index:75}
-.tu-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(8,12,34,.62);transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease)}
-#tuR{position:fixed;z-index:77;pointer-events:none;border-radius:18px;opacity:0;transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease)}
-#tuR.show{opacity:1}#tuR.show::after{content:'';position:absolute;inset:-4px;border:3px solid #fff;border-radius:22px;box-shadow:0 0 0 3px rgba(59,91,253,.55);animation:tuP 1.4s ease-out infinite}
-@keyframes tuP{0%{opacity:1;transform:scale(.98)}70%{opacity:.15;transform:scale(1.06)}100%{opacity:0;transform:scale(1.06)}}
-.tu-tip{position:fixed;left:14px;right:14px;max-width:440px;margin:0 auto;background:var(--s-c,#fff);color:var(--on-s);border-radius:24px;padding:16px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.32);pointer-events:auto;transition:top .3s var(--ease)}
-.tu-tip[data-side]:not([data-side=""])::before{content:'';position:absolute;left:var(--ax,50%);width:16px;height:16px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
-.tu-tip[data-side=up]::before{top:-7px}.tu-tip[data-side=down]::before{bottom:-7px}
-.tu-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--p)}
-.tu-x{margin-left:auto;height:28px;padding:0 12px;border-radius:14px;background:var(--s-hi);color:var(--on-sv);font-weight:700;font-size:12.5px;text-transform:none;letter-spacing:0;flex:none}
-.tu-h span{color:var(--on-sv);text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap;font-size:13px}
-.tu-t{margin:8px 0 2px;font-size:17px;line-height:25px;font-weight:500}
-.tu-b{display:flex;justify-content:flex-end;margin-top:10px}.tu-b .btn{height:44px;padding:0 26px}.tu-b .btn[hidden]{display:none}
-.tu-tip:has(#tuN[hidden]) .tu-b{display:none}
-#tuC,#fdC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s var(--ease)}
-#tuC.on,#fdC.on{opacity:1;transform:none}
-#tuC.bs{background:var(--scrim);transform:none;justify-content:flex-end;overflow:hidden}
-#tuC.bs .tc-sh{background:var(--s-lo);border-radius:30px 30px 0 0;max-height:90%;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.18);transform:translateY(100%);transition:transform .38s var(--ease-d)}
-#tuC.bs.on .tc-sh{transform:none}
-#tuC.bs .tc-sh .grab{margin:0;background:none;position:static}
-#tuC.bs .tc-b{overflow:auto;padding-top:0;flex:1 1 auto}
-#tuC.bs .tc-f{background:var(--s-lo);box-shadow:none;position:static;display:flex;gap:10px}
-#tuC.bs .tc-f .btn{flex:1 1 auto;width:auto;min-width:0}#tuC.bs .tc-f .btn.sec2{background:var(--s-hi);color:var(--on-s);flex:0 0 auto;width:auto;padding:0 24px}
-.tc-chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;background:var(--pc);color:var(--on-pc);font-size:13px;font-weight:700}
-#tuC.bs h2{font-size:24px;line-height:30px;margin:12px 0 8px;letter-spacing:-.02em}
-#tuC.bs .tc-b>p{font-size:16px;line-height:24px;color:var(--on-sv);margin:0 0 10px}
-.tdf{margin:12px 0 4px;border-top:1px solid var(--olv)}.tdf div{padding:11px 0;border-bottom:1px solid var(--olv);font-size:15px;line-height:21px}.tdf b{color:var(--on-s)}
-.tck{list-style:none;margin:6px 0 4px;padding:0}.tck li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:15.5px;line-height:21px;font-weight:600}
-.tck li svg{flex:none;width:20px;height:20px;fill:var(--p);margin-top:1px}
-.tp-hd{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:24px;background:var(--s-c,#fff);box-shadow:var(--sh1);margin:6px 0 18px}
-.tp-ring{flex:none;width:58px;height:58px;position:relative}.tp-ring svg{width:58px;height:58px;transform:rotate(-90deg)}.tp-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800}
-.tp-hd .tx{display:flex;flex-direction:column;gap:2px}.tp-hd .tx b{font-size:16.5px}.tp-hd .tx span{font-size:13.5px;line-height:19px;color:var(--on-sv)}
-.tst{list-style:none;margin:0;padding:0}
-.tst li{position:relative}
-.tst li:not(:last-child)::after{content:"";position:absolute;left:31px;top:52px;bottom:-8px;width:2px;background:var(--s-hst);border-radius:1px}
-.tst li.ok:not(:last-child)::after{background:var(--ok);opacity:.45}
-.tst button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 6px 10px 14px;border-radius:20px;text-align:left;background:none;color:var(--on-s)}
-.tst .dot{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14.5px;background:var(--s-hst);color:var(--on-sv);position:relative;z-index:1}
-.tst li.ok .dot{background:var(--ok);color:#fff}.tst li.ok .dot svg{width:18px;height:18px;fill:#fff}
-.tst li.nx .dot{background:var(--p);color:#fff;box-shadow:0 0 0 5px var(--pc)}
-.tst li.nx button{background:var(--s-c,#fff);box-shadow:var(--sh1)}
-.tst .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tst b{font-size:16px;line-height:21px}.tst small{font-size:13px;color:var(--on-sv)}.tst li.ok small{color:var(--ok);font-weight:700}
-.tst button>svg{width:18px;height:18px;fill:var(--on-sv);flex:none}
-.tst li+li{margin-top:8px}
+#fdC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s var(--ease)}
+#fdC.on{opacity:1;transform:none}
 #fdC{z-index:82}
 .tc-f .btn.lnk{background:none;color:var(--on-sv);box-shadow:none;height:46px;margin-top:4px}
 .fz{background:var(--s-hi);border-radius:22px;padding:6px 14px;margin:4px 0 10px}
@@ -745,45 +696,18 @@ body.tut:not(.tsh) .nav{z-index:75}
 .fz-r .sz{font-weight:800;font-size:15px;white-space:nowrap}
 .fz-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--s-hst);margin:2px 0 12px}.fz-bar i{display:block;height:100%}
 .tc-b{padding:calc(env(safe-area-inset-top,0px) + 18px) 22px 8px;flex:1;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
-.tc-hd{display:flex;align-items:center;gap:14px;min-height:36px}
-.tc-prog{flex:1;display:flex;gap:5px}.tc-prog i{flex:1;height:6px;border-radius:3px;background:var(--s-hst)}.tc-prog i.ok{background:var(--p);opacity:.35}.tc-prog i.on{background:var(--p)}
-.tc-x{height:34px;padding:0 14px;border-radius:17px;background:var(--s-c,#fff);color:var(--on-sv);font-weight:700;font-size:13.5px;box-shadow:var(--sh1)}
 .tc-ti{display:flex;align-items:center;gap:16px;margin:30px 0 18px}
 .tc-ic{flex:none;width:64px;height:64px;border-radius:22px;background:var(--pc);display:grid;place-items:center}
-.tc-ic svg{width:32px;height:32px;fill:var(--p)}.tc-ic.ok{background:var(--okc)}.tc-ic.ok svg{fill:var(--ok)}
+.tc-ic svg{width:32px;height:32px;fill:var(--p)}
 .tc-k{font-size:13px;font-weight:700;color:var(--on-sv);margin-bottom:2px}
 .tc-ti h2{font-size:25px;line-height:30px;margin:0;letter-spacing:-.02em}
 .tc-b>p{font-size:17px;line-height:26px;margin:0 0 12px;color:var(--on-s)}
-.tc-d{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px}
-.tc-d div{background:var(--s-c,#fff);border-radius:18px;padding:13px 16px;box-shadow:var(--sh1);display:flex;flex-direction:column;gap:2px}
-.tc-d b{font-size:15.5px;color:var(--p)}.tc-d span{font-size:15.5px;line-height:22px}
 .tc-l{margin:18px 0 6px;display:flex;flex-direction:column;gap:2px}
 .tc-l>b{font-size:13px;color:var(--on-sv);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
 .tc-l span{display:flex;gap:14px;align-items:center;font-size:16px;line-height:22px;font-weight:600;padding:9px 0;border-bottom:1px solid var(--olv)}.tc-l span:last-child{border-bottom:0}
 .tc-l span i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--s-c,#fff);box-shadow:var(--sh1);color:var(--p);font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
 .tc-f{position:sticky;bottom:0;padding:12px 22px calc(18px + env(safe-area-inset-bottom,0px));background:var(--s);box-shadow:0 -14px 18px -8px var(--s);max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
 .tc-f .btn{width:100%;height:56px;border-radius:18px;font-size:16.5px;gap:10px}.tc-f .btn svg{width:20px;height:20px;fill:#fff}
-.tp-top{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:4px}
-.tp-k{font-size:13.5px;font-weight:700;color:var(--on-sv)}
-.tc-b h1{font-size:28px;line-height:34px;margin:6px 0 12px;letter-spacing:-.02em;font-weight:800}
-.tp-ok{display:flex;align-items:center;gap:8px;color:var(--ok);font-weight:700;font-size:14.5px;margin:2px 0 6px}.tp-ok svg{width:18px;height:18px;fill:var(--ok)}
-.tl{background:var(--s-c,#fff);border-radius:22px;box-shadow:var(--sh1);overflow:hidden;margin:12px 0 8px}
-.tl>button,.tl>div{display:flex;align-items:center;gap:12px;width:100%;padding:15px 18px;text-align:left;border-bottom:1px solid var(--olv);color:var(--on-s);background:none;box-sizing:border-box}
-.tl>:last-child{border-bottom:0}
-.tl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tl b{font-size:16px;line-height:21px;font-weight:700}.tl small{font-size:13.5px;color:var(--on-sv)}.tl small.ok{color:var(--ok);font-weight:700}
-.tl>button>svg{width:18px;height:18px;fill:var(--on-sv);flex:none}
-.tl.tdl>div{flex-direction:column;align-items:flex-start;gap:3px}.tl.tdl b{color:var(--p);font-size:15.5px}.tl.tdl span{font-size:15.5px;line-height:22px}
-.tl.tnl>div{font-size:15.5px;line-height:21px;font-weight:600;padding:13px 18px}
-.tc-b .sec{margin:22px 0 0}
-.tc-m{display:flex;flex-direction:column;gap:8px;margin:14px 0 6px;width:100%;text-align:left}
-.tc-m button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:18px;background:var(--s-c,#fff);box-shadow:var(--sh1);color:var(--on-s);text-align:left}
-.tc-m .ic{flex:none;width:42px;height:42px;border-radius:14px;background:var(--pc);display:grid;place-items:center}.tc-m .ic svg{width:22px;height:22px;fill:var(--p)}
-.tc-m .tx{flex:1;min-width:0;display:flex;flex-direction:column}.tc-m small{font-size:12px;font-weight:700;color:var(--on-sv)}.tc-m b{font-size:15.5px;line-height:20px}
-.tc-m>button>svg{width:18px;height:18px;fill:var(--on-sv);flex:none}.tc-m i.ok{flex:none;width:26px;height:26px;border-radius:50%;background:var(--okc);display:grid;place-items:center}.tc-m i.ok svg{width:15px;height:15px;fill:var(--ok)}
-.tour .tc-m{max-width:440px}.tour .tr-nav .btn{flex:none;height:54px;min-height:54px;border-radius:18px;font-size:16px}.tour .tr-sk{margin-top:6px;background:none;box-shadow:none;color:var(--on-sv)}
-.tr-parts{display:flex;flex-direction:column;gap:7px;width:100%;max-width:420px;margin:8px 0 0;text-align:left}
-.tr-parts span{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;padding:9px 12px;border-radius:14px;background:var(--s-c,#fff)}
-.tr-parts i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pc);color:var(--on-pc);font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
 /* cadastro em lote */
 .lotb{margin:4px 16px 10px!important}
 .ltr{display:flex;align-items:center;gap:10px;margin:8px 0}.ltr .ltc{width:22px;height:22px;flex:none;accent-color:#3b5bfd}.ltr .ltn{flex:1;min-width:0}.ltr small{flex:none;color:var(--mute);font-size:12px}.ltr.dup .ltn{opacity:.55}
@@ -924,7 +848,7 @@ body.tut:not(.tsh) .nav{z-index:75}
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="lock" id="lock" hidden></div>
 <div class="imgv" id="imgv" hidden></div>
-<div id="tut"><div class="tu-hole"></div><div class="tu-tip" role="dialog" aria-live="polite"><div class="tu-h"><b class="tu-ch"></b><span class="tu-n"></span><button type="button" class="tu-x" id="tuX">Sair</button></div><p class="tu-t"></p><div class="tu-b"><button type="button" class="btn pri" id="tuN">Próximo</button></div></div></div><div id="tuR"></div><div id="tuC" hidden></div><div id="fdC" hidden></div>
+<div id="fdC" hidden></div>
 <div class="snack" id="toast"><i id="tIco"><svg><use href="#i-check"/></svg></i><p id="tMsg"></p><button id="tUndo">Desfazer</button></div>
 
 <script>
@@ -1069,8 +993,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0,only:null,done:new Set(),v:{}};
-const APP_VER='10.11';
+const APP_VER='10.12';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1100,9 +1023,9 @@ applyTheme();
 window.__sysTheme=applyTheme;
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 const PREFK=['theme','showWith','pdfNotes','pdfImgs'];
-const saveCfg=()=>{if(TUT.on)return;try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}try{const u=typeof me==='function'&&me();if(u){const p={};for(const k of PREFK)if(CFG[k]!==undefined)p[k]=CFG[k];if(JSON.stringify(p)!==JSON.stringify(u.prefs||{})){u.prefs=p;saveLocal()}}}catch(e){}};
+const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}try{const u=typeof me==='function'&&me();if(u){const p={};for(const k of PREFK)if(CFG[k]!==undefined)p[k]=CFG[k];if(JSON.stringify(p)!==JSON.stringify(u.prefs||{})){u.prefs=p;saveLocal()}}}catch(e){}};
 const NATIVE=!!(window.AndroidApp&&AndroidApp.store);
-const saveLocal=()=>{if(TUT.on)return;S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
+const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
   if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}gSync(j)}
   if(!ok)setTimeout(()=>toast('Não foi possível salvar','Verifique o espaço do celular',0,1),60);
   setTimeout(autoBackup,1500)};
@@ -1114,7 +1037,7 @@ async function loadAllImgs(){for(const k of usedImgs())if(!IMC.get(k)){try{await
 const backupJson=()=>JSON.stringify({app:'portaria',v:5,imgs:Object.fromEntries(usedImgs().map(k=>[k,IMC.get(k)]).filter(x=>typeof x[1]==='string'&&x[1].startsWith('data:'))),at:Date.now(),cfg:{place:CFG.place},gbk:!!S.gbk,people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],dpdf:S.dpdf||{},rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
 const BK_NAME='NAS-Portaria-backup.json';
 async function autoBackup(force){
-  if(TUT.on)return;
+  
   if(!(window.AndroidApp&&AndroidApp.save))return;
   try{await loadAllImgs()}catch(e){}
   const now=Date.now();
@@ -1183,11 +1106,13 @@ function start(){
   if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;if(d&&d.gbk)S.gbk=true;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal();FRESH=!d||!(d.visits||[]).length}
-  const fixed=repair();const nu=ensureUsers();if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
+  const fixed=repair();const nu=ensureUsers();
+  for(const u of S.users)for(const k of ['tut','tutPend','tutDone','tutSkip'])delete u[k];/* o tutorial foi retirado */
+  if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
   if(fromG){GAT=fromG.savedAt||1;CFG.sess=null;saveCfg();audit('Dados recuperados do backup da conta Google');saveLocal();setTimeout(()=>toast('Dados recuperados da conta Google',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros')),900)}
   if((FRESH||GAT)&&folderOk()&&loadFromFolder(GAT)){mode='local';setTimeout(autoBackup,3000);return}
   if(hasFolderApi()&&!folderOk()&&(FRESH||GAT||!CFG.fAsk))setTimeout(()=>folderAsk(FRESH||!!GAT),400);
-  mode='local';render();if(!me())showLock();else if(me().tutPend&&!localStorage.getItem('portaria.notut'))setTimeout(()=>tutStart(true),700);else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
+  mode='local';render();if(!me())showLock();else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
   if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE&&!hasFolderApi())setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
 
@@ -1469,13 +1394,13 @@ function sheet(html,bind){$('#toast').classList.remove('on');clearTimeout(closeT
 let closeT=0;
 const close=()=>{if(!ov.classList.contains('on')||ov.classList.contains('closing'))return;ov.classList.add('closing');closeT=setTimeout(()=>{ov.classList.remove('on','closing');sh.innerHTML='';sh.style.transform='';sh.style.transition=''},280)};
 {let y0=null,t0=0,dy=0;
- sh.addEventListener('pointerdown',e=>{if(TUT.on)return;const top=sh.getBoundingClientRect().top;if(!(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-top<64&&!e.target.closest('input,select,textarea,button,.pat'))))return;y0=e.clientY;t0=Date.now();dy=0;sh.style.transition='none';try{sh.setPointerCapture(e.pointerId)}catch(_){}});
+ sh.addEventListener('pointerdown',e=>{const top=sh.getBoundingClientRect().top;if(!(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-top<64&&!e.target.closest('input,select,textarea,button,.pat'))))return;y0=e.clientY;t0=Date.now();dy=0;sh.style.transition='none';try{sh.setPointerCapture(e.pointerId)}catch(_){}});
  sh.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`;ov.style.backgroundColor=''});
  const end=()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;if(dy>120||v>.7){sh.style.transition='';close()}else{sh.style.transition='transform .35s cubic-bezier(.2,.8,.2,1)';sh.style.transform=''}};
  sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
-window.__back=()=>{if(!$('#fdC').hidden)return true;if(TUT.on)return true;if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
+window.__back=()=>{if(!$('#fdC').hidden)return true;if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
 const confirmBtn=(b,fn)=>{b.onclick=()=>{if(b.dataset.c)fn();else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}}};
 
 function personSheet(id,opts={}){
@@ -1765,8 +1690,6 @@ function settings(){
   <div class="sec">Meu perfil${me()?' · '+esc(me().name):''}</div>
   <p class="note" style="margin-top:0">O tema e as opções do PDF ficam salvos no seu perfil.</p>
   <div class="mlist" style="margin-top:0">${mi('sShift','swap','Trocar de perfil','Outro controlador de acesso entra com a senha dele')}${mi('sPin','key','Trocar minha senha','')}</div>
-  <div class="sec">Tutoriais</div>
-  <div class="mlist" style="margin-top:0">${mi('sTut','flag','Tutoriais',(()=>{const u=me(),n=u&&Array.isArray(u.tutDone)?u.tutDone.length:0;return n+' de '+TUT_PARTS.length+' concluídos · aprenda cada parte do app'})())}</div>
   <div class="sec">Controladores de acesso</div>
   <div id="ptList"></div>
   <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo controlador de acesso" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar controlador de acesso">${I('plus')}</button></div>
@@ -1800,7 +1723,6 @@ function settings(){
     const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é controlador de acesso','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Controlador de acesso adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
     r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
     r.querySelector('#sShift').onclick=logout;
-    r.querySelector('#sTut').onclick=()=>{close();setTimeout(()=>tutStart(false),320)};
     r.querySelector('#sPin').onclick=()=>{close();setTimeout(changePin,300)};
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
@@ -1849,7 +1771,6 @@ async function save(filename,data){
 }
 const fileWhen=a=>{const d=new Date(a);return U.rmode==='m'?'Folha do mês - '+MESES[d.getMonth()]+' de '+d.getFullYear():'Folha do dia - '+fD(a).replace(/\//g,'-')};
 function csv(){
-  if(TUT.on){toast('Aqui a planilha seria salva','Em Downloads, para abrir no Excel');return}
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):''].map(q).join(';')})];
@@ -1858,7 +1779,6 @@ function csv(){
 const notesIn=(a,b)=>CFG.pdfNotes===false?[]:S.notes.filter(n=>n.at>=a&&n.at<b).sort((x,y)=>x.at-y.at);
 function pdf(){
   const [pa,pb]=period();
-  if(TUT.on){if(U.rmode!=='m'){S.dpdf=S.dpdf||{};const u=me();S.dpdf[pa]={at:Date.now(),by:u?u.name:'',who:u?u.name:'',n:relRows().length}}renderRel();toast('PDF do dia gerado');return}
   if(U.rmode!=='m'&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','Use “Enviar PDF”',0,1);renderRel();return}
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,u=me();
@@ -1941,7 +1861,7 @@ async function makePdf(shift,opt={}){
 function pdfViewer(blob,fname){const url=URL.createObjectURL(blob);
   sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>${esc(fname.replace(/\.pdf$/,''))}</h2></div><iframe src="${url}" title="PDF" style="width:100%;height:70vh;border:0;border-radius:16px;background:#fff"></iframe>`,r=>{r.querySelector('#xC').onclick=()=>{close();setTimeout(()=>URL.revokeObjectURL(url),1000)}})}
 const b64of=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
-async function pdfShare(pa,blob,opt={}){if(TUT.on){toast(opt.view?'Aqui o PDF abriria para você conferir':'Aqui o WhatsApp abriria',opt.view?'No tutorial não tem arquivo de verdade':'Você escolhe o contato RH NAS e envia');return}const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
+async function pdfShare(pa,blob,opt={}){const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
   if(!blob){try{blob=await IDB.get('pdf:'+pa)}catch(e){}}
   if(!blob){U.rmode='d';U.day=pa;try{blob=await makePdf(g.who,{again:true,at:g.at})}finally{U.rmode=sv;U.day=sd}}
   if(!blob){toast('Não foi possível abrir o PDF','',0,1);return}
@@ -2000,7 +1920,7 @@ function ensureUsers(){let ch=false;if(!Array.isArray(S.users)){S.users=[];ch=tr
 const me=()=>CFG.sess&&Array.isArray(S.users)?S.users.find(u=>u.id===CFG.sess.u)||null:null;
 const isDev=()=>!!(me()&&me().dev);
 const usersSorted=()=>S.users.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
-function audit(a,who){if(TUT.on)return;if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||(me()?me().name:'Sem login'),a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
+function audit(a,who){if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||(me()?me().name:'Sem login'),a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
 function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
   if(col==='visits'){const v=n||o,nm=v.name;
     if(rm)return'Registro apagado: '+nm+' (entrada '+fD(o.inAt)+' '+hm(o.inAt)+(o.outAt?', saída '+hm(o.outAt):'')+')';
@@ -2036,9 +1956,9 @@ function avSvg(i){const c=AVC[i%AVC.length],k=i%6,dk='#1f2333',w='#fff';let f=''
 const uav=x=>x&&x.photo?`<img src="${esc(x.photo)}" alt="">`:x&&Number.isInteger(x.avp)?avSvg(x.avp):esc(ini(x?x.name:''));
 const lav=(x,cls='')=>`<span class="lav${x&&(x.photo||Number.isInteger(x.avp))?' pic':''}${cls}">${uav(x)}</span>`;
 function cropSq(file,sz=256){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,sz,sz);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
-/* ---------- tour de boas-vindas ---------- */
+/* ---------- tela de entrada (login) ---------- */
 const LK={st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',fails:0,until:0,code:''};
-function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0,nk:'',chg:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
+function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,nk:'',chg:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
 function hideLock(){$('#lock').hidden=true;document.body.classList.remove('locked');syncStatus()}
 function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u=S.users.find(x=>x.id===LK.u),wait=now<LK.until;
   const dots=n=>`<div class="pdots${LK.err&&!wait?' shake':''}">${Array.from({length:n},(_,i)=>`<i class="${i<LK.pin.length?'on':''}"></i>`).join('')}</div>`;
@@ -2063,7 +1983,7 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':(a&&a.kind==='pat'?'Padrão de ':'Senha de ')+(a?a.name:'')+' para liberar '+(u?u.name:''))+(a&&a.kind==='pat'?(wait?'':'<div id="lkPat"></div>'):dots(a?a.len||4:4)+kp(0))}
   else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
-  L.innerHTML=`<div class="lk-top${['pin','cur','new','new2','auth','obName','obPhoto','word','tour'].includes(LK.st)?' sm':''}"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div>${['pin','cur','new','new2','auth'].includes(LK.st)?`<svg class="lk-art lk-pin" viewBox="0 0 320 96" aria-hidden="true"><rect x="18" y="30" width="148" height="44" rx="22" fill="rgba(255,255,255,.16)"/><circle cx="46" cy="52" r="8" fill="#fff"/><circle cx="76" cy="52" r="8" fill="#fff"/><circle cx="106" cy="52" r="8" fill="#fff"/><circle cx="136" cy="52" r="8" fill="#fff" opacity=".4"/><g transform="translate(196 2)"><path d="M26 40V28a26 26 0 0 1 52 0v12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="10" y="38" width="84" height="52" rx="14" fill="#fff"/><circle cx="52" cy="60" r="8" fill="#3b5bfd"/><rect x="48" y="62" width="8" height="16" rx="4" fill="#3b5bfd"/></g><g transform="translate(286 54) rotate(-35)"><circle cx="0" cy="0" r="11" fill="none" stroke="#ffd36b" stroke-width="6"/><path d="M11 0H34M26 0V8M32 0V6" stroke="#ffd36b" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="20" r="2.5" fill="#fff" opacity=".45"/><circle cx="306" cy="18" r="3" fill="#fff" opacity=".5"/><circle cx="20" cy="14" r="2" fill="#fff" opacity=".4"/></svg>`:`<svg class="lk-art" viewBox="0 0 320 130" aria-hidden="true"><path d="M0 118H320" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M14 124H70M110 124H190M230 124H300" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/><rect x="22" y="44" width="66" height="74" rx="8" fill="rgba(255,255,255,.16)"/><path d="M16 46L55 22L94 46Z" fill="#fff" opacity=".95"/><rect x="32" y="56" width="46" height="26" rx="5" fill="#cfe0ff"/><path d="M36 78L50 60M52 78L66 60" stroke="#fff" stroke-width="4" opacity=".6"/><rect x="34" y="90" width="18" height="28" rx="3" fill="rgba(255,255,255,.35)"/><rect x="60" y="92" width="18" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="104" y="80" width="14" height="38" rx="4" fill="#fff"/><circle cx="111" cy="80" r="9" fill="#fff"/><circle cx="111" cy="80" r="4" fill="#3b5bfd"/><g transform="rotate(-24 111 80)"><rect x="111" y="75" width="150" height="10" rx="5" fill="#fff"/><rect x="132" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="164" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="196" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="228" y="75" width="14" height="10" fill="#ff5a6e"/></g><g transform="translate(196 70)"><path d="M8 36C8 30 12 27 18 26L30 12C33 8 37 6 42 6H74C80 6 84 9 87 14L96 26C104 27 110 31 110 38V44C110 47 108 48 105 48H11C9 48 8 47 8 45Z" fill="#fff"/><path d="M36 12H54V26H24ZM60 12H76C79 12 81 14 83 17L88 26H60Z" fill="#cfe0ff"/><rect x="100" y="32" width="8" height="5" rx="2" fill="#ffd36b"/><circle cx="32" cy="48" r="11" fill="#1d2a8a"/><circle cx="32" cy="48" r="4.5" fill="#fff"/><circle cx="88" cy="48" r="11" fill="#1d2a8a"/><circle cx="88" cy="48" r="4.5" fill="#fff"/></g><circle cx="276" cy="26" r="3" fill="#fff" opacity=".5"/><circle cx="296" cy="44" r="2" fill="#fff" opacity=".4"/><circle cx="160" cy="18" r="2.5" fill="#fff" opacity=".45"/></svg>`}</div><div class="lk-body">${b}</div>`;
+  L.innerHTML=`<div class="lk-top${['pin','cur','new','new2','auth','obName','obPhoto','word'].includes(LK.st)?' sm':''}"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div>${['pin','cur','new','new2','auth'].includes(LK.st)?`<svg class="lk-art lk-pin" viewBox="0 0 320 96" aria-hidden="true"><rect x="18" y="30" width="148" height="44" rx="22" fill="rgba(255,255,255,.16)"/><circle cx="46" cy="52" r="8" fill="#fff"/><circle cx="76" cy="52" r="8" fill="#fff"/><circle cx="106" cy="52" r="8" fill="#fff"/><circle cx="136" cy="52" r="8" fill="#fff" opacity=".4"/><g transform="translate(196 2)"><path d="M26 40V28a26 26 0 0 1 52 0v12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="10" y="38" width="84" height="52" rx="14" fill="#fff"/><circle cx="52" cy="60" r="8" fill="#3b5bfd"/><rect x="48" y="62" width="8" height="16" rx="4" fill="#3b5bfd"/></g><g transform="translate(286 54) rotate(-35)"><circle cx="0" cy="0" r="11" fill="none" stroke="#ffd36b" stroke-width="6"/><path d="M11 0H34M26 0V8M32 0V6" stroke="#ffd36b" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="20" r="2.5" fill="#fff" opacity=".45"/><circle cx="306" cy="18" r="3" fill="#fff" opacity=".5"/><circle cx="20" cy="14" r="2" fill="#fff" opacity=".4"/></svg>`:`<svg class="lk-art" viewBox="0 0 320 130" aria-hidden="true"><path d="M0 118H320" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M14 124H70M110 124H190M230 124H300" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/><rect x="22" y="44" width="66" height="74" rx="8" fill="rgba(255,255,255,.16)"/><path d="M16 46L55 22L94 46Z" fill="#fff" opacity=".95"/><rect x="32" y="56" width="46" height="26" rx="5" fill="#cfe0ff"/><path d="M36 78L50 60M52 78L66 60" stroke="#fff" stroke-width="4" opacity=".6"/><rect x="34" y="90" width="18" height="28" rx="3" fill="rgba(255,255,255,.35)"/><rect x="60" y="92" width="18" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="104" y="80" width="14" height="38" rx="4" fill="#fff"/><circle cx="111" cy="80" r="9" fill="#fff"/><circle cx="111" cy="80" r="4" fill="#3b5bfd"/><g transform="rotate(-24 111 80)"><rect x="111" y="75" width="150" height="10" rx="5" fill="#fff"/><rect x="132" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="164" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="196" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="228" y="75" width="14" height="10" fill="#ff5a6e"/></g><g transform="translate(196 70)"><path d="M8 36C8 30 12 27 18 26L30 12C33 8 37 6 42 6H74C80 6 84 9 87 14L96 26C104 27 110 31 110 38V44C110 47 108 48 105 48H11C9 48 8 47 8 45Z" fill="#fff"/><path d="M36 12H54V26H24ZM60 12H76C79 12 81 14 83 17L88 26H60Z" fill="#cfe0ff"/><rect x="100" y="32" width="8" height="5" rx="2" fill="#ffd36b"/><circle cx="32" cy="48" r="11" fill="#1d2a8a"/><circle cx="32" cy="48" r="4.5" fill="#fff"/><circle cx="88" cy="48" r="11" fill="#1d2a8a"/><circle cx="88" cy="48" r="4.5" fill="#fff"/></g><circle cx="276" cy="26" r="3" fill="#fff" opacity=".5"/><circle cx="296" cy="44" r="2" fill="#fff" opacity=".4"/><circle cx="160" cy="18" r="2.5" fill="#fff" opacity=".45"/></svg>`}</div><div class="lk-body">${b}</div>`;
   const pb=$('#lkPat');if(pb)patPad(pb,(q,api)=>{if(Date.now()<LK.until)return;
     if(LK.st==='new'){if(q.length<4){LK.err='Ligue pelo menos 4 pontos.';api.bad();const m=$('#lock .lead');if(m){m.textContent=LK.err;m.classList.add('err')}return}LK.tmp='pat:'+q;LK.pin='';LK.err='';LK.st='new2';return lockDraw()}
     LK.pin='pat:'+q;if(LK.st==='new2'){if(LK.pin!==LK.tmp)api.bad();return setTimeout(lockSubmit,LK.pin!==LK.tmp?650:60)}
@@ -2088,14 +2008,14 @@ function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
     if(LK.chg){LK.chg=0;saveLocal();LK.st='pick';LK.u='';hideLock();toast('Senha trocada',u.kind==='pat'?'No próximo acesso, desenhe o novo padrão':'Use a nova senha no próximo acesso');return}
     if(!u.rw||LK.ob){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
   lockDraw()}
-function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now(),tut=LK.tut,tutK=LK.tutK;LK.tutK=undefined;
+function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now();
   CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
-  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0,tut:0,nk:'',chg:0});
+  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,nk:'',chg:0});
   /* cada perfil começa do zero: Início, aba Funcionários, sem busca nem filtros */
   for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
   for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
-  setTimeout(()=>{if(!$('#lock').hidden)return;if(tut&&!localStorage.getItem('portaria.notut'))return tutStart(true);const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
+  setTimeout(()=>{if(!$('#lock').hidden)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
 $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw],[data-obn],[data-obp],[data-avp],#obCam,#obIni,[data-tr-n],[data-tr-b],[data-tr-s],[data-tp],[data-nk],[data-lx]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.nk!==undefined){LK.nk=d.nk;LK.pin='';LK.err='';buzz();return lockDraw()}
   if(d.lx!==undefined){Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',err:'',chg:0,nk:''});return hideLock()}
@@ -2107,9 +2027,7 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
    if(b.id==='obIni'&&u){delete u.avp;delete u.photo;saveLocal();return lockDraw()}
    if(b.id==='obCam'){const f=$('#obF');if(f){f.onchange=async ev=>{const fl=ev.target.files[0];if(!fl||!u)return;try{u.photo=await cropSq(fl);delete u.avp;saveLocal();lockDraw()}catch(err){toast('Não foi possível usar essa foto','',0,1)}};f.click()}return}
    if(d.obp!==undefined&&u){if(u.photo||Number.isInteger(u.avp))audit('Escolheu a foto do perfil',u.name);LK.st='new';LK.pin='';LK.err='';buzz();return lockDraw()}
-   if(d.trN!==undefined||(d.tp!==undefined&&LK.st==='tour')){LK.ob=false;LK.tut=1;LK.tutK=d.tp!==undefined?+d.tp:'all';if(u)u.tutPend=1;audit('Concluiu o primeiro acesso',u?u.name:'');return finishLogin()}
-   if(d.trB!==undefined){LK.ti=Math.max(0,(LK.ti||0)-1);return lockDraw()}
-   if(d.trS!==undefined){LK.ob=false;if(u){u.tutSkip=Date.now();delete u.tutPend;audit('Concluiu o primeiro acesso e pulou o tutorial',u.name);saveLocal()}return finishLogin()}}
+}
   if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.nk='';LK.st='pin';buzz();return lockDraw()}
   if(d.lb!==undefined){LK.st=d.lb||'pick';LK.pin='';LK.err='';return lockDraw()}
   if(d.lf!==undefined){LK.st='forgot';LK.pin='';LK.err='';return lockDraw()}
@@ -2117,7 +2035,7 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
   if(d.lr!==undefined){LK.st='rcode';LK.err='';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lok!==undefined)return finishLogin();
   if(d.lrc!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkRc').value);if(u&&u.rw&&v&&pinHash(v,u.rw.salt)===u.rw.h){LK.auth='palavra de recuperação';LK.st='new';LK.pin='';LK.err='';return lockDraw()}LK.err='Palavra errada.';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
-  if(d.lw!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkW').value);if(!u)return;if(v.length<3){LK.err='Escreva pelo menos 3 letras.';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},50);return}setRw(u,v);audit('Criou a palavra de recuperação',u.name);saveLocal();if(LK.ob){LK.ob=false;LK.tut=1;u.tutPend=1;audit('Concluiu o primeiro acesso',u.name);saveLocal();return finishLogin()}return finishLogin()}
+  if(d.lw!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkW').value);if(!u)return;if(v.length<3){LK.err='Escreva pelo menos 3 letras.';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},50);return}setRw(u,v);audit('Criou a palavra de recuperação',u.name);saveLocal();if(LK.ob){LK.ob=false;audit('Concluiu o primeiro acesso',u.name);saveLocal();return finishLogin()}return finishLogin()}
   if(d.k!==undefined)lockKey(d.k)});
 document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.matches('input,textarea'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lockKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();lockKey('del')}else if(e.key==='Enter'){lockKey('ok')}});
 
@@ -2228,7 +2146,7 @@ function hydrate(root){root.querySelectorAll('img[data-im]').forEach(async im=>{
 function shrink(file,max=1024,q=.6){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',q),w,h})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 /* fotos antigas: deixa no mesmo tamanho das novas (1024 px, JPEG 60%) */
 function packSrc(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);ok({src:c.toDataURL('image/jpeg',.6),w,h})};im.onerror=()=>ok(null);im.src=src})}
-async function packOldImgs(){if(TUT.on)return;if((CFG.imgPack||0)>=1)return;let n=0,saved=0;
+async function packOldImgs(){if((CFG.imgPack||0)>=1)return;let n=0,saved=0;
   try{for(const note of S.notes||[])for(const x of note.imgs||[]){const src=await imgSrc(x.id);if(!src||src.length<140000)continue;const p=await packSrc(src);if(!p||p.src.length>=src.length)continue;
     await IDB.put(x.id,p.src);IMC.set(x.id,p.src);saved+=src.length-p.src.length;x.w=p.w;x.h=p.h;n++}
     CFG.imgPack=1;saveCfg();if(n){saveLocal();audit('Fotos compactadas: '+n+' ('+Math.round(saved*0.75/1024)+' KB a menos)')}}catch(e){}}
@@ -2236,7 +2154,7 @@ setTimeout(()=>packOldImgs(),4000);
 function shrinkSrc(src,max){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok({src:c.toDataURL('image/jpeg',.7),w,h})};im.onerror=()=>ok(null);im.src=src})}
 async function viewImg(k){const s=await imgSrc(k);if(!s)return;const v=$('#imgv');v.innerHTML=`<img src="${s}" alt="Foto"><button type="button" class="imgx" aria-label="Fechar">${I('x')}</button>`;v.hidden=false}
 $('#imgv').addEventListener('click',()=>{$('#imgv').hidden=true;$('#imgv').innerHTML=''});
-async function gcImgs(){if(TUT.on)return;try{const ks=await IDB.keys();const used=new Set();for(const n of S.notes)for(const x of n.imgs||[])used.add(x.id);const old=Date.now()-864e5;
+async function gcImgs(){try{const ks=await IDB.keys();const used=new Set();for(const n of S.notes)for(const x of n.imgs||[])used.add(x.id);const old=Date.now()-864e5;
   for(const k of ks){if(used.has(k))continue;const t=parseInt(String(k).slice(3,11),36);if(Number.isFinite(t)&&t>old)continue;IDB.del(k).catch(()=>{});IMC.delete(k)}}catch(e){}}
 
 /* ---------- avisos ---------- */
@@ -2463,358 +2381,6 @@ function blockWarn(n,go){const tp_=tipo(n),c=tp_[1],nm=n.pname||'Essa pessoa';
 
 
 /* ---------- events ---------- */
-/* ---------- tutorial guiado (na tela de verdade do app) ---------- */
-const TUT_PARTS=[['users','Cadastro de pessoas'],['carro','Cadastro de veículos'],['home','Início e entrada'],['person','Outros: visitantes, entrevistas e teste'],['msg','Avisos'],['in','Registrar a saída'],['out','Quem já saiu'],['swap','Plantão e perfil'],['doc','Relatório'],['gear','Configurações']];
-const tutMin=k=>{const n=TUT.L?TUT.L.filter(x=>x.k===k&&x.t!=='ch').length:20;return Math.max(1,Math.round(n*9/60))};
-const tutListHtml=()=>{const nx=TUT_PARTS.findIndex((_,i)=>!TUT.done.has(i));return`<ol class="tst">${TUT_PARTS.map(([ic,ti],i)=>{const ok=TUT.done.has(i);return`<li class="${ok?'ok':i===nx?'nx':''}"><button type="button" class="rp" data-tp="${i}"><span class="dot">${ok?I('check'):i+1}</span><span class="tx"><b>${esc(ti)}</b><small>${ok?'Concluído · fazer de novo':'Cerca de '+tutMin(i)+' min'}</small></span>${I('chev')}</button></li>`}).join('')}</ol>`};
-function tutWorld(){const t0=day0(),now=Date.now(),y=t0-864e5,H=36e5;
-  const P=(id,name,type,unit,x={})=>({id,name,nick:'',type,unit,company:'',doc:'',phone:'',note:'',created:now,...x});
-  S.people=[P('tu1','Carlos Souza','funcionario','Produção'),P('tu2','Ana Paula Lima','funcionario','Escritório',{nick:'Ana'}),P('tu3','Roberto Alves','terceirizado','Limpeza',{company:'Limpa Bem'}),P('tu4','Pedro Santos','funcionario','Manutenção'),P('tu5','Juliana Costa','funcionario','Almoxarifado'),P('tu6','Rafael Martins','teste','Vaga de soldador'),P('tu7','Sr. Antônio','semtipo','Dono')];
-  S.cars=[{id:'tuc1',owner:'tu4',model:'Fiat Strada',brand:'',plate:'NAS1T26',color:'Branco',body:'',pass:['tu2']},{id:'tuc2',owner:'',model:'VW Saveiro',brand:'',plate:'FRT2C33',color:'Branco',body:'',pass:[]}];
-  const V=(pid,a,b,x={})=>({...mkVisit(S.people.find(q=>q.id===pid)),inAt:a,outAt:b,...x}),g=uid(),car={car:'tuc1',plate:'NAS1T26',model:'Fiat Strada',group:g};
-  S.visits=[V('tu1',y+7*H,y+17*H),V('tu4',y+7.5*H,y+17.2*H,{...car,trans:'carro',ride:''}),V('tu2',y+7.5*H,y+17.2*H,{...car,trans:'carona',ride:'Pedro Santos'}),V('tu6',y+8*H,y+16*H),V('tu3',Math.min(now,Math.max(t0+60e3,now-50*60e3)),null)];
-  const N=(id,cat,text,at,x={})=>({id,cat,text,at,created:at,by:'Supervisor',byU:'tu_sup',st:'open',seen:{},imgs:[],pid:'',pname:'',why:'',until:0,...x});
-  S.notes=[N('tun1','recado','O caminhão 3 só volta amanhã. Pode liberar a vaga dele no estacionamento.',Math.max(t0,now-3*H)),N('tun2','atencao','Não liberar retirada de máquina sem falar com o gerente.',y+9*H),N('tun3','bloqueio','',y+8*H,{pid:'tu5',pname:'Juliana Costa',why:'ferias',until:t0+10*864e5-1})];
-  S.dpdf={};S.rmq=[];S.gone=[];S.audit=[];
-  for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''})}
-const tutClosed=()=>!ov.classList.contains('on');
-function tutSteps(){
-  const nav=v=>`.nav a[data-v="${v}"]`,newP=n=>S.people.find(p=>!String(p.id).startsWith('tu')&&(!n||p.name===n))||S.people.find(p=>!String(p.id).startsWith('tu')),openV=pid=>S.visits.find(v=>v.pid===pid&&!v.outAt&&v.inAt>=day0()),todayV=pid=>S.visits.find(v=>v.pid===pid&&v.inAt>=day0());
-  const cl=(sel,up)=>()=>{const x=$(sel);return x&&(up?x.closest(up):x)},lab=vid=>()=>{const x=vid&&$(`#sheet input[value="${vid}"]`);return x&&x.closest('label')};
-  const tv=(k,d)=>cleanName((TUT.v||{})[k]||'')||d,fn=n=>String(n||'').split(' ')[0];
-  const P1=()=>newP(tv('#pName','Fernanda Rocha')),n1=()=>{const p=P1();return p?dname(p):fn(tv('#pName','Fernanda Rocha'))};
-  const n4=()=>fn(tv('vis','Lucas Ferreira')),V4=()=>tmpV(tv('vis','Lucas Ferreira'))||S.visits.filter(v=>v.inAt>=day0()&&!v.pid).pop();
-  const P4t=()=>S.people.find(x=>fold(x.name)===fold(tv('tst','Bruna Alves')))||S.people.filter(x=>!String(x.id).startsWith('tu')&&ptp(x.type)==='teste').pop();
-  const nF=()=>{const n=mine('bloqueio');return n&&n.pname?fn(n.pname):'a pessoa'};
-  const toastEl=()=>$('#toast.on'),mine=k=>S.notes.find(x=>x.cat===k&&!String(x.id).startsWith('tu')),tmpV=n=>S.visits.find(v=>v.name===n&&v.inAt>=day0());
-  const P=[
-  {intro:['Toda pessoa que entra na empresa com frequência fica cadastrada: funcionários, terceirizados e quem está em teste.','Com o cadastro pronto, registrar a entrada é só tocar no nome.'],learn:['Cadastrar uma pessoa nova','Escolher como ela aparece no app','Os 4 tipos de cadastro','Ligar um carro ou moto à pessoa','Editar e apagar um cadastro','Cadastrar uma lista inteira de uma vez'],steps:[
-   {t:'tap',el:nav('cadastros'),m:'Toque em Cadastros, no menu aqui embaixo.'},
-   {el:'#segCad',m:'Cadastros tem duas abas: Pessoas e Veículos. Agora você está em Pessoas.'},
-   {el:cl('#qCad','.search'),m:'Para achar alguém, busque pelo nome, pelo apelido ou pelo setor.'},
-   {el:'#cadBox .abc.ty',m:'Estes botões mostram só um tipo de cadastro. O número ao lado é quantas pessoas tem em cada tipo.'},
-   {el:'[data-ep="tu2"]',m:'Cada linha é uma pessoa. A Ana Paula Lima tem o apelido Ana, escrito em azul. Na entrada e na saída ela aparece como Ana. No PDF sai sempre o nome completo.'},
-   {t:'tap',el:'#fab',m:'Vamos cadastrar uma pessoa nova. Toque em Nova pessoa.'},
-   {t:'type',el:'#pName',val:'Fernanda Rocha',m:'Escreva o nome completo, com sobrenome. Se preferir, toque em Próximo e o nome Fernanda Rocha é escrito para você.'},
-   {t:'tap',el:'#nkSel [data-nk]:not([data-nk=""])',m:'Aqui você escolhe como a pessoa aparece no app. O app sugere o primeiro nome e o nome com sobrenome. Toque na primeira sugestão.'},
-   {el:cl('#pNick','.f'),m:'Se a pessoa tem apelido, escreva no campo Como aparece no app. Isso evita confusão quando duas pessoas têm o mesmo nome, como duas Alines.'},
-   {el:'#tySel',m:'O tipo diz quem é a pessoa. Funcionário NAS: funcionário da empresa. Terceirizado: trabalha para outra empresa. Teste: está em período de experiência. Sem tipo: o dono, a família dele ou uma visita importante; no PDF o tipo fica em branco.'},
-   {t:'tap',el:'#tySel [data-ty=terceirizado]',m:'Toque em Terceirizado para ver o que muda.'},
-   {el:'#pCoBox',m:'Para terceirizado aparece o campo Empresa terceirizada. O nome da empresa sai no PDF junto com o nome da pessoa.'},
-   {t:'tap',el:'#tySel [data-ty=funcionario]',m:()=>'Neste exemplo, '+fn(tv('#pName','Fernanda Rocha'))+' trabalha na NAS. Toque em Funcionário NAS.'},
-   {t:'type',el:'#pUnit',val:'Produção',m:'Setor ou função: onde a pessoa trabalha. Escreva, ou toque em Próximo.'},
-   {t:'tap',el:'#pVk [data-vk=carro]',m:()=>'Se a pessoa vem de carro ou moto, cadastre o veículo aqui. Neste exemplo, '+fn(tv('#pName','Fernanda Rocha'))+' vem de carro. Toque em Carro.'},
-   {t:'type',el:'#pVm',val:'Fiat Argo',m:'Escreva a marca e o modelo. O app reconhece a marca e mostra o símbolo dela no cartão de cima. Se não reconhecer, aparece um campo para escrever a marca.'},
-   {t:'type',el:'#pVp',val:'TRE1N26',m:'A placa é opcional, mas ajuda: na tela de entrada dá para achar a pessoa pela placa.'},
-   {t:'tap',el:'#pSw [data-col="Prata"]',m:'Toque na cor do carro: o prata. Se a cor não estiver aqui, escreva no campo embaixo das cores.'},
-   {el:cl('#pNote','label'),m:'Observação é opcional. Use para qualquer informação útil sobre a pessoa.'},
-   {t:'tap',el:'#pf [type=submit]',done:tutClosed,m:'Tudo preenchido. Toque em Salvar.'},
-   {el:()=>{const p=P1();return p&&`[data-ep="${p.id}"]`},m:()=>'Pronto: '+n1()+' já está no cadastro, com o carro. Para mudar alguma coisa, é só tocar no nome.'},
-   {t:'tap',el:()=>{const p=P1();return p&&`[data-ep="${p.id}"]`},m:()=>'Toque em '+n1()+'.'},
-   {el:'#pCars',m:'Os veículos da pessoa ficam aqui. Toque no veículo para mudar o modelo, a placa ou a cor. O ✕ remove o veículo.'},
-   {el:cl('#pVk','.f'),m:'Em Adicionar outro veículo você coloca mais carros ou motos. Cada pessoa pode ter até 5 carros e 5 motos.'},
-   {el:'#pf #xD',m:'Apagar cadastro tira a pessoa da lista. O histórico de entradas e saídas dela continua no relatório. Para confirmar, o botão pede um segundo toque.'},
-   {t:'tap',el:'#pf #xC',done:tutClosed,m:'Toque em Cancelar para sair sem mudar nada.'},
-   {el:'[data-act=lote]',m:'Tem uma lista de nomes no papel? Com este botão você tira uma foto da folha, o app lê os nomes e mostra para você conferir antes de cadastrar.'},
-   {t:'tap',el:'[data-act=lote]',m:'Toque em Cadastrar pela foto de uma lista.'},
-   {el:'#sheet .mlist',m:'Tire a foto ou escolha uma da galeria. Funciona melhor com letra de forma, a folha bem de frente e boa luz. Também dá para digitar ou colar os nomes, e é isso que vamos fazer agora.'},
-   {t:'tap',el:'#sheet #ltT',m:'Toque em Digitar ou colar os nomes.'},
-   {t:'type',el:'#ltTx',val:'Bianca Souza\nMarcos Lima',m:'Escreva um nome por linha. Ou toque em Próximo para escrever dois nomes.'},
-   {t:'tap',el:'#sheet #ltGo',m:'Toque em Ler os nomes.'},
-   {el:'#ltL',m:'Os nomes aparecem em lista. Corrija o que estiver errado e desmarque o que não for nome. Quem já está cadastrado aparece como já cadastrado e não entra de novo.'},
-   {el:'#ltTy',m:'Escolha o tipo de todas as pessoas da lista.'},
-   {t:'tap',el:'#sheet #ltOk',done:tutClosed,m:'Toque em Cadastrar.'},
-   {el:toastEl,m:'Pronto: os nomes da lista foram cadastrados de uma vez.'}]},
-  {intro:['Todo carro e moto cadastrado tem um dono, que é o motorista.','Em Veículos você vê todos os carros e motos da empresa, muda a placa, o modelo ou a cor, troca o dono ou apaga o veículo.'],learn:['Ver todos os veículos','Abrir e editar um veículo','Cadastrar um veículo novo','Apagar um veículo'],steps:[
-   {t:'tap',el:'#segCad [data-seg=c]',m:'Toque na aba Veículos.'},
-   {el:'[data-ec="tuc1"]',m:'Cada veículo mostra o símbolo da marca, o modelo, a placa, a cor e o dono.'},
-   {el:'#fab',m:'Novo veículo cadastra um carro ou moto. O app pede para escolher o dono.'},
-   {t:'tap',el:'[data-ec="tuc1"]',m:'Toque no Fiat Strada do Pedro.'},
-   {el:'#sheet #prev',m:'Este cartão mostra como o veículo aparece no app.'},
-   {el:cl('#cOwn','label'),m:'De quem é o veículo: o dono. É ele que aparece como motorista na entrada.'},
-   {el:cl('#cModel','label'),m:'Marca e modelo. O app reconhece a marca e mostra o símbolo dela no cartão de cima.'},
-   {el:cl('#cPlate','label'),m:'A placa é opcional, mas ajuda a achar o veículo na busca.'},
-   {t:'tap',el:'#sw [data-col="Prata"]',m:'Vamos mudar a cor. Toque no prata.'},
-   {el:'#cf #xD',m:'Apagar veículo tira o veículo do cadastro. Para confirmar, o botão pede um segundo toque.'},
-   {t:'tap',el:'#cf [type=submit]',done:tutClosed,m:'Toque em Salvar.'},
-   {el:'[data-ec="tuc1"]',m:'Pronto: o Fiat Strada agora está prata.'}]},
-  {intro:['O Início é a tela principal. É nela que você registra a entrada de quem chega.','Quem entra sai da lista. No dia seguinte, todo mundo volta.'],learn:['O que tem no topo da tela','As 3 abas do Início','Registrar a entrada com um toque','Desfazer um toque errado','Entrada de carro com carona','Pessoa de férias ou afastada','Veículos sem dono'],steps:[
-   {t:'tap',el:nav('entrada'),m:'Toque em Início, no menu aqui embaixo.'},
-   {el:'#clock',m:'Em cima ficam a data e a hora. Todo registro usa a hora do celular.'},
-   {el:'.r3',m:'No QTH: quantas pessoas estão dentro agora. Entradas e saídas: quantas teve hoje. Tocando aqui você vai direto para a lista de quem está dentro.'},
-   {el:'#plt',m:'Este é o seu perfil, o controlador de acesso que está usando o app. Na parte Plantão e perfil você vai ver como trocar.'},
-   {el:'#v-entrada [data-act=settings]',m:'A engrenagem abre as Configurações. Elas têm uma parte só delas no fim do tutorial.'},
-   {el:'#aBan',m:'Quando tem aviso que você ainda não leu, aparece esta faixa. Toque nela para ir direto aos avisos.'},
-   {el:'#segIn',m:'O Início tem 3 abas. Funcionários: quem está cadastrado e ainda não entrou hoje. Outros: visitantes, entrevistas e quem está em teste. Avisos: recados, ocorrências, férias e afastamentos.'},
-   {el:cl('#qIn','.search'),m:'Na aba Funcionários, busque pelo nome, pelo apelido ou pela placa do carro.'},
-   {el:'#inBox .abc',m:'Ou toque numa letra para ver só os nomes que começam com ela. Toque de novo na letra para ver todos.'},
-   {el:'[data-own="tu4"]',m:'Embaixo do nome aparece o setor. Quem tem carro ou moto tem o desenho do veículo ao lado do nome.'},
-   {t:'tap',el:'[data-in="tu1"]',wait:1100,m:'Para registrar a entrada, toque no nome. Toque em Carlos Souza.'},
-   {el:toastEl,m:'O Carlos entrou e saiu desta lista. A mensagem mostra a hora. Se tocou na pessoa errada, toque em Desfazer nela.'},
-   {t:'tap',el:'[data-own="tu4"]',m:'O Pedro chegou de carro. Toque em Pedro Santos.'},
-   {el:'#sheet .vsel',m:'Abre a entrada do carro do Pedro, com a placa e a cor. Se a pessoa tiver mais de um veículo, o app pergunta antes com qual ela veio.'},
-   {el:'#sheet .pick',m:'O Pedro é o dono, então já vem marcado como motorista.'},
-   {el:()=>{const l=lab('tu2')();return l&&l.closest('.pick')},m:'O app lembra quem já veio de carona neste carro nas outras vezes e mostra essas pessoas aqui primeiro.'},
-   {t:'tap',el:lab('tu2'),m:'A Ana veio com ele hoje. Marque a Ana.'},
-   {el:cl('#sheet #eq','.search'),m:'Veio alguém que não está na lista de costume? Busque o nome aqui e marque. Cabem até 6 pessoas no carro e 2 na moto. Passou disso, o app avisa.'},
-   {el:'#sheet #noV',m:'Se o Pedro chegou sem o carro hoje, toque aqui. A entrada é registrada sem veículo.'},
-   {t:'tap',el:'#sheet #go',done:tutClosed,m:'O botão mostra quantas pessoas vão entrar. Toque em Registrar entrada.'},
-   {m:'Os dois entraram juntos. No relatório, a Ana aparece como entrou com Pedro.'},
-   {el:'[data-in="tu5"]',m:'Veja a Juliana: embaixo do nome está escrito De férias. Essa marcação é feita em Avisos.'},
-   {t:'tap',el:'[data-in="tu5"]',m:'Toque na Juliana.'},
-   {el:'#sheet .mlist',m:'O app avisa que ela está de férias, mas não impede a entrada. Registrar entrada: ela entra e continua marcada de férias. Tirar das férias: a marcação sai e a entrada é registrada.'},
-   {t:'tap',el:'#sheet #bBack',done:tutClosed,m:'A Juliana voltou das férias. Toque em Tirar das férias.'},
-   {el:'[data-car="tuc2"]',m:'No fim da lista ficam os veículos sem dono cadastrado, como um carro da empresa. Toque no veículo para registrar a entrada e marcar quem está dirigindo.'}]},
-  {intro:['A aba Outros é para quem não está no cadastro de funcionários.','Visitante: veio para uma reunião, entrega ou serviço. Vale só hoje.','Entrevista: veio para uma entrevista de emprego. Vale só hoje.','Teste: está em período de experiência. Fica salvo e aparece todo dia até ser efetivado ou removido.'],learn:['Registrar um visitante que veio de carro','Corrigir ou apagar um registro','Registrar alguém em teste','Promover a funcionário ou remover do teste'],steps:[
-   {t:'tap',el:'#segIn [data-segin=v]',m:'Toque na aba Outros.'},
-   {t:'type',key:'vis',el:'#vName',val:'Lucas Ferreira',m:'Chegou um visitante. Escreva o nome completo dele, ou toque em Próximo.'},
-   {el:'#vType',m:()=>'Escolha o tipo: Visitante, Teste ou Entrevista. Neste exemplo, '+n4()+' é visitante, e Visitante já vem marcado.'},
-   {t:'type',el:'#vWhy',val:'Reunião com o gerente',m:'Motivo ou vaga: por que a pessoa veio. É opcional e aparece no relatório.'},
-   {t:'tap',el:'#vTr [data-tr=carro]',m:()=>'Neste exemplo, '+n4()+' veio de carro. Em Transporte, toque em Carro. Se a pessoa veio a pé, deixe sem marcar.'},
-   {t:'type',el:'#vModel',val:'Honda Civic',m:'Escreva a marca e o modelo do carro.'},
-   {t:'type',el:'#vPlate',val:'LUC4S00',m:'A placa é opcional.'},
-   {t:'tap',el:'#vSw [data-col="Preto"]',m:'Toque na cor: o preto.'},
-   {t:'tap',el:'#vGo',m:'Toque em Registrar entrada.'},
-   {el:()=>{const v=V4();return v&&`[data-rv="${v.id}"]`},m:()=>n4()+' aparece em Entraram hoje, com a hora. Amanhã sai desta lista, mas continua no relatório.'},
-   {t:'tap',el:()=>{const v=V4();return v&&`[data-rv="${v.id}"]`},m:()=>'Se precisar corrigir, toque no registro. Toque em '+n4()+'.'},
-   {el:'#sheet #eTr',m:'Aqui você muda o transporte, o modelo e a placa.'},
-   {el:cl('#sheet #eIn','label'),m:'Corrigir horário: use só se esqueceu de marcar na hora certa. O registro fica marcado como corrigido.'},
-   {el:'#sheet #xD',m:'Apagar registro tira essa entrada. Para confirmar, o botão pede um segundo toque.'},
-   {t:'tap',el:'#sheet #xC',done:tutClosed,m:'Toque em Fechar.'},
-   {t:'type',key:'tst',el:'#vName',val:'Bruna Alves',m:'Agora alguém que começou hoje em teste. Escreva o nome completo, ou toque em Próximo para escrever Bruna Alves.'},
-   {t:'tap',el:'#vType [data-vt=teste]',m:'Toque em Teste.'},
-   {t:'type',el:'#vWhy',val:'Vaga de soldadora',m:'Em Motivo ou vaga, escreva a vaga.'},
-   {t:'tap',el:'#vGo',m:'Toque em Registrar entrada.'},
-   {el:()=>{const p=P4t();return p&&`#vToday [data-tst="${p.id}"]`},m:()=>{const p=P4t();return'Quem entra como Teste ganha um cadastro. A partir de amanhã, '+(p?fn(dname(p)):'a pessoa')+' aparece todo dia na lista Em teste até ser efetivado ou removido.'}},
-   {el:'[data-tst="tu6"]',m:'O Rafael está em teste desde ontem e ainda não entrou hoje.'},
-   {t:'tap',el:'[data-tst="tu6"]',m:'Toque no Rafael.'},
-   {el:'#sheet #goP',m:'Marcar entrada registra que ele chegou. Se ele tiver carro ou moto cadastrado, o app pergunta com qual veio.'},
-   {el:cl('#sheet #addC','.acts'),m:'Carro e Moto cadastram o veículo dele. O veículo fica salvo e vai junto se ele for efetivado.'},
-   {el:'#sheet #prom',m:'Promover a funcionário: quando ele for efetivado. Ele sai do teste e vai para a aba Funcionários.'},
-   {el:'#sheet #rem',m:'Remover do teste: quando ele não vai continuar. O cadastro é apagado, mas o histórico continua no relatório.'},
-   {t:'tap',el:'#sheet #goP',done:tutClosed,m:'O Rafael chegou. Toque em Marcar entrada.'},
-   {t:'tap',el:'#vToday [data-tst="tu6"]',m:'Agora ele está em Entraram hoje. Toque nele de novo.'},
-   {t:'tap',el:'#sheet #prom',done:tutClosed,m:'O Rafael foi efetivado. Toque em Promover a funcionário.'},
-   {el:toastEl,m:'O Rafael agora é funcionário. Dá para efetivar também pelo cadastro dele, em Cadastros, no botão Efetivar como funcionário.'}]},
-  {intro:['Avisos é como os controladores de acesso conversam entre um plantão e outro.','Recado: uma informação para os outros controladores de acesso.','Atenção: algo importante que o próximo plantão precisa saber.','Ocorrência: algo que aconteceu na portaria.','Férias e Afastamento: marcam uma pessoa, e o app avisa quando ela chegar.','Quando você entra no app, aparecem os avisos que você ainda não leu. Eles continuam aparecendo até você tocar em Ciente.'],learn:['Ler um aviso e marcar Ciente','Registrar uma ocorrência','Resolver uma ocorrência','Marcar alguém de férias','Usar o calendário de avisos'],steps:[
-   {t:'tap',el:'#segIn [data-segin=a]',m:'Toque na aba Avisos. O número vermelho é quantos avisos você ainda não leu.'},
-   {el:'#inBox [data-nt="tun1"]',m:'A lista é separada em grupos: quem está de férias ou afastado; Recados e Atenção, que ficam sempre aqui; e Ocorrências em aberto, que saem quando alguém resolve. A bolinha vermelha marca o que você não leu.'},
-   {t:'tap',el:'#inBox [data-nt="tun1"]',m:'Toque no recado do Supervisor.'},
-   {el:'#sheet .ntext',m:'O aviso mostra o tipo, o texto, quem escreveu e quando.'},
-   {el:'#sheet #nCi',m:'Ciente marca que você leu. Os outros controladores de acesso veem quem já está ciente.'},
-   {t:'tap',el:'#sheet #nCi',m:'Toque em Ciente.'},
-   {el:'#sheet .qa',m:'Recado e Atenção não têm Resolvido: ficam sempre na lista. Editar muda o texto. Só quem escreveu pode remover, por isso aqui não tem o botão Remover.'},
-   {el:'#inBox [data-nt="tun2"]',pre:close,m:'O aviso de Atenção funciona igual ao recado, com a cor laranja para chamar mais atenção.'},
-   {t:'tap',el:'#fab',m:'Vamos registrar uma ocorrência. Toque em Novo aviso.'},
-   {el:'#nCat',m:'Primeiro escolha o tipo do aviso.'},
-   {t:'tap',el:'#nCat [data-nc=ocorrencia]',m:'Toque em Ocorrência.'},
-   {el:cl('#nAt','label'),m:'Quando aconteceu: já vem com a hora de agora. Se aconteceu antes, mude aqui.'},
-   {t:'type',el:'#nTx',val:'O portão 2 travou às 14h. O técnico foi chamado.',m:'Escreva o que aconteceu, com detalhes. Ou toque em Próximo.'},
-   {el:'#nAddB',m:'Foto: coloque até 4 fotos, tiradas na hora ou da galeria. Elas vão junto no PDF, se essa opção estiver ligada nas Configurações.'},
-   {t:'tap',el:'#nf [type=submit]',done:tutClosed,m:'Toque no ✓, lá em cima, para salvar.'},
-   {t:'tap',el:()=>{const n=mine('ocorrencia');return n&&`#inBox [data-nt="${n.id}"]`},m:'A ocorrência entrou em Ocorrências em aberto. Toque nela.'},
-   {el:'#sheet .qa',m:'Resolvido: quando o problema acabou. Editar: muda o texto ou as fotos. Apagar: tira o aviso, com um segundo toque para confirmar.'},
-   {t:'tap',el:'#sheet #nDone',done:tutClosed,m:'O técnico consertou o portão. Toque em Resolvido.'},
-   {m:'A ocorrência saiu da lista, mas continua guardada no calendário, no dia em que aconteceu. De lá dá para abrir e tocar em Reabrir.'},
-   {t:'tap',el:'#fab',m:'Agora vamos marcar alguém de férias. Toque em Novo aviso.'},
-   {t:'tap',el:'#nCat [data-nc="b:ferias"]',m:'Toque em Férias.'},
-   {t:'type',el:'#nPq',val:'Carlos',m:'Em Quem, busque a pessoa no cadastro. Escreva Carlos, ou toque em Próximo.'},
-   {t:'tap',el:'#nHits [data-np]',m:'Toque no nome da pessoa.'},
-   {el:cl('#nAt','label'),m:'A partir de quando: o primeiro dia das férias.'},
-   {el:'#nUnB',m:'Volta quando: o último dia. Depois dessa data, a marcação sai sozinha. É opcional.'},
-   {t:'tap',el:'#nf [type=submit]',done:tutClosed,m:'Toque no ✓ para salvar.'},
-   {el:()=>{const n=mine('bloqueio');return n&&`#inBox [data-nt="${n.id}"]`},m:()=>nF()+' aparece em Férias. Na tela de entrada, embaixo do nome aparece De férias, e o app avisa quando alguém tocar no nome.'},
-   {t:'tap',el:()=>{const n=mine('bloqueio');return n&&`#inBox [data-nt="${n.id}"]`},m:()=>'Toque no aviso de '+nF()+'.'},
-   {el:'#sheet #nDone',m:()=>'Quando '+nF()+' voltar, toque em Voltou para tirar a marcação. Afastamento funciona do mesmo jeito, para quem está afastado por saúde ou outro motivo.'},
-   {el:'#inBox .cal',pre:close,m:'No fim da aba fica o calendário. Os dias com aviso têm bolinhas com a cor de cada tipo. As setas mudam o mês.'},
-   {t:'tap',el:()=>`#inBox [data-cal="${day0()}"]`,m:'Toque no dia de hoje.'},
-   {el:'#sheet #dl',m:'Aqui aparece tudo o que foi registrado nesse dia, até as ocorrências resolvidas. Toque num aviso para abrir.'},
-   {el:'#sheet #dn',m:'O + cria um aviso já com a data desse dia. Serve para registrar algo que você esqueceu de anotar.'}]},
-  {intro:['A aba Entrada, no menu de baixo, mostra quem está dentro da empresa agora. É nela que você registra a saída. O número vermelho no menu mostra quantas pessoas estão dentro.','Quem entrou junto num carro aparece no carro. Na saída do carro, você marca quem vai embora nele, até quem pega carona só na volta.'],learn:['Registrar a saída de uma pessoa','Tirar da lista quem foi marcado errado','Saída de carro com carona'],steps:[
-   {t:'tap',el:nav('saida'),pre:close,m:'Toque em Entrada, no menu aqui embaixo.'},
-   {el:cl('#qOut','.search'),m:'Busque pelo nome ou pela placa.'},
-   {el:'#outBox [data-gout]',m:'Em cima ficam os carros, com quem entrou neles. Toque no carro para registrar a saída de todos de uma vez.'},
-   {el:()=>{const v=openV('tu1');return v&&`[data-out="${v.id}"]`},m:'Embaixo ficam as pessoas, com a hora em que entraram.'},
-   {t:'tap',el:()=>{const v=openV('tu1');return v&&`[data-out="${v.id}"]`},m:'O Carlos vai embora a pé. Toque nele.'},
-   {el:'#sheet #go',m:'Marcar saída registra a hora da saída.'},
-   {el:'#sheet #xR',m:'Tirar da lista de entrada: use quando marcou a entrada da pessoa errada. A entrada é apagada e a pessoa volta para o Início.'},
-   {t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Marcar saída.'},
-   {t:'tap',el:()=>{const v=openV('tu4');return v&&`[data-gout="${v.group}"]`},m:'Agora o Pedro vai embora de carro. Toque no carro dele.'},
-   {el:'#sheet .pick',m:'O Pedro já vem marcado como motorista.'},
-   {t:'tap',el:()=>{const v=openV('tu2');return v&&lab(v.id)()},m:'A Ana entrou junto e vai embora com ele. Marque a Ana.'},
-   {el:'#sheet #oth',m:'Em Outras pessoas no QTH estão todos que estão dentro. Quem pega carona só na volta é marcado aqui.'},
-   {t:'tap',el:()=>{const v=openV('tu3');return v&&lab(v.id)()},m:'O Roberto vai embora de carona com o Pedro. Marque o Roberto.'},
-   {t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Registrar saída. Os três saem juntos.'},
-   {el:toastEl,m:'Pronto. No relatório aparece que a Ana e o Roberto saíram com o Pedro.'}]},
-  {intro:['A aba Saída mostra quem já foi embora hoje. É aqui que você corrige o que foi marcado errado.','Saiu por engano: a pessoa volta para dentro.','Saiu de carona: marca com quem ela foi embora.','Horário errado: corrige a entrada e a saída.','Pessoa errada: troca pela pessoa certa.','Apagar: tira o registro.'],learn:['Voltar alguém para dentro','Marcar com quem a pessoa saiu','Corrigir horário','Trocar a pessoa','Apagar um registro'],steps:[
-   {t:'tap',el:nav('saidos'),m:'Toque em Saída, no menu aqui embaixo.'},
-   {el:'#exBox [data-re]',m:'Cada linha mostra a pessoa, a hora que entrou e a hora que saiu.'},
-   {t:'tap',el:()=>{const v=todayV('tu1');return v&&`[data-re="${v.id}"]`},m:'Toque no Carlos.'},
-   {el:'#sheet #un',m:'Se a saída foi marcada por engano, este botão volta a pessoa para a lista de quem está dentro.'},
-   {el:'#sheet #owl',m:'Saiu de carro/moto com alguém: o Carlos saiu a pé, mas foi embora de carona. Aqui aparecem os carros que já saíram hoje.'},
-   {t:'tap',el:'#sheet #owl [data-ow]',done:tutClosed,m:'Ele foi com o Pedro. Toque no Pedro.'},
-   {t:'tap',el:()=>{const v=todayV('tu1');return v&&`[data-re="${v.id}"]`},m:'Toque no Carlos de novo para ver o resto.'},
-   {el:'#sheet #owX',m:'Agora está marcado que ele saiu com o Pedro. Se foi engano, toque em Não saiu com ninguém.'},
-   {el:()=>{const x=$('#sheet #eIn');return x&&x.closest('label').parentNode},m:'Corrigir horário: mude a hora da entrada ou da saída e toque em Salvar horário.'},
-   {t:'tap',el:'#sheet #sw',m:'Marcou a pessoa errada? Toque em Trocar por outra pessoa.'},
-   {el:'#sheet #swBox',m:'Busque e toque na pessoa certa. O registro passa para ela.'},
-   {el:'#sheet #xD',m:'Apagar registro apaga a entrada e a saída, e a pessoa volta para o Início. Pede um segundo toque para confirmar.'}]},
-  {intro:['Cada controlador de acesso tem o seu perfil, com a sua senha. Ao assumir o plantão, troque para o seu perfil. Assim cada entrada, saída e PDF fica com o nome de quem estava na portaria.','Esqueceu a senha? Na tela de entrada, toque em Esqueci a senha e use a sua palavra de recuperação. Se não lembrar dela, outro controlador de acesso volta a sua senha para 2026, nas Configurações.'],learn:['Trocar de perfil no plantão','Trocar senha, palavra de recuperação e foto'],steps:[
-   {t:'tap',el:nav('entrada'),pre:close,m:'Toque em Início.'},
-   {t:'tap',el:'#plt',m:'Toque no seu nome, lá em cima.'},
-   {el:'#sheet .prof',m:'Aqui aparece o seu perfil e desde quando ele está aberto.'},
-   {el:'#sheet #pfSw',m:'Trocar de perfil: o próximo controlador de acesso escolhe o nome dele e entra com a senha. Faça isso toda vez que o plantão mudar.'},
-   {el:'#sheet #pfPin',m:'Trocar minha senha: pede a senha atual e a nova. A senha pode ser de números ou um desenho ligando os pontos.'},
-   {el:'#sheet #pfRw',m:'Trocar palavra de recuperação: é com ela que você cria uma senha nova se esquecer a sua.'},
-   {el:'#sheet #pfPh',m:'Trocar minha foto: tire uma foto, escolha da galeria ou pegue um bonequinho.'}]},
-  {intro:['O Relatório mostra todas as entradas e saídas, por dia ou por mês.','No fim do expediente, você gera o PDF do dia e envia para o contato RH NAS no WhatsApp. Cada dia tem um PDF só.','Os dias que já passaram ficam travados: ninguém consegue mudar.'],learn:['Ver um dia ou o mês','O resumo do dia','Corrigir um registro de hoje','Gerar, enviar e ver o PDF','Salvar a planilha'],steps:[
-   {t:'tap',el:nav('relatorio'),pre:close,m:'Toque em Relatório, no menu aqui embaixo.'},
-   {el:'#segRel',m:'Por dia mostra um dia. Por mês mostra o mês inteiro, separado por dia.'},
-   {t:'tap',el:'#segRel [data-rm=m]',m:'Toque em Por mês.'},
-   {el:'#dayInfo',m:'O PDF do mês traz todos os dias. Use para conferir ou fechar o mês.'},
-   {t:'tap',el:'#segRel [data-rm=d]',m:'Volte para Por dia.'},
-   {el:'#fPer',m:'Escolha o dia aqui.'},
-   {t:'tap',el:()=>`#fPer [data-day="${day0()-864e5}"]`,m:'Toque no dia de ontem.'},
-   {el:'#dayInfo',m:'Dia finalizado: os registros dos dias que já passaram não podem mais ser alterados.'},
-   {t:'tap',el:()=>`#fPer [data-day="${day0()}"]`,m:'Volte para hoje.'},
-   {el:'#kpis',m:'O resumo: entradas, saídas, quem ainda está dentro sem saída e o tempo médio que as pessoas ficaram.'},
-   {el:cl('#qRel','.search'),m:'Filtre a lista pelo nome ou pela placa.'},
-   {el:()=>{const v=todayV('tu1');return v&&`#relBox [data-rv="${v.id}"]`},m:'Cada linha mostra a pessoa, o setor, com quem entrou ou saiu e os horários. No relatório sai sempre o nome completo.'},
-   {t:'tap',el:()=>{const v=todayV('tu1');return v&&`#relBox [data-rv="${v.id}"]`},m:'Toque no Carlos.'},
-   {el:'#sheet .kpis',m:'A hora da entrada e da saída. Embaixo dá para corrigir os horários ou apagar o registro, só nos registros de hoje.'},
-   {t:'tap',el:'#sheet #xC',done:tutClosed,m:'Toque em Fechar.'},
-   {t:'tap',el:'[data-act=pdf]',m:'No fim do expediente, toque em Gerar PDF.'},
-   {el:'#dayInfo .pdfok',m:'Aparece quando o PDF foi gerado e por quem. Não dá para gerar outro PDF deste dia.'},
-   {el:'[data-act=pdfwa]',m:'Enviar PDF abre o WhatsApp direto, com o PDF pronto. Escolha o contato RH NAS e envie.'},
-   {el:'[data-act=pdfview]',m:'Ver PDF abre o arquivo para você conferir.'},
-   {el:'[data-act=csv]',m:'Planilha salva os registros num arquivo para abrir no Excel.'}]},
-  {intro:['Nas Configurações ficam o nome da empresa, o tema, o que sai no PDF, os tutoriais, os controladores de acesso, o espaço ocupado pela pasta Portaria e o backup.','Remover um controlador de acesso precisa de votação: quem pede escreve o motivo, todos recebem o pedido em Avisos e votam, e o controlador de acesso só sai se a maioria aprovar.','Redefinir o aplicativo apaga tudo, e só acontece se todos aceitarem.'],learn:['Nome da empresa e tema','O que sai no PDF','Onde ficam os tutoriais','Adicionar controlador de acesso, voltar senha e pedir remoção','Espaço da pasta Portaria','Backup e restaurar','Redefinir o aplicativo'],steps:[
-   {t:'tap',el:'#appbar [data-act=settings]',m:'Toque na engrenagem, lá em cima.'},
-   {el:cl('#sPl','label'),m:'Nome da empresa: aparece no topo do app e no PDF.'},
-   {el:cl('#thSel','.f'),m:'Tema: claro, escuro ou automático, que segue o celular. Fica salvo no seu perfil.'},
-   {el:cl('#sWith','label'),m:'Mostrar com quem entrou e saiu: no PDF, embaixo do horário, aparece por exemplo com Pedro.'},
-   {el:cl('#sNotes','label'),m:'Incluir avisos e ocorrências: eles aparecem no fim do PDF.'},
-   {el:'#sImgsB',m:'Incluir as fotos dos avisos. Com fotos o PDF fica maior para mandar.'},
-   {el:cl('#sShift','.mlist'),m:'Meu perfil: trocar de perfil e trocar a senha, os mesmos do botão com o seu nome.'},
-   {el:'#sheet #sTut',m:'Tutoriais: abre a lista de tutoriais, com os que você já concluiu. Faça a parte que quiser, quando quiser.'},
-   {el:'#ptList',m:'Controladores de acesso: todos que usam o app, e se já criaram a senha.'},
-   {el:'#ptList [data-ptr]',m:'A chave volta a senha do controlador de acesso para 2026, se ele esquecer. Ele cria uma nova no próximo acesso.'},
-   {el:'#ptList [data-ptx]',m:'A lixeira pede para remover o controlador de acesso. Você escreve o motivo e todos votam em Avisos.'},
-   {el:()=>{const x=$('#ptAdd');return x&&x.closest('.shrow')},m:'Para adicionar um controlador de acesso, escreva o nome e toque no +. Ele entra a primeira vez com a senha 2026 e vê a lista de tutoriais.'},
-   {el:'#sheet #fzBox',m:'Pasta Portaria e espaço: mostra quanto ocupam o backup, os PDFs e as fotos, e quanto espaço livre ainda tem no celular. Quando tiver PDFs com mais de 3 meses, aparece um botão para apagar e liberar espaço.'},
-   {el:'#sheet #bkDrive',m:'Backup: cada registro é gravado no celular na mesma hora. O app também mantém uma cópia em Downloads/Portaria, atualizada sozinha. Logo acima fica a opção Backup na conta Google, que vem desligada. Este botão manda uma cópia para o Google Drive.'},
-   {el:cl('#sheet #bkOut','.acts'),m:'Atualizar agora: faz a cópia na hora. Restaurar: volta os dados de um arquivo de backup, com as fotos.'},
-   {el:'#sheet #rstB',m:'Redefinir o aplicativo apaga tudo e volta as senhas para 2026. Quem pede escreve o motivo, e todos recebem o pedido em Avisos. Só acontece se todos aceitarem.'}]}];
-  const L=[];P.forEach((p,k)=>{const [ic,ti]=TUT_PARTS[k];L.push({t:'ch',k,ic,ti,intro:p.intro,learn:p.learn});p.steps.forEach((s,j)=>L.push({t:'info',...s,c:ti,k,j:j+1,n:p.steps.length}))});
-  L.push({t:'end'});return L}
-function tutEl(s){let e=typeof s.el==='function'?s.el():s.el;if(!e)return null;if(typeof e==='string')e=document.querySelector(e);if(!e)return null;const r=e.getBoundingClientRect();return r.width||r.height?e:null}
-const TUT_GO=['','#cadastros','','#entrada','#entrada','','','','','#relatorio'];
-function tutHash(h){if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}
-function tutStart(first){if(TUT.on)return;
-  if(first&&localStorage.getItem('portaria.notut'))return;
-  if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
-  TUT.snap={S:JSON.stringify(S),C:JSON.stringify(CFG),U:JSON.stringify(U)};TUT.on=true;TUT.first=!!first;{const u=me();TUT.done=new Set(u&&Array.isArray(u.tutDone)?u.tutDone:[])}TUT.v={};TUT.only=null;
-  tutWorld();tutHash('#entrada');SC.scrollTop=0;render();
-  TUT.L=tutSteps();document.body.classList.add('tut');
-  clearInterval(TUT.tick);TUT.tick=setInterval(tutPos,120);
-  tutMenu()}
-/* começa o tutorial completo (k=null) ou só uma parte */
-function tutRun(k){if(!TUT.on)return;
-  if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
-  $('#toast').classList.remove('on');undoFn=null;
-  TUT.only=k;TUT.v={};tutWorld();tutPrep(k);
-  for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
-  tutHash((k!=null&&TUT_GO[k])||'#entrada');SC.scrollTop=0;render();
-  tutGo(TUT.L.findIndex(x=>x.t==='ch'&&x.k===k))}
-/* deixa os dados de treino como estariam depois das partes anteriores */
-function tutPrep(k){const t0=day0(),now=Date.now(),M=6e4,P=id=>S.people.find(x=>x.id===id),c1=S.cars.find(c=>c.id==='tuc1');
-  if(k<5||!c1)return;
-  const ro=S.visits.find(v=>v.pid==='tu3'&&!v.outAt),base=Math.max(t0+M,Math.min(ro?ro.inAt:now,now-40*M)),g=uid();
-  const v1={...mkVisit(P('tu1')),inAt:base},v4={...mkVisit(P('tu4'),c1,g),inAt:base+M},v2={...mkVisit(P('tu2'),c1,g,P('tu4')),inAt:base+M};
-  S.visits.push(v1,v4,v2);
-  if(k<6)return;
-  const o1=Math.min(now-2*M,base+5*M),o2=Math.min(now-M,base+6*M);
-  v1.outAt=Math.max(o1,v1.inAt+M);v1.outDrv='';
-  for(const v of [v4,v2,ro].filter(Boolean)){v.outAt=Math.max(o2,v.inAt+M);v.outDrv=v===v4?'':v4.id}}
-function tutMenu(justDone){if(!TUT.on)return;
-  if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
-  $('#toast').classList.remove('on');$('#tut').classList.remove('show');$('#tuR').classList.remove('show');TUT.e=null;TUT.i=-1;TUT.only=null;
-  const C=$('#tuC'),d=justDone!=null,n=TUT.done.size,N=TUT_PARTS.length;
-  const R=24,L=2*Math.PI*R;
-  C.className='';C.innerHTML=`<div class="tc-b">
-   <div class="tp-top"><h1 style="margin:0">Tutoriais</h1></div>
-   <div class="tp-hd"><span class="tp-ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="var(--s-hst)" stroke-width="6"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(L*n/N).toFixed(1)} ${L.toFixed(1)}"/></svg><b>${n}/${N}</b></span>
-    <span class="tx"><b>${d?'Parte concluída!':n===N?'Todos concluídos':n?n+' de '+N+' concluídos':'Aprenda a usar o app'}</b><span>${d?esc(TUT_PARTS[justDone][1])+'. Escolha a próxima ou vá para o app.':'Cada parte mostra uma tela do app, na tela de verdade. Faça na ordem que quiser. Não é obrigatório.'}</span></span></div>
-   ${tutListHtml()}</div>
-   <div class="tc-f"><button type="button" class="btn pri rp" id="tmX">Ir para o app</button></div>`;
-  C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>C.classList.add('on'));
-  C.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{C.classList.remove('on');C.hidden=true;tutRun(+b.dataset.tp)});
-  $('#tmX').onclick=()=>{C.classList.remove('on');C.hidden=true;tutEnd()}}
-function tutCard(s){const C=$('#tuC'),N=TUT_PARTS.length;
-  const dm=x=>{const m=/^([^:]{2,40}):\s(.+)$/.exec(x);return m&&m[1].split(' ').length<=3?m:null},para=x=>dm(x)?null:`<p>${esc(x)}</p>`,defs=s.intro.map(dm).filter(Boolean),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
-  C.className='bs';C.innerHTML=`<div class="tc-sh"><div class="grab"></div><div class="tc-b">
-   <span class="tc-chip">Parte ${s.k+1} de ${N} · cerca de ${tutMin(s.k)} min</span>
-   <h2>${esc(s.ti)}</h2>
-   ${s.intro.map(para).filter(Boolean).join('')}
-   ${defs.length?`<div class="tdf">${defs.map(m=>`<div><b>${esc(m[1])}:</b> ${esc(cap(m[2]))}</div>`).join('')}</div>`:''}
-   <div class="sec">Você vai aprender</div>
-   <ul class="tck">${s.learn.map(x=>`<li>${I('check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>
-   <div class="tc-f"><button type="button" class="btn sec2 rp" id="tcX">Voltar</button><button type="button" class="btn pri rp" id="tcGo">Começar${I('arrow')}</button></div></div>`;
-  C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>C.classList.add('on')));
-  $('#tcGo').onclick=()=>{C.classList.remove('on');setTimeout(()=>{C.hidden=true;C.className=''},300);tutGo(TUT.i+1)};
-  $('#tcX').onclick=()=>{C.hidden=true;C.classList.remove('on');C.className='';tutMenu()}}
-function tutGo(i){if(!TUT.on)return;const s=TUT.L[i];
-  if(TUT.only!=null&&(!s||s.t==='end'||(s.t==='ch'&&s.k!==TUT.only))){const k=TUT.only;TUT.done.add(k);TUT.only=null;return tutMenu(k)}
-  TUT.i=i;TUT.adv=0;TUT.sc=0;TUT.e=null;if(!s)return tutEnd();
-  $('#tut').classList.remove('show');$('#tuR').classList.remove('show');
-  if(s.t==='ch'||s.t==='end'){if(ov.classList.contains('on'))close();return tutCard(s)}
-  if(s.pre)try{s.pre()}catch(e){}
-  TUT.t0=Date.now();
-  $('.tu-ch').textContent=s.c;$('.tu-n').textContent=s.j+' de '+s.n;let m='';try{m=typeof s.m==='function'?s.m():s.m}catch(e){}$('.tu-t').textContent=m||'';
-  const nb=$('#tuN');nb.hidden=s.t==='tap';nb.textContent='Próximo';
-  setTimeout(tutPos,s.pre?380:80)}
-function tutPos(){if(!TUT.on)return;const s=TUT.L[TUT.i];document.body.classList.toggle('tsh',ov.classList.contains('on'));if(!s||s.t==='ch'||s.t==='end')return;
-  const T=$('#tut'),h=$('.tu-hole'),R=$('#tuR'),tip=$('.tu-tip'),age=Date.now()-TUT.t0;
-  if(age<(s.pre?350:60))return;
-  const e=s.el?tutEl(s):null;TUT.e=e;
-  if(s.el&&!e){if(s.t!=='info'&&age>4500&&!TUT.adv){TUT.adv=1;return tutGo(TUT.i+1)}if(s.t!=='info'||age<1600){T.classList.remove('show');R.classList.remove('show');return}}
-  if(e&&!TUT.sc){TUT.sc=1;const r=e.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-190)e.scrollIntoView({block:'center',behavior:'smooth'})}
-  const vh=window.visualViewport?visualViewport.height:innerHeight,vw=innerWidth;let hr=null;
-  if(e){const r=e.getBoundingClientRect(),p=6;hr={l:Math.max(4,r.left-p),t:Math.max(4,r.top-p),r:Math.min(vw-4,r.right+p),b:Math.min(vh-4,r.bottom+p)};if(hr.b<=hr.t)hr=null}
-  const box=hr?{left:hr.l+'px',top:hr.t+'px',width:(hr.r-hr.l)+'px',height:(hr.b-hr.t)+'px'}:{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'};
-  Object.assign(h.style,box);Object.assign(R.style,box);R.classList.toggle('show',!!hr&&s.t!=='info');
-  const nv=$('.nav .wrap'),navTop=!ov.classList.contains('on')&&nv?nv.getBoundingClientRect().top:vh,lim=Math.min(vh,navTop)-10;
-  const th=tip.offsetHeight;let top,side='';
-  if(!hr)top=(Math.min(vh,lim)-th)/2;
-  else if(hr.b+16+th<lim){top=hr.b+16;side='up'}
-  else if(hr.t-16-th>8){top=hr.t-16-th;side='down'}
-  else top=(hr.t+hr.b)/2>vh/2?12:Math.max(12,lim-th);
-  tip.style.top=Math.round(Math.max(8,top))+'px';tip.dataset.side=side;
-  if(hr){const tr=tip.getBoundingClientRect();tip.style.setProperty('--ax',Math.round(Math.min(tr.width-28,Math.max(28,(hr.l+hr.r)/2-tr.left)))+'px')}
-  T.classList.add('show')}
-function tutAfter(i){if(!TUT.on||TUT.i!==i)return;const s=TUT.L[i];if(s.done&&!s.done()){TUT.adv=0;return}tutGo(i+1)}
-function tutNext(){const s=TUT.L&&TUT.L[TUT.i];if(!s||s.t==='tap')return;
-  if(s.t==='type'){const e=TUT.e;if(e){if(cleanName(e.value).length<2){e.value=s.val;e.dispatchEvent(new Event('input',{bubbles:true}))}TUT.v[s.key||s.el]=e.value;e.blur()}}
-  tutGo(TUT.i+1)}
-function tutEnd(){if(!TUT.on)return;clearInterval(TUT.tick);
-  if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
-  $('#toast').classList.remove('on');undoFn=null;$('#tuC').hidden=true;$('#tuC').classList.remove('on');
-  const sn=TUT.snap,first=TUT.first;TUT.on=false;TUT.L=null;TUT.snap=null;TUT.first=false;
-  {const x=JSON.parse(sn.S);for(const k of Object.keys(S))delete S[k];Object.assign(S,x)}
-  {const sess=CFG.sess,x=JSON.parse(sn.C);for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,x);CFG.sess=sess}
-  for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
-  for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
-  $('#tut').classList.remove('show');$('#tuR').classList.remove('show');document.body.classList.remove('tut','tsh');
-  if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;applyTheme();
-  const u=me(),dn=[...TUT.done].sort((a,b)=>a-b);if(u){const was=Array.isArray(u.tutDone)?u.tutDone.length:0;u.tutDone=dn;if(first||u.tutPend){u.tut=Date.now();delete u.tutPend}if(dn.length!==was)audit('Tutoriais concluídos: '+dn.length+' de '+TUT_PARTS.length)}TUT.done=new Set();TUT.only=null;saveLocal();render();
-  setTimeout(()=>{if(!$('#lock').hidden||TUT.on)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},700)}
-['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{if(!TUT.on)return;const t=e.target;if(t&&t.closest&&(t.closest('#tut .tu-tip')||t.closest('#tuC')||t.closest('#fdC')))return;
-  const s=TUT.L&&TUT.L[TUT.i],el=TUT.e;
-  if(s&&el&&(s.t==='tap'||s.t==='type')&&(el===t||el.contains(t))){if(ev==='click'&&s.t==='tap'&&!TUT.adv){TUT.adv=1;const i=TUT.i;setTimeout(()=>tutAfter(i),s.wait||480)}return}
-  e.stopPropagation();e.preventDefault()},true));
-window.addEventListener('keydown',e=>{if(!TUT.on)return;if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'){e.preventDefault();e.stopPropagation();const s=TUT.L&&TUT.L[TUT.i];if(s&&s.t==='type')tutNext()}},true);
-$('#tuN').onclick=tutNext;
-$('#tuX').onclick=()=>tutMenu();
 
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
