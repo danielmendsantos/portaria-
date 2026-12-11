@@ -678,18 +678,42 @@ main{padding-bottom:110px}
 .tour .tr-ic svg{width:36px;height:36px;fill:#3b5bfd}.tour h2{margin:0 0 6px}.tour .lead{max-width:420px}
 .tr-dots{display:flex;gap:7px;margin:18px 0}.tr-dots i{width:8px;height:8px;border-radius:4px;background:var(--fbg,#dfe3f3);transition:width .2s}.tr-dots i.on{width:22px;background:#3b5bfd}
 .tr-nav{display:flex;gap:10px;width:100%}.tr-nav .btn{flex:1}
-/* treino guiado */
-#tut{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;transition:opacity .2s}
-#tut.show{opacity:1}
-.tu-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(8,12,34,.6);transition:left .28s var(--ease),top .28s var(--ease),width .28s var(--ease),height .28s var(--ease)}
-.tu-hole.ring::after{content:'';position:absolute;inset:-4px;border:3px solid #fff;border-radius:22px;animation:tuP 1.3s ease-out infinite}
-@keyframes tuP{0%{opacity:.95;transform:scale(.98)}100%{opacity:0;transform:scale(1.08)}}
-.tu-tip{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;background:var(--s-c,#fff);color:var(--on-s);border-radius:22px;padding:14px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:auto;transition:top .28s var(--ease)}
-.tu-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--p)}
-.tu-h span{color:var(--on-sv);text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap}
-.tu-t{margin:6px 0 10px;font-size:16px;line-height:23px}
-.tu-b{display:flex;gap:6px;align-items:center}.tu-b .btn{height:42px}.tu-b .btn.text{padding:0 8px}
-.tu-bar{height:4px;border-radius:2px;background:var(--s-hst);margin-top:10px;overflow:hidden}.tu-bar i{display:block;height:100%;width:0;background:var(--p);transition:width .3s}
+/* tutorial guiado */
+#tut{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+#tut.show{opacity:1;visibility:visible}
+body.tut:not(.tsh) .nav{z-index:75}
+.tu-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(8,12,34,.62);transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease)}
+#tuR{position:fixed;z-index:77;pointer-events:none;border-radius:18px;opacity:0;transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease)}
+#tuR.show{opacity:1}#tuR.show::after{content:'';position:absolute;inset:-4px;border:3px solid #fff;border-radius:22px;box-shadow:0 0 0 3px rgba(59,91,253,.55);animation:tuP 1.4s ease-out infinite}
+@keyframes tuP{0%{opacity:1;transform:scale(.98)}70%{opacity:.15;transform:scale(1.06)}100%{opacity:0;transform:scale(1.06)}}
+.tu-tip{position:fixed;left:14px;right:14px;max-width:440px;margin:0 auto;background:var(--s-c,#fff);color:var(--on-s);border-radius:24px;padding:16px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.32);pointer-events:auto;transition:top .3s var(--ease)}
+.tu-tip[data-side]:not([data-side=""])::before{content:'';position:absolute;left:var(--ax,50%);width:16px;height:16px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.tu-tip[data-side=up]::before{top:-7px}.tu-tip[data-side=down]::before{bottom:-7px}
+.tu-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--p)}
+.tu-h span{color:var(--on-sv);text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap;font-size:13px}
+.tu-t{margin:8px 0 2px;font-size:17px;line-height:25px;font-weight:500}
+.tu-b{display:flex;justify-content:flex-end;margin-top:10px}.tu-b .btn{height:44px;padding:0 26px}.tu-b .btn[hidden]{display:none}
+.tu-tip:has(#tuN[hidden]) .tu-b{display:none}
+#tuC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:opacity .22s,transform .22s var(--ease)}
+#tuC.on{opacity:1;transform:none}
+.tc-top{position:relative;min-height:128px;padding:calc(env(safe-area-inset-top,0px) + 22px) 24px 20px;background:radial-gradient(120% 90% at 85% 0%,#7b93ff 0%,rgba(123,147,255,0) 55%),linear-gradient(160deg,#3b5bfd,#2f4ee8);border-radius:0 0 34px 34px;display:flex;align-items:flex-end}
+.tc-ic{width:76px;height:76px;border-radius:26px;background:rgba(255,255,255,.18);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.tc-ic svg{width:40px;height:40px;fill:#fff}
+.tc-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;height:38px;padding:0 16px;border-radius:19px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px}
+.tc-b{padding:22px 24px 8px;flex:1;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.tc-prog{display:flex;gap:5px;margin-bottom:16px}.tc-prog i{flex:1;height:5px;border-radius:3px;background:var(--s-hst)}.tc-prog i.ok{background:#9fb0ff}.tc-prog i.on{background:var(--p)}
+.tc-k{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--p)}
+.tc-b h2{font-size:27px;line-height:33px;margin:6px 0 12px;letter-spacing:-.02em}
+.tc-b p{font-size:17px;line-height:26px;margin:0 0 12px;color:var(--on-s)}
+.tc-l{margin-top:16px;background:var(--s-c,#fff);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh1)}
+.tc-l b{font-size:14px;color:var(--on-sv);font-weight:700}
+.tc-l span{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:22px;font-weight:600}
+.tc-l span svg{flex:none;width:20px;height:20px;padding:3px;border-radius:50%;background:var(--okc);fill:var(--ok);margin-top:1px}
+.tc-f{position:sticky;bottom:0;padding:14px 24px calc(18px + env(safe-area-inset-bottom,0px));background:var(--s);box-shadow:0 -12px 18px -6px var(--s);max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.tc-f .btn{width:100%;height:56px;border-radius:18px;font-size:16.5px}
+.tr-parts{display:flex;flex-direction:column;gap:7px;width:100%;max-width:420px;margin:8px 0 0;text-align:left}
+.tr-parts span{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;padding:9px 12px;border-radius:14px;background:var(--s-c,#fff)}
+.tr-parts i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pc);color:var(--on-pc);font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
 /* cadastro em lote */
 .lotb{margin:4px 16px 10px!important}
 .ltr{display:flex;align-items:center;gap:10px;margin:8px 0}.ltr .ltc{width:22px;height:22px;flex:none;accent-color:#3b5bfd}.ltr .ltn{flex:1;min-width:0}.ltr small{flex:none;color:var(--mute);font-size:12px}.ltr.dup .ltn{opacity:.55}
@@ -830,7 +854,7 @@ main{padding-bottom:110px}
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="lock" id="lock" hidden></div>
 <div class="imgv" id="imgv" hidden></div>
-<div id="tut" hidden><div class="tu-hole"></div><div class="tu-tip" role="dialog" aria-live="polite"><div class="tu-h"><b class="tu-ch"></b><span class="tu-n"></span></div><p class="tu-t"></p><div class="tu-b"><button type="button" class="btn text" id="tuX">Sair</button><span style="flex:1"></span><button type="button" class="btn text" id="tuF" hidden>Não deu? Faço por você</button><button type="button" class="btn pri" id="tuN">Entendi</button></div><div class="tu-bar"><i></i></div></div></div>
+<div id="tut"><div class="tu-hole"></div><div class="tu-tip" role="dialog" aria-live="polite"><div class="tu-h"><b class="tu-ch"></b><span class="tu-n"></span></div><p class="tu-t"></p><div class="tu-b"><button type="button" class="btn pri" id="tuN">Próximo</button></div></div></div><div id="tuR"></div><div id="tuC" hidden></div>
 <div class="snack" id="toast"><i id="tIco"><svg><use href="#i-check"/></svg></i><p id="tMsg"></p><button id="tUndo">Desfazer</button></div>
 
 <script>
@@ -976,7 +1000,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
 const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0};
-const APP_VER='10.4';
+const APP_VER='10.5';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1713,7 +1737,7 @@ function csv(){
 const notesIn=(a,b)=>CFG.pdfNotes===false?[]:S.notes.filter(n=>n.at>=a&&n.at<b).sort((x,y)=>x.at-y.at);
 function pdf(){
   const [pa,pb]=period();
-  if(TUT.on){if(U.rmode!=='m'){S.dpdf=S.dpdf||{};const u=me();S.dpdf[pa]={at:Date.now(),by:u?u.name:'',who:u?u.name:'',n:relRows().length}}renderRel();toast('PDF gerado','No treino o arquivo não é criado de verdade');return}
+  if(TUT.on){if(U.rmode!=='m'){S.dpdf=S.dpdf||{};const u=me();S.dpdf[pa]={at:Date.now(),by:u?u.name:'',who:u?u.name:'',n:relRows().length}}renderRel();toast('PDF do dia gerado');return}
   if(U.rmode!=='m'&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','Use “Enviar PDF”',0,1);renderRel();return}
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,u=me();
@@ -1954,7 +1978,7 @@ const mi=(id,ic,t,sub,c,x='')=>`<button type="button" class="mi rp${x}" id="${id
 function logout(){audit('Saiu do perfil');CFG.sess=null;saveCfg();saveLocal();close();setTimeout(showLock,300)}
 function shiftSheet(){const u=me();if(!u)return showLock();
   sheet(`<div class="prof">${lav(u)}<div><h2>${esc(u.name)}</h2><p>Perfil aberto desde ${fD(CFG.sess.at)===fD(Date.now())?'hoje':fD(CFG.sess.at).slice(0,5)} às ${fHM(CFG.sess.at)}</p></div></div>
-  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${mi('pfPh','cam','Trocar minha foto','')}${mi('pfTour','hist','Como usar o app','Faça o treino guiado de novo')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
+  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${mi('pfPh','cam','Trocar minha foto','')}${mi('pfTour','hist','Como usar o app','Faça o tutorial de novo')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
     r.querySelector('#pfSw').onclick=logout;
     r.querySelector('#pfPin').onclick=()=>{close();setTimeout(changePin,300)};
     const a=r.querySelector('#pfAud');if(a)a.onclick=()=>{close();setTimeout(auditSheet,300)};
@@ -2271,115 +2295,242 @@ function blockWarn(n,go){const tp_=tipo(n),c=tp_[1],nm=n.pname||'Essa pessoa';
 
 
 /* ---------- events ---------- */
-/* ---------- treino guiado (tutorial dentro do app, com dados de mentira) ---------- */
-const welcomeBody=name=>`<div class="tour"><span class="tr-ic">${I('home')}</span><h2>Boas-vindas, ${esc(String(name||'').split(' ')[0])}!</h2><p class="lead">O NAS Portaria registra quem entra e quem sai da empresa, guarda os avisos do plantão e gera o relatório do dia.</p><p class="lead">Antes de começar, vamos fazer um treino dentro do próprio app: você vai cadastrar, registrar entrada e saída, dar carona, criar aviso e gerar o relatório. É tudo de mentirinha: nada do treino fica salvo.</p><div class="tr-nav" style="margin-top:18px"><button type="button" class="btn pri rp" data-tr-n>Começar o treino</button></div></div>`;
+/* ---------- tutorial guiado (na tela de verdade do app) ---------- */
+const TUT_PARTS=[['users','Cadastro de pessoas'],['carro','Cadastro de veículos'],['home','Início e entrada'],['person','Outros: visitantes, entrevistas e teste'],['msg','Avisos'],['in','Registrar a saída'],['out','Quem já saiu'],['swap','Plantão e perfil'],['doc','Relatório'],['gear','Configurações']];
+const welcomeBody=name=>`<div class="tour"><span class="tr-ic">${I('doc')}</span><h2>Tutorial</h2><p class="lead">Boas-vindas, ${esc(String(name||'').split(' ')[0])}! Antes de usar o app, você precisa completar o tutorial.</p><p class="lead">Ele passa por todas as partes do app, na tela de verdade: você toca, digita e registra do mesmo jeito que vai fazer no plantão. Antes de cada parte, uma tela explica o que ela faz.</p><div class="tr-parts">${TUT_PARTS.map((x,i)=>`<span><i>${i+1}</i>${esc(x[1])}</span>`).join('')}</div><div class="tr-nav" style="margin-top:18px"><button type="button" class="btn pri rp" data-tr-n>Começar o tutorial</button></div></div>`;
 function tutWorld(){const t0=day0(),now=Date.now(),y=t0-864e5,H=36e5;
   const P=(id,name,type,unit,x={})=>({id,name,nick:'',type,unit,company:'',doc:'',phone:'',note:'',created:now,...x});
   S.people=[P('tu1','Carlos Souza','funcionario','Produção'),P('tu2','Ana Paula Lima','funcionario','Escritório',{nick:'Ana'}),P('tu3','Roberto Alves','terceirizado','Limpeza',{company:'Limpa Bem'}),P('tu4','Pedro Santos','funcionario','Manutenção'),P('tu5','Juliana Costa','funcionario','Almoxarifado'),P('tu6','Rafael Martins','teste','Vaga de soldador'),P('tu7','Sr. Antônio','semtipo','Dono')];
-  S.cars=[{id:'tuc1',owner:'tu4',model:'Fiat Strada',brand:'',plate:'NAS1T26',color:'Branco',body:'',pass:['tu2']}];
+  S.cars=[{id:'tuc1',owner:'tu4',model:'Fiat Strada',brand:'',plate:'NAS1T26',color:'Branco',body:'',pass:['tu2']},{id:'tuc2',owner:'',model:'VW Saveiro',brand:'',plate:'FRT2C33',color:'Branco',body:'',pass:[]}];
   const V=(pid,a,b,x={})=>({...mkVisit(S.people.find(q=>q.id===pid)),inAt:a,outAt:b,...x}),g=uid(),car={car:'tuc1',plate:'NAS1T26',model:'Fiat Strada',group:g};
-  S.visits=[V('tu1',y+7*H,y+17*H),V('tu4',y+7.5*H,y+17.2*H,{...car,trans:'carro',ride:''}),V('tu2',y+7.5*H,y+17.2*H,{...car,trans:'carona',ride:'Pedro Santos'}),V('tu3',Math.min(now,Math.max(t0+60e3,now-50*60e3)),null)];
+  S.visits=[V('tu1',y+7*H,y+17*H),V('tu4',y+7.5*H,y+17.2*H,{...car,trans:'carro',ride:''}),V('tu2',y+7.5*H,y+17.2*H,{...car,trans:'carona',ride:'Pedro Santos'}),V('tu6',y+8*H,y+16*H),V('tu3',Math.min(now,Math.max(t0+60e3,now-50*60e3)),null)];
   const N=(id,cat,text,at,x={})=>({id,cat,text,at,created:at,by:'Supervisor',byU:'tu_sup',st:'open',seen:{},imgs:[],pid:'',pname:'',why:'',until:0,...x});
-  S.notes=[N('tun1','recado','O caminhão 3 só volta amanhã. Pode liberar a vaga dele.',Math.max(t0,now-3*H)),N('tun2','atencao','Não liberar retirada de máquina sem falar com o gerente.',y+9*H),N('tun3','bloqueio','',y+8*H,{pid:'tu5',pname:'Juliana Costa',why:'ferias',until:t0+10*864e5-1})];
+  S.notes=[N('tun1','recado','O caminhão 3 só volta amanhã. Pode liberar a vaga dele no estacionamento.',Math.max(t0,now-3*H)),N('tun2','atencao','Não liberar retirada de máquina sem falar com o gerente.',y+9*H),N('tun3','bloqueio','',y+8*H,{pid:'tu5',pname:'Juliana Costa',why:'ferias',until:t0+10*864e5-1})];
   S.dpdf={};S.rmq=[];S.gone=[];S.audit=[];
   for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''})}
 const tutClosed=()=>!ov.classList.contains('on');
 function tutSteps(){
-  const nav=v=>`.nav a[data-v="${v}"]`,newP=()=>S.people.find(p=>!String(p.id).startsWith('tu')),openV=pid=>S.visits.find(v=>v.pid===pid&&!v.outAt&&v.inAt>=day0());
-  const seg=k=>()=>{if(U.segIn!==k){U.segIn=k;U.abc='';$('#inBox').innerHTML='';renderIn()}};
-  return[
-  {c:'Treino',t:'info',m:'Vamos treinar usando o app de verdade. As pessoas, carros e avisos daqui são de mentirinha e somem quando o treino acabar. Toque sempre onde a luz mostrar.'},
-  {c:'Cadastros',t:'tap',el:nav('cadastros'),m:'Tudo começa pelo cadastro. Toque em Cadastros, aqui embaixo.'},
-  {c:'Cadastros',t:'info',el:'#segCad',m:'Aqui ficam as Pessoas e os Veículos da empresa.'},
-  {c:'Cadastros',t:'info',el:'#cadBox .abc.ty',m:'Dá para ver só um tipo: Funcionários NAS, Terceirizados, Em teste ou Sem tipo.'},
-  {c:'Cadastros',t:'info',el:'[data-act=lote]',m:'Tem uma lista de nomes no papel? Tire uma foto da folha: o app lê os nomes e cadastra todo mundo de uma vez.'},
-  {c:'Cadastros',t:'info',el:'[data-ep="tu2"]',m:'Veja a Ana Paula Lima. O nome em azul (Ana) é como ela aparece no app, na entrada e na saída. No PDF sai sempre o nome completo.'},
-  {c:'Cadastros',t:'tap',el:'#fab',m:'Agora você vai cadastrar uma pessoa. Toque em Nova pessoa.'},
-  {c:'Cadastros',t:'type',el:'#pName',val:'Fernanda Rocha',m:'Escreva o nome completo. Se preferir, toque em Próximo que eu escrevo para você.'},
-  {c:'Cadastros',t:'info',el:'#nkSel',allow:1,m:'Como ela vai aparecer no app: o primeiro nome, nome e sobrenome, ou um apelido que você escreve no campo de cima. Serve para não confundir duas pessoas com o mesmo nome.'},
-  {c:'Cadastros',t:'info',el:'#tySel',allow:1,m:'O tipo. Funcionário NAS. Terceirizado: pede o nome da empresa. Teste: quem está em período de experiência. Sem tipo: o dono, a família dele ou alguém importante; no PDF o tipo fica vazio.'},
-  {c:'Cadastros',t:'type',el:'#pUnit',val:'Produção',m:'O setor ou a função. Escreva ou toque em Próximo.'},
-  {c:'Cadastros',t:'tap',el:'#pVk [data-vk=carro]',m:'Ela vem de carro? Toque em Carro. Se fosse moto, era o botão do lado. Cada pessoa pode ter até 5 carros e 5 motos.'},
-  {c:'Cadastros',t:'type',el:'#pVm',val:'Fiat Argo',m:'A marca e o modelo. O app reconhece a marca e mostra o símbolo dela.'},
-  {c:'Cadastros',t:'type',el:'#pVp',val:'TRE1N26',m:'A placa é opcional, mas ajuda a achar o carro na busca.'},
-  {c:'Cadastros',t:'tap',el:'#pSw [data-col="Prata"]',m:'Agora a cor. Toque no prata.'},
-  {c:'Cadastros',t:'tap',el:'#pf [type=submit]',done:tutClosed,m:'Tudo certo. Toque em Salvar.'},
-  {c:'Cadastros',t:'info',el:()=>{const p=newP();return p&&`[data-ep="${p.id}"]`},m:'Pronto, cadastrada! Para editar, apagar ou colocar outro carro, é só tocar no nome.'},
-  {c:'Cadastros',t:'tap',el:'#segCad [data-seg=c]',m:'Agora toque em Veículos.'},
-  {c:'Cadastros',t:'info',el:'#cadBox',m:'Todo carro e moto tem um dono. Tocando no veículo, dá para marcar quem costuma vir de carona nele. O botão de baixo cadastra um veículo novo.'},
-  {c:'Início',t:'tap',el:nav('entrada'),m:'Agora a tela principal. Toque em Início.'},
-  {c:'Início',t:'info',el:'.r3',pre:seg('p'),m:'Aqui você vê na hora quantas pessoas estão no QTH e quantas entradas e saídas teve hoje.'},
-  {c:'Início',t:'info',el:'#segIn',m:'O Início tem 3 abas: Funcionários (o pessoal cadastrado), Outros (visitantes, entrevistas e quem está em teste) e Avisos (recados, ocorrências e férias). Vamos ver uma por uma.'},
-  {c:'Funcionários',t:'info',el:()=>$('#qIn')&&$('#qIn').closest('.search'),m:'Na aba Funcionários aparece quem ainda não entrou hoje. Busque pelo nome, apelido ou placa.'},
-  {c:'Funcionários',t:'info',el:'#inBox .abc',m:'Ou toque numa letra para ver só os nomes com ela.'},
-  {c:'Entrada',t:'tap',el:'[data-in="tu1"]',wait:1100,m:'Para registrar a entrada, é só tocar no nome. Toque em Carlos Souza.'},
-  {c:'Entrada',t:'info',el:()=>$('#toast.on'),m:'Carlos entrou e saiu da lista. Tocou na pessoa errada? Toque em Desfazer nessa mensagem que aparece embaixo.'},
-  {c:'Carona de entrada',t:'tap',el:'[data-own="tu4"]',m:'Quem tem carro ou moto aparece com o desenho do veículo. Toque em Pedro Santos.'},
-  {c:'Carona de entrada',t:'info',el:'#sheet .vsel',m:'Abre o carro do Pedro, e ele já vem marcado como motorista.'},
-  {c:'Carona de entrada',t:'tap',el:'#sheet label:has(input[value="tu2"])',m:'A Ana costuma vir de carona com ele, por isso ela aparece aqui. Marque a Ana.'},
-  {c:'Carona de entrada',t:'info',el:()=>$('#sheet #eq')&&$('#sheet #eq').closest('.search'),m:'Veio mais alguém no carro? Busque o nome aqui e marque. Cabem até 6 pessoas no carro e 2 na moto.'},
-  {c:'Carona de entrada',t:'info',el:'#sheet #noV',m:'Se o Pedro veio sem o carro hoje, é só tocar aqui.'},
-  {c:'Carona de entrada',t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Registrar entrada. Os dois entram juntos.'},
-  {c:'Férias',t:'tap',el:'[data-in="tu5"]',m:'A Juliana está marcada de férias (veja embaixo do nome). Toque nela.'},
-  {c:'Férias',t:'info',el:'#sheet .mlist',m:'O app avisa, mas não impede a entrada. Se ela já voltou, use Tirar das férias. Se não, registre a entrada assim mesmo.'},
-  {c:'Férias',t:'tap',el:'#sheet #bBack',done:tutClosed,m:'Ela voltou das férias. Toque em Tirar das férias: a marcação sai e a entrada é registrada.'},
-  {c:'Outros',t:'tap',el:'#segIn [data-segin=v]',m:'Agora a aba Outros. Toque nela.'},
-  {c:'Outros',t:'type',el:'#vName',val:'Lucas Ferreira',m:'Chegou um visitante. Escreva o nome dele.'},
-  {c:'Outros',t:'info',el:'#vType',allow:1,m:'Visitante e Entrevista valem só hoje: amanhã somem da lista. Teste fica salvo até você promover a funcionário ou remover.'},
-  {c:'Outros',t:'info',el:()=>$('#vTr')&&$('#vTr').closest('.f'),m:'Se a pessoa veio de carro ou moto, toque aqui e preencha o modelo e a placa. O Lucas veio a pé, então deixe sem marcar.'},
-  {c:'Outros',t:'tap',el:'#vGo',m:'Toque em Registrar entrada.'},
-  {c:'Teste',t:'tap',el:'[data-tst="tu6"]',m:'O Rafael está em teste. Ele fica aqui todo dia até ser efetivado ou removido. Toque nele.'},
-  {c:'Teste',t:'info',el:'#sheet',m:'Daqui você marca a entrada, cadastra o carro ou a moto dele, promove a funcionário quando for efetivado ou remove do teste.'},
-  {c:'Teste',t:'tap',el:'#sheet #goP',done:tutClosed,m:'Toque em Marcar entrada.'},
-  {c:'Avisos',t:'tap',el:'#segIn [data-segin=a]',m:'Agora a aba Avisos. Toque nela.'},
-  {c:'Avisos',t:'info',el:'#inBox',m:'Aqui ficam quem está de férias ou afastado, os Recados e Atenção (ficam sempre na lista) e as Ocorrências (saem quando alguém resolve). Embaixo tem o calendário.'},
-  {c:'Avisos',t:'tap',el:'#fab',m:'Vamos registrar um aviso. Toque em Novo aviso.'},
-  {c:'Avisos',t:'info',el:'#nCat',m:'Recado: informação para os outros porteiros. Atenção: algo importante para o próximo plantão. Ocorrência: algo que aconteceu. Férias e Afastamento: o app avisa quando a pessoa chegar.'},
-  {c:'Avisos',t:'tap',el:'#nCat [data-nc=ocorrencia]',m:'Toque em Ocorrência.'},
-  {c:'Avisos',t:'type',el:'#nTx',val:'O portão 2 travou às 14h. O técnico foi chamado.',m:'Escreva o que aconteceu, ou toque em Próximo.'},
-  {c:'Avisos',t:'info',el:'#nAddB',m:'Dá para colocar até 4 fotos no aviso.'},
-  {c:'Avisos',t:'tap',el:'#nf [type=submit]',done:tutClosed,m:'Toque no ✓ lá em cima para salvar.'},
-  {c:'Avisos',t:'tap',el:()=>{const n=S.notes.find(x=>x.cat==='ocorrencia'&&!String(x.id).startsWith('tu'));return n&&`#inBox [data-nt="${n.id}"]`},m:'A ocorrência está na lista. Toque nela.'},
-  {c:'Avisos',t:'info',el:'#sheet .qa',m:'Resolvido: a ocorrência sai da lista, mas continua no calendário. Editar: muda o texto ou as fotos. Apagar: tira o aviso.'},
-  {c:'Avisos',t:'tap',el:'#sheet #nDone',done:tutClosed,m:'O técnico arrumou o portão. Toque em Resolvido.'},
-  {c:'Avisos',t:'tap',el:'#inBox [data-nt="tun1"]',m:'Agora abra o recado do Supervisor.'},
-  {c:'Avisos',t:'info',el:'#sheet .qa',m:'Recado e Atenção não têm Resolvido: ficam sempre na lista, e só quem criou pode remover.'},
-  {c:'Avisos',t:'tap',el:'#sheet #nCi',m:'Leu? Toque em Ciente. Enquanto você não tocar, o aviso aparece toda vez que você entrar no app.'},
-  {c:'Avisos',t:'info',el:'#inBox .cal',pre:close,m:'No calendário, os dias com avisos ficam marcados com cores. Toque num dia para ver tudo o que aconteceu nele.'},
-  {c:'Saída',t:'tap',el:nav('saida'),m:'Agora a saída. Toque em Entrada, aqui embaixo. Nela fica quem está no QTH agora.'},
-  {c:'Saída',t:'info',el:'#outBox',m:'Quem entrou junto num carro aparece no carro. Os outros aparecem pelo nome. O número na aba mostra quantos estão dentro.'},
-  {c:'Saída',t:'tap',el:()=>{const v=openV('tu1');return v&&`[data-out="${v.id}"]`},m:'O Carlos vai embora. Toque nele.'},
-  {c:'Saída',t:'info',el:'#sheet #xR',m:'Marcou a entrada da pessoa errada? Use Tirar da lista de entrada.'},
-  {c:'Saída',t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Marcar saída.'},
-  {c:'Carona de saída',t:'tap',el:()=>{const v=openV('tu4');return v&&`[data-gout="${v.group}"]`},m:'Agora o carro do Pedro vai sair. Toque no carro.'},
-  {c:'Carona de saída',t:'info',el:'#sheet',m:'Marque quem sai no carro. Pode ser quem entrou junto ou qualquer pessoa que está no QTH: é a carona de saída.'},
-  {c:'Carona de saída',t:'tap',el:()=>{const v=openV('tu2');return v&&`#sheet label:has(input[value="${v.id}"])`},m:'A Ana entrou junto e vai embora com ele. Marque a Ana.'},
-  {c:'Carona de saída',t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Registrar saída.'},
-  {c:'Saída',t:'tap',el:nav('saidos'),m:'Toque em Saída, aqui embaixo: lá fica quem já foi embora hoje.'},
-  {c:'Saída',t:'tap',el:()=>{const v=S.visits.find(x=>x.pid==='tu1'&&x.outAt&&x.inAt>=day0());return v&&`[data-re="${v.id}"]`},m:'Toque no Carlos.'},
-  {c:'Saída',t:'info',el:'#sheet #un',m:'Saiu por engano? Este botão faz ele voltar para dentro. Mais embaixo dá para corrigir o horário, trocar a pessoa ou apagar o registro.'},
-  {c:'Carona de saída',t:'tap',el:'#sheet #owl [data-ow]',done:tutClosed,m:'Na verdade, o Carlos foi embora de carona com o Pedro. Toque no Pedro.'},
-  {c:'Saída',t:'info',el:'#exBox',m:'Pronto. No relatório vai aparecer que o Carlos saiu com o Pedro.'},
-  {c:'Plantão',t:'tap',el:nav('entrada'),m:'Agora a troca de plantão. Volte para o Início.'},
-  {c:'Plantão',t:'tap',el:'#plt',m:'Este é o perfil que está usando o app. Toda vez que assumir o plantão, confira se é o seu nome que está aqui. Toque nele.'},
-  {c:'Plantão',t:'info',el:'#sheet #pfSw',m:'Se estiver o nome de outro porteiro, toque em Trocar de perfil e entre com a sua senha. Assim o relatório mostra quem estava no plantão.'},
-  {c:'Plantão',t:'info',el:'#sheet .mlist',m:'Aqui você também troca sua senha, a palavra de recuperação e a foto, e pode fazer este treino de novo em Como usar o app.'},
-  {c:'Relatório',t:'tap',el:nav('relatorio'),pre:close,m:'Por último, o Relatório. Toque nele.'},
-  {c:'Relatório',t:'info',el:'#segRel',m:'Veja um dia ou o mês inteiro.'},
-  {c:'Relatório',t:'info',el:'#fPer',m:'Escolha o dia. Os dias que já passaram ficam travados: ninguém consegue mudar.'},
-  {c:'Relatório',t:'info',el:'#kpis',m:'O resumo do dia: entradas, saídas, quem ainda está sem saída e o tempo médio.'},
-  {c:'Relatório',t:'info',el:'#relBox',m:'Cada entrada e saída, com o horário e com quem entrou ou saiu. Toque num registro de hoje para corrigir o horário.'},
-  {c:'Relatório',t:'tap',el:'[data-act=pdf]',m:'No fim do expediente, gere o PDF do dia. Toque em Gerar PDF.'},
-  {c:'Relatório',t:'info',el:'#dayInfo',m:'Cada dia tem um PDF só. Depois de gerado, não dá para gerar outro daquele dia.'},
-  {c:'Relatório',t:'tap',el:'[data-act=pdfwa]',m:'Agora envie. Toque em Enviar PDF: o WhatsApp abre direto e você escolhe o contato RH NAS.'},
-  {c:'Relatório',t:'info',el:'[data-act=pdfview]',m:'Ver PDF abre o arquivo para você conferir.'},
-  {c:'Relatório',t:'info',el:'[data-act=csv]',m:'Planilha salva os registros para abrir no Excel.'},
-  {c:'Configurações',t:'tap',el:'#appbar [data-act=settings]',m:'Falta a engrenagem. Toque nela, lá em cima.'},
-  {c:'Configurações',t:'info',el:()=>$('#thSel')&&$('#thSel').closest('.f'),m:'Tema claro, escuro ou automático. Fica salvo no seu perfil.'},
-  {c:'Configurações',t:'info',el:()=>$('#sWith')&&$('#sWith').closest('label'),m:'Aqui você escolhe o que sai no PDF: com quem entrou e saiu, os avisos e as fotos dos avisos.'},
-  {c:'Configurações',t:'info',el:'#ptList',m:'Os porteiros. Porteiro novo entra com a senha 2026. A chave volta a senha de alguém para 2026. A lixeira pede para remover um porteiro, e a maioria precisa aprovar.'},
-  {c:'Configurações',t:'info',el:()=>$('#bkOut')&&$('#bkOut').closest('.acts'),m:'Backup: o app guarda uma cópia sozinho em Downloads/Portaria. Daqui dá para atualizar agora, restaurar uma cópia ou mandar para o Google Drive.'},
-  {c:'Fim',t:'info',pre:close,last:1,m:'Treino concluído! Tudo o que você fez aqui foi apagado e agora é para valer. Para treinar de novo, toque no seu nome lá em cima e em Como usar o app.'}]}
+  const nav=v=>`.nav a[data-v="${v}"]`,newP=n=>S.people.find(p=>!String(p.id).startsWith('tu')&&(!n||p.name===n))||S.people.find(p=>!String(p.id).startsWith('tu')),openV=pid=>S.visits.find(v=>v.pid===pid&&!v.outAt&&v.inAt>=day0()),todayV=pid=>S.visits.find(v=>v.pid===pid&&v.inAt>=day0());
+  const cl=(sel,up)=>()=>{const x=$(sel);return x&&(up?x.closest(up):x)},lab=vid=>()=>{const x=vid&&$(`#sheet input[value="${vid}"]`);return x&&x.closest('label')};
+  const toastEl=()=>$('#toast.on'),mine=k=>S.notes.find(x=>x.cat===k&&!String(x.id).startsWith('tu')),tmpV=n=>S.visits.find(v=>v.name===n&&v.inAt>=day0());
+  const P=[
+  {intro:['Toda pessoa que entra na empresa com frequência fica cadastrada: funcionários, terceirizados e quem está em teste.','Com o cadastro pronto, registrar a entrada é só tocar no nome.'],learn:['Cadastrar uma pessoa nova','Escolher como ela aparece no app','Os 4 tipos de cadastro','Ligar um carro ou moto à pessoa','Editar e apagar um cadastro','Cadastrar uma lista inteira de uma vez'],steps:[
+   {t:'tap',el:nav('cadastros'),m:'Toque em Cadastros, no menu aqui embaixo.'},
+   {el:'#segCad',m:'Cadastros tem duas abas: Pessoas e Veículos. Agora você está em Pessoas.'},
+   {el:cl('#qCad','.search'),m:'Para achar alguém, busque pelo nome, pelo apelido ou pelo setor.'},
+   {el:'#cadBox .abc.ty',m:'Estes botões mostram só um tipo de cadastro. O número ao lado é quantas pessoas tem em cada tipo.'},
+   {el:'[data-ep="tu2"]',m:'Cada linha é uma pessoa. A Ana Paula Lima tem o apelido Ana, escrito em azul. Na entrada e na saída ela aparece como Ana. No PDF sai sempre o nome completo.'},
+   {t:'tap',el:'#fab',m:'Vamos cadastrar uma pessoa nova. Toque em Nova pessoa.'},
+   {t:'type',el:'#pName',val:'Fernanda Rocha',m:'Escreva o nome completo, com sobrenome. Se preferir, toque em Próximo e o nome Fernanda Rocha é escrito para você.'},
+   {t:'tap',el:'#nkSel [data-nk]:not([data-nk=""])',m:'Aqui você escolhe como a pessoa aparece no app. O app sugere o primeiro nome e o nome com sobrenome. Toque na primeira sugestão.'},
+   {el:cl('#pNick','.f'),m:'Se a pessoa tem apelido, escreva no campo Como aparece no app. Isso evita confusão quando duas pessoas têm o mesmo nome, como duas Alines.'},
+   {el:'#tySel',m:'O tipo diz quem é a pessoa. Funcionário NAS: funcionário da empresa. Terceirizado: trabalha para outra empresa. Teste: está em período de experiência. Sem tipo: o dono, a família dele ou uma visita importante; no PDF o tipo fica em branco.'},
+   {t:'tap',el:'#tySel [data-ty=terceirizado]',m:'Toque em Terceirizado para ver o que muda.'},
+   {el:'#pCoBox',m:'Para terceirizado aparece o campo Empresa terceirizada. O nome da empresa sai no PDF junto com o nome da pessoa.'},
+   {t:'tap',el:'#tySel [data-ty=funcionario]',m:'A Fernanda é funcionária da NAS. Toque em Funcionário NAS.'},
+   {t:'type',el:'#pUnit',val:'Produção',m:'Setor ou função: onde a pessoa trabalha. Escreva, ou toque em Próximo.'},
+   {t:'tap',el:'#pVk [data-vk=carro]',m:'Se a pessoa vem de carro ou moto, cadastre o veículo aqui. A Fernanda vem de carro. Toque em Carro.'},
+   {t:'type',el:'#pVm',val:'Fiat Argo',m:'Escreva a marca e o modelo. O app reconhece a marca e mostra o símbolo dela no cartão de cima. Se não reconhecer, aparece um campo para escrever a marca.'},
+   {t:'type',el:'#pVp',val:'TRE1N26',m:'A placa é opcional, mas ajuda: na tela de entrada dá para achar a pessoa pela placa.'},
+   {t:'tap',el:'#pSw [data-col="Prata"]',m:'Toque na cor do carro: o prata. Se a cor não estiver aqui, escreva no campo embaixo das cores.'},
+   {el:cl('#pNote','label'),m:'Observação é opcional. Use para qualquer informação útil sobre a pessoa.'},
+   {t:'tap',el:'#pf [type=submit]',done:tutClosed,m:'Tudo preenchido. Toque em Salvar.'},
+   {el:()=>{const p=newP('Fernanda Rocha');return p&&`[data-ep="${p.id}"]`},m:'A Fernanda está cadastrada, com o carro. Para mudar alguma coisa, é só tocar no nome.'},
+   {t:'tap',el:()=>{const p=newP('Fernanda Rocha');return p&&`[data-ep="${p.id}"]`},m:'Toque na Fernanda.'},
+   {el:'#pCars',m:'Os veículos da pessoa ficam aqui. Toque no veículo para mudar o modelo, a placa ou a cor. O ✕ remove o veículo.'},
+   {el:cl('#pVk','.f'),m:'Em Adicionar outro veículo você coloca mais carros ou motos. Cada pessoa pode ter até 5 carros e 5 motos.'},
+   {el:'#pf #xD',m:'Apagar cadastro tira a pessoa da lista. O histórico de entradas e saídas dela continua no relatório. Para confirmar, o botão pede um segundo toque.'},
+   {t:'tap',el:'#pf #xC',done:tutClosed,m:'Toque em Cancelar para sair sem mudar nada.'},
+   {el:'[data-act=lote]',m:'Tem uma lista de nomes no papel? Com este botão você tira uma foto da folha, o app lê os nomes e mostra para você conferir antes de cadastrar.'},
+   {t:'tap',el:'[data-act=lote]',m:'Toque em Cadastrar pela foto de uma lista.'},
+   {el:'#sheet .mlist',m:'Tire a foto ou escolha uma da galeria. Funciona melhor com letra de forma, a folha bem de frente e boa luz. Também dá para digitar ou colar os nomes, e é isso que vamos fazer agora.'},
+   {t:'tap',el:'#sheet #ltT',m:'Toque em Digitar ou colar os nomes.'},
+   {t:'type',el:'#ltTx',val:'Bianca Souza\nMarcos Lima',m:'Escreva um nome por linha. Ou toque em Próximo para escrever dois nomes.'},
+   {t:'tap',el:'#sheet #ltGo',m:'Toque em Ler os nomes.'},
+   {el:'#ltL',m:'Os nomes aparecem em lista. Corrija o que estiver errado e desmarque o que não for nome. Quem já está cadastrado aparece como já cadastrado e não entra de novo.'},
+   {el:'#ltTy',m:'Escolha o tipo de todas as pessoas da lista.'},
+   {t:'tap',el:'#sheet #ltOk',done:tutClosed,m:'Toque em Cadastrar.'},
+   {el:toastEl,m:'Pronto: as duas pessoas foram cadastradas de uma vez.'}]},
+  {intro:['Todo carro e moto tem um dono, que é o motorista.','No cadastro do veículo você também marca quem costuma vir de carona nele. Na entrada, essas pessoas já aparecem como sugestão.'],learn:['Ver todos os veículos','Abrir e editar um veículo','Marcar quem costuma vir de carona','Cadastrar um veículo novo'],steps:[
+   {t:'tap',el:'#segCad [data-seg=c]',m:'Toque na aba Veículos.'},
+   {el:'[data-ec="tuc1"]',m:'Cada veículo mostra o símbolo da marca, o modelo, a placa, a cor e o dono.'},
+   {el:'#fab',m:'Novo veículo cadastra um carro ou moto. O app pede para escolher o dono.'},
+   {t:'tap',el:'[data-ec="tuc1"]',m:'Toque no Fiat Strada do Pedro.'},
+   {el:'#sheet #prev',m:'Este cartão mostra como o veículo aparece no app.'},
+   {el:cl('#cOwn','label'),m:'De quem é o veículo: o dono. É ele que aparece como motorista na entrada.'},
+   {el:cl('#cModel','label'),m:'Marca e modelo, placa e cor funcionam igual ao cadastro da pessoa.'},
+   {el:cl('#selBox','.f'),m:'Quem costuma vir junto: quem pega carona neste carro. A Ana já está aqui. Para tirar alguém, toque no nome com ✕. O app também sugere quem já veio de carona várias vezes.'},
+   {t:'type',el:'#pq',val:'Carlos',m:'Para colocar mais alguém, busque o nome. Escreva Carlos, ou toque em Próximo.'},
+   {t:'tap',el:'#hits [data-add="tu1"]',m:'Toque em Carlos Souza.'},
+   {t:'tap',el:'#cf [type=submit]',done:tutClosed,m:'Toque em Salvar.'},
+   {m:'Pronto. Quando o Pedro chegar de carro, a Ana e o Carlos aparecem como sugestão de carona.'}]},
+  {intro:['O Início é a tela principal. É nela que você registra a entrada de quem chega.','Quem entra sai da lista. No dia seguinte, todo mundo volta.'],learn:['O que tem no topo da tela','As 3 abas do Início','Registrar a entrada com um toque','Desfazer um toque errado','Entrada de carro com carona','Pessoa de férias ou afastada','Veículos sem dono'],steps:[
+   {t:'tap',el:nav('entrada'),m:'Toque em Início, no menu aqui embaixo.'},
+   {el:'#clock',m:'Em cima ficam a data e a hora. Todo registro usa a hora do celular.'},
+   {el:'.r3',m:'No QTH: quantas pessoas estão dentro agora. Entradas e saídas: quantas teve hoje. Tocando aqui você vai direto para a lista de quem está dentro.'},
+   {el:'#plt',m:'Este é o seu perfil, o porteiro que está usando o app. Na parte Plantão e perfil você vai ver como trocar.'},
+   {el:'#v-entrada [data-act=settings]',m:'A engrenagem abre as Configurações. Elas têm uma parte só delas no fim do tutorial.'},
+   {el:'#aBan',m:'Quando tem aviso que você ainda não leu, aparece esta faixa. Toque nela para ir direto aos avisos.'},
+   {el:'#segIn',m:'O Início tem 3 abas. Funcionários: quem está cadastrado e ainda não entrou hoje. Outros: visitantes, entrevistas e quem está em teste. Avisos: recados, ocorrências, férias e afastamentos.'},
+   {el:cl('#qIn','.search'),m:'Na aba Funcionários, busque pelo nome, pelo apelido ou pela placa do carro.'},
+   {el:'#inBox .abc',m:'Ou toque numa letra para ver só os nomes que começam com ela. Toque de novo na letra para ver todos.'},
+   {el:'[data-own="tu4"]',m:'Embaixo do nome aparece o setor. Quem tem carro ou moto tem o desenho do veículo ao lado do nome.'},
+   {t:'tap',el:'[data-in="tu1"]',wait:1100,m:'Para registrar a entrada, toque no nome. Toque em Carlos Souza.'},
+   {el:toastEl,m:'O Carlos entrou e saiu desta lista. A mensagem mostra a hora. Se tocou na pessoa errada, toque em Desfazer nela.'},
+   {t:'tap',el:'[data-own="tu4"]',m:'O Pedro chegou de carro. Toque em Pedro Santos.'},
+   {el:'#sheet .vsel',m:'Abre a entrada do carro do Pedro, com a placa e a cor. Se a pessoa tiver mais de um veículo, o app pergunta antes com qual ela veio.'},
+   {el:'#sheet .pick',m:'O Pedro é o dono, então já vem marcado como motorista.'},
+   {el:()=>{const l=lab('tu2')();return l&&l.closest('.pick')},m:'Aqui aparecem as pessoas que costumam vir de carona com ele, como no cadastro do veículo.'},
+   {t:'tap',el:lab('tu2'),m:'A Ana veio com ele. Marque a Ana.'},
+   {el:cl('#sheet #eq','.search'),m:'Veio alguém que não está na lista de costume? Busque o nome aqui e marque. Cabem até 6 pessoas no carro e 2 na moto. Passou disso, o app avisa.'},
+   {el:'#sheet #noV',m:'Se o Pedro chegou sem o carro hoje, toque aqui. A entrada é registrada sem veículo.'},
+   {t:'tap',el:'#sheet #go',done:tutClosed,m:'O botão mostra quantas pessoas vão entrar. Toque em Registrar entrada.'},
+   {m:'Os dois entraram juntos. No relatório, a Ana aparece como entrou com Pedro.'},
+   {el:'[data-in="tu5"]',m:'Veja a Juliana: embaixo do nome está escrito De férias. Essa marcação é feita em Avisos.'},
+   {t:'tap',el:'[data-in="tu5"]',m:'Toque na Juliana.'},
+   {el:'#sheet .mlist',m:'O app avisa que ela está de férias, mas não impede a entrada. Registrar entrada: ela entra e continua marcada de férias. Tirar das férias: a marcação sai e a entrada é registrada.'},
+   {t:'tap',el:'#sheet #bBack',done:tutClosed,m:'A Juliana voltou das férias. Toque em Tirar das férias.'},
+   {el:'[data-car="tuc2"]',m:'No fim da lista ficam os veículos sem dono cadastrado, como um carro da empresa. Toque no veículo para registrar a entrada e marcar quem está dirigindo.'}]},
+  {intro:['A aba Outros é para quem não está no cadastro de funcionários.','Visitante: veio para uma reunião, entrega ou serviço. Vale só hoje.','Entrevista: veio para uma entrevista de emprego. Vale só hoje.','Teste: está em período de experiência. Fica salvo e aparece todo dia até ser efetivado ou removido.'],learn:['Registrar um visitante que veio de carro','Corrigir ou apagar um registro','Registrar alguém em teste','Promover a funcionário ou remover do teste'],steps:[
+   {t:'tap',el:'#segIn [data-segin=v]',m:'Toque na aba Outros.'},
+   {t:'type',el:'#vName',val:'Lucas Ferreira',m:'Chegou um visitante. Escreva o nome completo dele, ou toque em Próximo.'},
+   {el:'#vType',m:'Escolha o tipo: Visitante, Teste ou Entrevista. O Lucas é visitante, que já vem marcado.'},
+   {t:'type',el:'#vWhy',val:'Reunião com o gerente',m:'Motivo ou vaga: por que a pessoa veio. É opcional e aparece no relatório.'},
+   {t:'tap',el:'#vTr [data-tr=carro]',m:'O Lucas veio de carro. Em Transporte, toque em Carro. Se a pessoa veio a pé, deixe sem marcar.'},
+   {t:'type',el:'#vModel',val:'Honda Civic',m:'Escreva a marca e o modelo do carro.'},
+   {t:'type',el:'#vPlate',val:'LUC4S00',m:'A placa é opcional.'},
+   {t:'tap',el:'#vSw [data-col="Preto"]',m:'Toque na cor: o preto.'},
+   {t:'tap',el:'#vGo',m:'Toque em Registrar entrada.'},
+   {el:()=>{const v=tmpV('Lucas Ferreira');return v&&`[data-rv="${v.id}"]`},m:'O Lucas aparece em Entraram hoje, com a hora. Amanhã ele sai desta lista, mas continua no relatório.'},
+   {t:'tap',el:()=>{const v=tmpV('Lucas Ferreira');return v&&`[data-rv="${v.id}"]`},m:'Se precisar corrigir, toque no registro. Toque no Lucas.'},
+   {el:'#sheet #eTr',m:'Aqui você muda o transporte, o modelo e a placa.'},
+   {el:cl('#sheet #eIn','label'),m:'Corrigir horário: use só se esqueceu de marcar na hora certa. O registro fica marcado como corrigido.'},
+   {el:'#sheet #xD',m:'Apagar registro tira essa entrada. Para confirmar, o botão pede um segundo toque.'},
+   {t:'tap',el:'#sheet #xC',done:tutClosed,m:'Toque em Fechar.'},
+   {t:'type',el:'#vName',val:'Bruna Alves',m:'Agora alguém que começou hoje em teste. Escreva Bruna Alves, ou toque em Próximo.'},
+   {t:'tap',el:'#vType [data-vt=teste]',m:'Toque em Teste.'},
+   {t:'type',el:'#vWhy',val:'Vaga de soldadora',m:'Em Motivo ou vaga, escreva a vaga.'},
+   {t:'tap',el:'#vGo',m:'Toque em Registrar entrada.'},
+   {el:()=>{const p=S.people.find(x=>x.name==='Bruna Alves')||newP();return p&&`#vToday [data-tst="${p.id}"]`},m:'Quem entra como Teste ganha um cadastro. A partir de amanhã, a Bruna aparece todo dia na lista Em teste até ser efetivada ou removida.'},
+   {el:'[data-tst="tu6"]',m:'O Rafael está em teste desde ontem e ainda não entrou hoje.'},
+   {t:'tap',el:'[data-tst="tu6"]',m:'Toque no Rafael.'},
+   {el:'#sheet #goP',m:'Marcar entrada registra que ele chegou. Se ele tiver carro ou moto cadastrado, o app pergunta com qual veio.'},
+   {el:cl('#sheet #addC','.acts'),m:'Carro e Moto cadastram o veículo dele. O veículo fica salvo e vai junto se ele for efetivado.'},
+   {el:'#sheet #prom',m:'Promover a funcionário: quando ele for efetivado. Ele sai do teste e vai para a aba Funcionários.'},
+   {el:'#sheet #rem',m:'Remover do teste: quando ele não vai continuar. O cadastro é apagado, mas o histórico continua no relatório.'},
+   {t:'tap',el:'#sheet #goP',done:tutClosed,m:'O Rafael chegou. Toque em Marcar entrada.'},
+   {t:'tap',el:'#vToday [data-tst="tu6"]',m:'Agora ele está em Entraram hoje. Toque nele de novo.'},
+   {t:'tap',el:'#sheet #prom',done:tutClosed,m:'O Rafael foi efetivado. Toque em Promover a funcionário.'},
+   {el:toastEl,m:'O Rafael agora é funcionário. Dá para efetivar também pelo cadastro dele, em Cadastros, no botão Efetivar como funcionário.'}]},
+  {intro:['Avisos é como os porteiros conversam entre um plantão e outro.','Recado: uma informação para os outros porteiros. Atenção: algo importante que o próximo plantão precisa saber. Ocorrência: algo que aconteceu na portaria. Férias e Afastamento: marcam uma pessoa, e o app avisa quando ela chegar.','Quando você entra no app, aparecem os avisos que você ainda não leu. Eles continuam aparecendo até você tocar em Ciente.'],learn:['Ler um aviso e marcar Ciente','Registrar uma ocorrência','Resolver uma ocorrência','Marcar alguém de férias','Usar o calendário de avisos'],steps:[
+   {t:'tap',el:'#segIn [data-segin=a]',m:'Toque na aba Avisos. O número vermelho é quantos avisos você ainda não leu.'},
+   {el:'#inBox [data-nt="tun1"]',m:'A lista é separada em grupos: quem está de férias ou afastado; Recados e Atenção, que ficam sempre aqui; e Ocorrências em aberto, que saem quando alguém resolve. A bolinha vermelha marca o que você não leu.'},
+   {t:'tap',el:'#inBox [data-nt="tun1"]',m:'Toque no recado do Supervisor.'},
+   {el:'#sheet .ntext',m:'O aviso mostra o tipo, o texto, quem escreveu e quando.'},
+   {el:'#sheet #nCi',m:'Ciente marca que você leu. Os outros porteiros veem quem já está ciente.'},
+   {t:'tap',el:'#sheet #nCi',m:'Toque em Ciente.'},
+   {el:'#sheet .qa',m:'Recado e Atenção não têm Resolvido: ficam sempre na lista. Editar muda o texto. Só quem escreveu pode remover, por isso aqui não tem o botão Remover.'},
+   {el:'#inBox [data-nt="tun2"]',pre:close,m:'O aviso de Atenção funciona igual ao recado, com a cor laranja para chamar mais atenção.'},
+   {t:'tap',el:'#fab',m:'Vamos registrar uma ocorrência. Toque em Novo aviso.'},
+   {el:'#nCat',m:'Primeiro escolha o tipo do aviso.'},
+   {t:'tap',el:'#nCat [data-nc=ocorrencia]',m:'Toque em Ocorrência.'},
+   {el:cl('#nAt','label'),m:'Quando aconteceu: já vem com a hora de agora. Se aconteceu antes, mude aqui.'},
+   {t:'type',el:'#nTx',val:'O portão 2 travou às 14h. O técnico foi chamado.',m:'Escreva o que aconteceu, com detalhes. Ou toque em Próximo.'},
+   {el:'#nAddB',m:'Foto: coloque até 4 fotos, tiradas na hora ou da galeria. Elas vão junto no PDF, se essa opção estiver ligada nas Configurações.'},
+   {t:'tap',el:'#nf [type=submit]',done:tutClosed,m:'Toque no ✓, lá em cima, para salvar.'},
+   {t:'tap',el:()=>{const n=mine('ocorrencia');return n&&`#inBox [data-nt="${n.id}"]`},m:'A ocorrência entrou em Ocorrências em aberto. Toque nela.'},
+   {el:'#sheet .qa',m:'Resolvido: quando o problema acabou. Editar: muda o texto ou as fotos. Apagar: tira o aviso, com um segundo toque para confirmar.'},
+   {t:'tap',el:'#sheet #nDone',done:tutClosed,m:'O técnico consertou o portão. Toque em Resolvido.'},
+   {m:'A ocorrência saiu da lista, mas continua guardada no calendário, no dia em que aconteceu. De lá dá para abrir e tocar em Reabrir.'},
+   {t:'tap',el:'#fab',m:'Agora vamos marcar alguém de férias. Toque em Novo aviso.'},
+   {t:'tap',el:'#nCat [data-nc="b:ferias"]',m:'Toque em Férias.'},
+   {t:'type',el:'#nPq',val:'Carlos',m:'Em Quem, busque a pessoa no cadastro. Escreva Carlos, ou toque em Próximo.'},
+   {t:'tap',el:'#nHits [data-np="tu1"]',m:'Toque em Carlos Souza.'},
+   {el:cl('#nAt','label'),m:'A partir de quando: o primeiro dia das férias.'},
+   {el:'#nUnB',m:'Volta quando: o último dia. Depois dessa data, a marcação sai sozinha. É opcional.'},
+   {t:'tap',el:'#nf [type=submit]',done:tutClosed,m:'Toque no ✓ para salvar.'},
+   {el:()=>{const n=mine('bloqueio');return n&&`#inBox [data-nt="${n.id}"]`},m:'O Carlos aparece em Férias. Na tela de entrada, o nome dele mostra De férias, e o app avisa se alguém tocar nele.'},
+   {t:'tap',el:()=>{const n=mine('bloqueio');return n&&`#inBox [data-nt="${n.id}"]`},m:'Toque no aviso do Carlos.'},
+   {el:'#sheet #nDone',m:'Quando ele voltar, toque em Voltou para tirar a marcação. Afastamento funciona do mesmo jeito, para quem está afastado por saúde ou outro motivo.'},
+   {el:'#inBox .cal',pre:close,m:'No fim da aba fica o calendário. Os dias com aviso têm bolinhas com a cor de cada tipo. As setas mudam o mês.'},
+   {t:'tap',el:()=>`#inBox [data-cal="${day0()}"]`,m:'Toque no dia de hoje.'},
+   {el:'#sheet #dl',m:'Aqui aparece tudo o que foi registrado nesse dia, até as ocorrências resolvidas. Toque num aviso para abrir.'},
+   {el:'#sheet #dn',m:'O + cria um aviso já com a data desse dia. Serve para registrar algo que você esqueceu de anotar.'}]},
+  {intro:['A aba Entrada, no menu de baixo, mostra quem está dentro da empresa agora. É nela que você registra a saída. O número vermelho no menu mostra quantas pessoas estão dentro.','Quem entrou junto num carro aparece no carro. Na saída do carro, você marca quem vai embora nele, até quem pega carona só na volta.'],learn:['Registrar a saída de uma pessoa','Tirar da lista quem foi marcado errado','Saída de carro com carona'],steps:[
+   {t:'tap',el:nav('saida'),pre:close,m:'Toque em Entrada, no menu aqui embaixo.'},
+   {el:cl('#qOut','.search'),m:'Busque pelo nome ou pela placa.'},
+   {el:'#outBox [data-gout]',m:'Em cima ficam os carros, com quem entrou neles. Toque no carro para registrar a saída de todos de uma vez.'},
+   {el:()=>{const v=openV('tu1');return v&&`[data-out="${v.id}"]`},m:'Embaixo ficam as pessoas, com a hora em que entraram.'},
+   {t:'tap',el:()=>{const v=openV('tu1');return v&&`[data-out="${v.id}"]`},m:'O Carlos vai embora a pé. Toque nele.'},
+   {el:'#sheet #go',m:'Marcar saída registra a hora da saída.'},
+   {el:'#sheet #xR',m:'Tirar da lista de entrada: use quando marcou a entrada da pessoa errada. A entrada é apagada e a pessoa volta para o Início.'},
+   {t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Marcar saída.'},
+   {t:'tap',el:()=>{const v=openV('tu4');return v&&`[data-gout="${v.group}"]`},m:'Agora o Pedro vai embora de carro. Toque no carro dele.'},
+   {el:'#sheet .pick',m:'O Pedro já vem marcado como motorista.'},
+   {t:'tap',el:()=>{const v=openV('tu2');return v&&lab(v.id)()},m:'A Ana entrou junto e vai embora com ele. Marque a Ana.'},
+   {el:'#sheet #oth',m:'Em Outras pessoas no QTH estão todos que estão dentro. Quem pega carona só na volta é marcado aqui.'},
+   {t:'tap',el:()=>{const v=openV('tu3');return v&&lab(v.id)()},m:'O Roberto vai embora de carona com o Pedro. Marque o Roberto.'},
+   {t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Registrar saída. Os três saem juntos.'},
+   {el:toastEl,m:'Pronto. No relatório aparece que a Ana e o Roberto saíram com o Pedro.'}]},
+  {intro:['A aba Saída mostra quem já foi embora hoje. É aqui que você corrige o que foi marcado errado.','Saiu por engano: a pessoa volta para dentro. Saiu de carona: marca com quem ela foi embora. Horário errado: corrige a entrada e a saída. Pessoa errada: troca pela pessoa certa. Apagar: tira o registro.'],learn:['Voltar alguém para dentro','Marcar com quem a pessoa saiu','Corrigir horário','Trocar a pessoa','Apagar um registro'],steps:[
+   {t:'tap',el:nav('saidos'),m:'Toque em Saída, no menu aqui embaixo.'},
+   {el:'#exBox [data-re]',m:'Cada linha mostra a pessoa, a hora que entrou e a hora que saiu.'},
+   {t:'tap',el:()=>{const v=todayV('tu1');return v&&`[data-re="${v.id}"]`},m:'Toque no Carlos.'},
+   {el:'#sheet #un',m:'Se a saída foi marcada por engano, este botão volta a pessoa para a lista de quem está dentro.'},
+   {el:'#sheet #owl',m:'Saiu de carro/moto com alguém: o Carlos saiu a pé, mas foi embora de carona. Aqui aparecem os carros que já saíram hoje.'},
+   {t:'tap',el:'#sheet #owl [data-ow]',done:tutClosed,m:'Ele foi com o Pedro. Toque no Pedro.'},
+   {t:'tap',el:()=>{const v=todayV('tu1');return v&&`[data-re="${v.id}"]`},m:'Toque no Carlos de novo para ver o resto.'},
+   {el:'#sheet #owX',m:'Agora está marcado que ele saiu com o Pedro. Se foi engano, toque em Não saiu com ninguém.'},
+   {el:()=>{const x=$('#sheet #eIn');return x&&x.closest('label').parentNode},m:'Corrigir horário: mude a hora da entrada ou da saída e toque em Salvar horário.'},
+   {t:'tap',el:'#sheet #sw',m:'Marcou a pessoa errada? Toque em Trocar por outra pessoa.'},
+   {el:'#sheet #swBox',m:'Busque e toque na pessoa certa. O registro passa para ela.'},
+   {el:'#sheet #xD',m:'Apagar registro apaga a entrada e a saída, e a pessoa volta para o Início. Pede um segundo toque para confirmar.'}]},
+  {intro:['Cada porteiro tem o seu perfil, com a sua senha. Ao assumir o plantão, troque para o seu perfil. Assim cada entrada, saída e PDF fica com o nome de quem estava na portaria.','Esqueceu a senha? Na tela de entrada, toque em Esqueci a senha e use a sua palavra de segurança. Se não lembrar dela, outro porteiro volta a sua senha para 2026, nas Configurações.'],learn:['Trocar de perfil no plantão','Trocar senha, palavra de segurança e foto','Fazer o tutorial de novo'],steps:[
+   {t:'tap',el:nav('entrada'),pre:close,m:'Toque em Início.'},
+   {t:'tap',el:'#plt',m:'Toque no seu nome, lá em cima.'},
+   {el:'#sheet .prof',m:'Aqui aparece o seu perfil e desde quando ele está aberto.'},
+   {el:'#sheet #pfSw',m:'Trocar de perfil: o próximo porteiro escolhe o nome dele e entra com a senha. Faça isso toda vez que o plantão mudar.'},
+   {el:'#sheet #pfPin',m:'Trocar minha senha: pede a senha atual e a nova.'},
+   {el:'#sheet #pfRw',m:'Trocar palavra de recuperação: é com ela que você cria uma senha nova se esquecer a sua.'},
+   {el:'#sheet #pfPh',m:'Trocar minha foto: tire uma foto, escolha da galeria ou pegue um bonequinho.'},
+   {el:'#sheet #pfTour',m:'Como usar o app: faz este tutorial de novo quando você quiser.'}]},
+  {intro:['O Relatório mostra todas as entradas e saídas, por dia ou por mês.','No fim do expediente, você gera o PDF do dia e envia para o contato RH NAS no WhatsApp. Cada dia tem um PDF só.','Os dias que já passaram ficam travados: ninguém consegue mudar.'],learn:['Ver um dia ou o mês','O resumo do dia','Corrigir um registro de hoje','Gerar, enviar e ver o PDF','Salvar a planilha'],steps:[
+   {t:'tap',el:nav('relatorio'),pre:close,m:'Toque em Relatório, no menu aqui embaixo.'},
+   {el:'#segRel',m:'Por dia mostra um dia. Por mês mostra o mês inteiro, separado por dia.'},
+   {t:'tap',el:'#segRel [data-rm=m]',m:'Toque em Por mês.'},
+   {el:'#dayInfo',m:'O PDF do mês traz todos os dias. Use para conferir ou fechar o mês.'},
+   {t:'tap',el:'#segRel [data-rm=d]',m:'Volte para Por dia.'},
+   {el:'#fPer',m:'Escolha o dia aqui.'},
+   {t:'tap',el:()=>`#fPer [data-day="${day0()-864e5}"]`,m:'Toque no dia de ontem.'},
+   {el:'#dayInfo',m:'Dia finalizado: os registros dos dias que já passaram não podem mais ser alterados.'},
+   {t:'tap',el:()=>`#fPer [data-day="${day0()}"]`,m:'Volte para hoje.'},
+   {el:'#kpis',m:'O resumo: entradas, saídas, quem ainda está dentro sem saída e o tempo médio que as pessoas ficaram.'},
+   {el:cl('#qRel','.search'),m:'Filtre a lista pelo nome ou pela placa.'},
+   {el:()=>{const v=todayV('tu1');return v&&`#relBox [data-rv="${v.id}"]`},m:'Cada linha mostra a pessoa, o setor, com quem entrou ou saiu e os horários. No relatório sai sempre o nome completo.'},
+   {t:'tap',el:()=>{const v=todayV('tu1');return v&&`#relBox [data-rv="${v.id}"]`},m:'Toque no Carlos.'},
+   {el:'#sheet .kpis',m:'A hora da entrada e da saída. Embaixo dá para corrigir os horários ou apagar o registro, só nos registros de hoje.'},
+   {t:'tap',el:'#sheet #xC',done:tutClosed,m:'Toque em Fechar.'},
+   {t:'tap',el:'[data-act=pdf]',m:'No fim do expediente, toque em Gerar PDF.'},
+   {el:'#dayInfo .pdfok',m:'Aparece quando o PDF foi gerado e por quem. Não dá para gerar outro PDF deste dia.'},
+   {el:'[data-act=pdfwa]',m:'Enviar PDF abre o WhatsApp direto, com o PDF pronto. Escolha o contato RH NAS e envie.'},
+   {el:'[data-act=pdfview]',m:'Ver PDF abre o arquivo para você conferir.'},
+   {el:'[data-act=csv]',m:'Planilha salva os registros num arquivo para abrir no Excel.'}]},
+  {intro:['Nas Configurações ficam o nome da empresa, o tema, o que sai no PDF, os porteiros e o backup.','Remover um porteiro precisa de votação: quem pede escreve o motivo, todos recebem o pedido em Avisos e votam, e o porteiro só sai se a maioria aprovar.'],learn:['Nome da empresa e tema','O que sai no PDF','Adicionar porteiro, voltar senha e pedir remoção','Backup e restaurar'],steps:[
+   {t:'tap',el:'#appbar [data-act=settings]',m:'Toque na engrenagem, lá em cima.'},
+   {el:cl('#sPl','label'),m:'Nome da empresa: aparece no topo do app e no PDF.'},
+   {el:cl('#thSel','.f'),m:'Tema: claro, escuro ou automático, que segue o celular. Fica salvo no seu perfil.'},
+   {el:cl('#sWith','label'),m:'Mostrar com quem entrou e saiu: no PDF, embaixo do horário, aparece por exemplo com Pedro.'},
+   {el:cl('#sNotes','label'),m:'Incluir avisos e ocorrências: eles aparecem no fim do PDF.'},
+   {el:'#sImgsB',m:'Incluir as fotos dos avisos. Com fotos o PDF fica maior para mandar.'},
+   {el:cl('#sShift','.mlist'),m:'Meu perfil: trocar de perfil e trocar a senha, os mesmos do botão com o seu nome.'},
+   {el:'#ptList',m:'Porteiros: todos que usam o app, e se já criaram a senha.'},
+   {el:'#ptList [data-ptr]',m:'A chave volta a senha do porteiro para 2026, se ele esquecer. Ele cria uma nova no próximo acesso.'},
+   {el:'#ptList [data-ptx]',m:'A lixeira pede para remover o porteiro. Você escreve o motivo e todos votam em Avisos.'},
+   {el:()=>{const x=$('#ptAdd');return x&&x.closest('.shrow')},m:'Para adicionar um porteiro, escreva o nome e toque no +. Ele entra a primeira vez com a senha 2026 e faz este tutorial.'},
+   {el:'#sheet #bkDrive',m:'Backup: cada registro é gravado no celular na mesma hora. O app também mantém uma cópia em Downloads/Portaria, atualizada sozinha. Este botão manda uma cópia para o Google Drive.'},
+   {el:cl('#sheet #bkOut','.acts'),m:'Atualizar agora: faz a cópia na hora. Restaurar: volta os dados de um arquivo de backup, com as fotos.'}]}];
+  const L=[];P.forEach((p,k)=>{const [ic,ti]=TUT_PARTS[k];L.push({t:'ch',k,ic,ti,intro:p.intro,learn:p.learn});p.steps.forEach((s,j)=>L.push({t:'info',...s,c:ti,k,j:j+1,n:p.steps.length}))});
+  L.push({t:'end'});return L}
 function tutEl(s){let e=typeof s.el==='function'?s.el():s.el;if(!e)return null;if(typeof e==='string')e=document.querySelector(e);if(!e)return null;const r=e.getBoundingClientRect();return r.width||r.height?e:null}
 function tutStart(first){if(TUT.on)return;
   if(first&&localStorage.getItem('portaria.notut'))return;
@@ -2387,53 +2538,67 @@ function tutStart(first){if(TUT.on)return;
   TUT.snap={S:JSON.stringify(S),C:JSON.stringify(CFG),U:JSON.stringify(U)};TUT.on=true;TUT.first=!!first;
   tutWorld();for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
   if(location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
-  TUT.L=tutSteps();$('#tut').hidden=false;document.body.classList.add('tut');$('#tuX').hidden=TUT.first;$('#tuX').textContent='Sair';delete $('#tuX').dataset.c;
+  TUT.L=tutSteps();document.body.classList.add('tut');
   clearInterval(TUT.tick);TUT.tick=setInterval(tutPos,120);tutGo(0)}
+function tutCard(s){const C=$('#tuC'),end=s.t==='end',N=TUT_PARTS.length;
+  C.innerHTML=`<div class="tc-top"><span class="tc-ic">${I(end?'check':s.ic)}</span>${!TUT.first?`<button type="button" class="tc-x" id="tcX">Sair</button>`:''}</div><div class="tc-b">
+   <div class="tc-prog">${TUT_PARTS.map((_,i)=>`<i class="${end||i<s.k?'ok':i===s.k?'on':''}"></i>`).join('')}</div>
+   <div class="tc-k">${end?'Tutorial concluído':'Parte '+(s.k+1)+' de '+N}</div><h2>${end?'Tudo pronto!':esc(s.ti)}</h2>
+   ${end?`<p>Você passou por todas as partes do app: cadastros, entrada, saída, caronas, avisos, plantão, relatório e configurações.</p><p>Os nomes usados para praticar já foram tirados, e o app está pronto para o seu plantão. Se quiser rever alguma parte, toque no seu nome lá em cima e em Como usar o app.</p>`
+   :s.intro.map(x=>`<p>${esc(x)}</p>`).join('')+`<div class="tc-l"><b>Nesta parte você vai ver</b>${s.learn.map(x=>`<span>${I('check')}${esc(x)}</span>`).join('')}</div>`}</div>
+   <div class="tc-f"><button type="button" class="btn pri rp" id="tcGo">${end?'Começar a usar o app':'Começar esta parte'}</button></div>`;
+  C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>C.classList.add('on'));
+  $('#tcGo').onclick=()=>{C.classList.remove('on');setTimeout(()=>{C.hidden=true},220);if(end)tutEnd();else tutGo(TUT.i+1)};
+  const x=$('#tcX');if(x)x.onclick=()=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='Sair do tutorial?';return}C.hidden=true;C.classList.remove('on');tutEnd()}}
 function tutGo(i){if(!TUT.on)return;TUT.i=i;TUT.adv=0;TUT.sc=0;TUT.e=null;const s=TUT.L[i];if(!s)return tutEnd();
+  $('#tut').classList.remove('show');$('#tuR').classList.remove('show');
+  if(s.t==='ch'||s.t==='end'){if(ov.classList.contains('on'))close();return tutCard(s)}
   if(s.pre)try{s.pre()}catch(e){}
-  TUT.t0=Date.now();$('#tut').classList.remove('show');
-  $('.tu-ch').textContent=s.c;$('.tu-n').textContent=(i+1)+' de '+TUT.L.length;$('.tu-t').textContent=s.m;$('.tu-bar i').style.width=Math.round((i+1)/TUT.L.length*100)+'%';
-  const nb=$('#tuN');nb.hidden=s.t==='tap';nb.textContent=s.last?'Começar a usar':s.t==='type'?'Próximo':'Entendi';$('#tuF').hidden=true;
+  TUT.t0=Date.now();
+  $('.tu-ch').textContent=s.c;$('.tu-n').textContent=s.j+' de '+s.n;$('.tu-t').textContent=s.m;
+  const nb=$('#tuN');nb.hidden=s.t==='tap';nb.textContent='Próximo';
   setTimeout(tutPos,s.pre?380:80)}
-function tutPos(){if(!TUT.on)return;const s=TUT.L[TUT.i];if(!s)return;const T=$('#tut'),h=$('.tu-hole'),tip=$('.tu-tip'),age=Date.now()-TUT.t0;
+function tutPos(){if(!TUT.on)return;const s=TUT.L[TUT.i];document.body.classList.toggle('tsh',ov.classList.contains('on'));if(!s||s.t==='ch'||s.t==='end')return;
+  const T=$('#tut'),h=$('.tu-hole'),R=$('#tuR'),tip=$('.tu-tip'),age=Date.now()-TUT.t0;
   if(age<(s.pre?350:60))return;
   const e=s.el?tutEl(s):null;TUT.e=e;
-  if(s.el&&!e){if(s.t!=='info'&&age>4500&&!TUT.adv){TUT.adv=1;return tutGo(TUT.i+1)}if(s.t!=='info'||age<1600){T.classList.remove('show');return}}
-  if(e&&!TUT.sc){TUT.sc=1;const r=e.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-170)e.scrollIntoView({block:'center',behavior:'smooth'})}
+  if(s.el&&!e){if(s.t!=='info'&&age>4500&&!TUT.adv){TUT.adv=1;return tutGo(TUT.i+1)}if(s.t!=='info'||age<1600){T.classList.remove('show');R.classList.remove('show');return}}
+  if(e&&!TUT.sc){TUT.sc=1;const r=e.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-190)e.scrollIntoView({block:'center',behavior:'smooth'})}
   const vh=window.visualViewport?visualViewport.height:innerHeight,vw=innerWidth;let hr=null;
   if(e){const r=e.getBoundingClientRect(),p=6;hr={l:Math.max(4,r.left-p),t:Math.max(4,r.top-p),r:Math.min(vw-4,r.right+p),b:Math.min(vh-4,r.bottom+p)};if(hr.b<=hr.t)hr=null}
-  if(hr)Object.assign(h.style,{left:hr.l+'px',top:hr.t+'px',width:(hr.r-hr.l)+'px',height:(hr.b-hr.t)+'px'});else Object.assign(h.style,{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'});
-  h.classList.toggle('ring',!!hr&&s.t!=='info');
-  const th=tip.offsetHeight;let top;
-  if(!hr)top=(vh-th)/2;else if(hr.b+14+th<vh-8)top=hr.b+14;else if(hr.t-14-th>8)top=hr.t-14-th;else top=(hr.t+hr.b)/2>vh/2?12:vh-th-12;
-  tip.style.top=Math.round(Math.max(8,top))+'px';
-  if(s.t==='tap'&&age>7000&&e)$('#tuF').hidden=false;
+  const box=hr?{left:hr.l+'px',top:hr.t+'px',width:(hr.r-hr.l)+'px',height:(hr.b-hr.t)+'px'}:{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'};
+  Object.assign(h.style,box);Object.assign(R.style,box);R.classList.toggle('show',!!hr&&s.t!=='info');
+  const nv=$('.nav .wrap'),navTop=!ov.classList.contains('on')&&nv?nv.getBoundingClientRect().top:vh,lim=Math.min(vh,navTop)-10;
+  const th=tip.offsetHeight;let top,side='';
+  if(!hr)top=(Math.min(vh,lim)-th)/2;
+  else if(hr.b+16+th<lim){top=hr.b+16;side='up'}
+  else if(hr.t-16-th>8){top=hr.t-16-th;side='down'}
+  else top=(hr.t+hr.b)/2>vh/2?12:Math.max(12,lim-th);
+  tip.style.top=Math.round(Math.max(8,top))+'px';tip.dataset.side=side;
+  if(hr){const tr=tip.getBoundingClientRect();tip.style.setProperty('--ax',Math.round(Math.min(tr.width-28,Math.max(28,(hr.l+hr.r)/2-tr.left)))+'px')}
   T.classList.add('show')}
 function tutAfter(i){if(!TUT.on||TUT.i!==i)return;const s=TUT.L[i];if(s.done&&!s.done()){TUT.adv=0;return}tutGo(i+1)}
-function tutNext(){const s=TUT.L&&TUT.L[TUT.i];if(!s)return;
-  if(s.t==='type'){const e=TUT.e;if(!e)return tutGo(TUT.i+1);if(cleanName(e.value).length<2){e.value=s.val;e.dispatchEvent(new Event('input',{bubbles:true}))}e.blur()}
-  if(s.last)return tutEnd();tutGo(TUT.i+1)}
+function tutNext(){const s=TUT.L&&TUT.L[TUT.i];if(!s||s.t==='tap')return;
+  if(s.t==='type'){const e=TUT.e;if(e){if(cleanName(e.value).length<2){e.value=s.val;e.dispatchEvent(new Event('input',{bubbles:true}))}e.blur()}}
+  tutGo(TUT.i+1)}
 function tutEnd(){if(!TUT.on)return;clearInterval(TUT.tick);
   if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
-  $('#toast').classList.remove('on');undoFn=null;
+  $('#toast').classList.remove('on');undoFn=null;$('#tuC').hidden=true;$('#tuC').classList.remove('on');
   const sn=TUT.snap,first=TUT.first;TUT.on=false;TUT.L=null;TUT.snap=null;TUT.first=false;
   {const x=JSON.parse(sn.S);for(const k of Object.keys(S))delete S[k];Object.assign(S,x)}
   {const sess=CFG.sess,x=JSON.parse(sn.C);for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,x);CFG.sess=sess}
   for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
   for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
-  $('#tut').hidden=true;$('#tut').classList.remove('show');document.body.classList.remove('tut');
+  $('#tut').classList.remove('show');$('#tuR').classList.remove('show');document.body.classList.remove('tut','tsh');
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;applyTheme();
-  const u=me();if(u&&(first||u.tutPend)){u.tut=Date.now();delete u.tutPend;audit('Fez o treino do primeiro acesso')}saveLocal();render();
-  toast('Treino concluído','Agora é para valer');
-  setTimeout(()=>{if(!$('#lock').hidden||TUT.on)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},900)}
-['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{if(!TUT.on)return;const t=e.target;if(t&&t.closest&&t.closest('#tut .tu-tip'))return;
+  const u=me();if(u&&(first||u.tutPend)){u.tut=Date.now();delete u.tutPend;audit('Concluiu o tutorial do primeiro acesso')}saveLocal();render();
+  setTimeout(()=>{if(!$('#lock').hidden||TUT.on)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},700)}
+['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{if(!TUT.on)return;const t=e.target;if(t&&t.closest&&(t.closest('#tut .tu-tip')||t.closest('#tuC')))return;
   const s=TUT.L&&TUT.L[TUT.i],el=TUT.e;
-  if(s&&el&&(s.t!=='info'||s.allow)&&(el===t||el.contains(t))){if(ev==='click'&&s.t==='tap'&&!TUT.adv){TUT.adv=1;const i=TUT.i;setTimeout(()=>tutAfter(i),s.wait||480)}return}
+  if(s&&el&&(s.t==='tap'||s.t==='type')&&(el===t||el.contains(t))){if(ev==='click'&&s.t==='tap'&&!TUT.adv){TUT.adv=1;const i=TUT.i;setTimeout(()=>tutAfter(i),s.wait||480)}return}
   e.stopPropagation();e.preventDefault()},true));
 window.addEventListener('keydown',e=>{if(!TUT.on)return;if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'){e.preventDefault();e.stopPropagation();const s=TUT.L&&TUT.L[TUT.i];if(s&&s.t==='type')tutNext()}},true);
 $('#tuN').onclick=tutNext;
-$('#tuF').onclick=()=>{const e=TUT.e,s=TUT.L&&TUT.L[TUT.i];if(!e||!s||s.t!=='tap')return;TUT.adv=1;const i=TUT.i;e.click();setTimeout(()=>tutAfter(i),s.wait||480)};
-$('#tuX').onclick=()=>{const b=$('#tuX');if(!b.dataset.c){b.dataset.c=1;b.textContent='Sair mesmo?';return}tutEnd()};
 
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
