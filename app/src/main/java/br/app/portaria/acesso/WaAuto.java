@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import java.text.Normalizer;
 import java.util.List;
 
 /*
@@ -30,6 +31,7 @@ public class WaAuto extends AccessibilityService {
     static volatile String learnPkg;
     static volatile long learnUntil;
     static volatile Cb cb;
+    static volatile String diag = "";
 
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable tick = new Runnable() {
@@ -44,6 +46,7 @@ public class WaAuto extends AccessibilityService {
     static long now() { return System.currentTimeMillis(); }
 
     static void start(String g, String p, Cb c) {
+        diag = self == null ? "o serviço de envio automático não está ativo no Android" : "o WhatsApp não abriu";
         group = g; pkg = p; until = now() + 25000; sends = 0; picked = false; searched = false; lastAct = 0; cb = c;
         WaAuto s = self;
         if (s != null) { s.h.removeCallbacks(s.tick); s.h.postDelayed(s.tick, 800); }
@@ -132,6 +135,7 @@ public class WaAuto extends AccessibilityService {
         if (p == null || g == null) return;
         AccessibilityNodeInfo r = root(p);
         if (r == null) return;
+        if (sends == 0 && !picked) diag = "não achei o grupo \"" + g + "\" na lista do WhatsApp";
         String id = p + ":id/";
         AccessibilityNodeInfo entry = byId(r, id + "entry");
         if (sends > 0 && entry != null && empty(entry.getText())) {
@@ -142,13 +146,13 @@ public class WaAuto extends AccessibilityService {
         AccessibilityNodeInfo send = byId(r, id + "send");
         if (send == null) send = byDesc(r, "Enviar", "Send");
         if (send != null && (picked || entry != null)) {
-            if (clickUp(send)) { sends++; lastAct = now(); }
+            if (clickUp(send)) { sends++; lastAct = now(); diag = "o WhatsApp não confirmou o envio"; }
             return;
         }
         if (picked) return;
         AccessibilityNodeInfo row = byText(r, g);
         if (row != null) {
-            if (clickUp(row)) { picked = true; lastAct = now(); }
+            if (clickUp(row)) { picked = true; lastAct = now(); diag = "achei o grupo, mas não achei o botão de enviar"; }
             return;
         }
         if (searched) return;
@@ -179,17 +183,42 @@ public class WaAuto extends AccessibilityService {
         return null;
     }
 
-    static AccessibilityNodeInfo byText(AccessibilityNodeInfo r, String t) {
-        List<AccessibilityNodeInfo> l = r.findAccessibilityNodeInfosByText(t);
-        if (l == null) return null;
-        String want = t.trim();
-        for (AccessibilityNodeInfo n : l) {
-            if (n == null || !n.isVisibleToUser() || n.isEditable()) continue;
-            CharSequence x = n.getText();
-            if (x == null) x = n.getContentDescription();
-            if (x != null && x.toString().trim().equalsIgnoreCase(want)) return n;
+    /* compara sem acento, maiúscula, emoji, espaço e pontuação */
+    static String fold(CharSequence c) {
+        if (c == null) return "";
+        String s = Normalizer.normalize(c.toString(), Normalizer.Form.NFD).toLowerCase();
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) b.append(ch);
         }
-        return null;
+        return b.toString();
+    }
+
+    static AccessibilityNodeInfo best;
+    static int bestScore;
+
+    static AccessibilityNodeInfo byText(AccessibilityNodeInfo r, String t) {
+        String want = fold(t);
+        if (want.length() == 0) return null;
+        best = null; bestScore = 0;
+        walk(r, want, 0);
+        return best;
+    }
+
+    static void walk(AccessibilityNodeInfo n, String want, int depth) {
+        if (n == null || depth > 40) return;
+        if (n.isVisibleToUser() && !n.isEditable()) {
+            String x = fold(n.getText());
+            int sc = 0;
+            if (x.length() > 0) {
+                if (x.equals(want)) sc = 3;
+                else if (want.length() >= 4 && x.startsWith(want)) sc = 2;
+                else if (x.length() >= 4 && want.startsWith(x)) sc = 1;
+            }
+            if (sc > bestScore) { best = n; bestScore = sc; }
+        }
+        for (int i = 0; i < n.getChildCount(); i++) walk(n.getChild(i), want, depth + 1);
     }
 
     static AccessibilityNodeInfo byDesc(AccessibilityNodeInfo n, String a, String b) {

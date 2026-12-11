@@ -775,6 +775,9 @@ main{padding-bottom:110px}
 .flhead>svg{border-radius:50%}
 .tinfo>div{border-radius:24px}
 .tsh .nim{border-radius:20px}
+.steps{margin:14px 0 6px;padding:0;list-style:none;counter-reset:st;display:grid;gap:10px}
+.steps li{counter-increment:st;display:flex;align-items:center;gap:12px;font-size:14.5px;line-height:20px;font-weight:500}
+.steps li::before{content:counter(st);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--on-pc);font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -1054,7 +1057,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null,fleet:[],trips:[]};
-const APP_VER='7.8';
+const APP_VER='7.9';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -2126,16 +2129,28 @@ async function waSend(t,kind,quiet){const c=waCfg();if(!c.name){waSheet(()=>waSe
   window.__lastWa={text,img:!!b64,pkg:c.pkg,kind};
   try{audit((kind==='in'?'WhatsApp da entrada enviado: ':'WhatsApp da saída enviado: ')+text)}catch(e){}
   const fn=(plateTxt(t.plate)||'veiculo')+'-'+(kind==='in'?'entrada':'saida')+'.jpg';
-  if(window.AndroidApp&&AndroidApp.shareWaTo){const auto=AndroidApp.shareWaTo(fn,b64,text,c.pkg,c.name);window.__waPend=auto?{name:c.name,text}:null;if(!auto&&!quiet)setTimeout(()=>toast('Toque no grupo “'+c.name+'”','Ative o envio automático em Frota › Grupo do WhatsApp',()=>waSheet(),0,'Ativar'),350)}
+  if(window.AndroidApp&&AndroidApp.shareWaTo&&AndroidApp.waAuto&&!waAutoOn()&&!quiet&&!t.__manual){waOffSheet(t,kind);return}
+  if(window.AndroidApp&&AndroidApp.shareWaTo){const auto=AndroidApp.shareWaTo(fn,b64,text,c.pkg,c.name);if(auto)toast('Enviando no grupo “'+c.name+'”…','O WhatsApp abre e o app volta sozinho');window.__waPend=auto?{name:c.name,text}:null;if(!auto&&!quiet)setTimeout(()=>toast('Toque no grupo “'+c.name+'”','Ative o envio automático em Frota › Grupo do WhatsApp',()=>waSheet(),0,'Ativar'),350)}
   else if(window.AndroidApp&&AndroidApp.shareWa){AndroidApp.shareWa(fn,b64,text,c.pkg)}
   else{window.__waPend={name:c.name,text};setTimeout(()=>window.__waDone&&window.__waDone(1),300)}}
 window.__waDone=ok=>{const p=window.__waPend;window.__waPend=null;if(!p)return;
   if(ok){buzz();toast('Enviado no grupo “'+p.name+'”',p.text);try{audit('WhatsApp enviado sozinho no grupo '+p.name)}catch(e){}}
-  else toast('O WhatsApp não enviou sozinho','Abra o WhatsApp e toque no grupo “'+p.name+'”',0,1)};
+  else{let d='';try{d=AndroidApp.waDiag()}catch(e){}toast('Não enviou sozinho',(d?'Motivo: '+d+'. ':'')+'Toque no grupo “'+p.name+'” no WhatsApp',()=>waSheet(),1,'Ajustar')}};
+let waWait=null;
+function waOffSheet(t,kind){const c=waCfg();
+  sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Ligar o envio automático</h2></div>
+  <div class="wahero">${I('wa-f')}<p>Para o app mandar <b>sozinho</b> no grupo “${esc(c.name)}”, ligue uma vez o envio automático no Android:</p></div>
+  <ol class="steps"><li><span>Toque em <b>Ligar agora</b></span></li><li><span>Entre em <b>Apps instalados</b> (ou Serviços baixados) › <b>NAS Portaria</b></span></li><li><span>Ative e confirme em <b>Permitir</b></span></li><li><span>Volte para o app. A mensagem vai sozinha.</span></li></ol>
+  <p class="note">Se aparecer “configuração restrita”: Configurações › Apps › NAS Portaria › ⋮ › <b>Permitir configurações restritas</b>, e ative de novo.</p>
+  <div class="dock"><button class="btn pri full rp" id="wOn">${I('check')}Ligar agora</button><button class="btn full rp" id="wMan" style="margin-top:8px">Enviar desta vez tocando no grupo</button></div>`,r=>{
+    r.querySelector('#xC').onclick=()=>{waWait=null;close()};
+    r.querySelector('#wOn').onclick=()=>{waWait={t,kind};AndroidApp.waAutoSetup()};
+    r.querySelector('#wMan').onclick=()=>{waWait=null;close();setTimeout(()=>waSend({...t,__manual:1},kind),300)};
+  })}
 window.__waLearn=n=>{n=cleanName(n);if(!n)return;const i=document.querySelector('#waN');if(i){i.value=n;i.dispatchEvent(new Event('input'))}
   else{CFG.wa={...waCfg(),name:n};saveCfg();render()}toast('Grupo encontrado: '+n,i?'Toque em ✓ para salvar':'Grupo vinculado')};
 const waAutoOn=()=>!!(window.AndroidApp&&AndroidApp.waAuto&&AndroidApp.waAuto());
-window.__waAutoDraw=()=>{const b=document.querySelector('#waAutoBox');if(!b)return;const on=waAutoOn();
+window.__waAutoDraw=()=>{if(waWait&&waAutoOn()){const w=waWait;waWait=null;close();setTimeout(()=>waSend(byId('trips',w.t.id)||w.t,w.kind),500);return}const b=document.querySelector('#waAutoBox');if(!b)return;const on=waAutoOn();
   b.innerHTML=on?mi('waAut','check','Envio automático ligado','O app toca no grupo e envia sozinho','#12a150'):mi('waAut','alert','Ligar envio automático','Toque aqui › Apps instalados › NAS Portaria › Ativar','#f08a00');
   b.querySelector('#waAut').onclick=()=>{if(window.AndroidApp&&AndroidApp.waAutoSetup)AndroidApp.waAutoSetup();else toast('Só funciona no aplicativo do celular','',0,1)}};
 let trip0=null;

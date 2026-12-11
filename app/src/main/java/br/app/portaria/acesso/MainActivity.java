@@ -394,6 +394,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String waDiag() {
+            String d = WaAuto.diag;
+            if (!autoOn()) d = "o envio automático está desligado no Android";
+            else if (WaAuto.self == null) d = "o Android ainda não ligou o serviço. Desligue e ligue o envio automático de novo";
+            return d == null ? "" : d;
+        }
+
+        @JavascriptInterface
         public void waAutoSetup() {
             runOnUiThread(new Runnable() {
                 @Override
