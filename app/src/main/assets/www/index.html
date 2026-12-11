@@ -942,7 +942,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='9.2';
+const APP_VER='9.3';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1189,7 +1189,7 @@ function reEnter(id){const v=byId('visits',id);if(!v)return;
   <div class="acts"><button class="btn pri full rp" id="un">Tirar da lista de saída · volta para Entrada</button></div>
 
   ${drove(v)?'':(()=>{const t0=day0(),cur=pOutW(v),ds=S.visits.filter(x=>x.id!==v.id&&x.outAt&&x.inAt>=t0&&x.trans!=='carona'&&!x.outDrv&&pVeh(x)).sort((a,b)=>b.outAt-a.outAt);
-    return ds.length||cur?`<div class="sec">Saiu de carro com alguém?</div>${cur?`<p class="note" style="margin-top:0">Agora: <b>${esc(cur)}</b></p>`:''}
+    return ds.length||cur?`<div class="sec">Saiu de carro/moto com alguém?</div>${cur?`<p class="note" style="margin-top:0">Agora: <b>${esc(cur)}</b></p>`:''}
     <div class="pick" id="owl">${ds.map(x=>`<button type="button" class="row rp${v.outDrv===x.id?' last':''}" data-ow="${esc(x.id)}"><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">${esc(pVeh(x))} · saiu ${fHM(x.outAt)}</span></span></button>`).join('')}</div>
     ${cur?`<div class="acts" style="margin-top:6px"><button class="btn full rp" id="owX">Não saiu com ninguém</button></div>`:''}`:''})()}
   <div class="sec">Corrigir horário</div>
