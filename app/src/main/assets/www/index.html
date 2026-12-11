@@ -678,6 +678,18 @@ main{padding-bottom:110px}
 .tour .tr-ic svg{width:36px;height:36px;fill:#3b5bfd}.tour h2{margin:0 0 6px}.tour .lead{max-width:420px}
 .tr-dots{display:flex;gap:7px;margin:18px 0}.tr-dots i{width:8px;height:8px;border-radius:4px;background:var(--fbg,#dfe3f3);transition:width .2s}.tr-dots i.on{width:22px;background:#3b5bfd}
 .tr-nav{display:flex;gap:10px;width:100%}.tr-nav .btn{flex:1}
+/* treino guiado */
+#tut{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;transition:opacity .2s}
+#tut.show{opacity:1}
+.tu-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(8,12,34,.6);transition:left .28s var(--ease),top .28s var(--ease),width .28s var(--ease),height .28s var(--ease)}
+.tu-hole.ring::after{content:'';position:absolute;inset:-4px;border:3px solid #fff;border-radius:22px;animation:tuP 1.3s ease-out infinite}
+@keyframes tuP{0%{opacity:.95;transform:scale(.98)}100%{opacity:0;transform:scale(1.08)}}
+.tu-tip{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;background:var(--s-c,#fff);color:var(--on-s);border-radius:22px;padding:14px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:auto;transition:top .28s var(--ease)}
+.tu-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--p)}
+.tu-h span{color:var(--on-sv);text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap}
+.tu-t{margin:6px 0 10px;font-size:16px;line-height:23px}
+.tu-b{display:flex;gap:6px;align-items:center}.tu-b .btn{height:42px}.tu-b .btn.text{padding:0 8px}
+.tu-bar{height:4px;border-radius:2px;background:var(--s-hst);margin-top:10px;overflow:hidden}.tu-bar i{display:block;height:100%;width:0;background:var(--p);transition:width .3s}
 /* cadastro em lote */
 .lotb{margin:4px 16px 10px!important}
 .ltr{display:flex;align-items:center;gap:10px;margin:8px 0}.ltr .ltc{width:22px;height:22px;flex:none;accent-color:#3b5bfd}.ltr .ltn{flex:1;min-width:0}.ltr small{flex:none;color:var(--mute);font-size:12px}.ltr.dup .ltn{opacity:.55}
@@ -818,6 +830,7 @@ main{padding-bottom:110px}
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="lock" id="lock" hidden></div>
 <div class="imgv" id="imgv" hidden></div>
+<div id="tut" hidden><div class="tu-hole"></div><div class="tu-tip" role="dialog" aria-live="polite"><div class="tu-h"><b class="tu-ch"></b><span class="tu-n"></span></div><p class="tu-t"></p><div class="tu-b"><button type="button" class="btn text" id="tuX">Sair</button><span style="flex:1"></span><button type="button" class="btn text" id="tuF" hidden>Não deu? Faço por você</button><button type="button" class="btn pri" id="tuN">Entendi</button></div><div class="tu-bar"><i></i></div></div></div>
 <div class="snack" id="toast"><i id="tIco"><svg><use href="#i-check"/></svg></i><p id="tMsg"></p><button id="tUndo">Desfazer</button></div>
 
 <script>
@@ -962,7 +975,8 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.3';
+const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0};
+const APP_VER='10.4';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -992,9 +1006,9 @@ applyTheme();
 window.__sysTheme=applyTheme;
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 const PREFK=['theme','showWith','pdfNotes','pdfImgs'];
-const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}try{const u=typeof me==='function'&&me();if(u){const p={};for(const k of PREFK)if(CFG[k]!==undefined)p[k]=CFG[k];if(JSON.stringify(p)!==JSON.stringify(u.prefs||{})){u.prefs=p;saveLocal()}}}catch(e){}};
+const saveCfg=()=>{if(TUT.on)return;try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}try{const u=typeof me==='function'&&me();if(u){const p={};for(const k of PREFK)if(CFG[k]!==undefined)p[k]=CFG[k];if(JSON.stringify(p)!==JSON.stringify(u.prefs||{})){u.prefs=p;saveLocal()}}}catch(e){}};
 const NATIVE=!!(window.AndroidApp&&AndroidApp.store);
-const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
+const saveLocal=()=>{if(TUT.on)return;S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
   if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
   if(!ok)setTimeout(()=>toast('Não foi possível salvar','Verifique o espaço do celular',0,1),60);
   setTimeout(autoBackup,1500)};
@@ -1003,6 +1017,7 @@ async function loadAllImgs(){for(const k of usedImgs())if(!IMC.get(k)){try{await
 const backupJson=()=>JSON.stringify({app:'portaria',v:5,imgs:Object.fromEntries(usedImgs().map(k=>[k,IMC.get(k)]).filter(x=>typeof x[1]==='string'&&x[1].startsWith('data:'))),at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],dpdf:S.dpdf||{},rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
 const BK_NAME='NAS-Portaria-backup.json';
 async function autoBackup(force){
+  if(TUT.on)return;
   if(!(window.AndroidApp&&AndroidApp.save))return;
   try{await loadAllImgs()}catch(e){}
   const now=Date.now();
@@ -1072,7 +1087,7 @@ function start(){
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
   const fixed=repair();const nu=ensureUsers();if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
-  mode='local';render();if(!me())showLock();else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
+  mode='local';render();if(!me())showLock();else if(me().tutPend&&!localStorage.getItem('portaria.notut'))setTimeout(()=>tutStart(true),700);else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
   if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE)setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
 
@@ -1354,13 +1369,13 @@ function sheet(html,bind){$('#toast').classList.remove('on');clearTimeout(closeT
 let closeT=0;
 const close=()=>{if(!ov.classList.contains('on')||ov.classList.contains('closing'))return;ov.classList.add('closing');closeT=setTimeout(()=>{ov.classList.remove('on','closing');sh.innerHTML='';sh.style.transform='';sh.style.transition=''},280)};
 {let y0=null,t0=0,dy=0;
- sh.addEventListener('pointerdown',e=>{const top=sh.getBoundingClientRect().top;if(!(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-top<64&&!e.target.closest('input,select,textarea,button'))))return;y0=e.clientY;t0=Date.now();dy=0;sh.style.transition='none';try{sh.setPointerCapture(e.pointerId)}catch(_){}});
+ sh.addEventListener('pointerdown',e=>{if(TUT.on)return;const top=sh.getBoundingClientRect().top;if(!(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-top<64&&!e.target.closest('input,select,textarea,button'))))return;y0=e.clientY;t0=Date.now();dy=0;sh.style.transition='none';try{sh.setPointerCapture(e.pointerId)}catch(_){}});
  sh.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`;ov.style.backgroundColor=''});
  const end=()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;if(dy>120||v>.7){sh.style.transition='';close()}else{sh.style.transition='transform .35s cubic-bezier(.2,.8,.2,1)';sh.style.transform=''}};
  sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
-window.__back=()=>{if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
+window.__back=()=>{if(TUT.on)return true;if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
 const confirmBtn=(b,fn)=>{b.onclick=()=>{if(b.dataset.c)fn();else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}}};
 
 function personSheet(id,opts={}){
@@ -1689,6 +1704,7 @@ async function save(filename,data){
 }
 const fileWhen=a=>{const d=new Date(a);return U.rmode==='m'?'Folha do mês - '+MESES[d.getMonth()]+' de '+d.getFullYear():'Folha do dia - '+fD(a).replace(/\//g,'-')};
 function csv(){
+  if(TUT.on){toast('Aqui a planilha seria salva','Em Downloads, para abrir no Excel');return}
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const sw=CFG.showWith;const lines=[['Nome','Tipo','Setor/vaga','Veículo','Placa','Entrada',...(sw?['Entrou com']:[]),'Saída',...(sw?['Saiu com']:[]),'Permanência'].map(q).join(';'),...r.map(v=>{const veh=pVeh(v);return[v.name,tlab(v),v.unit,veh,veh?v.plate:'',fDT(v.inAt),...(sw?[pInW(v).replace(/^com /,'')]:[]),v.outAt?fDT(v.outAt):'',...(sw?[pOutW(v).replace(/^com /,'')]:[]),v.outAt?dur(v.outAt-v.inAt):''].map(q).join(';')})];
@@ -1697,6 +1713,7 @@ function csv(){
 const notesIn=(a,b)=>CFG.pdfNotes===false?[]:S.notes.filter(n=>n.at>=a&&n.at<b).sort((x,y)=>x.at-y.at);
 function pdf(){
   const [pa,pb]=period();
+  if(TUT.on){if(U.rmode!=='m'){S.dpdf=S.dpdf||{};const u=me();S.dpdf[pa]={at:Date.now(),by:u?u.name:'',who:u?u.name:'',n:relRows().length}}renderRel();toast('PDF gerado','No treino o arquivo não é criado de verdade');return}
   if(U.rmode!=='m'&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','Use “Enviar PDF”',0,1);renderRel();return}
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,u=me();
@@ -1779,7 +1796,7 @@ async function makePdf(shift,opt={}){
 function pdfViewer(blob,fname){const url=URL.createObjectURL(blob);
   sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>${esc(fname.replace(/\.pdf$/,''))}</h2></div><iframe src="${url}" title="PDF" style="width:100%;height:70vh;border:0;border-radius:16px;background:#fff"></iframe>`,r=>{r.querySelector('#xC').onclick=()=>{close();setTimeout(()=>URL.revokeObjectURL(url),1000)}})}
 const b64of=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
-async function pdfShare(pa,blob,opt={}){const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
+async function pdfShare(pa,blob,opt={}){if(TUT.on){toast(opt.view?'Aqui o PDF abriria para você conferir':'Aqui o WhatsApp abriria',opt.view?'No treino não tem arquivo de verdade':'Você escolhe o contato RH NAS e envia');return}const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
   if(!blob){try{blob=await IDB.get('pdf:'+pa)}catch(e){}}
   if(!blob){U.rmode='d';U.day=pa;try{blob=await makePdf(g.who,{again:true,at:g.at})}finally{U.rmode=sv;U.day=sd}}
   if(!blob){toast('Não foi possível abrir o PDF','',0,1);return}
@@ -1820,7 +1837,7 @@ function ensureUsers(){let ch=false;if(!Array.isArray(S.users)){S.users=[];ch=tr
 const me=()=>CFG.sess&&Array.isArray(S.users)?S.users.find(u=>u.id===CFG.sess.u)||null:null;
 const isDev=()=>!!(me()&&me().dev);
 const usersSorted=()=>S.users.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
-function audit(a,who){if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||(me()?me().name:'Sem login'),a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
+function audit(a,who){if(TUT.on)return;if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||(me()?me().name:'Sem login'),a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
 function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
   if(col==='visits'){const v=n||o,nm=v.name;
     if(rm)return'Registro apagado: '+nm+' (entrada '+fD(o.inAt)+' '+hm(o.inAt)+(o.outAt?', saída '+hm(o.outAt):'')+')';
@@ -1857,18 +1874,6 @@ const uav=x=>x&&x.photo?`<img src="${esc(x.photo)}" alt="">`:x&&Number.isInteger
 const lav=(x,cls='')=>`<span class="lav${x&&(x.photo||Number.isInteger(x.avp))?' pic':''}${cls}">${uav(x)}</span>`;
 function cropSq(file,sz=256){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,sz,sz);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 /* ---------- tour de boas-vindas ---------- */
-const TOUR=[
- ['home','Boas-vindas ao NAS Portaria','O app registra quem entra e quem sai da empresa. Tudo fica salvo no celular na mesma hora, mesmo sem internet. Veja em poucos passos como ele funciona.'],
- ['in','Entrada','Na tela inicial, aba Funcionários, toque no nome da pessoa para registrar que ela chegou. Se ela tem carro ou moto, o app pergunta com qual veio. Use a busca ou as letras para achar rápido. Visitantes, entrevistas e testes ficam na aba Outros.'],
- ['out','Saída','Em Saída aparece quem está no QTH. Toque no nome para marcar a saída. Se saiu de carro ou moto com alguém, dá para marcar junto. Marcou errado? Em Já saíram, toque no nome para voltar ou corrigir.'],
- ['msg','Avisos','Recados e Atenção ficam sempre na lista. Ocorrências ficam até alguém marcar como resolvida. Férias e Afastamento avisam quando a pessoa for registrar a entrada. Toque em Ciente quando ler: enquanto não tocar, o aviso aparece toda vez que você entrar.'],
- ['users','Cadastros','Cadastre pessoas e veículos. Escolha como cada pessoa aparece no app, por exemplo um apelido, para não confundir duas Alines. Dá para cadastrar várias pessoas de uma vez pela foto de uma lista.'],
- ['doc','Relatório','Veja tudo do dia ou do mês. No fim do plantão, gere o PDF do dia, que só pode ser gerado uma vez, e envie pelo WhatsApp. O botão Ver PDF abre o arquivo. No PDF sai sempre o nome completo.'],
- ['swap','Seu perfil','Toque no seu nome lá em cima para trocar de perfil, mudar a senha, a foto ou a palavra de recuperação. Ao trocar, o outro porteiro entra com a senha dele. Pronto, é só começar!']];
-const tourBody=(i,name)=>{const t=TOUR[i];return`<div class="tour"><span class="tr-ic">${I(t[0])}</span><h2>${i===0&&name?'Boas-vindas, '+esc(name.split(' ')[0])+'!':esc(t[1])}</h2><p class="lead">${esc(t[2])}</p><div class="tr-dots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
-  <div class="tr-nav">${i?`<button type="button" class="btn rp" data-tr-b>Voltar</button>`:`<button type="button" class="btn text rp" data-tr-s>Pular</button>`}<button type="button" class="btn pri rp" data-tr-n>${i===TOUR.length-1?'Começar':'Próximo'}</button></div></div>`};
-function tourSheet(){let i=0;const u=me();const draw=r=>{r.querySelector('#trB').innerHTML=tourBody(i,u&&u.name)};
-  sheet(`<div id="trB"></div>`,r=>{draw(r);r.addEventListener('click',e=>{if(e.target.closest('[data-tr-n]')){if(i>=TOUR.length-1)return close();i++;draw(r)}else if(e.target.closest('[data-tr-b]')){i=Math.max(0,i-1);draw(r)}else if(e.target.closest('[data-tr-s]'))close()})})}
 const LK={st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',fails:0,until:0,code:''};
 function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
 function hideLock(){$('#lock').hidden=true;document.body.classList.remove('locked');syncStatus()}
@@ -1889,7 +1894,7 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
     <div class="lk-go"><button type="button" class="ibt pri big rp" data-obp aria-label="Próximo">${I('arrow')}</button></div>`;
   else if(LK.st==='new'&&u)b=(LK.ob?step(3):who(u))+`<h2>Crie sua senha</h2>`+msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1);
   else if(LK.st==='new2'&&u)b=who(u)+`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0);
-  else if(LK.st==='tour'&&u)b=tourBody(LK.ti||0,u.name);
+  else if(LK.st==='tour'&&u)b=welcomeBody(u.name);
   else if(LK.st==='word'&&u)b=(LK.ob?step(4):who(u))+`<h2>Crie sua palavra de segurança</h2>`+msg('Pode ser qualquer coisa simples que você vá lembrar, como o nome de um bicho de estimação ou do seu time. Se esquecer a senha, é com ela que você cria uma nova.')+`<div class="warnbox" style="margin:4px 0 12px"><b>Guarde bem</b><span>O app não envia código por SMS nem por e-mail. Se você esquecer a senha e a palavra, outro porteiro vai ter que voltar sua senha para 2026 ou apagar seu usuário e criar de novo.</span></div>`+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
   else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para quem estiver com o app aberto ir em Configurações › Porteiros e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Senha de '+(a?a.name:'')+' para liberar '+(u?u.name:''))+dots(a?a.len||4:4)+kp(0)}
@@ -1913,14 +1918,14 @@ function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
     const first=u.must;setPin(u,LK.pin);audit(LK.auth?'Senha nova criada (liberada por '+LK.auth+')':first?'Criou a senha no primeiro acesso':'Senha criada',u.name);LK.pin='';LK.tmp='';
     if(!u.rw||LK.ob){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
   lockDraw()}
-function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now();
+function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now(),tut=LK.tut;
   CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
-  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0});
+  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0,tut:0});
   /* cada perfil começa do zero: Início, aba Funcionários, sem busca nem filtros */
   for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
   for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
-  setTimeout(()=>{if(!$('#lock').hidden)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
+  setTimeout(()=>{if(!$('#lock').hidden)return;if(tut&&!localStorage.getItem('portaria.notut'))return tutStart(true);const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
 $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw],[data-obn],[data-obp],[data-avp],#obCam,#obIni,[data-tr-n],[data-tr-b],[data-tr-s]');if(!b||b.disabled)return;const d=b.dataset;
   {const u=S.users.find(x=>x.id===LK.u);
    if(d.obn!==undefined&&u){const n=cleanName($('#lkNm').value);if(n.replace(/[^\p{L}]/gu,'').length<2){LK.err='Escreva o seu nome.';return lockDraw()}
@@ -1930,7 +1935,7 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
    if(b.id==='obIni'&&u){delete u.avp;delete u.photo;saveLocal();return lockDraw()}
    if(b.id==='obCam'){const f=$('#obF');if(f){f.onchange=async ev=>{const fl=ev.target.files[0];if(!fl||!u)return;try{u.photo=await cropSq(fl);delete u.avp;saveLocal();lockDraw()}catch(err){toast('Não foi possível usar essa foto','',0,1)}};f.click()}return}
    if(d.obp!==undefined&&u){if(u.photo||Number.isInteger(u.avp))audit('Escolheu a foto do perfil',u.name);LK.st='new';LK.pin='';LK.err='';buzz();return lockDraw()}
-   if(d.trN!==undefined){if((LK.ti||0)>=TOUR.length-1){LK.ob=false;audit('Concluiu o primeiro acesso',u?u.name:'');return finishLogin()}LK.ti=(LK.ti||0)+1;return lockDraw()}
+   if(d.trN!==undefined){LK.ob=false;LK.tut=1;if(u)u.tutPend=1;audit('Concluiu o primeiro acesso',u?u.name:'');return finishLogin()}
    if(d.trB!==undefined){LK.ti=Math.max(0,(LK.ti||0)-1);return lockDraw()}
    if(d.trS!==undefined){LK.ob=false;return finishLogin()}}
   if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.st='pin';buzz();return lockDraw()}
@@ -1949,12 +1954,12 @@ const mi=(id,ic,t,sub,c,x='')=>`<button type="button" class="mi rp${x}" id="${id
 function logout(){audit('Saiu do perfil');CFG.sess=null;saveCfg();saveLocal();close();setTimeout(showLock,300)}
 function shiftSheet(){const u=me();if(!u)return showLock();
   sheet(`<div class="prof">${lav(u)}<div><h2>${esc(u.name)}</h2><p>Perfil aberto desde ${fD(CFG.sess.at)===fD(Date.now())?'hoje':fD(CFG.sess.at).slice(0,5)} às ${fHM(CFG.sess.at)}</p></div></div>
-  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${mi('pfPh','cam','Trocar minha foto','')}${mi('pfTour','hist','Como usar o app','O passo a passo do começo')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
+  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${mi('pfPh','cam','Trocar minha foto','')}${mi('pfTour','hist','Como usar o app','Faça o treino guiado de novo')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
     r.querySelector('#pfSw').onclick=logout;
     r.querySelector('#pfPin').onclick=()=>{close();setTimeout(changePin,300)};
     const a=r.querySelector('#pfAud');if(a)a.onclick=()=>{close();setTimeout(auditSheet,300)};
     r.querySelector('#pfRw').onclick=()=>{close();setTimeout(changeRw,300)};
-    r.querySelector('#pfTour').onclick=()=>{close();setTimeout(tourSheet,300)};
+    r.querySelector('#pfTour').onclick=()=>{close();setTimeout(()=>tutStart(false),320)};
     r.querySelector('#pfPh').onclick=()=>{close();setTimeout(photoSheet,300)};
   })}
 function resetSheet(){const u=me();if(!u||!u.dev)return;
@@ -2073,7 +2078,7 @@ function hydrate(root){root.querySelectorAll('img[data-im]').forEach(async im=>{
 function shrink(file,max=1024,q=.6){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',q),w,h})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 /* fotos antigas: deixa no mesmo tamanho das novas (1024 px, JPEG 60%) */
 function packSrc(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);ok({src:c.toDataURL('image/jpeg',.6),w,h})};im.onerror=()=>ok(null);im.src=src})}
-async function packOldImgs(){if((CFG.imgPack||0)>=1)return;let n=0,saved=0;
+async function packOldImgs(){if(TUT.on)return;if((CFG.imgPack||0)>=1)return;let n=0,saved=0;
   try{for(const note of S.notes||[])for(const x of note.imgs||[]){const src=await imgSrc(x.id);if(!src||src.length<140000)continue;const p=await packSrc(src);if(!p||p.src.length>=src.length)continue;
     await IDB.put(x.id,p.src);IMC.set(x.id,p.src);saved+=src.length-p.src.length;x.w=p.w;x.h=p.h;n++}
     CFG.imgPack=1;saveCfg();if(n){saveLocal();audit('Fotos compactadas: '+n+' ('+Math.round(saved*0.75/1024)+' KB a menos)')}}catch(e){}}
@@ -2081,7 +2086,7 @@ setTimeout(()=>packOldImgs(),4000);
 function shrinkSrc(src,max){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok({src:c.toDataURL('image/jpeg',.7),w,h})};im.onerror=()=>ok(null);im.src=src})}
 async function viewImg(k){const s=await imgSrc(k);if(!s)return;const v=$('#imgv');v.innerHTML=`<img src="${s}" alt="Foto"><button type="button" class="imgx" aria-label="Fechar">${I('x')}</button>`;v.hidden=false}
 $('#imgv').addEventListener('click',()=>{$('#imgv').hidden=true;$('#imgv').innerHTML=''});
-async function gcImgs(){try{const ks=await IDB.keys();const used=new Set();for(const n of S.notes)for(const x of n.imgs||[])used.add(x.id);const old=Date.now()-864e5;
+async function gcImgs(){if(TUT.on)return;try{const ks=await IDB.keys();const used=new Set();for(const n of S.notes)for(const x of n.imgs||[])used.add(x.id);const old=Date.now()-864e5;
   for(const k of ks){if(used.has(k))continue;const t=parseInt(String(k).slice(3,11),36);if(Number.isFinite(t)&&t>old)continue;IDB.del(k).catch(()=>{});IMC.delete(k)}}catch(e){}}
 
 /* ---------- avisos ---------- */
@@ -2266,6 +2271,170 @@ function blockWarn(n,go){const tp_=tipo(n),c=tp_[1],nm=n.pname||'Essa pessoa';
 
 
 /* ---------- events ---------- */
+/* ---------- treino guiado (tutorial dentro do app, com dados de mentira) ---------- */
+const welcomeBody=name=>`<div class="tour"><span class="tr-ic">${I('home')}</span><h2>Boas-vindas, ${esc(String(name||'').split(' ')[0])}!</h2><p class="lead">O NAS Portaria registra quem entra e quem sai da empresa, guarda os avisos do plantão e gera o relatório do dia.</p><p class="lead">Antes de começar, vamos fazer um treino dentro do próprio app: você vai cadastrar, registrar entrada e saída, dar carona, criar aviso e gerar o relatório. É tudo de mentirinha: nada do treino fica salvo.</p><div class="tr-nav" style="margin-top:18px"><button type="button" class="btn pri rp" data-tr-n>Começar o treino</button></div></div>`;
+function tutWorld(){const t0=day0(),now=Date.now(),y=t0-864e5,H=36e5;
+  const P=(id,name,type,unit,x={})=>({id,name,nick:'',type,unit,company:'',doc:'',phone:'',note:'',created:now,...x});
+  S.people=[P('tu1','Carlos Souza','funcionario','Produção'),P('tu2','Ana Paula Lima','funcionario','Escritório',{nick:'Ana'}),P('tu3','Roberto Alves','terceirizado','Limpeza',{company:'Limpa Bem'}),P('tu4','Pedro Santos','funcionario','Manutenção'),P('tu5','Juliana Costa','funcionario','Almoxarifado'),P('tu6','Rafael Martins','teste','Vaga de soldador'),P('tu7','Sr. Antônio','semtipo','Dono')];
+  S.cars=[{id:'tuc1',owner:'tu4',model:'Fiat Strada',brand:'',plate:'NAS1T26',color:'Branco',body:'',pass:['tu2']}];
+  const V=(pid,a,b,x={})=>({...mkVisit(S.people.find(q=>q.id===pid)),inAt:a,outAt:b,...x}),g=uid(),car={car:'tuc1',plate:'NAS1T26',model:'Fiat Strada',group:g};
+  S.visits=[V('tu1',y+7*H,y+17*H),V('tu4',y+7.5*H,y+17.2*H,{...car,trans:'carro',ride:''}),V('tu2',y+7.5*H,y+17.2*H,{...car,trans:'carona',ride:'Pedro Santos'}),V('tu3',Math.min(now,Math.max(t0+60e3,now-50*60e3)),null)];
+  const N=(id,cat,text,at,x={})=>({id,cat,text,at,created:at,by:'Supervisor',byU:'tu_sup',st:'open',seen:{},imgs:[],pid:'',pname:'',why:'',until:0,...x});
+  S.notes=[N('tun1','recado','O caminhão 3 só volta amanhã. Pode liberar a vaga dele.',Math.max(t0,now-3*H)),N('tun2','atencao','Não liberar retirada de máquina sem falar com o gerente.',y+9*H),N('tun3','bloqueio','',y+8*H,{pid:'tu5',pname:'Juliana Costa',why:'ferias',until:t0+10*864e5-1})];
+  S.dpdf={};S.rmq=[];S.gone=[];S.audit=[];
+  for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''})}
+const tutClosed=()=>!ov.classList.contains('on');
+function tutSteps(){
+  const nav=v=>`.nav a[data-v="${v}"]`,newP=()=>S.people.find(p=>!String(p.id).startsWith('tu')),openV=pid=>S.visits.find(v=>v.pid===pid&&!v.outAt&&v.inAt>=day0());
+  const seg=k=>()=>{if(U.segIn!==k){U.segIn=k;U.abc='';$('#inBox').innerHTML='';renderIn()}};
+  return[
+  {c:'Treino',t:'info',m:'Vamos treinar usando o app de verdade. As pessoas, carros e avisos daqui são de mentirinha e somem quando o treino acabar. Toque sempre onde a luz mostrar.'},
+  {c:'Cadastros',t:'tap',el:nav('cadastros'),m:'Tudo começa pelo cadastro. Toque em Cadastros, aqui embaixo.'},
+  {c:'Cadastros',t:'info',el:'#segCad',m:'Aqui ficam as Pessoas e os Veículos da empresa.'},
+  {c:'Cadastros',t:'info',el:'#cadBox .abc.ty',m:'Dá para ver só um tipo: Funcionários NAS, Terceirizados, Em teste ou Sem tipo.'},
+  {c:'Cadastros',t:'info',el:'[data-act=lote]',m:'Tem uma lista de nomes no papel? Tire uma foto da folha: o app lê os nomes e cadastra todo mundo de uma vez.'},
+  {c:'Cadastros',t:'info',el:'[data-ep="tu2"]',m:'Veja a Ana Paula Lima. O nome em azul (Ana) é como ela aparece no app, na entrada e na saída. No PDF sai sempre o nome completo.'},
+  {c:'Cadastros',t:'tap',el:'#fab',m:'Agora você vai cadastrar uma pessoa. Toque em Nova pessoa.'},
+  {c:'Cadastros',t:'type',el:'#pName',val:'Fernanda Rocha',m:'Escreva o nome completo. Se preferir, toque em Próximo que eu escrevo para você.'},
+  {c:'Cadastros',t:'info',el:'#nkSel',allow:1,m:'Como ela vai aparecer no app: o primeiro nome, nome e sobrenome, ou um apelido que você escreve no campo de cima. Serve para não confundir duas pessoas com o mesmo nome.'},
+  {c:'Cadastros',t:'info',el:'#tySel',allow:1,m:'O tipo. Funcionário NAS. Terceirizado: pede o nome da empresa. Teste: quem está em período de experiência. Sem tipo: o dono, a família dele ou alguém importante; no PDF o tipo fica vazio.'},
+  {c:'Cadastros',t:'type',el:'#pUnit',val:'Produção',m:'O setor ou a função. Escreva ou toque em Próximo.'},
+  {c:'Cadastros',t:'tap',el:'#pVk [data-vk=carro]',m:'Ela vem de carro? Toque em Carro. Se fosse moto, era o botão do lado. Cada pessoa pode ter até 5 carros e 5 motos.'},
+  {c:'Cadastros',t:'type',el:'#pVm',val:'Fiat Argo',m:'A marca e o modelo. O app reconhece a marca e mostra o símbolo dela.'},
+  {c:'Cadastros',t:'type',el:'#pVp',val:'TRE1N26',m:'A placa é opcional, mas ajuda a achar o carro na busca.'},
+  {c:'Cadastros',t:'tap',el:'#pSw [data-col="Prata"]',m:'Agora a cor. Toque no prata.'},
+  {c:'Cadastros',t:'tap',el:'#pf [type=submit]',done:tutClosed,m:'Tudo certo. Toque em Salvar.'},
+  {c:'Cadastros',t:'info',el:()=>{const p=newP();return p&&`[data-ep="${p.id}"]`},m:'Pronto, cadastrada! Para editar, apagar ou colocar outro carro, é só tocar no nome.'},
+  {c:'Cadastros',t:'tap',el:'#segCad [data-seg=c]',m:'Agora toque em Veículos.'},
+  {c:'Cadastros',t:'info',el:'#cadBox',m:'Todo carro e moto tem um dono. Tocando no veículo, dá para marcar quem costuma vir de carona nele. O botão de baixo cadastra um veículo novo.'},
+  {c:'Início',t:'tap',el:nav('entrada'),m:'Agora a tela principal. Toque em Início.'},
+  {c:'Início',t:'info',el:'.r3',pre:seg('p'),m:'Aqui você vê na hora quantas pessoas estão no QTH e quantas entradas e saídas teve hoje.'},
+  {c:'Início',t:'info',el:'#segIn',m:'O Início tem 3 abas: Funcionários (o pessoal cadastrado), Outros (visitantes, entrevistas e quem está em teste) e Avisos (recados, ocorrências e férias). Vamos ver uma por uma.'},
+  {c:'Funcionários',t:'info',el:()=>$('#qIn')&&$('#qIn').closest('.search'),m:'Na aba Funcionários aparece quem ainda não entrou hoje. Busque pelo nome, apelido ou placa.'},
+  {c:'Funcionários',t:'info',el:'#inBox .abc',m:'Ou toque numa letra para ver só os nomes com ela.'},
+  {c:'Entrada',t:'tap',el:'[data-in="tu1"]',wait:1100,m:'Para registrar a entrada, é só tocar no nome. Toque em Carlos Souza.'},
+  {c:'Entrada',t:'info',el:()=>$('#toast.on'),m:'Carlos entrou e saiu da lista. Tocou na pessoa errada? Toque em Desfazer nessa mensagem que aparece embaixo.'},
+  {c:'Carona de entrada',t:'tap',el:'[data-own="tu4"]',m:'Quem tem carro ou moto aparece com o desenho do veículo. Toque em Pedro Santos.'},
+  {c:'Carona de entrada',t:'info',el:'#sheet .vsel',m:'Abre o carro do Pedro, e ele já vem marcado como motorista.'},
+  {c:'Carona de entrada',t:'tap',el:'#sheet label:has(input[value="tu2"])',m:'A Ana costuma vir de carona com ele, por isso ela aparece aqui. Marque a Ana.'},
+  {c:'Carona de entrada',t:'info',el:()=>$('#sheet #eq')&&$('#sheet #eq').closest('.search'),m:'Veio mais alguém no carro? Busque o nome aqui e marque. Cabem até 6 pessoas no carro e 2 na moto.'},
+  {c:'Carona de entrada',t:'info',el:'#sheet #noV',m:'Se o Pedro veio sem o carro hoje, é só tocar aqui.'},
+  {c:'Carona de entrada',t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Registrar entrada. Os dois entram juntos.'},
+  {c:'Férias',t:'tap',el:'[data-in="tu5"]',m:'A Juliana está marcada de férias (veja embaixo do nome). Toque nela.'},
+  {c:'Férias',t:'info',el:'#sheet .mlist',m:'O app avisa, mas não impede a entrada. Se ela já voltou, use Tirar das férias. Se não, registre a entrada assim mesmo.'},
+  {c:'Férias',t:'tap',el:'#sheet #bBack',done:tutClosed,m:'Ela voltou das férias. Toque em Tirar das férias: a marcação sai e a entrada é registrada.'},
+  {c:'Outros',t:'tap',el:'#segIn [data-segin=v]',m:'Agora a aba Outros. Toque nela.'},
+  {c:'Outros',t:'type',el:'#vName',val:'Lucas Ferreira',m:'Chegou um visitante. Escreva o nome dele.'},
+  {c:'Outros',t:'info',el:'#vType',allow:1,m:'Visitante e Entrevista valem só hoje: amanhã somem da lista. Teste fica salvo até você promover a funcionário ou remover.'},
+  {c:'Outros',t:'info',el:()=>$('#vTr')&&$('#vTr').closest('.f'),m:'Se a pessoa veio de carro ou moto, toque aqui e preencha o modelo e a placa. O Lucas veio a pé, então deixe sem marcar.'},
+  {c:'Outros',t:'tap',el:'#vGo',m:'Toque em Registrar entrada.'},
+  {c:'Teste',t:'tap',el:'[data-tst="tu6"]',m:'O Rafael está em teste. Ele fica aqui todo dia até ser efetivado ou removido. Toque nele.'},
+  {c:'Teste',t:'info',el:'#sheet',m:'Daqui você marca a entrada, cadastra o carro ou a moto dele, promove a funcionário quando for efetivado ou remove do teste.'},
+  {c:'Teste',t:'tap',el:'#sheet #goP',done:tutClosed,m:'Toque em Marcar entrada.'},
+  {c:'Avisos',t:'tap',el:'#segIn [data-segin=a]',m:'Agora a aba Avisos. Toque nela.'},
+  {c:'Avisos',t:'info',el:'#inBox',m:'Aqui ficam quem está de férias ou afastado, os Recados e Atenção (ficam sempre na lista) e as Ocorrências (saem quando alguém resolve). Embaixo tem o calendário.'},
+  {c:'Avisos',t:'tap',el:'#fab',m:'Vamos registrar um aviso. Toque em Novo aviso.'},
+  {c:'Avisos',t:'info',el:'#nCat',m:'Recado: informação para os outros porteiros. Atenção: algo importante para o próximo plantão. Ocorrência: algo que aconteceu. Férias e Afastamento: o app avisa quando a pessoa chegar.'},
+  {c:'Avisos',t:'tap',el:'#nCat [data-nc=ocorrencia]',m:'Toque em Ocorrência.'},
+  {c:'Avisos',t:'type',el:'#nTx',val:'O portão 2 travou às 14h. O técnico foi chamado.',m:'Escreva o que aconteceu, ou toque em Próximo.'},
+  {c:'Avisos',t:'info',el:'#nAddB',m:'Dá para colocar até 4 fotos no aviso.'},
+  {c:'Avisos',t:'tap',el:'#nf [type=submit]',done:tutClosed,m:'Toque no ✓ lá em cima para salvar.'},
+  {c:'Avisos',t:'tap',el:()=>{const n=S.notes.find(x=>x.cat==='ocorrencia'&&!String(x.id).startsWith('tu'));return n&&`#inBox [data-nt="${n.id}"]`},m:'A ocorrência está na lista. Toque nela.'},
+  {c:'Avisos',t:'info',el:'#sheet .qa',m:'Resolvido: a ocorrência sai da lista, mas continua no calendário. Editar: muda o texto ou as fotos. Apagar: tira o aviso.'},
+  {c:'Avisos',t:'tap',el:'#sheet #nDone',done:tutClosed,m:'O técnico arrumou o portão. Toque em Resolvido.'},
+  {c:'Avisos',t:'tap',el:'#inBox [data-nt="tun1"]',m:'Agora abra o recado do Supervisor.'},
+  {c:'Avisos',t:'info',el:'#sheet .qa',m:'Recado e Atenção não têm Resolvido: ficam sempre na lista, e só quem criou pode remover.'},
+  {c:'Avisos',t:'tap',el:'#sheet #nCi',m:'Leu? Toque em Ciente. Enquanto você não tocar, o aviso aparece toda vez que você entrar no app.'},
+  {c:'Avisos',t:'info',el:'#inBox .cal',pre:close,m:'No calendário, os dias com avisos ficam marcados com cores. Toque num dia para ver tudo o que aconteceu nele.'},
+  {c:'Saída',t:'tap',el:nav('saida'),m:'Agora a saída. Toque em Entrada, aqui embaixo. Nela fica quem está no QTH agora.'},
+  {c:'Saída',t:'info',el:'#outBox',m:'Quem entrou junto num carro aparece no carro. Os outros aparecem pelo nome. O número na aba mostra quantos estão dentro.'},
+  {c:'Saída',t:'tap',el:()=>{const v=openV('tu1');return v&&`[data-out="${v.id}"]`},m:'O Carlos vai embora. Toque nele.'},
+  {c:'Saída',t:'info',el:'#sheet #xR',m:'Marcou a entrada da pessoa errada? Use Tirar da lista de entrada.'},
+  {c:'Saída',t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Marcar saída.'},
+  {c:'Carona de saída',t:'tap',el:()=>{const v=openV('tu4');return v&&`[data-gout="${v.group}"]`},m:'Agora o carro do Pedro vai sair. Toque no carro.'},
+  {c:'Carona de saída',t:'info',el:'#sheet',m:'Marque quem sai no carro. Pode ser quem entrou junto ou qualquer pessoa que está no QTH: é a carona de saída.'},
+  {c:'Carona de saída',t:'tap',el:()=>{const v=openV('tu2');return v&&`#sheet label:has(input[value="${v.id}"])`},m:'A Ana entrou junto e vai embora com ele. Marque a Ana.'},
+  {c:'Carona de saída',t:'tap',el:'#sheet #go',done:tutClosed,m:'Toque em Registrar saída.'},
+  {c:'Saída',t:'tap',el:nav('saidos'),m:'Toque em Saída, aqui embaixo: lá fica quem já foi embora hoje.'},
+  {c:'Saída',t:'tap',el:()=>{const v=S.visits.find(x=>x.pid==='tu1'&&x.outAt&&x.inAt>=day0());return v&&`[data-re="${v.id}"]`},m:'Toque no Carlos.'},
+  {c:'Saída',t:'info',el:'#sheet #un',m:'Saiu por engano? Este botão faz ele voltar para dentro. Mais embaixo dá para corrigir o horário, trocar a pessoa ou apagar o registro.'},
+  {c:'Carona de saída',t:'tap',el:'#sheet #owl [data-ow]',done:tutClosed,m:'Na verdade, o Carlos foi embora de carona com o Pedro. Toque no Pedro.'},
+  {c:'Saída',t:'info',el:'#exBox',m:'Pronto. No relatório vai aparecer que o Carlos saiu com o Pedro.'},
+  {c:'Plantão',t:'tap',el:nav('entrada'),m:'Agora a troca de plantão. Volte para o Início.'},
+  {c:'Plantão',t:'tap',el:'#plt',m:'Este é o perfil que está usando o app. Toda vez que assumir o plantão, confira se é o seu nome que está aqui. Toque nele.'},
+  {c:'Plantão',t:'info',el:'#sheet #pfSw',m:'Se estiver o nome de outro porteiro, toque em Trocar de perfil e entre com a sua senha. Assim o relatório mostra quem estava no plantão.'},
+  {c:'Plantão',t:'info',el:'#sheet .mlist',m:'Aqui você também troca sua senha, a palavra de recuperação e a foto, e pode fazer este treino de novo em Como usar o app.'},
+  {c:'Relatório',t:'tap',el:nav('relatorio'),pre:close,m:'Por último, o Relatório. Toque nele.'},
+  {c:'Relatório',t:'info',el:'#segRel',m:'Veja um dia ou o mês inteiro.'},
+  {c:'Relatório',t:'info',el:'#fPer',m:'Escolha o dia. Os dias que já passaram ficam travados: ninguém consegue mudar.'},
+  {c:'Relatório',t:'info',el:'#kpis',m:'O resumo do dia: entradas, saídas, quem ainda está sem saída e o tempo médio.'},
+  {c:'Relatório',t:'info',el:'#relBox',m:'Cada entrada e saída, com o horário e com quem entrou ou saiu. Toque num registro de hoje para corrigir o horário.'},
+  {c:'Relatório',t:'tap',el:'[data-act=pdf]',m:'No fim do expediente, gere o PDF do dia. Toque em Gerar PDF.'},
+  {c:'Relatório',t:'info',el:'#dayInfo',m:'Cada dia tem um PDF só. Depois de gerado, não dá para gerar outro daquele dia.'},
+  {c:'Relatório',t:'tap',el:'[data-act=pdfwa]',m:'Agora envie. Toque em Enviar PDF: o WhatsApp abre direto e você escolhe o contato RH NAS.'},
+  {c:'Relatório',t:'info',el:'[data-act=pdfview]',m:'Ver PDF abre o arquivo para você conferir.'},
+  {c:'Relatório',t:'info',el:'[data-act=csv]',m:'Planilha salva os registros para abrir no Excel.'},
+  {c:'Configurações',t:'tap',el:'#appbar [data-act=settings]',m:'Falta a engrenagem. Toque nela, lá em cima.'},
+  {c:'Configurações',t:'info',el:()=>$('#thSel')&&$('#thSel').closest('.f'),m:'Tema claro, escuro ou automático. Fica salvo no seu perfil.'},
+  {c:'Configurações',t:'info',el:()=>$('#sWith')&&$('#sWith').closest('label'),m:'Aqui você escolhe o que sai no PDF: com quem entrou e saiu, os avisos e as fotos dos avisos.'},
+  {c:'Configurações',t:'info',el:'#ptList',m:'Os porteiros. Porteiro novo entra com a senha 2026. A chave volta a senha de alguém para 2026. A lixeira pede para remover um porteiro, e a maioria precisa aprovar.'},
+  {c:'Configurações',t:'info',el:()=>$('#bkOut')&&$('#bkOut').closest('.acts'),m:'Backup: o app guarda uma cópia sozinho em Downloads/Portaria. Daqui dá para atualizar agora, restaurar uma cópia ou mandar para o Google Drive.'},
+  {c:'Fim',t:'info',pre:close,last:1,m:'Treino concluído! Tudo o que você fez aqui foi apagado e agora é para valer. Para treinar de novo, toque no seu nome lá em cima e em Como usar o app.'}]}
+function tutEl(s){let e=typeof s.el==='function'?s.el():s.el;if(!e)return null;if(typeof e==='string')e=document.querySelector(e);if(!e)return null;const r=e.getBoundingClientRect();return r.width||r.height?e:null}
+function tutStart(first){if(TUT.on)return;
+  if(first&&localStorage.getItem('portaria.notut'))return;
+  if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
+  TUT.snap={S:JSON.stringify(S),C:JSON.stringify(CFG),U:JSON.stringify(U)};TUT.on=true;TUT.first=!!first;
+  tutWorld();for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
+  if(location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
+  TUT.L=tutSteps();$('#tut').hidden=false;document.body.classList.add('tut');$('#tuX').hidden=TUT.first;$('#tuX').textContent='Sair';delete $('#tuX').dataset.c;
+  clearInterval(TUT.tick);TUT.tick=setInterval(tutPos,120);tutGo(0)}
+function tutGo(i){if(!TUT.on)return;TUT.i=i;TUT.adv=0;TUT.sc=0;TUT.e=null;const s=TUT.L[i];if(!s)return tutEnd();
+  if(s.pre)try{s.pre()}catch(e){}
+  TUT.t0=Date.now();$('#tut').classList.remove('show');
+  $('.tu-ch').textContent=s.c;$('.tu-n').textContent=(i+1)+' de '+TUT.L.length;$('.tu-t').textContent=s.m;$('.tu-bar i').style.width=Math.round((i+1)/TUT.L.length*100)+'%';
+  const nb=$('#tuN');nb.hidden=s.t==='tap';nb.textContent=s.last?'Começar a usar':s.t==='type'?'Próximo':'Entendi';$('#tuF').hidden=true;
+  setTimeout(tutPos,s.pre?380:80)}
+function tutPos(){if(!TUT.on)return;const s=TUT.L[TUT.i];if(!s)return;const T=$('#tut'),h=$('.tu-hole'),tip=$('.tu-tip'),age=Date.now()-TUT.t0;
+  if(age<(s.pre?350:60))return;
+  const e=s.el?tutEl(s):null;TUT.e=e;
+  if(s.el&&!e){if(s.t!=='info'&&age>4500&&!TUT.adv){TUT.adv=1;return tutGo(TUT.i+1)}if(s.t!=='info'||age<1600){T.classList.remove('show');return}}
+  if(e&&!TUT.sc){TUT.sc=1;const r=e.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-170)e.scrollIntoView({block:'center',behavior:'smooth'})}
+  const vh=window.visualViewport?visualViewport.height:innerHeight,vw=innerWidth;let hr=null;
+  if(e){const r=e.getBoundingClientRect(),p=6;hr={l:Math.max(4,r.left-p),t:Math.max(4,r.top-p),r:Math.min(vw-4,r.right+p),b:Math.min(vh-4,r.bottom+p)};if(hr.b<=hr.t)hr=null}
+  if(hr)Object.assign(h.style,{left:hr.l+'px',top:hr.t+'px',width:(hr.r-hr.l)+'px',height:(hr.b-hr.t)+'px'});else Object.assign(h.style,{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'});
+  h.classList.toggle('ring',!!hr&&s.t!=='info');
+  const th=tip.offsetHeight;let top;
+  if(!hr)top=(vh-th)/2;else if(hr.b+14+th<vh-8)top=hr.b+14;else if(hr.t-14-th>8)top=hr.t-14-th;else top=(hr.t+hr.b)/2>vh/2?12:vh-th-12;
+  tip.style.top=Math.round(Math.max(8,top))+'px';
+  if(s.t==='tap'&&age>7000&&e)$('#tuF').hidden=false;
+  T.classList.add('show')}
+function tutAfter(i){if(!TUT.on||TUT.i!==i)return;const s=TUT.L[i];if(s.done&&!s.done()){TUT.adv=0;return}tutGo(i+1)}
+function tutNext(){const s=TUT.L&&TUT.L[TUT.i];if(!s)return;
+  if(s.t==='type'){const e=TUT.e;if(!e)return tutGo(TUT.i+1);if(cleanName(e.value).length<2){e.value=s.val;e.dispatchEvent(new Event('input',{bubbles:true}))}e.blur()}
+  if(s.last)return tutEnd();tutGo(TUT.i+1)}
+function tutEnd(){if(!TUT.on)return;clearInterval(TUT.tick);
+  if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
+  $('#toast').classList.remove('on');undoFn=null;
+  const sn=TUT.snap,first=TUT.first;TUT.on=false;TUT.L=null;TUT.snap=null;TUT.first=false;
+  {const x=JSON.parse(sn.S);for(const k of Object.keys(S))delete S[k];Object.assign(S,x)}
+  {const sess=CFG.sess,x=JSON.parse(sn.C);for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,x);CFG.sess=sess}
+  for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
+  for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
+  $('#tut').hidden=true;$('#tut').classList.remove('show');document.body.classList.remove('tut');
+  if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;applyTheme();
+  const u=me();if(u&&(first||u.tutPend)){u.tut=Date.now();delete u.tutPend;audit('Fez o treino do primeiro acesso')}saveLocal();render();
+  toast('Treino concluído','Agora é para valer');
+  setTimeout(()=>{if(!$('#lock').hidden||TUT.on)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},900)}
+['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{if(!TUT.on)return;const t=e.target;if(t&&t.closest&&t.closest('#tut .tu-tip'))return;
+  const s=TUT.L&&TUT.L[TUT.i],el=TUT.e;
+  if(s&&el&&(s.t!=='info'||s.allow)&&(el===t||el.contains(t))){if(ev==='click'&&s.t==='tap'&&!TUT.adv){TUT.adv=1;const i=TUT.i;setTimeout(()=>tutAfter(i),s.wait||480)}return}
+  e.stopPropagation();e.preventDefault()},true));
+window.addEventListener('keydown',e=>{if(!TUT.on)return;if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'){e.preventDefault();e.stopPropagation();const s=TUT.L&&TUT.L[TUT.i];if(s&&s.t==='type')tutNext()}},true);
+$('#tuN').onclick=tutNext;
+$('#tuF').onclick=()=>{const e=TUT.e,s=TUT.L&&TUT.L[TUT.i];if(!e||!s||s.t!=='tap')return;TUT.adv=1;const i=TUT.i;e.click();setTimeout(()=>tutAfter(i),s.wait||480)};
+$('#tuX').onclick=()=>{const b=$('#tuX');if(!b.dataset.c){b.dataset.c=1;b.textContent='Sair mesmo?';return}tutEnd()};
+
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-nt],[data-rmq],[data-cal],[data-calm],[data-own],[data-tst],[data-month],[data-rm],[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
