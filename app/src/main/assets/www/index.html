@@ -945,7 +945,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.0';
+const APP_VER='10.1';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1049,8 +1049,8 @@ function repair(){
 function start(){
   let d=null;try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
   if(window.AndroidApp&&AndroidApp.load){try{const raw=AndroidApp.load();const nd=raw?JSON.parse(raw):null;if(nd&&Array.isArray(nd.people)&&(!d||!Array.isArray(d.people)||(nd.savedAt||0)>(d.savedAt||0)))d=nd}catch(e){}}
-  const onlySamples=d&&d.people&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
-  if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
+  const onlySamples=d&&d.people&&!d.resetAt&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
+  if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
@@ -1601,6 +1601,7 @@ function settings(){
   <div class="acts"><button class="btn rp full" type="button" id="bkDrive">Enviar cópia agora para o Google Drive</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Atualizar agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
+  ${isDev()?`<div class="sec">Resetar aplicativo</div><p class="note" style="margin-top:0">Apaga tudo e o app começa do zero. Só você (Daniel) vê esta opção.</p><div class="acts"><button class="btn warn full rp" type="button" id="rstB">Resetar aplicativo</button></div>`:''}
   <p class="about">NAS Portaria · versão ${APP_VER}<br>Desenvolvido por <b>Daniel Mendonça</b></p>
   </form>`,r=>{
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
@@ -1634,6 +1635,7 @@ function settings(){
           if(d.imgs&&typeof d.imgs==='object')for(const[k,v]of Object.entries(d.imgs))if(typeof v==='string'&&v.startsWith('data:image')){IMC.set(k,v);IDB.put(k,v).catch(()=>{})}
           S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
           toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400);}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
+    const rstB=r.querySelector('#rstB');if(rstB)rstB.onclick=()=>{close();setTimeout(resetSheet,300)};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
   });
@@ -1881,6 +1883,30 @@ function shiftSheet(){const u=me();if(!u)return showLock();
     const a=r.querySelector('#pfAud');if(a)a.onclick=()=>{close();setTimeout(auditSheet,300)};
     r.querySelector('#pfRw').onclick=()=>{close();setTimeout(changeRw,300)};
   })}
+function resetSheet(){const u=me();if(!u||!u.dev)return;
+  const cnt=`${plural(S.people.length,'pessoa','pessoas')}, ${plural(S.cars.length,'veículo','veículos')}, ${plural(S.visits.length,'registro','registros')} e ${plural(S.notes.length,'aviso','avisos')}`;
+  sheet(`<form id="rsf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Cancelar">${I('x')}</button><h2>Resetar aplicativo</h2></div>
+  <div class="warnbox"><b>Isso apaga tudo e não tem volta</b><span>Vai apagar ${cnt}, todas as fotos, os PDFs, o histórico, os pedidos e os arquivos de backup em Downloads/Portaria.</span></div>
+  <p class="note">Ficam só os porteiros <b>Daniel, Edmilson, Bruno e Carlos Henrique</b>, todos com a senha <b>2026</b>. Cada um cria a senha e a palavra de recuperação de novo no próximo acesso.</p>
+  <p class="note">Se quiser guardar alguma coisa, faça um backup e mande para o Drive antes.</p>
+  <label class="f"><span>Sua senha, para confirmar</span><input id="rsP" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+  <label class="f"><span>Digite APAGAR TUDO</span><input id="rsW" autocomplete="off" autocapitalize="characters" placeholder="APAGAR TUDO"></label>
+  <div class="acts"><button class="btn warn full rp" type="submit">Apagar tudo e começar do zero</button></div></form>`,r=>{
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#rsf').onsubmit=async e=>{e.preventDefault();
+      if(!pinOk(u,r.querySelector('#rsP').value.trim()))return toast('Senha errada','',0,1);
+      if(fold(r.querySelector('#rsW').value).replace(/\s+/g,' ').trim()!=='apagar tudo')return toast('Digite APAGAR TUDO para confirmar','',0,1);
+      if(busy('reset',5000))return;close();toast('Apagando tudo…');await factoryReset(u.name)};
+  })}
+async function factoryReset(who){
+  try{await IDB.clear()}catch(e){}IMC.clear();
+  if(window.AndroidApp){try{if(AndroidApp.wipeFiles)AndroidApp.wipeFiles();else if(AndroidApp.cleanBackups)AndroidApp.cleanBackups()}catch(e){}}
+  const now=Date.now();
+  Object.assign(S,{people:[],cars:[],visits:[],notes:[],rmq:[],gone:[],dpdf:{},audit:[],users:[],rec:null,resetAt:now});
+  for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,{op:'',place:'Portaria'});
+  ensureUsers();S.audit=[{t:now,u:who,a:'App resetado: tudo apagado, porteiros com a senha 2026'}];
+  saveLocal();try{localStorage.removeItem(LSC);localStorage.setItem('portaria.roster1','1')}catch(e){}
+  setTimeout(()=>{history.replaceState(null,'',location.pathname+'#entrada');location.reload()},300)}
 function changeRw(){const u=me();if(!u)return;
   sheet(`<form id="crf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Palavra de recuperação</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div><p class="lead">Se você esquecer a senha, essa palavra deixa criar uma nova.</p>
   <label class="f"><span>Sua senha</span><input id="cr0" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
@@ -1913,7 +1939,7 @@ function auditSheet(){if(!isDev())return;let q='',lim=300;
 /* ---------- fotos (guardadas no celular, fora do backup) ---------- */
 const IDB=(()=>{let dp=null;const db=()=>dp||(dp=new Promise((ok,no)=>{try{const r=indexedDB.open('portaria-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
   const tx=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('img',m),q=f(t.objectStore('img'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}));
-  return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys())}})();
+  return{clear:()=>tx('readwrite',s=>s.clear()),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys())}})();
 const IMC=new Map();
 const imgSrc=async k=>{let s=IMC.get(k);if(!s){try{s=await IDB.get(k)}catch(e){}if(s)IMC.set(k,s)}return s||''};
 function hydrate(root){root.querySelectorAll('img[data-im]').forEach(async im=>{const s=await imgSrc(im.dataset.im);if(s)im.src=s;else{const b=im.closest('.nim');if(b)b.classList.add('miss')}})}

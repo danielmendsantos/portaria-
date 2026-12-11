@@ -339,6 +339,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public int wipeFiles() {
+            int n = 0;
+            try {
+                File dir = new File(getCacheDir(), "share");
+                File[] old = dir.listFiles();
+                if (old != null) for (File x : old) x.delete();
+            } catch (Exception e) { }
+            if (Build.VERSION.SDK_INT < 29) return n;
+            try {
+                n = getContentResolver().delete(downloads(), "relative_path LIKE ?", new String[]{"Download/Portaria%"});
+            } catch (Exception e) { }
+            return n;
+        }
+
+        @JavascriptInterface
         public int cleanBackups() {
             if (Build.VERSION.SDK_INT < 29) return 0;
             try {
