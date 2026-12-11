@@ -945,7 +945,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='9.9';
+const APP_VER='10.0';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1917,7 +1917,14 @@ const IDB=(()=>{let dp=null;const db=()=>dp||(dp=new Promise((ok,no)=>{try{const
 const IMC=new Map();
 const imgSrc=async k=>{let s=IMC.get(k);if(!s){try{s=await IDB.get(k)}catch(e){}if(s)IMC.set(k,s)}return s||''};
 function hydrate(root){root.querySelectorAll('img[data-im]').forEach(async im=>{const s=await imgSrc(im.dataset.im);if(s)im.src=s;else{const b=im.closest('.nim');if(b)b.classList.add('miss')}})}
-function shrink(file,max=1280,q=.72){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',q),w,h})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+function shrink(file,max=1024,q=.6){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',q),w,h})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+/* fotos antigas: deixa no mesmo tamanho das novas (1024 px, JPEG 60%) */
+function packSrc(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);ok({src:c.toDataURL('image/jpeg',.6),w,h})};im.onerror=()=>ok(null);im.src=src})}
+async function packOldImgs(){if((CFG.imgPack||0)>=1)return;let n=0,saved=0;
+  try{for(const note of S.notes||[])for(const x of note.imgs||[]){const src=await imgSrc(x.id);if(!src||src.length<140000)continue;const p=await packSrc(src);if(!p||p.src.length>=src.length)continue;
+    await IDB.put(x.id,p.src);IMC.set(x.id,p.src);saved+=src.length-p.src.length;x.w=p.w;x.h=p.h;n++}
+    CFG.imgPack=1;saveCfg();if(n){saveLocal();audit('Fotos compactadas: '+n+' ('+Math.round(saved*0.75/1024)+' KB a menos)')}}catch(e){}}
+setTimeout(()=>packOldImgs(),4000);
 function shrinkSrc(src,max){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok({src:c.toDataURL('image/jpeg',.7),w,h})};im.onerror=()=>ok(null);im.src=src})}
 async function viewImg(k){const s=await imgSrc(k);if(!s)return;const v=$('#imgv');v.innerHTML=`<img src="${s}" alt="Foto"><button type="button" class="imgx" aria-label="Fechar">${I('x')}</button>`;v.hidden=false}
 $('#imgv').addEventListener('click',()=>{$('#imgv').hidden=true;$('#imgv').innerHTML=''});
