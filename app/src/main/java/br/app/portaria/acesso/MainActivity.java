@@ -286,6 +286,50 @@ public class MainActivity extends Activity {
         return s.isEmpty() ? "arquivo" : s;
     }
 
+    static final String LOCAL = "portaria-local.json", LEGACY = "portaria-data.json", CLOUD = "portaria-cloud.json";
+
+    boolean freshInstall() {
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return pi.firstInstallTime == pi.lastUpdateTime;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    boolean writeAtomic(String name, String json) {
+        try {
+            File dir = getFilesDir();
+            File tmp = new File(dir, name + ".tmp");
+            File dst = new File(dir, name);
+            FileOutputStream o = new FileOutputStream(tmp);
+            o.write(json.getBytes("UTF-8"));
+            o.getFD().sync();
+            o.close();
+            if (!tmp.renameTo(dst)) {
+                dst.delete();
+                if (!tmp.renameTo(dst)) return false;
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static String readText(File f) {
+        try {
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            in.close();
+            return b.toString("UTF-8");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     class Bridge {
         @JavascriptInterface
         public boolean sysDark() {
@@ -325,42 +369,53 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean store(String json) {
             synchronized (MainActivity.class) {
-                try {
-                    File dir = getFilesDir();
-                    File tmp = new File(dir, "portaria-data.tmp");
-                    File dst = new File(dir, "portaria-data.json");
-                    FileOutputStream o = new FileOutputStream(tmp);
-                    o.write(json.getBytes("UTF-8"));
-                    o.getFD().sync();
-                    o.close();
-                    if (!tmp.renameTo(dst)) {
-                        dst.delete();
-                        if (!tmp.renameTo(dst)) return false;
-                    }
-                    try { new android.app.backup.BackupManager(MainActivity.this).dataChanged(); } catch (Exception e) { }
-                    return true;
-                } catch (Exception e) {
-                    return false;
-                }
+                boolean ok = writeAtomic(LOCAL, json);
+                if (ok) try { new File(getFilesDir(), LEGACY).delete(); } catch (Exception e) { }
+                return ok;
+            }
+        }
+
+        /* Dados do app: portaria-local.json nunca vai para o Google.
+           portaria-data.json era o arquivo antigo, que ia para o backup do Google:
+           numa atualização ele é aproveitado; numa instalação nova ele só pode ter
+           vindo do Google, então é descartado (o backup do Google é desligado por padrão). */
+        @JavascriptInterface
+        public String load() {
+            synchronized (MainActivity.class) {
+                File f = new File(getFilesDir(), LOCAL);
+                if (f.exists()) return readText(f);
+                File old = new File(getFilesDir(), LEGACY);
+                if (!old.exists()) return "";
+                if (freshInstall()) { old.delete(); return ""; }
+                String t = readText(old);
+                if (t.length() > 0 && writeAtomic(LOCAL, t)) old.delete();
+                return t;
+            }
+        }
+
+        /* Cópia para o backup do Google: só existe quando a opção está ligada no app */
+        @JavascriptInterface
+        public boolean cloudPut(String json) {
+            synchronized (MainActivity.class) {
+                boolean ok = writeAtomic(CLOUD, json);
+                if (ok) try { new android.app.backup.BackupManager(MainActivity.this).dataChanged(); } catch (Exception e) { }
+                return ok;
             }
         }
 
         @JavascriptInterface
-        public String load() {
+        public void cloudDel() {
             synchronized (MainActivity.class) {
-                try {
-                    File f = new File(getFilesDir(), "portaria-data.json");
-                    if (!f.exists()) return "";
-                    java.io.FileInputStream in = new java.io.FileInputStream(f);
-                    java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
-                    byte[] buf = new byte[8192];
-                    int n;
-                    while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
-                    in.close();
-                    return b.toString("UTF-8");
-                } catch (Exception e) {
-                    return "";
-                }
+                File f = new File(getFilesDir(), CLOUD);
+                if (f.exists() && f.delete()) try { new android.app.backup.BackupManager(MainActivity.this).dataChanged(); } catch (Exception e) { }
+            }
+        }
+
+        @JavascriptInterface
+        public String cloudGet() {
+            synchronized (MainActivity.class) {
+                File f = new File(getFilesDir(), CLOUD);
+                return f.exists() ? readText(f) : "";
             }
         }
 
@@ -572,6 +627,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int wipeFiles() {
             int n = 0;
+            cloudDel();
             try {
                 File dir = new File(getCacheDir(), "share");
                 File[] old = dir.listFiles();

@@ -1070,7 +1070,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
 const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0,only:null,done:new Set(),v:{}};
-const APP_VER='10.10';
+const APP_VER='10.11';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1103,12 +1103,15 @@ const PREFK=['theme','showWith','pdfNotes','pdfImgs'];
 const saveCfg=()=>{if(TUT.on)return;try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}try{const u=typeof me==='function'&&me();if(u){const p={};for(const k of PREFK)if(CFG[k]!==undefined)p[k]=CFG[k];if(JSON.stringify(p)!==JSON.stringify(u.prefs||{})){u.prefs=p;saveLocal()}}}catch(e){}};
 const NATIVE=!!(window.AndroidApp&&AndroidApp.store);
 const saveLocal=()=>{if(TUT.on)return;S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
-  if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
+  if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}gSync(j)}
   if(!ok)setTimeout(()=>toast('Não foi possível salvar','Verifique o espaço do celular',0,1),60);
   setTimeout(autoBackup,1500)};
+/* backup na conta Google: desligado por padrão; só com S.gbk existe a cópia que o Android envia */
+const gOk=()=>!!(window.AndroidApp&&AndroidApp.cloudPut);
+function gSync(j){if(!gOk())return;try{if(S.gbk)AndroidApp.cloudPut(j||JSON.stringify(S));else AndroidApp.cloudDel()}catch(e){}}
 const usedImgs=()=>{const u=new Set();for(const n of S.notes||[])for(const x of n.imgs||[])if(x&&x.id)u.add(x.id);return[...u]};
 async function loadAllImgs(){for(const k of usedImgs())if(!IMC.get(k)){try{await imgSrc(k)}catch(e){}}}
-const backupJson=()=>JSON.stringify({app:'portaria',v:5,imgs:Object.fromEntries(usedImgs().map(k=>[k,IMC.get(k)]).filter(x=>typeof x[1]==='string'&&x[1].startsWith('data:'))),at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],dpdf:S.dpdf||{},rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
+const backupJson=()=>JSON.stringify({app:'portaria',v:5,imgs:Object.fromEntries(usedImgs().map(k=>[k,IMC.get(k)]).filter(x=>typeof x[1]==='string'&&x[1].startsWith('data:'))),at:Date.now(),cfg:{place:CFG.place},gbk:!!S.gbk,people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],dpdf:S.dpdf||{},rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
 const BK_NAME='NAS-Portaria-backup.json';
 async function autoBackup(force){
   if(TUT.on)return;
@@ -1173,14 +1176,17 @@ function repair(){
   return removed}
 function start(){
   let d=null;try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
+  let fromG=null;
   if(window.AndroidApp&&AndroidApp.load){try{const raw=AndroidApp.load();const nd=raw?JSON.parse(raw):null;if(nd&&Array.isArray(nd.people)&&(!d||!Array.isArray(d.people)||(nd.savedAt||0)>(d.savedAt||0)))d=nd}catch(e){}}
+  if(!d&&gOk()){try{const raw=AndroidApp.cloudGet();const g=raw?JSON.parse(raw):null;if(g&&Array.isArray(g.people)&&g.gbk){d=g;fromG=g}}catch(e){}}
   const onlySamples=d&&d.people&&!d.resetAt&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
-  if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
+  if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;if(d&&d.gbk)S.gbk=true;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal();FRESH=!d||!(d.visits||[]).length}
   const fixed=repair();const nu=ensureUsers();if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
-  if(FRESH&&folderOk()&&loadFromFolder()){mode='local';setTimeout(autoBackup,3000);return}
-  if(hasFolderApi()&&!folderOk()&&(FRESH||!CFG.fAsk))setTimeout(()=>folderAsk(FRESH),400);
+  if(fromG){GAT=fromG.savedAt||1;CFG.sess=null;saveCfg();audit('Dados recuperados do backup da conta Google');saveLocal();setTimeout(()=>toast('Dados recuperados da conta Google',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros')),900)}
+  if((FRESH||GAT)&&folderOk()&&loadFromFolder(GAT)){mode='local';setTimeout(autoBackup,3000);return}
+  if(hasFolderApi()&&!folderOk()&&(FRESH||GAT||!CFG.fAsk))setTimeout(()=>folderAsk(FRESH||!!GAT),400);
   mode='local';render();if(!me())showLock();else if(me().tutPend&&!localStorage.getItem('portaria.notut'))setTimeout(()=>tutStart(true),700);else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
   if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE&&!hasFolderApi())setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
@@ -1693,13 +1699,14 @@ function visitSheet(id){
 
 function applyBk(d,msg){
   if(d.imgs&&typeof d.imgs==='object')for(const[k,v]of Object.entries(d.imgs))if(typeof v==='string'&&v.startsWith('data:image')){IMC.set(k,v);IDB.put(k,v).catch(()=>{})}
-  S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=Array.isArray(d.visits)?d.visits:[];if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit(msg);for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal()}
+  S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=Array.isArray(d.visits)?d.visits:[];if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(typeof d.gbk==='boolean')S.gbk=d.gbk;if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit(msg);for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal()}
 /* pasta Downloads/Portaria */
-let FRESH=false;
+let FRESH=false,GAT=0;
 const hasFolderApi=()=>!!(window.AndroidApp&&AndroidApp.folderOk);
 const folderOk=()=>{try{return hasFolderApi()&&!!AndroidApp.folderOk()}catch(e){return false}};
-function loadFromFolder(){let d=null;try{const raw=AndroidApp.readFolder(BK_NAME);d=raw?JSON.parse(raw):null}catch(e){}
+function loadFromFolder(minAt){let d=null;try{const raw=AndroidApp.readFolder(BK_NAME);d=raw?JSON.parse(raw):null}catch(e){}
   if(!d||d.app!=='portaria'||!Array.isArray(d.people))return false;
+  if(minAt&&(d.at||0)<=minAt){GAT=0;return false}GAT=0;
   applyBk(d,'Dados carregados da pasta Downloads/Portaria (backup de '+(d.at?fDT(d.at):'data desconhecida')+')');FRESH=false;CFG.sess=null;saveCfg();render();showLock();
   setTimeout(()=>toast('Dados encontrados na pasta Portaria',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros')),500);return true}
 function folderAsk(fresh){const C=$('#fdC');
@@ -1714,7 +1721,8 @@ function folderAsk(fresh){const C=$('#fdC');
   $('#fdNo').onclick=()=>{folderClose();CFG.fAsk=1;saveCfg()}}
 function folderClose(){const C=$('#fdC');if(C.hidden)return;C.classList.remove('on');setTimeout(()=>{C.hidden=true;C.innerHTML=''},220)}
 window.__folder=ok=>{if(!ok)return;CFG.fAsk=1;saveCfg();folderClose();
-  if(FRESH&&!S.visits.length){if(!loadFromFolder())toast('Acesso à pasta liberado','Nenhum backup encontrado. O app começa do zero.')}
+  if(GAT){if(!loadFromFolder(GAT))setTimeout(()=>autoBackup(true),800)}
+  else if(FRESH&&!S.visits.length){if(!loadFromFolder())toast('Acesso à pasta liberado','Nenhum backup encontrado. O app começa do zero.')}
   else{toast('Acesso à pasta liberado','O backup agora fica sempre em Downloads/Portaria');setTimeout(()=>autoBackup(true),800)}
   const b=$('#fzBox');if(b)fzDraw(b)};
 const fmtB=b=>{b=b||0;if(b<1024)return b+' B';if(b<1048576)return Math.max(1,Math.round(b/1024))+' KB';if(b<1073741824)return(b/1048576).toFixed(b<10485760?1:0).replace('.',',')+' MB';return(b/1073741824).toFixed(2).replace('.',',')+' GB'};
@@ -1771,7 +1779,9 @@ function settings(){
   <p class="note">Além disso, o app mantém <b>um único arquivo</b> de cópia de segurança em Downloads/Portaria (${BK_NAME}). Ele é atualizado sozinho, no máximo a cada 15 minutos, sempre substituindo o anterior. Não acumula arquivos.</p>
   <p class="note">Última atualização: ${CFG.lastAuto?fDT(CFG.lastAuto):'ainda não feita'}</p>
   <div class="sec">Conta Google</div>
-  <p class="note" style="margin-top:0">O Android também pode guardar os dados do app na sua conta Google, se o backup do Google estiver ligado em Configurações › Google › Backup. Para ter uma cópia garantida fora do celular, use o botão abaixo e salve no Google Drive.</p>
+  ${gOk()?`<label class="sw2" id="sGbkB">Backup na conta Google<input type="checkbox" id="sGbk" ${S.gbk?'checked':''}></label>
+  <p class="note" style="margin-top:-4px">Vem desligado. Desligado, se o app for desinstalado, os dados só voltam pela pasta Downloads/Portaria; sem a pasta, ele começa vazio. Ligado, o Android também guarda uma cópia na conta Google do celular e devolve ao instalar de novo (o backup do Google precisa estar ligado em Configurações › Google › Backup). As fotos dos avisos ficam só na pasta.</p>`:''}
+  <p class="note">Para mandar uma cópia completa, com as fotos, para o Google Drive agora, use o botão abaixo.</p>
   <div class="acts"><button class="btn rp full" type="button" id="bkDrive">Enviar cópia agora para o Google Drive</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Atualizar agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
@@ -1796,6 +1806,7 @@ function settings(){
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
     fzDraw(r.querySelector('#fzBox'));
+    const gb=r.querySelector('#sGbk');if(gb)gb.onchange=e=>{S.gbk=e.target.checked;audit(S.gbk?'Ligou o backup na conta Google':'Desligou o backup na conta Google');saveLocal();toast(S.gbk?'Backup na conta Google ligado':'Backup na conta Google desligado',S.gbk?'O Android envia a cópia quando o celular estiver carregando e no Wi‑Fi':'A cópia da conta Google será apagada no próximo backup do Android')};
     r.querySelector('#bkDrive').onclick=async()=>{if(busy('drive',2000))return;await loadAllImgs();const name=BK_NAME,j=backupJson();
       if(window.AndroidApp){AndroidApp.share(name,'application/json',btoa(unescape(encodeURIComponent(j))));toast('Escolha “Drive” na lista','O arquivo vai para a sua conta Google')}else save(name,j);CFG.lastBackup=Date.now();saveCfg()};
     r.querySelector('#bkOut').onclick=async()=>{if(busy('bk',2000))return;if(window.AndroidApp&&AndroidApp.save){await autoBackup(true)}else{await loadAllImgs();await save(BK_NAME,backupJson())}CFG.lastBackup=Date.now();saveCfg()};
@@ -2126,7 +2137,7 @@ async function factoryReset(who,keep,why){
   try{await IDB.clear()}catch(e){}IMC.clear();
   if(window.AndroidApp){try{if(AndroidApp.wipeFiles)AndroidApp.wipeFiles();else if(AndroidApp.cleanBackups)AndroidApp.cleanBackups()}catch(e){}}
   const now=Date.now();
-  Object.assign(S,{people:[],cars:[],visits:[],notes:[],rmq:[],gone:[],dpdf:{},audit:[],users:[],rec:null,resetAt:now});
+  Object.assign(S,{people:[],cars:[],visits:[],notes:[],rmq:[],gone:[],dpdf:{},audit:[],users:[],rec:null,resetAt:now,gbk:false});
   for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,{op:'',place:'Portaria'});
   if(Array.isArray(keep)&&keep.length)S.users=keep.map(x=>mkUser(x.name,x.dev));
   ensureUsers();S.audit=[{t:now,u:who,a:'App redefinido com o aceite de todos'+(why?' (motivo: '+why+')':'')+': tudo apagado, senhas de volta para 2026'}];
@@ -2691,7 +2702,7 @@ function tutSteps(){
    {el:'#ptList [data-ptx]',m:'A lixeira pede para remover o controlador de acesso. Você escreve o motivo e todos votam em Avisos.'},
    {el:()=>{const x=$('#ptAdd');return x&&x.closest('.shrow')},m:'Para adicionar um controlador de acesso, escreva o nome e toque no +. Ele entra a primeira vez com a senha 2026 e vê a lista de tutoriais.'},
    {el:'#sheet #fzBox',m:'Pasta Portaria e espaço: mostra quanto ocupam o backup, os PDFs e as fotos, e quanto espaço livre ainda tem no celular. Quando tiver PDFs com mais de 3 meses, aparece um botão para apagar e liberar espaço.'},
-   {el:'#sheet #bkDrive',m:'Backup: cada registro é gravado no celular na mesma hora. O app também mantém uma cópia em Downloads/Portaria, atualizada sozinha. Este botão manda uma cópia para o Google Drive.'},
+   {el:'#sheet #bkDrive',m:'Backup: cada registro é gravado no celular na mesma hora. O app também mantém uma cópia em Downloads/Portaria, atualizada sozinha. Logo acima fica a opção Backup na conta Google, que vem desligada. Este botão manda uma cópia para o Google Drive.'},
    {el:cl('#sheet #bkOut','.acts'),m:'Atualizar agora: faz a cópia na hora. Restaurar: volta os dados de um arquivo de backup, com as fotos.'},
    {el:'#sheet #rstB',m:'Redefinir o aplicativo apaga tudo e volta as senhas para 2026. Quem pede escreve o motivo, e todos recebem o pedido em Avisos. Só acontece se todos aceitarem.'}]}];
   const L=[];P.forEach((p,k)=>{const [ic,ti]=TUT_PARTS[k];L.push({t:'ch',k,ic,ti,intro:p.intro,learn:p.learn});p.steps.forEach((s,j)=>L.push({t:'info',...s,c:ti,k,j:j+1,n:p.steps.length}))});
