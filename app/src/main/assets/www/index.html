@@ -942,7 +942,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='9.3';
+const APP_VER='9.4';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -978,7 +978,7 @@ const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false
   if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
   if(!ok)setTimeout(()=>toast('Não foi possível salvar','Verifique o espaço do celular',0,1),60);
   setTimeout(autoBackup,1500)};
-const backupJson=()=>JSON.stringify({app:'portaria',v:4,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
+const backupJson=()=>JSON.stringify({app:'portaria',v:4,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
 const BK_NAME='NAS-Portaria-backup.json';
 function autoBackup(force){
   if(!(window.AndroidApp&&AndroidApp.save))return;
@@ -1031,7 +1031,7 @@ function repair(){
   S.cars.forEach(c=>{if(c.owner&&!byId('people',c.owner))c.owner='';c.pass=[...new Set((c.pass||[]).filter(x=>byId('people',x)))]});
   S.visits=uniq(S.visits,'id').filter(v=>Number.isFinite(v.inAt)&&v.name);
   S.notes=(Array.isArray(S.notes)?S.notes:[]).filter(n=>n&&typeof n==='object'&&n.id&&CATS[n.cat]&&Number.isFinite(n.at));S.notes.forEach(n=>{if(!Array.isArray(n.imgs))n.imgs=[];if(!n.seen||typeof n.seen!=='object')n.seen={}});
-  if(!Array.isArray(S.audit))S.audit=[];if(!Array.isArray(S.users))S.users=[];S.users=S.users.filter(u=>u&&u.id&&u.name&&u.salt&&u.h);
+  if(!Array.isArray(S.audit))S.audit=[];if(!Array.isArray(S.users))S.users=[];if(!Array.isArray(S.rmq))S.rmq=[];S.rmq=S.rmq.filter(q=>q&&q.id&&q.target&&q.by);S.rmq.forEach(q=>{if(!q.votes||typeof q.votes!=='object')q.votes={};if(!q.told||typeof q.told!=='object')q.told={}});if(!Array.isArray(S.gone))S.gone=[];S.users=S.users.filter(u=>u&&u.id&&u.name&&u.salt&&u.h);
   S.visits.forEach(v=>{if(v.outAt!=null&&(!Number.isFinite(v.outAt)||v.outAt<v.inAt))v.outAt=null});
   // duplicates: same person, overlapping or same-minute entries -> keep the earliest
   const t=day0(),byKey={};let removed=0;
@@ -1044,7 +1044,7 @@ function start(){
   let d=null;try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
   if(window.AndroidApp&&AndroidApp.load){try{const raw=AndroidApp.load();const nd=raw?JSON.parse(raw):null;if(nd&&Array.isArray(nd.people)&&(!d||!Array.isArray(d.people)||(nd.savedAt||0)>(d.savedAt||0)))d=nd}catch(e){}}
   const onlySamples=d&&d.people&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
-  if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
+  if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
@@ -1110,7 +1110,7 @@ function renderIn(){
   if(U.segIn==='t')U.segIn='v';if(U.segIn==='c')U.segIn='p';
   const q=$('#qIn').value.trim(),st=statusMap(),own=ownersSet();
   document.querySelectorAll('#segIn button').forEach(b=>b.classList.toggle('on',b.dataset.segin===U.segIn));syncTabs('#segIn',{p:0,v:1,a:2}[U.segIn]);$('#qIn').closest('.search').hidden=U.segIn!=='p';
-  {const un=unreadNotes().length,at=S.notes.filter(n=>n.cat==='atencao'&&n.st!=='done').length,bl=0,ps=[];if(un)ps.push(plural(un,'aviso não lido','avisos não lidos'));if(at)ps.push(at+' em atenção');
+  {const un=unreadNotes().length+rmMine().length,at=S.notes.filter(n=>n.cat==='atencao'&&n.st!=='done').length,bl=0,ps=[];if(un)ps.push(plural(un,'aviso não lido','avisos não lidos'));if(at)ps.push(at+' em atenção');
    const ab=$('#aBan');ab.hidden=!ps.length||U.segIn==='a';ab.classList.toggle('hot',!!(at||bl));ab.innerHTML=I(at||bl?'alert':'msg')+'<span>'+esc(ps.join(' · '))+'</span>'+I('chev');$('#nA').textContent=un||''}
   fabSync();
   if(U.segIn==='a'){$('#inBox').innerHTML=renderAvisos();return}
@@ -1594,12 +1594,13 @@ function settings(){
   </form>`,r=>{
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
     r.querySelector('#sImgs').onchange=e=>{CFG.pdfImgs=e.target.checked;saveCfg()};
-    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${u&&x.id===u.id?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">${I('trash')}</button>`}`}</div>`).join('')};
+    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${u&&x.id===u.id?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Pedir para remover ${esc(x.name)}">${I('trash')}</button>`}`}</div>`).join('')};
     ptDraw();
     r.querySelector('#ptList').addEventListener('click',e=>{const b=e.target.closest('[data-ptr],[data-ptx]');if(!b)return;const x=S.users.find(y=>y.id===(b.dataset.ptr||b.dataset.ptx));if(!x||(x.dev&&b.dataset.ptx))return;
+      if(b.dataset.ptx){close();setTimeout(()=>rmAsk(x.id),300);return}
       if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?'Toque de novo para voltar a senha de '+x.name+' para 2026':'Toque de novo para remover '+x.name,'',0,1);return}
       if(b.dataset.ptr){resetUser(x);audit('Senha de '+x.name+' voltou para 2026');saveLocal();ptDraw();toast('Senha de '+x.name+' voltou para 2026','No próximo acesso ele cria uma nova')}
-      else{S.users=S.users.filter(y=>y.id!==x.id);audit('Porteiro removido: '+x.name);saveLocal();ptDraw();toast(x.name+' removido dos porteiros')}});
+});
     const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é porteiro','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Porteiro adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
     r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
     r.querySelector('#sShift').onclick=logout;
@@ -1618,8 +1619,8 @@ function settings(){
       <p class="note">Tudo o que está no app agora será trocado pelo conteúdo do arquivo.</p>
       <div class="acts"><button class="btn pri rp" id="rsY">Restaurar</button><button class="btn rp" id="rsN">Cancelar</button></div>`,r2=>{
         r2.querySelector('#rsN').onclick=close;
-        r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,audit:S.audit,rec:S.rec}));
-          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec}if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
+        r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq,gone:S.gone,audit:S.audit,rec:S.rec}));
+          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
           toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400);}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
@@ -1818,7 +1819,7 @@ function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
 function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now();
   CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
   hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:''});render();
-  setTimeout(()=>{const un=unreadNotes();if(un.length&&$('#lock').hidden)briefSheet(un)},400)}
+  setTimeout(()=>{if(!$('#lock').hidden)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
 $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.st='pin';buzz();return lockDraw()}
   if(d.lb!==undefined){LK.st=d.lb||'pick';LK.pin='';LK.err='';return lockDraw()}
@@ -1911,16 +1912,73 @@ function calHtml(){if(!U.calM){const d=new Date();U.calM=new Date(d.getFullYear(
   for(let i=1;i<=days;i++){const k=new Date(y,mo,i).getTime(),s=by[k];cells+=`<button type="button" class="cd${k===t0?' td':''}${s?' has':''}" data-cal="${k}">${i}<em>${s?TIPOS.filter(c=>s.has(c[0])).map(c=>`<i style="background:${c[2]}"></i>`).join(''):''}</em></button>`}
   return`<div class="hint" style="margin-top:8px"><span>Calendário · toque no dia para ver tudo</span></div><div class="cal"><div class="calh"><button type="button" class="ib rp" data-calm="-1" aria-label="Mês anterior">${I('left')}</button><b>${cap(MESES[mo])} de ${y}</b><button type="button" class="ib rp" data-calm="1" aria-label="Próximo mês">${I('chev')}</button></div><div class="calw">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div>
   <div class="calk">${TIPOS.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]}</span>`).join('')}</div></div>`}
+/* ---------- pedidos de remoção de porteiro ---------- */
+const uname=id=>{const x=S.users.find(y=>y.id===id);if(x)return x.name;const g=(S.gone||[]).find(y=>y.id===id);return g?g.name:''};
+const rmVoters=q=>S.users.filter(u=>u.id!==q.target);
+const rmCount=q=>{const vs=rmVoters(q),ids=new Set(vs.map(u=>u.id));let ok=0,no=0;for(const[k,v]of Object.entries(q.votes||{}))if(ids.has(k)){if(v.v==='ok')ok++;else no++}const need=Math.floor(vs.length/2)+1;return{ok,no,need,total:vs.length,left:vs.length-ok-no}};
+const rmState=q=>{if(q.st!=='open')return q.st;if(!S.users.some(u=>u.id===q.target))return 'gone';const c=rmCount(q);if(c.ok>=c.need)return 'approved';if(c.ok+c.left<c.need)return 'rejected';return 'open'};
+const rmOpen=()=>(S.rmq||[]).filter(q=>q.st==='open'&&S.users.some(u=>u.id===q.target)).sort((a,b)=>b.at-a.at);
+/* o que este porteiro precisa ver: votos pendentes dele e novidades dos pedidos que ele fez */
+const rmNews=q=>{const u=me();if(!u||q.by!==u.id)return[];return Object.entries(q.votes||{}).filter(([k,v])=>k!==u.id&&!(q.told||{})[k]).map(([k,v])=>({id:k,v:v.v,at:v.at}))};
+const rmMine=()=>{const u=me();if(!u)return[];return rmOpen().filter(q=>(q.target!==u.id&&!(q.votes||{})[u.id])||rmNews(q).length||(q.by===u.id&&rmState(q)!=='open'))};
+const rmLabel=q=>{const st=rmState(q),c=rmCount(q);return st==='approved'?'Aprovado · falta '+esc(uname(q.by))+' confirmar':st==='rejected'?'Rejeitado pela maioria':c.ok+' de '+c.need+' aprovações'+(c.left?' · '+c.left+' sem votar':'')};
+const rmRow=q=>{const u=me(),st=rmState(q),mine=u&&q.target!==u.id&&!(q.votes||{})[u.id],c=st==='rejected'?'#e5384f':st==='approved'?'#16a34a':'#e5384f';
+  return`<button type="button" class="row nrow rp" data-rmq="${esc(q.id)}"><span class="ncat" style="--c:${c}">${I('trash')}</span><span class="tx"><span class="nm">Remover ${esc(q.tname)}</span><span class="sub"><b style="color:${c}">${mine?'Seu voto':'Pedido de '+esc(q.byName)}</b> · ${rmLabel(q)}</span></span>${mine||rmNews(q).length?'<i class="udot" aria-label="Novo"></i>':''}</button>`};
+function rmAsk(tid){const u=me(),t=S.users.find(x=>x.id===tid);if(!u||!t||t.dev||t.id===u.id)return;
+  const ex=rmOpen().find(q=>q.target===tid);if(ex){toast('Já existe um pedido para remover '+t.name,'Veja em Avisos',0,1);return rmSheet(ex.id)}
+  const n=rmVoters({target:tid}).length,need=Math.floor(n/2)+1;
+  sheet(`<form id="rmf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Remover ${esc(t.name)}</h2><button class="ibt pri rp" type="submit" aria-label="Enviar pedido">${I('check')}</button></div>
+  <p class="lead">Todos os porteiros recebem o pedido em Avisos e votam. Precisa de ${plural(need,'aprovação','aprovações')} de ${n} (${esc(t.name)} não vota). O seu pedido já conta como aprovação.</p>
+  <label class="f"><span>Motivo</span><textarea id="rmW" rows="3" maxlength="300" placeholder="Explique por que ${esc(t.name)} deve sair. Todos vão ler."></textarea></label>
+  <div class="acts"><button class="btn warn full rp" type="submit">Enviar pedido</button></div></form>`,r=>{
+    r.querySelector('#xC').onclick=close;setTimeout(()=>r.querySelector('#rmW').focus(),250);
+    r.querySelector('#rmf').onsubmit=e=>{e.preventDefault();const why=String(r.querySelector('#rmW').value||'').replace(/\s+/g,' ').trim();
+      if(why.length<5){toast('Escreva o motivo','Pelo menos algumas palavras',0,1);return r.querySelector('#rmW').focus()}
+      const now=Date.now(),q={id:'rm'+now.toString(36)+rndHex(3),target:t.id,tname:t.name,by:u.id,byName:u.name,why,at:now,st:'open',votes:{[u.id]:{v:'ok',at:now}},told:{}};
+      S.rmq.push(q);audit('Pediu para remover '+t.name+': '+why);saveLocal();close();render();buzz();
+      toast('Pedido enviado','Aparece em Avisos para todos votarem');
+      if(rmState(q)==='approved')setTimeout(()=>rmSheet(q.id),350)};
+  })}
+function rmSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u=me();if(!u)return;
+  // quem pediu: marca como vistas as respostas
+  if(q.by===u.id){const nw=rmNews(q);if(nw.length){q.told={...(q.told||{})};for(const x of nw)q.told[x.id]=Date.now();saveLocal();render()}}
+  const st=rmState(q),c=rmCount(q),isT=q.target===u.id,isBy=q.by===u.id,my=(q.votes||{})[u.id];
+  const vl=rmVoters(q).map(x=>{const v=(q.votes||{})[x.id];return`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${x.id===q.by?' <small>(pediu)</small>':''}</span><span class="sub">${v?(v.v==='ok'?'<b style="color:#16a34a">Aprovou</b>':'<b style="color:#e5384f">Rejeitou</b>')+' · '+esc(whenN(v.at)):'Ainda não votou'}</span></span></div>`}).join('');
+  sheet(`<span class="ntag" style="--c:#e5384f">${I('trash')}Pedido de remoção</span>
+  <h2 style="margin-top:10px">Remover ${esc(q.tname)}</h2>
+  <p class="lead">Pedido de ${esc(q.byName)} · ${longDay(q.at)} às ${fHM(q.at)}</p>
+  <p class="ntext"><b>Motivo:</b> ${esc(q.why)}</p>
+  <p class="note">${st==='approved'?'A maioria aprovou. '+(isBy?'Agora é só você confirmar a remoção.':esc(q.byName)+' precisa confirmar a remoção.'):st==='rejected'?'A maioria rejeitou. '+esc(q.tname)+' continua.':`Precisa de ${c.need} de ${c.total} aprovações. Até agora: ${c.ok} ${c.ok===1?'aprovação':'aprovações'}, ${c.no} ${c.no===1?'rejeição':'rejeições'}.`}${isT?' Você não vota no pedido sobre você.':''}</p>
+  <div class="pick">${vl}</div>
+  ${st==='open'&&!isT&&!my?`<div class="qa"><button type="button" class="pri rp" id="rmOk" style="--c:#16a34a"><span class="qi">${I('check')}</span>Aprovar</button><button type="button" class="rp" id="rmNo" style="--c:#e5384f"><span class="qi">${I('x')}</span>Rejeitar</button></div>`:''}
+  ${st==='open'&&!isT&&my&&!isBy?`<div class="acts"><button class="btn rp full" type="button" id="rmUn">Mudar meu voto (você ${my.v==='ok'?'aprovou':'rejeitou'})</button></div>`:''}
+  ${st==='approved'&&isBy?`<div class="acts"><button class="btn warn full rp" type="button" id="rmGo">Excluir ${esc(q.tname)}</button></div>`:''}
+  ${isBy&&st!=='done'?`<div class="acts"><button class="btn rp full" type="button" id="rmCx">${st==='rejected'?'Fechar pedido':'Cancelar pedido'}</button></div>`:''}`,r=>{
+    const vote=v=>{const cur=(S.rmq||[]).find(x=>x.id===id);if(!cur||rmState(cur)!=='open')return;cur.votes={...(cur.votes||{}),[u.id]:{v,at:Date.now()}};audit((v==='ok'?'Aprovou':'Rejeitou')+' o pedido para remover '+cur.tname);saveLocal();render();buzz();toast(v==='ok'?'Você aprovou':'Você rejeitou',cur.byName+' vai ver o seu voto');rmSheet(id)};
+    const a=r.querySelector('#rmOk');if(a)a.onclick=()=>vote('ok');
+    const b=r.querySelector('#rmNo');if(b)b.onclick=()=>vote('no');
+    const un=r.querySelector('#rmUn');if(un)un.onclick=()=>{const cur=(S.rmq||[]).find(x=>x.id===id);if(!cur)return;const v={...cur.votes};delete v[u.id];cur.votes=v;if(cur.told)delete cur.told[u.id];saveLocal();render();rmSheet(id)};
+    const g=r.querySelector('#rmGo');if(g)confirmBtn(g,()=>{const cur=(S.rmq||[]).find(x=>x.id===id),t=cur&&S.users.find(x=>x.id===cur.target);if(!cur||!t||t.dev||rmState(cur)!=='approved')return;
+      S.users=S.users.filter(x=>x.id!==t.id);S.gone=[...(S.gone||[]).filter(x=>x.id!==t.id),{id:t.id,name:t.name,at:Date.now(),why:cur.why}];cur.st='done';cur.doneAt=Date.now();
+      audit('Porteiro removido: '+t.name+' (aprovado pela maioria). Motivo: '+cur.why);saveLocal();close();render();buzz();toast(t.name+' removido','O histórico dele continua salvo')});
+    const x=r.querySelector('#rmCx');if(x)confirmBtn(x,()=>{const cur=(S.rmq||[]).find(y=>y.id===id);if(!cur)return;const was=rmState(cur);cur.st=was==='rejected'?'rejected':'cancel';audit((was==='rejected'?'Fechou o pedido rejeitado':'Cancelou o pedido')+' para remover '+cur.tname);saveLocal();close();render();toast(was==='rejected'?'Pedido fechado':'Pedido cancelado')});
+  })}
+function rmBrief(list){const u=me();
+  sheet(`<div class="stb"><h2>Pedidos de remoção</h2><button type="button" class="ibt rp" id="xC" aria-label="Ver depois">${I('x')}</button></div><p class="lead">${list.some(q=>q.by===u.id)?'Novidades nos seus pedidos e votos que faltam':'Os porteiros pediram o seu voto'}</p>
+  <div class="pick" id="rbl">${list.map(q=>{const nw=rmNews(q);return rmRow(q)+(nw.length?`<p class="note" style="margin:0 20px 8px">${nw.map(x=>esc(uname(x.id))+(x.v==='ok'?' aprovou':' rejeitou')).join(' · ')}</p>`:'')}).join('')}</div>`,r=>{
+    r.querySelector('#xC').onclick=()=>{close();setTimeout(()=>{const un=unreadNotes();if(un.length)briefSheet(un)},350)};
+    r.querySelector('#rbl').addEventListener('click',e=>{const b=e.target.closest('[data-rmq]');if(b){close();setTimeout(()=>rmSheet(b.dataset.rmq),300)}});
+  })}
 function renderAvisos(){const blocks=S.notes.filter(blockActive).sort((a,b)=>b.at-a.at),opens=S.notes.filter(n=>n.cat!=='bloqueio'&&n.st!=='done').sort((a,b)=>(unreadN(b)-unreadN(a))||(b.at-a.at));
-  let h='';
+  let h='';{const rq=rmOpen();if(rq.length)h+=`<div class="hint"><span>Pedidos para remover porteiro</span><span>${rq.length}</span></div>`+rq.map(rmRow).join('')}
   {const fe=blocks.filter(n=>n.why==='ferias'),af=blocks.filter(n=>n.why!=='ferias');
   if(fe.length)h+=`<div class="hint"><span>Férias</span><span>${fe.length}</span></div>`+fe.map(nrow).join('');
   if(af.length)h+=`<div class="hint"><span>Afastamentos</span><span>${af.length}</span></div>`+af.map(nrow).join('');}
   if(opens.length)h+=`<div class="hint"><span>Em aberto · fica aqui até marcarem como resolvido</span><span>${opens.length}</span></div>`+opens.map(nrow).join('');
-  if(!blocks.length&&!opens.length)h+=`<p class="note" style="margin:14px 20px 4px">Nenhum aviso em aberto. Toque no + para registrar um recado, ocorrência ou quem está de férias.</p>`;
+  if(!blocks.length&&!opens.length&&!rmOpen().length)h+=`<p class="note" style="margin:14px 20px 4px">Nenhum aviso em aberto. Toque no + para registrar um recado, ocorrência ou quem está de férias.</p>`;
   return h+calHtml()+'<div style="height:84px"></div>'}
 function noteSheet(id){const n=byId('notes',id);if(!n)return;const u=me(),c=tipo(n),un=unreadN(n),act=blockActive(n);
-  const seen=Object.entries(n.seen||{}).map(([k,t])=>{const x=S.users.find(y=>y.id===k);return x?x.name+' ('+whenN(t)+')':''}).filter(Boolean);
+  const seen=Object.entries(n.seen||{}).map(([k,t])=>{const nm=uname(k);return nm?nm+' ('+whenN(t)+')':''}).filter(Boolean);
   sheet(`<span class="ntag" style="--c:${c[1]}">${I(tipo(n)[2])}${c[0]}</span>
   <h2 style="margin-top:10px">${esc(n.cat==='bloqueio'?(n.pname||'Pessoa'):noteTitle(n))}</h2>
   <p class="lead">${longDay(n.at)} de ${new Date(n.at).getFullYear()} às ${fHM(n.at)}${n.by?' · por '+esc(n.by):''}${n.edited?' · editado':''}</p>
@@ -2015,6 +2073,7 @@ document.addEventListener('click',e=>{
   if(d.nocar){if(PEND.has('tapIn')||busy('c'+d.nocar,1500))return;busy('tapIn',800);const c=byId('cars',d.nocar),p=c&&byId('people',c.owner);if(!p)return;buzz();const row=t.closest('.row');leave(row,()=>{const v=mkVisit(p);v.trans='';v.ride='';if(!put('visits',v))return;toast(p.name+' entrou sem carro',when(v.inAt),()=>del('visits',v.id))},'--insoft');return}
   if(d.tst){if(busy('ts'+d.tst))return;testSheet(d.tst);return}
   if(d.nt){if(busy('nt'+d.nt))return;noteSheet(d.nt);return}
+  if(d.rmq){if(busy('rmq'+d.rmq))return;rmSheet(d.rmq);return}
   if(d.cal){daySheet(Number(d.cal));return}
   if(d.calm){const x=new Date(U.calM);U.calM=new Date(x.getFullYear(),x.getMonth()+Number(d.calm),1).getTime();buzz();renderIn();return}
   if(d.act==='newnote'){noteForm(null);return}
