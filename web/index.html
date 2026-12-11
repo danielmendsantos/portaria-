@@ -732,7 +732,7 @@ main{padding-bottom:110px}
 </section>
 
 <section class="view" id="v-saida">
-  <label class="search" style="margin-top:6px"><svg><use href="#i-search"/></svg><input id="qOut" type="search" placeholder="Buscar quem está no local" autocomplete="off"></label>
+  <label class="search" style="margin-top:6px"><svg><use href="#i-search"/></svg><input id="qOut" type="search" placeholder="Buscar quem está no QTH" autocomplete="off"></label>
   <div id="outBox"></div>
 </section>
 
@@ -925,7 +925,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.1';
+const APP_VER='8.2';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1151,7 +1151,7 @@ function renderOut(){
   const g={};for(const v of o)if(v.group&&v.car&&!gone.has(v.group)&&hasDrv(v))(g[v.group]=g[v.group]||[]).push(v);
   const gs=Object.values(g);
   let h='';
-  if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no local agora','Quem entrar aparece aqui.');return}
+  if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no QTH agora','Quem entrar aparece aqui.');return}
   if(gs.length)h+=`<div class="hint"><span>Toque no veículo para escolher <b>quem sai</b> nele</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,`data-gout="${esc(a[0].group)}"`,`<span class="meta">entrou<b>${fHM(a[0].inAt)}</b></span>`,esc([a.find(v=>v.trans!=='carona')||a[0],...a.filter(v=>v!==(a.find(x=>x.trans!=='carona')||a[0]))].map(v=>v.name).join(', ')))}</div>`}).join('');
   const solo=o.filter(v=>!(v.group&&v.car&&g[v.group]));
   if(solo.length)h+=`<div class="hint"><span>Toque no nome para marcar a <b>saída</b></span><span>${solo.length}</span></div>`;
@@ -1232,10 +1232,10 @@ function renderRel(){
   $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp do celular da empresa.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
   const r=relRows(),done=r.filter(v=>v.outAt);
   const avg=done.length?done.reduce((s,v)=>s+(v.outAt-v.inAt),0)/done.length:0;
-  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>No local agora</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
+  $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>No QTH agora</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
   let h='';
   for(const v of r){
-    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}">${av(v.name,v.type)}<span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no QTH</span>':''}</b>${v.outAt?dur(v.outAt-v.inAt):''}</span></button>`}
   $('#relBox').innerHTML=h?'<div style="height:6px"></div>'+h:empty('doc','Nenhuma movimentação neste dia','');
 }
 
@@ -1249,7 +1249,7 @@ function renderRelMonth(){
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div><div><b>${nd}</b><span>Dias com registro</span></div><div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`;
   let h='',lastD=0;
   for(const v of r){const d=day0(new Date(v.inAt));if(d!==lastD){lastD=d;h+=`<div class="hint"><span><b>${longDay(d)}</b></span><span>${r.filter(x=>day0(new Date(x.inAt))===d).length}</span></div>`}
-    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no local</span>':''}</b></span></button>`}
+    h+=`<button class="row" data-rv="${esc(v.id)}"><span class="tx"><span class="nm" style="font-size:16px">${esc(v.name)}</span><span class="sub">${vsub(v)}${relX(v)?' · '+esc(relX(v)):''}</span></span><span class="meta"><b>${fHM(v.inAt)}${v.outAt?' – '+fHM(v.outAt):v.inAt>=day0()?' · <span class="pend">no QTH</span>':''}</b></span></button>`}
   $('#relBox').innerHTML=h||empty('doc','Nenhuma movimentação neste mês','');
 }
 function groupify(box){if(!box)return;box.querySelectorAll(':scope>.vg').forEach(v=>v.replaceWith(...v.children));
@@ -1336,7 +1336,7 @@ function personSheet(id,opts={}){
     <div class="f"><span>Cor</span><div class="sw" id="pSw">${COLORS.map(([n,h])=>`<button type="button" title="${n}" aria-label="${n}" data-col="${n}" style="background:${h}"></button>`).join('')}</div><input class="fi" id="pCol" value="${esc(pc?pc.color||'':'')}" placeholder="Ou escreva a cor" style="margin-top:6px"></div>
   </div>
   <label class="f"><span>Observação</span><textarea id="pNote" placeholder="Opcional">${esc(p.note)}</textarea></label>
-  ${hist.length?`<div class="sec">Últimas entradas</div><div class="hist">${hist.map(v=>fDT(v.inAt)+(v.outAt?' → '+fT(v.outAt):' · no local')).join('<br>')}</div>`:''}
+  ${hist.length?`<div class="sec">Últimas entradas</div><div class="hist">${hist.map(v=>fDT(v.inAt)+(v.outAt?' → '+fT(v.outAt):' · no QTH')).join('<br>')}</div>`:''}
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button><button class="btn rp" type="button" id="xC">Cancelar</button></div>
   ${id&&p.type==='teste'?`<div class="acts" style="margin-top:8px"><button class="btn tin full" type="button" id="xF">Efetivar como funcionário</button></div>`:''}
   ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar cadastro</button></div>`:''}</form>`,r=>{
@@ -1464,8 +1464,8 @@ function carExit(g){
   sheet(`<h2>Saída de veículo</h2><div class="vsel">${vrow(c)}</div>
   <div class="sec">${drv.trans==='carona'?'Entrou neste veículo':'Motorista'}</div><div class="pick">${row(drv,'Entrou às '+fHM(drv.inAt),1)}</div>
   ${mates.length?`<div class="sec">Entraram juntos · marque se saírem juntos</div><div class="pick">${mates.map(v=>row(v,'Entrou junto às '+fHM(v.inAt),0,1)).join('')}</div>`:''}
-  ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(v=>row(v,'Carona de costume · no local',0,1)).join('')}</div>`:''}
-  ${others.length?`<div class="sec">Outras pessoas no local</div>
+  ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(v=>row(v,'Carona de costume · no QTH',0,1)).join('')}</div>`:''}
+  ${others.length?`<div class="sec">Outras pessoas no QTH</div>
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
   <div class="pick" id="oth">${others.map(v=>row(v,'Entrou às '+fHM(v.inAt),0)).join('')}</div>`:''}
   <p class="note warnline" id="seatMsg" hidden></p>
@@ -1521,7 +1521,7 @@ const toLocal=t=>{const d=new Date(t);return ymd(d)+'T'+pad(d.getHours())+':'+pa
 function visitSheet(id){
   const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(v.name)}</h2><p class="lead">${esc(v.unit||TYPES[tp(v.type)])}${v.plate?' · '+esc(v.plate)+' '+esc(v.model):''}</p>
-  <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy&&isDev()?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):locked(v)?'—':'No local'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy&&isDev()?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no local'}</span></div></div>
+  <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy&&isDev()?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):locked(v)?'—':'No QTH'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy&&isDev()?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no QTH'}</span></div></div>
   ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`${v.temp?`<div class="sec">Transporte</div>${transOpts('eTr',v.trans||'')}<div id="eCarBox"${v.trans==='carro'||v.trans==='moto'?'':' hidden'}><label class="f"><span>Marca e modelo</span><input id="eModel" value="${esc(v.model||'')}" autocomplete="off" placeholder="Ex.: Fiat Argo"></label><label class="f"><span>Placa (opcional)</span><input id="ePlate" value="${esc(v.plate||'')}" autocomplete="off" maxlength="8" style="text-transform:uppercase"></label></div>`:''}
   <label class="f" id="eRideBox" hidden><span>Carona de quem</span><input id="eRide" value="${esc(v.ride||'')}" autocomplete="off"></label>
   <div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
@@ -1641,8 +1641,8 @@ function pdf(){
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,u=me();
   const go=who=>{if(!pend)return makePdf(who);
-    sheet(`<h2>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no local</h2><p class="lead">No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. Amanhã ${pend===1?'ela volta':'elas voltam'} normalmente para o Início.</p>
-    <div class="mlist">${mi('gp','doc','Gerar mesmo assim','Plantão: '+esc(who))}${mi('gpV','out','Ver quem está no local','Abre a lista de Saída','var(--out)')}</div>`,r=>{
+    sheet(`<h2>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no QTH</h2><p class="lead">No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. Amanhã ${pend===1?'ela volta':'elas voltam'} normalmente para o Início.</p>
+    <div class="mlist">${mi('gp','doc','Gerar mesmo assim','Plantão: '+esc(who))}${mi('gpV','out','Ver quem está no QTH','Abre a lista de Saída','var(--out)')}</div>`,r=>{
       r.querySelector('#gpV').onclick=()=>{close();location.hash='#saida'};r.querySelector('#gp').onclick=()=>{if(busy('pdfgo',1500))return;close();makePdf(who)}})};
   const us=usersSorted();if(u){const i=us.findIndex(x=>x.id===u.id);if(i>0)us.unshift(...us.splice(i,1))}
   sheet(`<h2>Quem está de plantão?</h2><p class="lead">O nome sai no PDF.</p><div class="mlist">${us.map(x=>`<button type="button" class="mi rp" data-shn="${esc(x.name)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><b>${esc(x.name)}</b>${u&&x.id===u.id?'<small>Perfil aberto agora</small>':''}</span>${I('chev')}</button>`).join('')}</div>`,r=>{
