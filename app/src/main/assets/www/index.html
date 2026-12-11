@@ -666,6 +666,18 @@ main{padding-bottom:110px}
 :root[data-theme=dark] .hcard{background:none}
 .panel{padding-top:12px}
 
+/* fotos de perfil e primeiro acesso */
+.lav.pic,.pav.pic{padding:0;overflow:hidden;background:none!important}.lav.pic img,.lav.pic svg,.pav.pic img,.pav.pic svg{width:100%;height:100%;display:block;object-fit:cover}
+.pav{overflow:hidden}.lav.big{width:96px;height:96px;font-size:32px;border-radius:50%}
+.ob-step{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}.ob-step span{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--p,#3b5bfd)}
+.ob-step i{display:block;height:6px;border-radius:3px;background:var(--fbg,#e6e9f5);position:relative;overflow:hidden}.ob-step i::after{content:"";position:absolute;inset:0;width:var(--w);background:#3b5bfd;border-radius:3px}
+.ob-prev{display:flex;justify-content:center;margin:6px 0 14px}
+.ob-av{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 12px}.ob-av button{aspect-ratio:1;border:0;padding:0;border-radius:50%;overflow:hidden;background:none;box-shadow:0 0 0 3px transparent;transition:box-shadow .15s}
+.ob-av button svg{width:100%;height:100%;display:block}.ob-av button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #3b5bfd}
+.tour{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px}.tour .tr-ic{width:76px;height:76px;border-radius:50%;background:#e8ecff;display:grid;place-items:center;margin:8px 0 14px}
+.tour .tr-ic svg{width:36px;height:36px;fill:#3b5bfd}.tour h2{margin:0 0 6px}.tour .lead{max-width:420px}
+.tr-dots{display:flex;gap:7px;margin:18px 0}.tr-dots i{width:8px;height:8px;border-radius:4px;background:var(--fbg,#dfe3f3);transition:width .2s}.tr-dots i.on{width:22px;background:#3b5bfd}
+.tr-nav{display:flex;gap:10px;width:100%}.tr-nav .btn{flex:1}
 /* cadastro em lote */
 .lotb{margin:4px 16px 10px!important}
 .ltr{display:flex;align-items:center;gap:10px;margin:8px 0}.ltr .ltc{width:22px;height:22px;flex:none;accent-color:#3b5bfd}.ltr .ltn{flex:1;min-width:0}.ltr small{flex:none;color:var(--mute);font-size:12px}.ltr.dup .ltn{opacity:.55}
@@ -950,7 +962,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.2';
+const APP_VER='10.3';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1116,7 +1128,7 @@ function render(){
   renderIn();renderOut();renderEx();renderCad();renderRel();
 }
 function fabSync(v){v=v||view();const f=$('#fab'),a=v==='entrada'&&U.segIn==='a';f.hidden=!(v==='cadastros'||a);f.dataset.act=a?'newnote':'new';$('#fabL').textContent=a?'Novo aviso':U.seg==='p'?'Nova pessoa':'Novo veículo'}
-function pltDraw(){const b=$('#plt'),u=me();if(!b)return;b.hidden=!u;if(u){$('#pltN').textContent=u.name.split(' ')[0];$('#pltA').textContent=ini(u.name)}}
+function pltDraw(){const b=$('#plt'),u=me();if(!b)return;b.hidden=!u;if(u){$('#pltN').textContent=u.name.split(' ')[0];$('#pltA').innerHTML=uav(u);$('#pltA').classList.toggle('pic',!!(u.photo||Number.isInteger(u.avp)))}}
 function alphaList(list,rowFn){let last='',h='';for(const p of list){const L=letter(p.name);if(L!==last){h+=`<div class="lh">${L}</div>`;last=L}h+=rowFn(p)}return h}
 
 function renderIn(){
@@ -1622,7 +1634,7 @@ function settings(){
   </form>`,r=>{
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
     r.querySelector('#sImgs').onchange=e=>{CFG.pdfImgs=e.target.checked;saveCfg()};
-    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${u&&x.id===u.id?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Pedir para remover ${esc(x.name)}">${I('trash')}</button>`}`}</div>`).join('')};
+    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${u&&x.id===u.id?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Pedir para remover ${esc(x.name)}">${I('trash')}</button>`}`}</div>`).join('')};
     ptDraw();
     r.querySelector('#ptList').addEventListener('click',e=>{const b=e.target.closest('[data-ptr],[data-ptx]');if(!b)return;const x=S.users.find(y=>y.id===(b.dataset.ptr||b.dataset.ptx));if(!x||(x.dev&&b.dataset.ptx))return;
       if(b.dataset.ptx){close();setTimeout(()=>rmAsk(x.id),300);return}
@@ -1831,26 +1843,59 @@ function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
 
 
 /* ---------- tela de login ---------- */
+/* ---------- fotos de perfil ---------- */
+const AVC=['#ff6b6b','#ffa94d','#ffd43b','#51cf66','#20c997','#22b8cf','#4dabf7','#748ffc','#9775fa','#f783ac','#e8590c','#2f9e44'];
+function avSvg(i){const c=AVC[i%AVC.length],k=i%6,dk='#1f2333',w='#fff';let f='';
+  if(k===0)f=`<circle cx="32" cy="34" r="18" fill="${w}"/><circle cx="26" cy="31" r="2.6" fill="${dk}"/><circle cx="38" cy="31" r="2.6" fill="${dk}"/><path d="M25 39q7 7 14 0" stroke="${dk}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  if(k===1)f=`<path d="M15 26 18 10 28 19ZM49 26 46 10 36 19Z" fill="${w}"/><circle cx="32" cy="35" r="17" fill="${w}"/><circle cx="26" cy="33" r="2.4" fill="${dk}"/><circle cx="38" cy="33" r="2.4" fill="${dk}"/><path d="M30 38h4l-2 2.5Z" fill="#ff8fab"/><path d="M18 38h7M39 38h7" stroke="${dk}" stroke-width="1.4" stroke-linecap="round"/>`;
+  if(k===2)f=`<circle cx="19" cy="20" r="7" fill="${w}"/><circle cx="45" cy="20" r="7" fill="${w}"/><circle cx="32" cy="35" r="17" fill="${w}"/><ellipse cx="32" cy="40" rx="7" ry="5" fill="${c}" opacity=".35"/><circle cx="32" cy="38" r="2.6" fill="${dk}"/><circle cx="26" cy="31" r="2.4" fill="${dk}"/><circle cx="38" cy="31" r="2.4" fill="${dk}"/>`;
+  if(k===3)f=`<path d="M32 8v6" stroke="${w}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="8" r="3" fill="#ffd43b"/><rect x="15" y="16" width="34" height="32" rx="9" fill="${w}"/><rect x="21" y="26" width="8" height="7" rx="2" fill="${dk}"/><rect x="35" y="26" width="8" height="7" rx="2" fill="${dk}"/><rect x="24" y="39" width="16" height="3.5" rx="1.75" fill="${dk}"/>`;
+  if(k===4)f=`<circle cx="32" cy="34" r="18" fill="${w}"/><rect x="18" y="27" width="12" height="8" rx="3" fill="${dk}"/><rect x="34" y="27" width="12" height="8" rx="3" fill="${dk}"/><path d="M30 30h4" stroke="${dk}" stroke-width="2"/><path d="M26 41q6 4 12 0" stroke="${dk}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  if(k===5)f=`<ellipse cx="32" cy="34" rx="16" ry="19" fill="${w}"/><ellipse cx="25" cy="32" rx="4.5" ry="6" fill="${dk}"/><ellipse cx="39" cy="32" rx="4.5" ry="6" fill="${dk}"/><circle cx="26" cy="30" r="1.4" fill="${w}"/><circle cx="40" cy="30" r="1.4" fill="${w}"/><path d="M29 44q3 2 6 0" stroke="${dk}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  return`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${c}"/>${f}</svg>`}
+const uav=x=>x&&x.photo?`<img src="${esc(x.photo)}" alt="">`:x&&Number.isInteger(x.avp)?avSvg(x.avp):esc(ini(x?x.name:''));
+const lav=(x,cls='')=>`<span class="lav${x&&(x.photo||Number.isInteger(x.avp))?' pic':''}${cls}">${uav(x)}</span>`;
+function cropSq(file,sz=256){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,sz,sz);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+/* ---------- tour de boas-vindas ---------- */
+const TOUR=[
+ ['home','Boas-vindas ao NAS Portaria','O app registra quem entra e quem sai da empresa. Tudo fica salvo no celular na mesma hora, mesmo sem internet. Veja em poucos passos como ele funciona.'],
+ ['in','Entrada','Na tela inicial, aba Funcionários, toque no nome da pessoa para registrar que ela chegou. Se ela tem carro ou moto, o app pergunta com qual veio. Use a busca ou as letras para achar rápido. Visitantes, entrevistas e testes ficam na aba Outros.'],
+ ['out','Saída','Em Saída aparece quem está no QTH. Toque no nome para marcar a saída. Se saiu de carro ou moto com alguém, dá para marcar junto. Marcou errado? Em Já saíram, toque no nome para voltar ou corrigir.'],
+ ['msg','Avisos','Recados e Atenção ficam sempre na lista. Ocorrências ficam até alguém marcar como resolvida. Férias e Afastamento avisam quando a pessoa for registrar a entrada. Toque em Ciente quando ler: enquanto não tocar, o aviso aparece toda vez que você entrar.'],
+ ['users','Cadastros','Cadastre pessoas e veículos. Escolha como cada pessoa aparece no app, por exemplo um apelido, para não confundir duas Alines. Dá para cadastrar várias pessoas de uma vez pela foto de uma lista.'],
+ ['doc','Relatório','Veja tudo do dia ou do mês. No fim do plantão, gere o PDF do dia, que só pode ser gerado uma vez, e envie pelo WhatsApp. O botão Ver PDF abre o arquivo. No PDF sai sempre o nome completo.'],
+ ['swap','Seu perfil','Toque no seu nome lá em cima para trocar de perfil, mudar a senha, a foto ou a palavra de recuperação. Ao trocar, o outro porteiro entra com a senha dele. Pronto, é só começar!']];
+const tourBody=(i,name)=>{const t=TOUR[i];return`<div class="tour"><span class="tr-ic">${I(t[0])}</span><h2>${i===0&&name?'Boas-vindas, '+esc(name.split(' ')[0])+'!':esc(t[1])}</h2><p class="lead">${esc(t[2])}</p><div class="tr-dots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+  <div class="tr-nav">${i?`<button type="button" class="btn rp" data-tr-b>Voltar</button>`:`<button type="button" class="btn text rp" data-tr-s>Pular</button>`}<button type="button" class="btn pri rp" data-tr-n>${i===TOUR.length-1?'Começar':'Próximo'}</button></div></div>`};
+function tourSheet(){let i=0;const u=me();const draw=r=>{r.querySelector('#trB').innerHTML=tourBody(i,u&&u.name)};
+  sheet(`<div id="trB"></div>`,r=>{draw(r);r.addEventListener('click',e=>{if(e.target.closest('[data-tr-n]')){if(i>=TOUR.length-1)return close();i++;draw(r)}else if(e.target.closest('[data-tr-b]')){i=Math.max(0,i-1);draw(r)}else if(e.target.closest('[data-tr-s]'))close()})})}
 const LK={st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',fails:0,until:0,code:''};
-function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:''});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
+function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
 function hideLock(){$('#lock').hidden=true;document.body.classList.remove('locked');syncStatus()}
 function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u=S.users.find(x=>x.id===LK.u),wait=now<LK.until;
   const dots=n=>`<div class="pdots${LK.err&&!wait?' shake':''}">${Array.from({length:n},(_,i)=>`<i class="${i<LK.pin.length?'on':''}"></i>`).join('')}</div>`;
   const kp=ok=>`<div class="kpad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button type="button" class="rp" data-k="${k}"${wait?' disabled':''}>${k}</button>`).join('')}${ok?`<button type="button" class="rp kx" data-k="ok"${LK.pin.length<4?' disabled':''}>OK</button>`:'<span></span>'}<button type="button" class="rp" data-k="0"${wait?' disabled':''}>0</button><button type="button" class="rp kx" data-k="del" aria-label="Apagar">${I('bksp')}</button></div>`;
-  const who=x=>`<div class="lk-who"><span class="lav">${esc(ini(x.name))}</span><b>${esc(x.name)}</b></div>`;
+  const who=x=>`<div class="lk-who">${lav(x)}<b>${esc(x.name)}</b></div>`;
   const msg=(t)=>`<p class="lead${LK.err?' err':''}">${esc(LK.err||t)}</p>`;
+  const step=n=>`<div class="ob-step"><span>Passo ${n} de 4</span><i style="--w:${n*25}%"></i></div>`;
   const back=(to,t)=>`<button type="button" class="lk-back" data-lb="${to}" aria-label="${t||'Voltar'}">${I('back')}</button>`;
   let b='';
-  if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada porteiro tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
+  if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada porteiro tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
   else if(LK.st==='pin'&&u)b=back('pick')+who(u)+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Digite sua senha')+dots(u.len||4)+kp(0)+`<div class="lk-foot"><button type="button" class="btn text" data-lf>Esqueci a senha</button></div>`;
-  else if(LK.st==='new'&&u)b=who(u)+`<h2>Crie sua senha</h2>`+msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1);
+  else if(LK.st==='obName'&&u)b=step(1)+`<h2>Como você quer ser chamado?</h2>`+msg('Confira o seu nome. Pode deixar como está, completar com o sobrenome ou usar um apelido. É assim que você aparece no app.')+`<label class="f"><input id="lkNm" autocomplete="off" maxlength="40" value="${esc(u.name)}" placeholder="Seu nome"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-obn aria-label="Próximo">${I('arrow')}</button></div>`;
+  else if(LK.st==='obPhoto'&&u)b=back('obName')+step(2)+`<h2>Escolha sua foto</h2>`+msg('Tire uma foto, escolha uma da galeria ou use um dos bonequinhos.')+`<div class="ob-prev">${lav(u,' big')}</div>
+    <div class="ob-av">${AVC.map((_,k)=>`<button type="button" class="rp${u.avp===k&&!u.photo?' on':''}" data-avp="${k}" aria-label="Boneco ${k+1}">${avSvg(k)}</button>`).join('')}</div>
+    <div class="mlist">${mi('obCam','cam','Tirar foto ou escolher da galeria','')}${u.photo||Number.isInteger(u.avp)?mi('obIni','person','Usar só as minhas iniciais',''):''}</div><input type="file" id="obF" accept="image/*" hidden>
+    <div class="lk-go"><button type="button" class="ibt pri big rp" data-obp aria-label="Próximo">${I('arrow')}</button></div>`;
+  else if(LK.st==='new'&&u)b=(LK.ob?step(3):who(u))+`<h2>Crie sua senha</h2>`+msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1);
   else if(LK.st==='new2'&&u)b=who(u)+`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0);
-  else if(LK.st==='word'&&u)b=who(u)+`<h2>Crie sua palavra de recuperação</h2>`+msg('Uma palavra ou frase só sua, por exemplo o nome do seu primeiro cachorro. Se você esquecer a senha, ela deixa criar uma nova.')+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
+  else if(LK.st==='tour'&&u)b=tourBody(LK.ti||0,u.name);
+  else if(LK.st==='word'&&u)b=(LK.ob?step(4):who(u))+`<h2>Crie sua palavra de segurança</h2>`+msg('Pode ser qualquer coisa simples que você vá lembrar, como o nome de um bicho de estimação ou do seu time. Se esquecer a senha, é com ela que você cria uma nova.')+`<div class="warnbox" style="margin:4px 0 12px"><b>Guarde bem</b><span>O app não envia código por SMS nem por e-mail. Se você esquecer a senha e a palavra, outro porteiro vai ter que voltar sua senha para 2026 ou apagar seu usuário e criar de novo.</span></div>`+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
   else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para quem estiver com o app aberto ir em Configurações › Porteiros e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Senha de '+(a?a.name:'')+' para liberar '+(u?u.name:''))+dots(a?a.len||4:4)+kp(0)}
   else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
-  L.innerHTML=`<div class="lk-top${['pin','new','new2','auth'].includes(LK.st)?' sm':''}"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div>${['pin','new','new2','auth'].includes(LK.st)?`<svg class="lk-art lk-pin" viewBox="0 0 320 96" aria-hidden="true"><rect x="18" y="30" width="148" height="44" rx="22" fill="rgba(255,255,255,.16)"/><circle cx="46" cy="52" r="8" fill="#fff"/><circle cx="76" cy="52" r="8" fill="#fff"/><circle cx="106" cy="52" r="8" fill="#fff"/><circle cx="136" cy="52" r="8" fill="#fff" opacity=".4"/><g transform="translate(196 2)"><path d="M26 40V28a26 26 0 0 1 52 0v12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="10" y="38" width="84" height="52" rx="14" fill="#fff"/><circle cx="52" cy="60" r="8" fill="#3b5bfd"/><rect x="48" y="62" width="8" height="16" rx="4" fill="#3b5bfd"/></g><g transform="translate(286 54) rotate(-35)"><circle cx="0" cy="0" r="11" fill="none" stroke="#ffd36b" stroke-width="6"/><path d="M11 0H34M26 0V8M32 0V6" stroke="#ffd36b" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="20" r="2.5" fill="#fff" opacity=".45"/><circle cx="306" cy="18" r="3" fill="#fff" opacity=".5"/><circle cx="20" cy="14" r="2" fill="#fff" opacity=".4"/></svg>`:`<svg class="lk-art" viewBox="0 0 320 130" aria-hidden="true"><path d="M0 118H320" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M14 124H70M110 124H190M230 124H300" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/><rect x="22" y="44" width="66" height="74" rx="8" fill="rgba(255,255,255,.16)"/><path d="M16 46L55 22L94 46Z" fill="#fff" opacity=".95"/><rect x="32" y="56" width="46" height="26" rx="5" fill="#cfe0ff"/><path d="M36 78L50 60M52 78L66 60" stroke="#fff" stroke-width="4" opacity=".6"/><rect x="34" y="90" width="18" height="28" rx="3" fill="rgba(255,255,255,.35)"/><rect x="60" y="92" width="18" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="104" y="80" width="14" height="38" rx="4" fill="#fff"/><circle cx="111" cy="80" r="9" fill="#fff"/><circle cx="111" cy="80" r="4" fill="#3b5bfd"/><g transform="rotate(-24 111 80)"><rect x="111" y="75" width="150" height="10" rx="5" fill="#fff"/><rect x="132" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="164" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="196" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="228" y="75" width="14" height="10" fill="#ff5a6e"/></g><g transform="translate(196 70)"><path d="M8 36C8 30 12 27 18 26L30 12C33 8 37 6 42 6H74C80 6 84 9 87 14L96 26C104 27 110 31 110 38V44C110 47 108 48 105 48H11C9 48 8 47 8 45Z" fill="#fff"/><path d="M36 12H54V26H24ZM60 12H76C79 12 81 14 83 17L88 26H60Z" fill="#cfe0ff"/><rect x="100" y="32" width="8" height="5" rx="2" fill="#ffd36b"/><circle cx="32" cy="48" r="11" fill="#1d2a8a"/><circle cx="32" cy="48" r="4.5" fill="#fff"/><circle cx="88" cy="48" r="11" fill="#1d2a8a"/><circle cx="88" cy="48" r="4.5" fill="#fff"/></g><circle cx="276" cy="26" r="3" fill="#fff" opacity=".5"/><circle cx="296" cy="44" r="2" fill="#fff" opacity=".4"/><circle cx="160" cy="18" r="2.5" fill="#fff" opacity=".45"/></svg>`}</div><div class="lk-body">${b}</div>`;}
+  L.innerHTML=`<div class="lk-top${['pin','new','new2','auth','obName','obPhoto','word','tour'].includes(LK.st)?' sm':''}"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div>${['pin','new','new2','auth'].includes(LK.st)?`<svg class="lk-art lk-pin" viewBox="0 0 320 96" aria-hidden="true"><rect x="18" y="30" width="148" height="44" rx="22" fill="rgba(255,255,255,.16)"/><circle cx="46" cy="52" r="8" fill="#fff"/><circle cx="76" cy="52" r="8" fill="#fff"/><circle cx="106" cy="52" r="8" fill="#fff"/><circle cx="136" cy="52" r="8" fill="#fff" opacity=".4"/><g transform="translate(196 2)"><path d="M26 40V28a26 26 0 0 1 52 0v12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="10" y="38" width="84" height="52" rx="14" fill="#fff"/><circle cx="52" cy="60" r="8" fill="#3b5bfd"/><rect x="48" y="62" width="8" height="16" rx="4" fill="#3b5bfd"/></g><g transform="translate(286 54) rotate(-35)"><circle cx="0" cy="0" r="11" fill="none" stroke="#ffd36b" stroke-width="6"/><path d="M11 0H34M26 0V8M32 0V6" stroke="#ffd36b" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="20" r="2.5" fill="#fff" opacity=".45"/><circle cx="306" cy="18" r="3" fill="#fff" opacity=".5"/><circle cx="20" cy="14" r="2" fill="#fff" opacity=".4"/></svg>`:`<svg class="lk-art" viewBox="0 0 320 130" aria-hidden="true"><path d="M0 118H320" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M14 124H70M110 124H190M230 124H300" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/><rect x="22" y="44" width="66" height="74" rx="8" fill="rgba(255,255,255,.16)"/><path d="M16 46L55 22L94 46Z" fill="#fff" opacity=".95"/><rect x="32" y="56" width="46" height="26" rx="5" fill="#cfe0ff"/><path d="M36 78L50 60M52 78L66 60" stroke="#fff" stroke-width="4" opacity=".6"/><rect x="34" y="90" width="18" height="28" rx="3" fill="rgba(255,255,255,.35)"/><rect x="60" y="92" width="18" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="104" y="80" width="14" height="38" rx="4" fill="#fff"/><circle cx="111" cy="80" r="9" fill="#fff"/><circle cx="111" cy="80" r="4" fill="#3b5bfd"/><g transform="rotate(-24 111 80)"><rect x="111" y="75" width="150" height="10" rx="5" fill="#fff"/><rect x="132" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="164" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="196" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="228" y="75" width="14" height="10" fill="#ff5a6e"/></g><g transform="translate(196 70)"><path d="M8 36C8 30 12 27 18 26L30 12C33 8 37 6 42 6H74C80 6 84 9 87 14L96 26C104 27 110 31 110 38V44C110 47 108 48 105 48H11C9 48 8 47 8 45Z" fill="#fff"/><path d="M36 12H54V26H24ZM60 12H76C79 12 81 14 83 17L88 26H60Z" fill="#cfe0ff"/><rect x="100" y="32" width="8" height="5" rx="2" fill="#ffd36b"/><circle cx="32" cy="48" r="11" fill="#1d2a8a"/><circle cx="32" cy="48" r="4.5" fill="#fff"/><circle cx="88" cy="48" r="11" fill="#1d2a8a"/><circle cx="88" cy="48" r="4.5" fill="#fff"/></g><circle cx="276" cy="26" r="3" fill="#fff" opacity=".5"/><circle cx="296" cy="44" r="2" fill="#fff" opacity=".4"/><circle cx="160" cy="18" r="2.5" fill="#fff" opacity=".45"/></svg>`}</div><div class="lk-body">${b}</div>`;}
 function lockKey(k){if(Date.now()<LK.until)return;const u=S.users.find(x=>x.id===LK.u),a=S.users.find(x=>x.id===LK.for);
   const max=LK.st==='pin'?(u&&u.len)||4:LK.st==='auth'?(a&&a.len)||4:LK.st==='new2'?LK.tmp.length:LK.st==='new'?6:0;if(!max)return;
   if(k==='del'){LK.pin=LK.pin.slice(0,-1);LK.err='';lockDraw();return}
@@ -1862,21 +1907,32 @@ function lockFail(){LK.fails++;LK.pin='';LK.err='Senha errada. Tente de novo.';t
   if(LK.fails>=5){LK.fails=0;LK.until=Date.now()+30000;LK.err='';setTimeout(()=>{LK.err='';lockDraw()},30100)}lockDraw()}
 function lockNew(){const e=badPin(LK.pin);if(e){LK.err=e;LK.pin='';lockDraw();return}LK.tmp=LK.pin;LK.pin='';LK.err='';LK.st='new2';lockDraw()}
 function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
-  if(LK.st==='pin'){if(pinOk(u,LK.pin)){LK.fails=0;LK.pin='';if(u.must){LK.st='new';LK.auth=''}else if(!u.rw){LK.st='word'}else return finishLogin()}else return lockFail()}
+  if(LK.st==='pin'){if(pinOk(u,LK.pin)){LK.fails=0;LK.pin='';if(u.must){LK.ob=true;LK.st='obName';LK.auth='';lockDraw();setTimeout(()=>{const x=$('#lkNm');if(x){x.focus();x.select()}},80);return}else if(!u.rw){LK.st='word'}else return finishLogin()}else return lockFail()}
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);if(pinOk(a,LK.pin)){LK.fails=0;LK.pin='';LK.auth=a.name;LK.st='new'}else return lockFail()}
   else if(LK.st==='new2'){if(LK.pin!==LK.tmp){LK.st='new';LK.pin='';LK.tmp='';LK.err='As senhas não são iguais. Crie de novo.';return lockDraw()}
     const first=u.must;setPin(u,LK.pin);audit(LK.auth?'Senha nova criada (liberada por '+LK.auth+')':first?'Criou a senha no primeiro acesso':'Senha criada',u.name);LK.pin='';LK.tmp='';
-    if(!u.rw){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
+    if(!u.rw||LK.ob){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
   lockDraw()}
 function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now();
   CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
-  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:''});
+  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0});
   /* cada perfil começa do zero: Início, aba Funcionários, sem busca nem filtros */
   for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
   for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
   setTimeout(()=>{if(!$('#lock').hidden)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
-$('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw]');if(!b||b.disabled)return;const d=b.dataset;
+$('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw],[data-obn],[data-obp],[data-avp],#obCam,#obIni,[data-tr-n],[data-tr-b],[data-tr-s]');if(!b||b.disabled)return;const d=b.dataset;
+  {const u=S.users.find(x=>x.id===LK.u);
+   if(d.obn!==undefined&&u){const n=cleanName($('#lkNm').value);if(n.replace(/[^\p{L}]/gu,'').length<2){LK.err='Escreva o seu nome.';return lockDraw()}
+     if(S.users.some(x=>x.id!==u.id&&fold(x.name)===fold(n))){LK.err='Já tem um porteiro com esse nome. Coloque o sobrenome ou um apelido.';return lockDraw()}
+     if(n!==u.name){audit('Nome do porteiro alterado: '+u.name+' → '+n,u.name);u.name=n;saveLocal()}LK.err='';LK.st='obPhoto';buzz();return lockDraw()}
+   if(d.avp!==undefined&&u){u.avp=+d.avp;delete u.photo;saveLocal();buzz();return lockDraw()}
+   if(b.id==='obIni'&&u){delete u.avp;delete u.photo;saveLocal();return lockDraw()}
+   if(b.id==='obCam'){const f=$('#obF');if(f){f.onchange=async ev=>{const fl=ev.target.files[0];if(!fl||!u)return;try{u.photo=await cropSq(fl);delete u.avp;saveLocal();lockDraw()}catch(err){toast('Não foi possível usar essa foto','',0,1)}};f.click()}return}
+   if(d.obp!==undefined&&u){if(u.photo||Number.isInteger(u.avp))audit('Escolheu a foto do perfil',u.name);LK.st='new';LK.pin='';LK.err='';buzz();return lockDraw()}
+   if(d.trN!==undefined){if((LK.ti||0)>=TOUR.length-1){LK.ob=false;audit('Concluiu o primeiro acesso',u?u.name:'');return finishLogin()}LK.ti=(LK.ti||0)+1;return lockDraw()}
+   if(d.trB!==undefined){LK.ti=Math.max(0,(LK.ti||0)-1);return lockDraw()}
+   if(d.trS!==undefined){LK.ob=false;return finishLogin()}}
   if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.st='pin';buzz();return lockDraw()}
   if(d.lb!==undefined){LK.st=d.lb||'pick';LK.pin='';LK.err='';return lockDraw()}
   if(d.lf!==undefined){LK.st='forgot';LK.pin='';LK.err='';return lockDraw()}
@@ -1884,7 +1940,7 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
   if(d.lr!==undefined){LK.st='rcode';LK.err='';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lok!==undefined)return finishLogin();
   if(d.lrc!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkRc').value);if(u&&u.rw&&v&&pinHash(v,u.rw.salt)===u.rw.h){LK.auth='palavra de recuperação';LK.st='new';LK.pin='';LK.err='';return lockDraw()}LK.err='Palavra errada.';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
-  if(d.lw!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkW').value);if(!u)return;if(v.length<3){LK.err='Escreva pelo menos 3 letras.';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},50);return}setRw(u,v);audit('Criou a palavra de recuperação',u.name);saveLocal();return finishLogin()}
+  if(d.lw!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkW').value);if(!u)return;if(v.length<3){LK.err='Escreva pelo menos 3 letras.';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},50);return}setRw(u,v);audit('Criou a palavra de recuperação',u.name);saveLocal();if(LK.ob){LK.st='tour';LK.ti=0;LK.err='';return lockDraw()}return finishLogin()}
   if(d.k!==undefined)lockKey(d.k)});
 document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.matches('input,textarea'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lockKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();lockKey('del')}else if(e.key==='Enter'){lockKey('ok')}});
 
@@ -1892,12 +1948,14 @@ document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.matches('
 const mi=(id,ic,t,sub,c,x='')=>`<button type="button" class="mi rp${x}" id="${id}"${c?` style="--c:${c}"`:''}><span class="mic">${I(ic)}</span><span class="tx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${I('chev')}</button>`;
 function logout(){audit('Saiu do perfil');CFG.sess=null;saveCfg();saveLocal();close();setTimeout(showLock,300)}
 function shiftSheet(){const u=me();if(!u)return showLock();
-  sheet(`<div class="prof"><span class="lav">${esc(ini(u.name))}</span><div><h2>${esc(u.name)}</h2><p>Perfil aberto desde ${fD(CFG.sess.at)===fD(Date.now())?'hoje':fD(CFG.sess.at).slice(0,5)} às ${fHM(CFG.sess.at)}</p></div></div>
-  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
+  sheet(`<div class="prof">${lav(u)}<div><h2>${esc(u.name)}</h2><p>Perfil aberto desde ${fD(CFG.sess.at)===fD(Date.now())?'hoje':fD(CFG.sess.at).slice(0,5)} às ${fHM(CFG.sess.at)}</p></div></div>
+  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${mi('pfPh','cam','Trocar minha foto','')}${mi('pfTour','hist','Como usar o app','O passo a passo do começo')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
     r.querySelector('#pfSw').onclick=logout;
     r.querySelector('#pfPin').onclick=()=>{close();setTimeout(changePin,300)};
     const a=r.querySelector('#pfAud');if(a)a.onclick=()=>{close();setTimeout(auditSheet,300)};
     r.querySelector('#pfRw').onclick=()=>{close();setTimeout(changeRw,300)};
+    r.querySelector('#pfTour').onclick=()=>{close();setTimeout(tourSheet,300)};
+    r.querySelector('#pfPh').onclick=()=>{close();setTimeout(photoSheet,300)};
   })}
 function resetSheet(){const u=me();if(!u||!u.dev)return;
   const cnt=`${plural(S.people.length,'pessoa','pessoas')}, ${plural(S.cars.length,'veículo','veículos')}, ${plural(S.visits.length,'registro','registros')} e ${plural(S.notes.length,'aviso','avisos')}`;
@@ -1964,6 +2022,17 @@ function loteReview(names,typing){let ty='funcionario';
         apply('people',{id:uid(),created:Date.now(),name:nm,nick:'',type:ty,company:'',unit:'',doc:'',phone:'',note:'',trans:'',ride:''});n++}
       if(!n){toast(sk?'Todos já estavam cadastrados':'Nenhum nome marcado','',0,1);return}
       audit('Cadastro pela lista: '+plural(n,'pessoa','pessoas')+' ('+PTYPES[ty]+')');saveLocal();close();render();buzz();toast(plural(n,'pessoa cadastrada','pessoas cadastradas'),sk?plural(sk,'já existia','já existiam'):PTYPES[ty])};
+  })}
+function photoSheet(){const u=me();if(!u)return;
+  const draw=r=>{r.querySelector('#phB').innerHTML=`<div class="ob-prev">${lav(u,' big')}</div><div class="ob-av">${AVC.map((_,k)=>`<button type="button" class="rp${u.avp===k&&!u.photo?' on':''}" data-avp="${k}" aria-label="Boneco ${k+1}">${avSvg(k)}</button>`).join('')}</div>`};
+  sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Minha foto</h2></div><div id="phB"></div>
+  <div class="mlist">${mi('phCam','cam','Tirar foto ou escolher da galeria','')}${mi('phIni','person','Usar só as minhas iniciais','')}</div><input type="file" id="phF" accept="image/*" hidden>`,r=>{draw(r);
+    const done=()=>{saveLocal();pltDraw();draw(r);buzz()};
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#phB').addEventListener('click',e=>{const b=e.target.closest('[data-avp]');if(!b)return;u.avp=+b.dataset.avp;delete u.photo;done()});
+    r.querySelector('#phIni').onclick=()=>{delete u.avp;delete u.photo;done()};
+    r.querySelector('#phCam').onclick=()=>r.querySelector('#phF').click();
+    r.querySelector('#phF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{u.photo=await cropSq(f);delete u.avp;audit('Trocou a foto do perfil');done()}catch(err){toast('Não foi possível usar essa foto','',0,1)}};
   })}
 function changeRw(){const u=me();if(!u)return;
   sheet(`<form id="crf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Palavra de recuperação</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div><p class="lead">Se você esquecer a senha, essa palavra deixa criar uma nova.</p>
@@ -2075,7 +2144,7 @@ function rmSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u
   // quem pediu: marca como vistas as respostas
   if(q.by===u.id){const nw=rmNews(q);if(nw.length){q.told={...(q.told||{})};for(const x of nw)q.told[x.id]=Date.now();saveLocal();render()}}
   const st=rmState(q),c=rmCount(q),isT=q.target===u.id,isBy=q.by===u.id,my=(q.votes||{})[u.id];
-  const vl=rmVoters(q).map(x=>{const v=(q.votes||{})[x.id];return`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${x.id===q.by?' <small>(pediu)</small>':''}</span><span class="sub">${v?(v.v==='ok'?'<b style="color:#16a34a">Aprovou</b>':'<b style="color:#e5384f">Rejeitou</b>')+' · '+esc(whenN(v.at)):'Ainda não votou'}</span></span></div>`}).join('');
+  const vl=rmVoters(q).map(x=>{const v=(q.votes||{})[x.id];return`<div class="ptrow">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}${x.id===q.by?' <small>(pediu)</small>':''}</span><span class="sub">${v?(v.v==='ok'?'<b style="color:#16a34a">Aprovou</b>':'<b style="color:#e5384f">Rejeitou</b>')+' · '+esc(whenN(v.at)):'Ainda não votou'}</span></span></div>`}).join('');
   sheet(`<span class="ntag" style="--c:#e5384f">${I('trash')}Pedido de remoção</span>
   <h2 style="margin-top:10px">Remover ${esc(q.tname)}</h2>
   <p class="lead">Pedido de ${esc(q.byName)} · ${longDay(q.at)} às ${fHM(q.at)}</p>
