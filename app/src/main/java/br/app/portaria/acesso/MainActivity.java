@@ -6,6 +6,8 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -21,6 +23,13 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import org.json.JSONArray;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -335,6 +344,31 @@ public class MainActivity extends Activity {
                 return "ok:Downloads/Portaria";
             } catch (Exception e) {
                 return "no";
+            }
+        }
+
+        @JavascriptInterface
+        public String ocr(String b64) {
+            try {
+                byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                Bitmap bm = BitmapFactory.decodeByteArray(d, 0, d.length);
+                if (bm == null) return "ERR:imagem";
+                TextRecognizer r = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+                Text t = Tasks.await(r.process(InputImage.fromBitmap(bm, 0)));
+                JSONArray a = new JSONArray();
+                for (Text.TextBlock bl : t.getTextBlocks())
+                    for (Text.Line ln : bl.getLines()) {
+                        JSONArray x = new JSONArray();
+                        x.put(ln.getText());
+                        android.graphics.Rect bx = ln.getBoundingBox();
+                        x.put(bx == null ? 0 : bx.top);
+                        x.put(bx == null ? 0 : bx.left);
+                        a.put(x);
+                    }
+                r.close();
+                return a.toString();
+            } catch (Throwable e) {
+                return "ERR:" + e.getMessage();
             }
         }
 
