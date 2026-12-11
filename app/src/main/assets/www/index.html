@@ -456,6 +456,15 @@ body.locked{overflow:hidden}
 .pdots i.on{background:var(--p);transform:scale(1.15);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 18%,transparent)}
 .pdots.shake{animation:shk .38s}
 @keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pat{position:relative;width:258px;height:258px;margin:18px auto 22px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);touch-action:none;user-select:none;-webkit-user-select:none}
+.pat i{width:22px;height:22px;border-radius:50%;background:var(--ol);place-self:center;position:relative;z-index:1;transition:transform .12s,background .12s;box-shadow:0 0 0 12px transparent}
+.pat i.on{background:var(--p);transform:scale(1.25);box-shadow:0 0 0 12px var(--pc)}
+.pat.bad i.on{background:var(--err);box-shadow:0 0 0 12px var(--errc)}
+.pat .pat-l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pat .pat-l path{fill:none;stroke:var(--p);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.pat.bad .pat-l path{stroke:var(--err)}
+.sheet .pat{width:228px;height:228px;margin:10px auto 6px}
+.lk-kind{display:flex;justify-content:center;margin:2px 0 4px}.lk-kind .opts{background:var(--s-hi);border-radius:22px;padding:4px;display:inline-flex;gap:4px}
+.lk-kind button{height:38px;padding:0 18px;border-radius:19px;font-weight:700;font-size:14px;color:var(--on-sv);background:none}.lk-kind button.on{background:var(--s-c,#fff);color:var(--p);box-shadow:var(--sh1)}
 .kpad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px 26px;margin:0 auto}
 .kpad button{width:72px;height:72px;border-radius:24px;background:var(--s-lst);box-shadow:var(--sh1);font-size:27px;line-height:36px;font-weight:700;color:var(--on-s);display:grid;place-items:center}
 .kpad button:active{transform:scale(.92);background:var(--s-hi)}
@@ -697,6 +706,34 @@ body.tut:not(.tsh) .nav{z-index:75}
 .tu-tip:has(#tuN[hidden]) .tu-b{display:none}
 #tuC,#fdC{position:fixed;inset:0;z-index:80;background:var(--s);color:var(--on-s);overflow:auto;display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s var(--ease)}
 #tuC.on,#fdC.on{opacity:1;transform:none}
+#tuC.bs{background:var(--scrim);transform:none;justify-content:flex-end;overflow:hidden}
+#tuC.bs .tc-sh{background:var(--s-lo);border-radius:30px 30px 0 0;max-height:90%;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.18);transform:translateY(100%);transition:transform .38s var(--ease-d)}
+#tuC.bs.on .tc-sh{transform:none}
+#tuC.bs .tc-sh .grab{margin:0;background:none;position:static}
+#tuC.bs .tc-b{overflow:auto;padding-top:0;flex:1 1 auto}
+#tuC.bs .tc-f{background:var(--s-lo);box-shadow:none;position:static;display:flex;gap:10px}
+#tuC.bs .tc-f .btn{flex:1 1 auto;width:auto;min-width:0}#tuC.bs .tc-f .btn.sec2{background:var(--s-hi);color:var(--on-s);flex:0 0 auto;width:auto;padding:0 24px}
+.tc-chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;background:var(--pc);color:var(--on-pc);font-size:13px;font-weight:700}
+#tuC.bs h2{font-size:24px;line-height:30px;margin:12px 0 8px;letter-spacing:-.02em}
+#tuC.bs .tc-b>p{font-size:16px;line-height:24px;color:var(--on-sv);margin:0 0 10px}
+.tdf{margin:12px 0 4px;border-top:1px solid var(--olv)}.tdf div{padding:11px 0;border-bottom:1px solid var(--olv);font-size:15px;line-height:21px}.tdf b{color:var(--on-s)}
+.tck{list-style:none;margin:6px 0 4px;padding:0}.tck li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:15.5px;line-height:21px;font-weight:600}
+.tck li svg{flex:none;width:20px;height:20px;fill:var(--p);margin-top:1px}
+.tp-hd{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:24px;background:var(--s-c,#fff);box-shadow:var(--sh1);margin:6px 0 18px}
+.tp-ring{flex:none;width:58px;height:58px;position:relative}.tp-ring svg{width:58px;height:58px;transform:rotate(-90deg)}.tp-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800}
+.tp-hd .tx{display:flex;flex-direction:column;gap:2px}.tp-hd .tx b{font-size:16.5px}.tp-hd .tx span{font-size:13.5px;line-height:19px;color:var(--on-sv)}
+.tst{list-style:none;margin:0;padding:0}
+.tst li{position:relative}
+.tst li:not(:last-child)::after{content:"";position:absolute;left:31px;top:52px;bottom:-8px;width:2px;background:var(--s-hst);border-radius:1px}
+.tst li.ok:not(:last-child)::after{background:var(--ok);opacity:.45}
+.tst button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 6px 10px 14px;border-radius:20px;text-align:left;background:none;color:var(--on-s)}
+.tst .dot{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14.5px;background:var(--s-hst);color:var(--on-sv);position:relative;z-index:1}
+.tst li.ok .dot{background:var(--ok);color:#fff}.tst li.ok .dot svg{width:18px;height:18px;fill:#fff}
+.tst li.nx .dot{background:var(--p);color:#fff;box-shadow:0 0 0 5px var(--pc)}
+.tst li.nx button{background:var(--s-c,#fff);box-shadow:var(--sh1)}
+.tst .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tst b{font-size:16px;line-height:21px}.tst small{font-size:13px;color:var(--on-sv)}.tst li.ok small{color:var(--ok);font-weight:700}
+.tst button>svg{width:18px;height:18px;fill:var(--on-sv);flex:none}
+.tst li+li{margin-top:8px}
 #fdC{z-index:82}
 .tc-f .btn.lnk{background:none;color:var(--on-sv);box-shadow:none;height:46px;margin-top:4px}
 .fz{background:var(--s-hi);border-radius:22px;padding:6px 14px;margin:4px 0 10px}
@@ -1033,7 +1070,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
 const TUT={on:false,i:0,L:null,snap:null,first:false,adv:0,t0:0,tick:0,e:null,sc:0,only:null,done:new Set(),v:{}};
-const APP_VER='10.9';
+const APP_VER='10.10';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1116,9 +1153,8 @@ function put(col,obj){
   apply(col,obj);saveLocal();render();return true}
 function del(col,id){const o=byId(col,id);if(o){try{audit(auditDesc(col,o,null,1))}catch(e){}}apply(col,id,true);saveLocal();render()}
 
-const ROSTER=['Fabrícia','Paulino','Dielson','Sra. Marli','Bruno','Wanessa','Sr. Márcio','Higor','Alex','Sandro','Jenário','Evelton','Rogério','Cleiton','Júlia','Gustavo','Renata','Jéssica','Carlos','Alex 2','Severino','Margareth','Ana','Daniela','Gilberto','Matheus','Dioni','Leandro','Victor','Gabriel','Daniel','Aline','Gabriela'];
-function addRoster(){const have=new Set(S.people.map(p=>fold(p.name)));ROSTER.forEach((n,i)=>{if(!have.has(fold(n)))S.people.push({id:'r'+i+'_'+uid(),name:n,type:'funcionario',unit:'',doc:'',phone:'',note:'',trans:'',ride:'',created:Date.now()})})}
-function seedLocal(){S.people=[];S.cars=[];S.visits=[];addRoster()}
+/* instalação nova: começa vazio, só com os controladores de acesso */
+function seedLocal(){S.people=[];S.cars=[];S.visits=[]}
 function repair(){
   const uniq=(a,k)=>{const seen=new Set();return(a||[]).filter(x=>x&&typeof x==='object'&&x[k]&&!seen.has(x[k])&&seen.add(x[k]))};
   S.people=uniq(S.people,'id').filter(p=>cleanName(p.name));S.people.forEach(p=>p.name=cleanName(p.name));
@@ -1142,7 +1178,6 @@ function start(){
   if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal();FRESH=!d||!(d.visits||[]).length}
-  if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
   const fixed=repair();const nu=ensureUsers();if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
   if(FRESH&&folderOk()&&loadFromFolder()){mode='local';setTimeout(autoBackup,3000);return}
   if(hasFolderApi()&&!folderOk()&&(FRESH||!CFG.fAsk))setTimeout(()=>folderAsk(FRESH),400);
@@ -1428,7 +1463,7 @@ function sheet(html,bind){$('#toast').classList.remove('on');clearTimeout(closeT
 let closeT=0;
 const close=()=>{if(!ov.classList.contains('on')||ov.classList.contains('closing'))return;ov.classList.add('closing');closeT=setTimeout(()=>{ov.classList.remove('on','closing');sh.innerHTML='';sh.style.transform='';sh.style.transition=''},280)};
 {let y0=null,t0=0,dy=0;
- sh.addEventListener('pointerdown',e=>{if(TUT.on)return;const top=sh.getBoundingClientRect().top;if(!(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-top<64&&!e.target.closest('input,select,textarea,button'))))return;y0=e.clientY;t0=Date.now();dy=0;sh.style.transition='none';try{sh.setPointerCapture(e.pointerId)}catch(_){}});
+ sh.addEventListener('pointerdown',e=>{if(TUT.on)return;const top=sh.getBoundingClientRect().top;if(!(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-top<64&&!e.target.closest('input,select,textarea,button,.pat'))))return;y0=e.clientY;t0=Date.now();dy=0;sh.style.transition='none';try{sh.setPointerCapture(e.pointerId)}catch(_){}});
  sh.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`;ov.style.backgroundColor=''});
  const end=()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;if(dy>120||v>.7){sh.style.transition='';close()}else{sh.style.transition='transform .35s cubic-bezier(.2,.8,.2,1)';sh.style.transform=''}};
  sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);}
@@ -1924,8 +1959,26 @@ const rndHex=n=>{const a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e
 const pinHash=(pin,salt)=>{let h=sha256(salt+':'+String(pin));for(let i=0;i<800;i++)h=sha256(h+salt);return h};
 const pinOk=(u,pin)=>!!u&&pinHash(pin,u.salt)===u.h;
 const mkUser=(name,dev)=>{const salt=rndHex(8);return{id:uid(),name:cleanName(name),salt,h:pinHash('2026',salt),len:4,must:true,dev:!!dev,created:Date.now()}};
-const resetUser=u=>{const salt=rndHex(8);Object.assign(u,{salt,h:pinHash('2026',salt),len:4,must:true});delete u.rw};
-const setPin=(u,pin)=>{const salt=rndHex(8);Object.assign(u,{salt,h:pinHash(pin,salt),len:String(pin).length,must:false})};
+const resetUser=u=>{const salt=rndHex(8);Object.assign(u,{salt,h:pinHash('2026',salt),len:4,must:true,kind:'pin'});delete u.rw};
+const isPat=x=>String(x||'').startsWith('pat:');
+const setPin=(u,pin)=>{const salt=rndHex(8),pt=isPat(pin);Object.assign(u,{salt,h:pinHash(pin,salt),len:pt?0:String(pin).length,kind:pt?'pat':'pin',must:false})};
+/* senha por desenho: 3x3 pontos, liga pelo menos 4 */
+function patPad(box,onDone){if(!box)return null;box.innerHTML=`<div class="pat"><svg class="pat-l"></svg>${[0,1,2,3,4,5,6,7,8].map(i=>`<i data-pi="${i}"></i>`).join('')}</div>`;
+  const g=box.firstChild,svg=g.firstChild,dots=[...g.querySelectorAll('i')];let seq=[],on=false;
+  const ctr=i=>{const r=dots[i].getBoundingClientRect(),b=g.getBoundingClientRect();return[r.left+r.width/2-b.left,r.top+r.height/2-b.top]};
+  const paint=(x,y)=>{dots.forEach((d,i)=>d.classList.toggle('on',seq.includes(i)));let d=seq.map((i,k)=>{const[a,b]=ctr(i);return(k?'L':'M')+a.toFixed(1)+' '+b.toFixed(1)}).join(' ');if(on&&seq.length&&x!=null)d+=' L'+x.toFixed(1)+' '+y.toFixed(1);svg.innerHTML=d?`<path d="${d}"/>`:''};
+  const add=i=>{if(i<0||seq.includes(i))return;const l=seq[seq.length-1];if(l!=null){const ra=l/3|0,ca=l%3,rb=i/3|0,cb=i%3;if((ra+rb)%2===0&&(ca+cb)%2===0){const m=((ra+rb)/2)*3+(ca+cb)/2;if(!seq.includes(m))seq.push(m)}}seq.push(i);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+  const hit=(cx,cy)=>{for(let i=0;i<9;i++){const r=dots[i].getBoundingClientRect(),mx=r.left+r.width/2,my=r.top+r.height/2;if(Math.hypot(cx-mx,cy-my)<30)return i}return -1};
+  const pos=e=>{const b=g.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  g.addEventListener('pointerdown',e=>{e.preventDefault();g.classList.remove('bad');on=true;seq=[];try{g.setPointerCapture(e.pointerId)}catch(x){}add(hit(e.clientX,e.clientY));paint(...pos(e))});
+  g.addEventListener('pointermove',e=>{if(!on)return;add(hit(e.clientX,e.clientY));paint(...pos(e))});
+  const end=()=>{if(!on)return;on=false;paint();if(seq.length)onDone(seq.join(''),api)};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  const api={clear(){seq=[];paint()},bad(){g.classList.add('bad');setTimeout(()=>{g.classList.remove('bad');seq=[];paint()},700)}};return api}
+/* campo "sua senha" nas janelas: números ou desenho, conforme o perfil */
+const secretField=(u,id,label)=>u&&u.kind==='pat'?`<div class="f"><span>${label||'Sua senha'}: desenhe o seu padrão</span><div id="${id}" data-pat="1"></div></div>`:`<label class="f"><span>${label||'Sua senha'}</span><input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>`;
+const secretMount=(r,id)=>{const el=r.querySelector('#'+id);if(el&&el.dataset.pat)patPad(el,q=>{el.dataset.v='pat:'+q})};
+const secretVal=(r,id)=>{const el=r.querySelector('#'+id);return el?(el.dataset.pat?el.dataset.v||'':el.value.trim()):''};
 const rwNorm=v=>fold(String(v||'')).replace(/\s+/g,' ').trim();
 const setRw=(u,v)=>{const salt=rndHex(8);u.rw={salt,h:pinHash(v,salt)}};
 const badPin=p=>!/^\d{4,6}$/.test(p)?'A senha precisa ter de 4 a 6 números':p==='2026'?'Não pode ser 2026. Escolha outra.':/^(\d)\1+$/.test(p)?'Não use números todos iguais':'';
@@ -1974,7 +2027,7 @@ const lav=(x,cls='')=>`<span class="lav${x&&(x.photo||Number.isInteger(x.avp))?'
 function cropSq(file,sz=256){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,sz,sz);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 /* ---------- tour de boas-vindas ---------- */
 const LK={st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',fails:0,until:0,code:''};
-function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
+function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0,nk:'',chg:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
 function hideLock(){$('#lock').hidden=true;document.body.classList.remove('locked');syncStatus()}
 function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u=S.users.find(x=>x.id===LK.u),wait=now<LK.until;
   const dots=n=>`<div class="pdots${LK.err&&!wait?' shake':''}">${Array.from({length:n},(_,i)=>`<i class="${i<LK.pin.length?'on':''}"></i>`).join('')}</div>`;
@@ -1985,22 +2038,28 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   const back=(to,t)=>`<button type="button" class="lk-back" data-lb="${to}" aria-label="${t||'Voltar'}">${I('back')}</button>`;
   let b='';
   if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada controlador de acesso tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
-  else if(LK.st==='pin'&&u)b=back('pick')+who(u)+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Digite sua senha')+dots(u.len||4)+kp(0)+`<div class="lk-foot"><button type="button" class="btn text" data-lf>Esqueci a senha</button></div>`;
+  else if(LK.st==='pin'&&u)b=back('pick')+who(u)+(u.kind==='pat'&&!u.must?msg(wait?'Muitas tentativas. Espere 30 segundos.':'Desenhe seu padrão')+(wait?'':'<div id="lkPat"></div>'):msg(wait?'Muitas tentativas. Espere 30 segundos.':'Digite sua senha')+dots(u.len||4)+kp(0))+`<div class="lk-foot"><button type="button" class="btn text" data-lf>Esqueci a senha</button></div>`;
+  else if(LK.st==='cur'&&u)b=`<button type="button" class="lk-back" data-lx aria-label="Cancelar">${I('x')}</button>`+who(u)+`<h2>Trocar minha senha</h2>`+(u.kind==='pat'?msg(wait?'Muitas tentativas. Espere 30 segundos.':'Primeiro, desenhe seu padrão atual')+(wait?'':'<div id="lkPat"></div>'):msg(wait?'Muitas tentativas. Espere 30 segundos.':'Primeiro, digite sua senha atual')+dots(u.len||4)+kp(0));
   else if(LK.st==='obName'&&u)b=step(1)+`<h2>Como você quer ser chamado?</h2>`+msg('Confira o seu nome. Pode deixar como está, completar com o sobrenome ou usar um apelido. É assim que você aparece no app.')+`<label class="f"><input id="lkNm" autocomplete="off" maxlength="40" value="${esc(u.name)}" placeholder="Seu nome"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-obn aria-label="Próximo">${I('arrow')}</button></div>`;
   else if(LK.st==='obPhoto'&&u)b=back('obName')+step(2)+`<h2>Escolha sua foto</h2>`+msg('Tire uma foto, escolha uma da galeria ou use um dos bonequinhos.')+`<div class="ob-prev">${lav(u,' big')}</div>
     <div class="ob-av">${AVC.map((_,k)=>`<button type="button" class="rp${u.avp===k&&!u.photo?' on':''}" data-avp="${k}" aria-label="Boneco ${k+1}">${avSvg(k)}</button>`).join('')}</div>
     <div class="mlist">${mi('obCam','cam','Tirar foto ou escolher da galeria','')}${u.photo||Number.isInteger(u.avp)?mi('obIni','person','Usar só as minhas iniciais',''):''}</div><input type="file" id="obF" accept="image/*" hidden>
     <div class="lk-go"><button type="button" class="ibt pri big rp" data-obp aria-label="Próximo">${I('arrow')}</button></div>`;
-  else if(LK.st==='new'&&u)b=(LK.ob?step(3):who(u))+`<h2>Crie sua senha</h2>`+msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1);
-  else if(LK.st==='new2'&&u)b=who(u)+`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0);
+  else if(LK.st==='new'&&u){const pt=(LK.nk||(u.kind==='pat'&&!u.must?'pat':'pin'))==='pat';b=(LK.chg?`<button type="button" class="lk-back" data-lx aria-label="Cancelar">${I('x')}</button>`:'')+(LK.ob?step(3):who(u))+`<h2>Crie sua senha</h2><div class="lk-kind"><div class="opts"><button type="button" class="rp${pt?'':' on'}" data-nk="pin">Números</button><button type="button" class="rp${pt?' on':''}" data-nk="pat">Desenho</button></div></div>`+(pt?msg('Desenhe um padrão ligando pelo menos 4 pontos. Toda vez que entrar, você desenha o mesmo padrão.')+'<div id="lkPat"></div>':msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1))}
+  else if(LK.st==='new2'&&u)b=who(u)+(isPat(LK.tmp)?`<h2>Repita o padrão</h2>`+msg('Desenhe o mesmo padrão de novo.')+'<div id="lkPat"></div>':`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0));
   else if(LK.st==='word'&&u)b=(LK.ob?step(4):who(u))+`<h2>Crie sua palavra de recuperação</h2>`+msg('Pode ser qualquer coisa simples que você vá lembrar, como o nome de um bicho de estimação ou do seu time. Se esquecer a senha, é com ela que você cria uma nova.')+`<div class="warnbox" style="margin:4px 0 12px"><b>Guarde bem</b><span>O app não envia código por SMS nem por e-mail. Se você esquecer a senha e a palavra, outro controlador de acesso vai ter que voltar sua senha para 2026 ou apagar seu usuário e criar de novo.</span></div>`+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
   else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para quem estiver com o app aberto ir em Configurações › Controladores de acesso e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
-  else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Senha de '+(a?a.name:'')+' para liberar '+(u?u.name:''))+dots(a?a.len||4:4)+kp(0)}
+  else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':(a&&a.kind==='pat'?'Padrão de ':'Senha de ')+(a?a.name:'')+' para liberar '+(u?u.name:''))+(a&&a.kind==='pat'?(wait?'':'<div id="lkPat"></div>'):dots(a?a.len||4:4)+kp(0))}
   else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
-  L.innerHTML=`<div class="lk-top${['pin','new','new2','auth','obName','obPhoto','word','tour'].includes(LK.st)?' sm':''}"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div>${['pin','new','new2','auth'].includes(LK.st)?`<svg class="lk-art lk-pin" viewBox="0 0 320 96" aria-hidden="true"><rect x="18" y="30" width="148" height="44" rx="22" fill="rgba(255,255,255,.16)"/><circle cx="46" cy="52" r="8" fill="#fff"/><circle cx="76" cy="52" r="8" fill="#fff"/><circle cx="106" cy="52" r="8" fill="#fff"/><circle cx="136" cy="52" r="8" fill="#fff" opacity=".4"/><g transform="translate(196 2)"><path d="M26 40V28a26 26 0 0 1 52 0v12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="10" y="38" width="84" height="52" rx="14" fill="#fff"/><circle cx="52" cy="60" r="8" fill="#3b5bfd"/><rect x="48" y="62" width="8" height="16" rx="4" fill="#3b5bfd"/></g><g transform="translate(286 54) rotate(-35)"><circle cx="0" cy="0" r="11" fill="none" stroke="#ffd36b" stroke-width="6"/><path d="M11 0H34M26 0V8M32 0V6" stroke="#ffd36b" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="20" r="2.5" fill="#fff" opacity=".45"/><circle cx="306" cy="18" r="3" fill="#fff" opacity=".5"/><circle cx="20" cy="14" r="2" fill="#fff" opacity=".4"/></svg>`:`<svg class="lk-art" viewBox="0 0 320 130" aria-hidden="true"><path d="M0 118H320" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M14 124H70M110 124H190M230 124H300" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/><rect x="22" y="44" width="66" height="74" rx="8" fill="rgba(255,255,255,.16)"/><path d="M16 46L55 22L94 46Z" fill="#fff" opacity=".95"/><rect x="32" y="56" width="46" height="26" rx="5" fill="#cfe0ff"/><path d="M36 78L50 60M52 78L66 60" stroke="#fff" stroke-width="4" opacity=".6"/><rect x="34" y="90" width="18" height="28" rx="3" fill="rgba(255,255,255,.35)"/><rect x="60" y="92" width="18" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="104" y="80" width="14" height="38" rx="4" fill="#fff"/><circle cx="111" cy="80" r="9" fill="#fff"/><circle cx="111" cy="80" r="4" fill="#3b5bfd"/><g transform="rotate(-24 111 80)"><rect x="111" y="75" width="150" height="10" rx="5" fill="#fff"/><rect x="132" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="164" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="196" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="228" y="75" width="14" height="10" fill="#ff5a6e"/></g><g transform="translate(196 70)"><path d="M8 36C8 30 12 27 18 26L30 12C33 8 37 6 42 6H74C80 6 84 9 87 14L96 26C104 27 110 31 110 38V44C110 47 108 48 105 48H11C9 48 8 47 8 45Z" fill="#fff"/><path d="M36 12H54V26H24ZM60 12H76C79 12 81 14 83 17L88 26H60Z" fill="#cfe0ff"/><rect x="100" y="32" width="8" height="5" rx="2" fill="#ffd36b"/><circle cx="32" cy="48" r="11" fill="#1d2a8a"/><circle cx="32" cy="48" r="4.5" fill="#fff"/><circle cx="88" cy="48" r="11" fill="#1d2a8a"/><circle cx="88" cy="48" r="4.5" fill="#fff"/></g><circle cx="276" cy="26" r="3" fill="#fff" opacity=".5"/><circle cx="296" cy="44" r="2" fill="#fff" opacity=".4"/><circle cx="160" cy="18" r="2.5" fill="#fff" opacity=".45"/></svg>`}</div><div class="lk-body">${b}</div>`;}
+  L.innerHTML=`<div class="lk-top${['pin','cur','new','new2','auth','obName','obPhoto','word','tour'].includes(LK.st)?' sm':''}"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div>${['pin','cur','new','new2','auth'].includes(LK.st)?`<svg class="lk-art lk-pin" viewBox="0 0 320 96" aria-hidden="true"><rect x="18" y="30" width="148" height="44" rx="22" fill="rgba(255,255,255,.16)"/><circle cx="46" cy="52" r="8" fill="#fff"/><circle cx="76" cy="52" r="8" fill="#fff"/><circle cx="106" cy="52" r="8" fill="#fff"/><circle cx="136" cy="52" r="8" fill="#fff" opacity=".4"/><g transform="translate(196 2)"><path d="M26 40V28a26 26 0 0 1 52 0v12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="10" y="38" width="84" height="52" rx="14" fill="#fff"/><circle cx="52" cy="60" r="8" fill="#3b5bfd"/><rect x="48" y="62" width="8" height="16" rx="4" fill="#3b5bfd"/></g><g transform="translate(286 54) rotate(-35)"><circle cx="0" cy="0" r="11" fill="none" stroke="#ffd36b" stroke-width="6"/><path d="M11 0H34M26 0V8M32 0V6" stroke="#ffd36b" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="20" r="2.5" fill="#fff" opacity=".45"/><circle cx="306" cy="18" r="3" fill="#fff" opacity=".5"/><circle cx="20" cy="14" r="2" fill="#fff" opacity=".4"/></svg>`:`<svg class="lk-art" viewBox="0 0 320 130" aria-hidden="true"><path d="M0 118H320" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M14 124H70M110 124H190M230 124H300" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/><rect x="22" y="44" width="66" height="74" rx="8" fill="rgba(255,255,255,.16)"/><path d="M16 46L55 22L94 46Z" fill="#fff" opacity=".95"/><rect x="32" y="56" width="46" height="26" rx="5" fill="#cfe0ff"/><path d="M36 78L50 60M52 78L66 60" stroke="#fff" stroke-width="4" opacity=".6"/><rect x="34" y="90" width="18" height="28" rx="3" fill="rgba(255,255,255,.35)"/><rect x="60" y="92" width="18" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="104" y="80" width="14" height="38" rx="4" fill="#fff"/><circle cx="111" cy="80" r="9" fill="#fff"/><circle cx="111" cy="80" r="4" fill="#3b5bfd"/><g transform="rotate(-24 111 80)"><rect x="111" y="75" width="150" height="10" rx="5" fill="#fff"/><rect x="132" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="164" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="196" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="228" y="75" width="14" height="10" fill="#ff5a6e"/></g><g transform="translate(196 70)"><path d="M8 36C8 30 12 27 18 26L30 12C33 8 37 6 42 6H74C80 6 84 9 87 14L96 26C104 27 110 31 110 38V44C110 47 108 48 105 48H11C9 48 8 47 8 45Z" fill="#fff"/><path d="M36 12H54V26H24ZM60 12H76C79 12 81 14 83 17L88 26H60Z" fill="#cfe0ff"/><rect x="100" y="32" width="8" height="5" rx="2" fill="#ffd36b"/><circle cx="32" cy="48" r="11" fill="#1d2a8a"/><circle cx="32" cy="48" r="4.5" fill="#fff"/><circle cx="88" cy="48" r="11" fill="#1d2a8a"/><circle cx="88" cy="48" r="4.5" fill="#fff"/></g><circle cx="276" cy="26" r="3" fill="#fff" opacity=".5"/><circle cx="296" cy="44" r="2" fill="#fff" opacity=".4"/><circle cx="160" cy="18" r="2.5" fill="#fff" opacity=".45"/></svg>`}</div><div class="lk-body">${b}</div>`;
+  const pb=$('#lkPat');if(pb)patPad(pb,(q,api)=>{if(Date.now()<LK.until)return;
+    if(LK.st==='new'){if(q.length<4){LK.err='Ligue pelo menos 4 pontos.';api.bad();const m=$('#lock .lead');if(m){m.textContent=LK.err;m.classList.add('err')}return}LK.tmp='pat:'+q;LK.pin='';LK.err='';LK.st='new2';return lockDraw()}
+    LK.pin='pat:'+q;if(LK.st==='new2'){if(LK.pin!==LK.tmp)api.bad();return setTimeout(lockSubmit,LK.pin!==LK.tmp?650:60)}
+    const tgt=LK.st==='auth'?S.users.find(x=>x.id===LK.for):S.users.find(x=>x.id===LK.u);if(!pinOk(tgt,LK.pin)){api.bad();return setTimeout(lockSubmit,650)}lockSubmit()})}
 function lockKey(k){if(Date.now()<LK.until)return;const u=S.users.find(x=>x.id===LK.u),a=S.users.find(x=>x.id===LK.for);
-  const max=LK.st==='pin'?(u&&u.len)||4:LK.st==='auth'?(a&&a.len)||4:LK.st==='new2'?LK.tmp.length:LK.st==='new'?6:0;if(!max)return;
+  if(($('#lkPat'))||(LK.st==='auth'&&a&&a.kind==='pat'))return;
+  const max=(LK.st==='pin'||LK.st==='cur')?(u&&u.len)||4:LK.st==='auth'?(a&&a.len)||4:LK.st==='new2'?LK.tmp.length:LK.st==='new'?6:0;if(!max)return;
   if(k==='del'){LK.pin=LK.pin.slice(0,-1);LK.err='';lockDraw();return}
   if(k==='ok'){if(LK.st==='new'&&LK.pin.length>=4)lockNew();return}
   if(LK.pin.length>=max)return;LK.pin+=k;LK.err='';buzz();
@@ -2011,20 +2070,24 @@ function lockFail(){LK.fails++;LK.pin='';LK.err='Senha errada. Tente de novo.';t
 function lockNew(){const e=badPin(LK.pin);if(e){LK.err=e;LK.pin='';lockDraw();return}LK.tmp=LK.pin;LK.pin='';LK.err='';LK.st='new2';lockDraw()}
 function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
   if(LK.st==='pin'){if(pinOk(u,LK.pin)){LK.fails=0;LK.pin='';if(u.must){LK.ob=true;LK.st='obName';LK.auth='';lockDraw();setTimeout(()=>{const x=$('#lkNm');if(x){x.focus();x.select()}},80);return}else if(!u.rw){LK.st='word'}else return finishLogin()}else return lockFail()}
-  else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);if(pinOk(a,LK.pin)){LK.fails=0;LK.pin='';LK.auth=a.name;LK.st='new'}else return lockFail()}
-  else if(LK.st==='new2'){if(LK.pin!==LK.tmp){LK.st='new';LK.pin='';LK.tmp='';LK.err='As senhas não são iguais. Crie de novo.';return lockDraw()}
-    const first=u.must;setPin(u,LK.pin);audit(LK.auth?'Senha nova criada (liberada por '+LK.auth+')':first?'Criou a senha no primeiro acesso':'Senha criada',u.name);LK.pin='';LK.tmp='';
+  else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);if(pinOk(a,LK.pin)){LK.fails=0;LK.pin='';LK.auth=a.name;LK.st='new';LK.nk=u&&u.kind==='pat'?'pat':'pin'}else return lockFail()}
+  else if(LK.st==='cur'){if(pinOk(u,LK.pin)){LK.fails=0;LK.pin='';LK.st='new';LK.nk=u.kind==='pat'?'pat':'pin'}else return lockFail()}
+  else if(LK.st==='new2'){if(LK.pin!==LK.tmp){const pt=isPat(LK.tmp);LK.st='new';LK.nk=pt?'pat':'pin';LK.pin='';LK.tmp='';LK.err=pt?'Os padrões não são iguais. Desenhe de novo.':'As senhas não são iguais. Crie de novo.';return lockDraw()}
+    const first=u.must;setPin(u,LK.pin);audit((LK.chg?'Trocou a própria senha':LK.auth?'Senha nova criada (liberada por '+LK.auth+')':first?'Criou a senha no primeiro acesso':'Senha criada')+(u.kind==='pat'?' (desenho)':' (números)'),u.name);LK.pin='';LK.tmp='';
+    if(LK.chg){LK.chg=0;saveLocal();LK.st='pick';LK.u='';hideLock();toast('Senha trocada',u.kind==='pat'?'No próximo acesso, desenhe o novo padrão':'Use a nova senha no próximo acesso');return}
     if(!u.rw||LK.ob){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
   lockDraw()}
 function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now(),tut=LK.tut,tutK=LK.tutK;LK.tutK=undefined;
   CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
-  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0,tut:0});
+  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,ti:0,tut:0,nk:'',chg:0});
   /* cada perfil começa do zero: Início, aba Funcionários, sem busca nem filtros */
   for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
   for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
   setTimeout(()=>{if(!$('#lock').hidden)return;if(tut&&!localStorage.getItem('portaria.notut'))return tutStart(true);const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
-$('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw],[data-obn],[data-obp],[data-avp],#obCam,#obIni,[data-tr-n],[data-tr-b],[data-tr-s],[data-tp]');if(!b||b.disabled)return;const d=b.dataset;
+$('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw],[data-obn],[data-obp],[data-avp],#obCam,#obIni,[data-tr-n],[data-tr-b],[data-tr-s],[data-tp],[data-nk],[data-lx]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.nk!==undefined){LK.nk=d.nk;LK.pin='';LK.err='';buzz();return lockDraw()}
+  if(d.lx!==undefined){Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',err:'',chg:0,nk:''});return hideLock()}
   {const u=S.users.find(x=>x.id===LK.u);
    if(d.obn!==undefined&&u){const n=cleanName($('#lkNm').value);if(n.replace(/[^\p{L}]/gu,'').length<2){LK.err='Escreva o seu nome.';return lockDraw()}
      if(S.users.some(x=>x.id!==u.id&&fold(x.name)===fold(n))){LK.err='Já tem um controlador de acesso com esse nome. Coloque o sobrenome ou um apelido.';return lockDraw()}
@@ -2036,7 +2099,7 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
    if(d.trN!==undefined||(d.tp!==undefined&&LK.st==='tour')){LK.ob=false;LK.tut=1;LK.tutK=d.tp!==undefined?+d.tp:'all';if(u)u.tutPend=1;audit('Concluiu o primeiro acesso',u?u.name:'');return finishLogin()}
    if(d.trB!==undefined){LK.ti=Math.max(0,(LK.ti||0)-1);return lockDraw()}
    if(d.trS!==undefined){LK.ob=false;if(u){u.tutSkip=Date.now();delete u.tutPend;audit('Concluiu o primeiro acesso e pulou o tutorial',u.name);saveLocal()}return finishLogin()}}
-  if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.st='pin';buzz();return lockDraw()}
+  if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.nk='';LK.st='pin';buzz();return lockDraw()}
   if(d.lb!==undefined){LK.st=d.lb||'pick';LK.pin='';LK.err='';return lockDraw()}
   if(d.lf!==undefined){LK.st='forgot';LK.pin='';LK.err='';return lockDraw()}
   if(d.la!==undefined){const tu=S.users.find(x=>x.id===LK.u);if(tu&&tu.dev)return;LK.for=d.la;LK.st='auth';LK.pin='';LK.err='';return lockDraw()}
@@ -2067,7 +2130,7 @@ async function factoryReset(who,keep,why){
   for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,{op:'',place:'Portaria'});
   if(Array.isArray(keep)&&keep.length)S.users=keep.map(x=>mkUser(x.name,x.dev));
   ensureUsers();S.audit=[{t:now,u:who,a:'App redefinido com o aceite de todos'+(why?' (motivo: '+why+')':'')+': tudo apagado, senhas de volta para 2026'}];
-  saveLocal();try{localStorage.removeItem(LSC);localStorage.setItem('portaria.roster1','1')}catch(e){}
+  saveLocal();try{localStorage.removeItem(LSC)}catch(e){}
   setTimeout(()=>{history.replaceState(null,'',location.pathname+'#entrada');location.reload()},300)}
 /* ---------- cadastro em lote pela foto de uma lista ---------- */
 const LOTE_SKIP=/^(nome|nomes|assinatura|lista|data|cpf|rg|funcao|setor|entrada|saida|empresa|presenca|total|horario|hora|turno|matricula|obs|observacao|telefone|visto|n|no|numero|item|pagina|folha)$/;
@@ -2124,23 +2187,16 @@ function photoSheet(){const u=me();if(!u)return;
   })}
 function changeRw(){const u=me();if(!u)return;
   sheet(`<form id="crf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Palavra de recuperação</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div><p class="lead">Se você esquecer a senha, essa palavra deixa criar uma nova.</p>
-  <label class="f"><span>Sua senha</span><input id="cr0" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+  ${secretField(u,'cr0')}
   <label class="f"><span>Nova palavra de recuperação</span><input id="cr1" maxlength="60" autocomplete="off"></label></form>`,r=>{
     r.querySelector('#xC').onclick=close;
-    r.querySelector('#crf').onsubmit=e=>{e.preventDefault();const a=r.querySelector('#cr0').value.trim(),v=rwNorm(r.querySelector('#cr1').value);
+    secretMount(r,'cr0');
+    r.querySelector('#crf').onsubmit=e=>{e.preventDefault();const a=secretVal(r,'cr0'),v=rwNorm(r.querySelector('#cr1').value);
       if(!pinOk(u,a))return toast('Senha errada','',0,1);if(v.length<3)return toast('Escreva pelo menos 3 letras','',0,1);
       setRw(u,v);audit('Trocou a palavra de recuperação');saveLocal();close();toast('Palavra de recuperação trocada')};
   })}
-function changePin(){const u=me();if(!u)return;
-  sheet(`<form id="cpf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Trocar minha senha</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div><p class="lead">${esc(u.name)}</p>
-  <label class="f"><span>Senha atual</span><input id="cp0" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
-  <label class="f"><span>Nova senha (4 a 6 números)</span><input id="cp1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
-  <label class="f"><span>Repita a nova senha</span><input id="cp2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></form>`,r=>{
-    r.querySelector('#xC').onclick=close;
-    r.querySelector('#cpf').onsubmit=e=>{e.preventDefault();const v=s=>r.querySelector(s).value.trim(),a=v('#cp0'),b=v('#cp1'),c=v('#cp2'),err=t=>toast(t,'',0,1);
-      if(!pinOk(u,a))return err('Senha atual errada');const bp=badPin(b);if(bp)return err(bp);if(b!==c)return err('As senhas novas não são iguais');
-      setPin(u,b);audit('Trocou a própria senha');saveLocal();close();toast('Senha trocada','Use a nova senha no próximo acesso')};
-  })}
+function changePin(){const u=me();if(!u)return;close();
+  setTimeout(()=>{Object.assign(LK,{st:'cur',u:u.id,pin:'',tmp:'',for:'',auth:'',err:'',ob:false,nk:'',chg:1});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()},300)}
 function auditSheet(){if(!isDev())return;let q='',lim=300;
   const draw=r=>{const all=(S.audit||[]).slice().reverse().filter(x=>!q||fold(x.u+' '+x.a).includes(fold(q)));let h='',ld='';
     for(const x of all.slice(0,lim)){const d=fD(x.t);if(d!==ld){ld=d;h+=`<div class="sec">${longDay(x.t)} de ${new Date(x.t).getFullYear()}</div>`}h+=`<div class="aud"><b>${fHM(x.t)}</b><span><em>${esc(x.u)}</em> ${esc(x.a)}</span></div>`}
@@ -2260,12 +2316,12 @@ function rsAsk(){const u=me();if(!u)return;const ex=rmAll().find(isRs);if(ex)ret
   <div class="warnbox"><b>Se todos aceitarem, apaga tudo e não tem volta</b><span>Vai apagar ${cnt}, as fotos, os PDFs, o histórico e o backup em Downloads/Portaria. As senhas de todos os controladores de acesso voltam para 2026.</span></div>
   <p class="note">${n>1?`O pedido aparece em Avisos para os ${n} controladores de acesso. A redefinição só acontece quando <b>todos</b> aceitarem. Se alguém recusar, nada é apagado. O seu pedido já conta como aceite.`:'Você é o único controlador de acesso, então a redefinição acontece assim que você confirmar.'}</p>
   <label class="f"><span>Motivo</span><textarea id="rsW" rows="3" maxlength="300" placeholder="Explique por que o app deve ser redefinido. Todos vão ler."></textarea></label>
-  <label class="f"><span>Sua senha, para confirmar</span><input id="rsP" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+  ${secretField(u,'rsP','Sua senha, para confirmar')}
   <div class="acts"><button class="btn warn full rp" type="submit">${n>1?'Enviar pedido':'Apagar tudo e começar do zero'}</button></div></form>`,r=>{
-    r.querySelector('#xC').onclick=close;
+    r.querySelector('#xC').onclick=close;secretMount(r,'rsP');
     r.querySelector('#rsf').onsubmit=e=>{e.preventDefault();const why=String(r.querySelector('#rsW').value||'').replace(/\s+/g,' ').trim();
       if(why.length<5){toast('Escreva o motivo','Pelo menos algumas palavras',0,1);return r.querySelector('#rsW').focus()}
-      if(!pinOk(u,r.querySelector('#rsP').value.trim()))return toast('Senha errada','',0,1);
+      if(!pinOk(u,secretVal(r,'rsP')))return toast(u.kind==='pat'?'Padrão errado':'Senha errada','',0,1);
       const now=Date.now(),q={id:'rs'+now.toString(36)+rndHex(3),kind:'reset',target:'*',tname:'o aplicativo',by:u.id,byName:u.name,why,at:now,st:'open',votes:{[u.id]:{v:'ok',at:now}},told:{}};
       S.rmq.push(q);audit('Pediu para redefinir o aplicativo: '+why);saveLocal();close();render();buzz();
       if(rmState(q)==='approved')return rsDo(q.id);
@@ -2398,7 +2454,8 @@ function blockWarn(n,go){const tp_=tipo(n),c=tp_[1],nm=n.pname||'Essa pessoa';
 /* ---------- events ---------- */
 /* ---------- tutorial guiado (na tela de verdade do app) ---------- */
 const TUT_PARTS=[['users','Cadastro de pessoas'],['carro','Cadastro de veículos'],['home','Início e entrada'],['person','Outros: visitantes, entrevistas e teste'],['msg','Avisos'],['in','Registrar a saída'],['out','Quem já saiu'],['swap','Plantão e perfil'],['doc','Relatório'],['gear','Configurações']];
-const tutListHtml=()=>`<div class="tl">${TUT_PARTS.map(([ic,ti],i)=>`<button type="button" class="rp" data-tp="${i}"><span class="tx"><b>${esc(ti)}</b>${TUT.done.has(i)?`<small class="ok">Concluído · toque para fazer de novo</small>`:`<small>Parte ${i+1} · não feito</small>`}</span>${I('chev')}</button>`).join('')}</div>`;
+const tutMin=k=>{const n=TUT.L?TUT.L.filter(x=>x.k===k&&x.t!=='ch').length:20;return Math.max(1,Math.round(n*9/60))};
+const tutListHtml=()=>{const nx=TUT_PARTS.findIndex((_,i)=>!TUT.done.has(i));return`<ol class="tst">${TUT_PARTS.map(([ic,ti],i)=>{const ok=TUT.done.has(i);return`<li class="${ok?'ok':i===nx?'nx':''}"><button type="button" class="rp" data-tp="${i}"><span class="dot">${ok?I('check'):i+1}</span><span class="tx"><b>${esc(ti)}</b><small>${ok?'Concluído · fazer de novo':'Cerca de '+tutMin(i)+' min'}</small></span>${I('chev')}</button></li>`}).join('')}</ol>`};
 function tutWorld(){const t0=day0(),now=Date.now(),y=t0-864e5,H=36e5;
   const P=(id,name,type,unit,x={})=>({id,name,nick:'',type,unit,company:'',doc:'',phone:'',note:'',created:now,...x});
   S.people=[P('tu1','Carlos Souza','funcionario','Produção'),P('tu2','Ana Paula Lima','funcionario','Escritório',{nick:'Ana'}),P('tu3','Roberto Alves','terceirizado','Limpeza',{company:'Limpa Bem'}),P('tu4','Pedro Santos','funcionario','Manutenção'),P('tu5','Juliana Costa','funcionario','Almoxarifado'),P('tu6','Rafael Martins','teste','Vaga de soldador'),P('tu7','Sr. Antônio','semtipo','Dono')];
@@ -2596,7 +2653,7 @@ function tutSteps(){
    {t:'tap',el:'#plt',m:'Toque no seu nome, lá em cima.'},
    {el:'#sheet .prof',m:'Aqui aparece o seu perfil e desde quando ele está aberto.'},
    {el:'#sheet #pfSw',m:'Trocar de perfil: o próximo controlador de acesso escolhe o nome dele e entra com a senha. Faça isso toda vez que o plantão mudar.'},
-   {el:'#sheet #pfPin',m:'Trocar minha senha: pede a senha atual e a nova.'},
+   {el:'#sheet #pfPin',m:'Trocar minha senha: pede a senha atual e a nova. A senha pode ser de números ou um desenho ligando os pontos.'},
    {el:'#sheet #pfRw',m:'Trocar palavra de recuperação: é com ela que você cria uma senha nova se esquecer a sua.'},
    {el:'#sheet #pfPh',m:'Trocar minha foto: tire uma foto, escolha da galeria ou pegue um bonequinho.'}]},
   {intro:['O Relatório mostra todas as entradas e saídas, por dia ou por mês.','No fim do expediente, você gera o PDF do dia e envia para o contato RH NAS no WhatsApp. Cada dia tem um PDF só.','Os dias que já passaram ficam travados: ninguém consegue mudar.'],learn:['Ver um dia ou o mês','O resumo do dia','Corrigir um registro de hoje','Gerar, enviar e ver o PDF','Salvar a planilha'],steps:[
@@ -2672,30 +2729,29 @@ function tutMenu(justDone){if(!TUT.on)return;
   if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}
   $('#toast').classList.remove('on');$('#tut').classList.remove('show');$('#tuR').classList.remove('show');TUT.e=null;TUT.i=-1;TUT.only=null;
   const C=$('#tuC'),d=justDone!=null,n=TUT.done.size,N=TUT_PARTS.length;
-  C.innerHTML=`<div class="tc-b">
-   <h1>Tutoriais</h1>
-   ${d?`<div class="tp-ok">${I('check')}Parte concluída: ${esc(TUT_PARTS[justDone][1])}</div>`:''}
-   <p>Cada parte ensina uma tela do app, na tela de verdade: você toca, digita e registra do mesmo jeito que vai fazer no plantão. Os nomes usados são só para praticar e somem no fim.</p>
-   <p>Não é obrigatório. Faça a parte que quiser, quando quiser. Os tutoriais também ficam em Configurações.</p>
-   <div class="tp-k" style="margin-top:14px">${n} de ${N} concluídos</div>
+  const R=24,L=2*Math.PI*R;
+  C.className='';C.innerHTML=`<div class="tc-b">
+   <div class="tp-top"><h1 style="margin:0">Tutoriais</h1></div>
+   <div class="tp-hd"><span class="tp-ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="var(--s-hst)" stroke-width="6"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(L*n/N).toFixed(1)} ${L.toFixed(1)}"/></svg><b>${n}/${N}</b></span>
+    <span class="tx"><b>${d?'Parte concluída!':n===N?'Todos concluídos':n?n+' de '+N+' concluídos':'Aprenda a usar o app'}</b><span>${d?esc(TUT_PARTS[justDone][1])+'. Escolha a próxima ou vá para o app.':'Cada parte mostra uma tela do app, na tela de verdade. Faça na ordem que quiser. Não é obrigatório.'}</span></span></div>
    ${tutListHtml()}</div>
    <div class="tc-f"><button type="button" class="btn pri rp" id="tmX">Ir para o app</button></div>`;
   C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>C.classList.add('on'));
   C.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{C.classList.remove('on');C.hidden=true;tutRun(+b.dataset.tp)});
   $('#tmX').onclick=()=>{C.classList.remove('on');C.hidden=true;tutEnd()}}
 function tutCard(s){const C=$('#tuC'),N=TUT_PARTS.length;
-  const dm=x=>{const m=/^([^:]{2,40}):\s(.+)$/.exec(x);return m&&m[1].split(' ').length<=3?m:null},para=x=>dm(x)?null:`<p>${esc(x)}</p>`,defs=s.intro.map(dm).filter(Boolean);
-  C.innerHTML=`<div class="tc-b">
-   <div class="tp-top"><button type="button" class="ibt rp" id="tcX" aria-label="Voltar para os tutoriais">${I('back')}</button><span class="tp-k">Parte ${s.k+1} de ${N}</span></div>
-   <h1>${esc(s.ti)}</h1>
+  const dm=x=>{const m=/^([^:]{2,40}):\s(.+)$/.exec(x);return m&&m[1].split(' ').length<=3?m:null},para=x=>dm(x)?null:`<p>${esc(x)}</p>`,defs=s.intro.map(dm).filter(Boolean),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  C.className='bs';C.innerHTML=`<div class="tc-sh"><div class="grab"></div><div class="tc-b">
+   <span class="tc-chip">Parte ${s.k+1} de ${N} · cerca de ${tutMin(s.k)} min</span>
+   <h2>${esc(s.ti)}</h2>
    ${s.intro.map(para).filter(Boolean).join('')}
-   ${defs.length?`<div class="tl tdl">${defs.map(m=>`<div><b>${esc(m[1])}</b><span>${esc(m[2].charAt(0).toUpperCase()+m[2].slice(1))}</span></div>`).join('')}</div>`:''}
-   <div class="sec">Nesta parte você vai ver</div>
-   <div class="tl tnl">${s.learn.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>
-   <div class="tc-f"><button type="button" class="btn pri rp" id="tcGo">Começar</button></div>`;
-  C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>C.classList.add('on'));
-  $('#tcGo').onclick=()=>{C.classList.remove('on');setTimeout(()=>{C.hidden=true},220);tutGo(TUT.i+1)};
-  $('#tcX').onclick=()=>{C.hidden=true;C.classList.remove('on');tutMenu()}}
+   ${defs.length?`<div class="tdf">${defs.map(m=>`<div><b>${esc(m[1])}:</b> ${esc(cap(m[2]))}</div>`).join('')}</div>`:''}
+   <div class="sec">Você vai aprender</div>
+   <ul class="tck">${s.learn.map(x=>`<li>${I('check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>
+   <div class="tc-f"><button type="button" class="btn sec2 rp" id="tcX">Voltar</button><button type="button" class="btn pri rp" id="tcGo">Começar${I('arrow')}</button></div></div>`;
+  C.hidden=false;C.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>C.classList.add('on')));
+  $('#tcGo').onclick=()=>{C.classList.remove('on');setTimeout(()=>{C.hidden=true;C.className=''},300);tutGo(TUT.i+1)};
+  $('#tcX').onclick=()=>{C.hidden=true;C.classList.remove('on');C.className='';tutMenu()}}
 function tutGo(i){if(!TUT.on)return;const s=TUT.L[i];
   if(TUT.only!=null&&(!s||s.t==='end'||(s.t==='ch'&&s.k!==TUT.only))){const k=TUT.only;TUT.done.add(k);TUT.only=null;return tutMenu(k)}
   TUT.i=i;TUT.adv=0;TUT.sc=0;TUT.e=null;if(!s)return tutEnd();

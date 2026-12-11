@@ -367,6 +367,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean folderOk() {
             lastCan = canFiles();
+            if (lastCan) try { File d = folder(); if (!d.isDirectory()) d.mkdirs(); } catch (Exception e) { }
             return lastCan;
         }
 
