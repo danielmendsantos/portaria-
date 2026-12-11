@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wa_label">NAS Portaria · envio no WhatsApp</string>
+    <string name="wa_desc">Envia sozinho a foto e a mensagem da frota no grupo do WhatsApp vinculado no app. Só age no WhatsApp, logo depois de você registrar uma saída ou volta.</string>
+</resources>

@@ -11,6 +11,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import org.json.JSONObject;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -157,8 +159,8 @@ public class MainActivity extends Activity {
     }
 
     void applyBars(boolean dark) {
-        int surface = Color.parseColor(dark ? "#0B0E17" : "#F2F4FA");
-        int navBar = Color.parseColor(dark ? "#0B0E17" : "#F2F4FA");
+        int surface = Color.parseColor(dark ? "#10142A" : "#DCE2FD");
+        int navBar = Color.parseColor(dark ? "#0A0C16" : "#EEF0FA");
         if (web != null) web.setBackgroundColor(surface);
         if (Build.VERSION.SDK_INT >= 23) {
             int f = dark ? 0 : 0x2000;
@@ -172,6 +174,43 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(f);
         } else {
             getWindow().setStatusBarColor(Color.parseColor("#2549ED"));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        WaAuto.resumed();
+        if (web != null) web.evaluateJavascript("window.__waAutoDraw&&window.__waAutoDraw()", null);
+    }
+
+    void js(final String code) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) web.evaluateJavascript(code, null);
+            }
+        });
+    }
+
+    final WaAuto.Cb waCb = new WaAuto.Cb() {
+        @Override
+        public void done(boolean ok) {
+            js("window.__waDone&&window.__waDone(" + (ok ? 1 : 0) + ")");
+        }
+
+        @Override
+        public void learned(String name) {
+            js("window.__waLearn&&window.__waLearn(" + JSONObject.quote(name) + ")");
+        }
+    };
+
+    boolean autoOn() {
+        try {
+            String v = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            return v != null && v.contains(getPackageName() + "/") && v.contains("WaAuto");
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -350,6 +389,51 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean waAuto() {
+            return autoOn();
+        }
+
+        @JavascriptInterface
+        public void waAutoSetup() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception e) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void waLink(final String link, final String pkg) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (autoOn()) WaAuto.learn(pkg, waCb);
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (pkg != null && pkg.length() > 0) {
+                        Intent w = new Intent(i);
+                        w.setPackage(pkg);
+                        try { startActivity(w); return; } catch (Exception e) { }
+                    }
+                    try { startActivity(i); } catch (Exception e) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean shareWaTo(String name, String b64, String text, String pkg, String group) {
+            boolean auto = group != null && group.trim().length() > 0 && autoOn();
+            if (auto) WaAuto.start(group.trim(), pkg, waCb);
+            shareWa(name, b64, text, pkg);
+            return auto;
+        }
+
+        @JavascriptInterface
         public void shareWa(String name, String b64, final String text, final String pkg) {
             try {
                 Uri img = null;
@@ -370,10 +454,6 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        try {
-                            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                            if (cm != null && text != null) cm.setPrimaryClip(ClipData.newPlainText("Mensagem", text));
-                        } catch (Exception e) { }
                         Intent i = new Intent(Intent.ACTION_SEND);
                         if (u != null) {
                             i.setType("image/jpeg");
