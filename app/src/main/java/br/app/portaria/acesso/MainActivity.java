@@ -11,8 +11,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
-import android.provider.Settings;
-import org.json.JSONObject;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -174,43 +172,6 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(f);
         } else {
             getWindow().setStatusBarColor(Color.parseColor("#2549ED"));
-        }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        WaAuto.resumed();
-        if (web != null) web.evaluateJavascript("window.__waAutoDraw&&window.__waAutoDraw()", null);
-    }
-
-    void js(final String code) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                if (web != null) web.evaluateJavascript(code, null);
-            }
-        });
-    }
-
-    final WaAuto.Cb waCb = new WaAuto.Cb() {
-        @Override
-        public void done(boolean ok) {
-            js("window.__waDone&&window.__waDone(" + (ok ? 1 : 0) + ")");
-        }
-
-        @Override
-        public void learned(String name) {
-            js("window.__waLearn&&window.__waLearn(" + JSONObject.quote(name) + ")");
-        }
-    };
-
-    boolean autoOn() {
-        try {
-            String v = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            return v != null && v.contains(getPackageName() + "/") && v.contains("WaAuto");
-        } catch (Exception e) {
-            return false;
         }
     }
 
@@ -385,115 +346,6 @@ public class MainActivity extends Activity {
                         new String[]{"NAS-Portaria-backup-%", "Download/Portaria%"});
             } catch (Exception e) {
                 return 0;
-            }
-        }
-
-        @JavascriptInterface
-        public boolean waAuto() {
-            return autoOn();
-        }
-
-        @JavascriptInterface
-        public String waDiag() {
-            String d = WaAuto.diag;
-            if (!autoOn()) d = "o envio automático está desligado no Android";
-            else if (WaAuto.self == null) d = "o Android ainda não ligou o serviço. Desligue e ligue o envio automático de novo";
-            return d == null ? "" : d;
-        }
-
-        @JavascriptInterface
-        public void waAutoSetup() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(i);
-                    } catch (Exception e) { }
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void waLink(final String link, final String pkg) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    if (autoOn()) WaAuto.learn(pkg, waCb);
-                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    if (pkg != null && pkg.length() > 0) {
-                        Intent w = new Intent(i);
-                        w.setPackage(pkg);
-                        try { startActivity(w); return; } catch (Exception e) { }
-                    }
-                    try { startActivity(i); } catch (Exception e) { }
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public boolean shareWaTo(String name, String b64, String text, String pkg, String group) {
-            boolean auto = group != null && group.trim().length() > 0 && autoOn();
-            if (auto) WaAuto.start(group.trim(), pkg, waCb);
-            shareWa(name, b64, text, pkg);
-            return auto;
-        }
-
-        @JavascriptInterface
-        public void shareWa(String name, String b64, final String text, final String pkg) {
-            try {
-                Uri img = null;
-                if (b64 != null && b64.length() > 0) {
-                    byte[] d = Base64.decode(b64, Base64.DEFAULT);
-                    File dir = new File(getCacheDir(), "share");
-                    dir.mkdirs();
-                    File[] old = dir.listFiles();
-                    long lim = System.currentTimeMillis() - 3600000L;
-                    if (old != null) for (File x : old) if (x.lastModified() < lim) x.delete();
-                    File f = new File(dir, safeName(name));
-                    FileOutputStream o = new FileOutputStream(f);
-                    o.write(d);
-                    o.close();
-                    img = Uri.parse("content://br.app.portaria.acesso.files/" + Uri.encode(f.getName()));
-                }
-                final Uri u = img;
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        Intent i = new Intent(Intent.ACTION_SEND);
-                        if (u != null) {
-                            i.setType("image/jpeg");
-                            i.putExtra(Intent.EXTRA_STREAM, u);
-                            i.setClipData(ClipData.newRawUri("", u));
-                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        } else {
-                            i.setType("text/plain");
-                        }
-                        if (text != null) i.putExtra(Intent.EXTRA_TEXT, text);
-                        if (pkg != null && pkg.length() > 0) {
-                            Intent w = new Intent(i);
-                            w.setPackage(pkg);
-                            try { startActivity(w); return; } catch (Exception e) { }
-                        }
-                        Intent c = Intent.createChooser(i, "Enviar no WhatsApp");
-                        c.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        try { startActivity(c); } catch (Exception e) { }
-                    }
-                });
-            } catch (Exception e) { }
-        }
-
-        @JavascriptInterface
-        public boolean hasApp(String pkg) {
-            try {
-                Intent i = new Intent(Intent.ACTION_SEND);
-                i.setType("text/plain");
-                i.setPackage(pkg);
-                return i.resolveActivity(getPackageManager()) != null;
-            } catch (Exception e) {
-                return false;
             }
         }
 

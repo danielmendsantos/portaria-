@@ -2,10 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <queries>
-        <package android:name="com.whatsapp" />
-        <package android:name="com.whatsapp.w4b" />
-    </queries>
     <application android:label="NAS Portaria" android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme" android:allowBackup="true" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_rules" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true"
@@ -17,13 +13,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <service android:name=".WaAuto" android:exported="true" android:label="@string/wa_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data android:name="android.accessibilityservice" android:resource="@xml/wa_auto" />
-        </service>
         <provider android:name=".FilesProvider" android:authorities="br.app.portaria.acesso.files"
             android:exported="false" android:grantUriPermissions="true" />
     </application>
