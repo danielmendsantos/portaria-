@@ -666,6 +666,9 @@ main{padding-bottom:110px}
 :root[data-theme=dark] .hcard{background:none}
 .panel{padding-top:12px}
 
+/* PDF do dia já gerado */
+.ra .btn.wa{background:#25d366!important;color:#fff!important;box-shadow:0 12px 26px -14px rgba(37,211,102,.9)}.ra .btn.wa svg{fill:#fff}
+.dayinfo .pdfok{display:flex;gap:6px;align-items:flex-start;margin-top:8px;color:#15803d;font-weight:600}.dayinfo .pdfok svg{flex:none;width:16px;height:16px;margin-top:2px;fill:currentColor}
 /* botões de apagar e remover: vermelhos */
 .sheet .btn.full.warn:not(.pri):not(.in):not(.out),.btn.full.warn{background:#e5384f!important;color:#fff!important;box-shadow:0 12px 24px -12px rgba(229,56,79,.7)}
 :root[data-theme=dark] .sheet .btn.full.warn:not(.pri):not(.in):not(.out){background:#d92f46!important}
@@ -942,7 +945,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='9.4';
+const APP_VER='9.5';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -978,7 +981,7 @@ const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false
   if(NATIVE){try{ok=AndroidApp.store(j)||ok}catch(e){}}
   if(!ok)setTimeout(()=>toast('Não foi possível salvar','Verifique o espaço do celular',0,1),60);
   setTimeout(autoBackup,1500)};
-const backupJson=()=>JSON.stringify({app:'portaria',v:4,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
+const backupJson=()=>JSON.stringify({app:'portaria',v:4,at:Date.now(),cfg:{place:CFG.place},people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq||[],gone:S.gone||[],dpdf:S.dpdf||{},rec:S.rec,audit:btoa(unescape(encodeURIComponent(JSON.stringify(S.audit||[]))))});
 const BK_NAME='NAS-Portaria-backup.json';
 function autoBackup(force){
   if(!(window.AndroidApp&&AndroidApp.save))return;
@@ -1031,7 +1034,7 @@ function repair(){
   S.cars.forEach(c=>{if(c.owner&&!byId('people',c.owner))c.owner='';c.pass=[...new Set((c.pass||[]).filter(x=>byId('people',x)))]});
   S.visits=uniq(S.visits,'id').filter(v=>Number.isFinite(v.inAt)&&v.name);
   S.notes=(Array.isArray(S.notes)?S.notes:[]).filter(n=>n&&typeof n==='object'&&n.id&&CATS[n.cat]&&Number.isFinite(n.at));S.notes.forEach(n=>{if(!Array.isArray(n.imgs))n.imgs=[];if(!n.seen||typeof n.seen!=='object')n.seen={}});
-  if(!Array.isArray(S.audit))S.audit=[];if(!Array.isArray(S.users))S.users=[];if(!Array.isArray(S.rmq))S.rmq=[];S.rmq=S.rmq.filter(q=>q&&q.id&&q.target&&q.by);S.rmq.forEach(q=>{if(!q.votes||typeof q.votes!=='object')q.votes={};if(!q.told||typeof q.told!=='object')q.told={}});if(!Array.isArray(S.gone))S.gone=[];S.users=S.users.filter(u=>u&&u.id&&u.name&&u.salt&&u.h);
+  if(!Array.isArray(S.audit))S.audit=[];if(!Array.isArray(S.users))S.users=[];if(!Array.isArray(S.rmq))S.rmq=[];S.rmq=S.rmq.filter(q=>q&&q.id&&q.target&&q.by);S.rmq.forEach(q=>{if(!q.votes||typeof q.votes!=='object')q.votes={};if(!q.told||typeof q.told!=='object')q.told={}});if(!Array.isArray(S.gone))S.gone=[];if(!S.dpdf||typeof S.dpdf!=='object'||Array.isArray(S.dpdf))S.dpdf={};S.users=S.users.filter(u=>u&&u.id&&u.name&&u.salt&&u.h);
   S.visits.forEach(v=>{if(v.outAt!=null&&(!Number.isFinite(v.outAt)||v.outAt<v.inAt))v.outAt=null});
   // duplicates: same person, overlapping or same-minute entries -> keep the earliest
   const t=day0(),byKey={};let removed=0;
@@ -1044,7 +1047,7 @@ function start(){
   let d=null;try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
   if(window.AndroidApp&&AndroidApp.load){try{const raw=AndroidApp.load();const nd=raw?JSON.parse(raw):null;if(nd&&Array.isArray(nd.people)&&(!d||!Array.isArray(d.people)||(nd.savedAt||0)>(d.savedAt||0)))d=nd}catch(e){}}
   const onlySamples=d&&d.people&&d.people.every(p=>p.sample)&&(d.cars||[]).every(c=>c.sample)&&(d.visits||[]).every(v=>v.sample);
-  if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
+  if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
@@ -1246,7 +1249,9 @@ function renderRel(){
   const today=day0(),sel=period()[0],days=[...new Set([today,...S.visits.map(v=>day0(new Date(v.inAt)))])].filter(d=>d<=today).sort((a,b)=>b-a);
   $('#fPer').innerHTML=days.map(d=>{const x=new Date(d);return`<button data-day="${d}" class="dchip${d===sel?' on':''}"><small>${d===today?'hoje':DIAS[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><small>${MESES[x.getMonth()].slice(0,3)}</small></button>`}).join('');
   $('#rangeBox').hidden=true;
-  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp do celular da empresa.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
+  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp. Cada dia só pode ter um PDF.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
+  {const g=(S.dpdf||{})[sel],pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act=g?'pdfwa':'pdf';pb.classList.toggle('wa',!!g);pb.innerHTML=g?I('wa-f')+'Enviar PDF':I('doc')+'Gerar PDF'}
+   if(g)$('#dayInfo').insertAdjacentHTML('beforeend',`<span class="pdfok">${I('check')}PDF gerado ${fD(g.at)===fD(Date.now())?'hoje':'em '+fD(g.at)} às ${fHM(g.at)}${g.by?' por '+esc(g.by):''}${g.who?' · plantão '+esc(g.who):''}. Não dá para gerar outro deste dia.</span>`)}
   const r=relRows(),done=r.filter(v=>v.outAt);
   const avg=done.length?done.reduce((s,v)=>s+(v.outAt-v.inAt),0)/done.length:0;
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
@@ -1257,6 +1262,7 @@ function renderRel(){
 }
 
 function renderRelMonth(){
+  {const pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act='pdf';pb.classList.remove('wa');pb.innerHTML=I('doc')+'Gerar PDF'}}
   const cur=m0(Date.now()),[a,b]=period();
   const months=[...new Set([cur,...S.visits.map(v=>m0(v.inAt))])].filter(x=>x<=cur).sort((x,y)=>y-x);
   $('#fPer').innerHTML=months.map(m=>{const x=new Date(m);return`<button data-month="${m}" class="dchip${m===a?' on':''}"><small>${x.getFullYear()}</small><b style="font-size:17px">${MESES[x.getMonth()].slice(0,3)}</b><small>${m===cur?'atual':''}</small></button>`}).join('');
@@ -1619,8 +1625,8 @@ function settings(){
       <p class="note">Tudo o que está no app agora será trocado pelo conteúdo do arquivo.</p>
       <div class="acts"><button class="btn pri rp" id="rsY">Restaurar</button><button class="btn rp" id="rsN">Cancelar</button></div>`,r2=>{
         r2.querySelector('#rsN').onclick=close;
-        r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq,gone:S.gone,audit:S.audit,rec:S.rec}));
-          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
+        r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,rmq:S.rmq,gone:S.gone,dpdf:S.dpdf,audit:S.audit,rec:S.rec}));
+          S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec;S.rmq=Array.isArray(d.rmq)?d.rmq:[];S.gone=Array.isArray(d.gone)?d.gone:[]}if(d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
           toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400);}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
@@ -1655,6 +1661,7 @@ function csv(){
 const notesIn=(a,b)=>CFG.pdfNotes===false?[]:S.notes.filter(n=>n.at>=a&&n.at<b).sort((x,y)=>x.at-y.at);
 function pdf(){
   const [pa,pb]=period();
+  if(U.rmode!=='m'&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','Use “Enviar PDF”',0,1);renderRel();return}
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
   const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,u=me();
   const go=who=>{if(!pend)return makePdf(who);
@@ -1684,11 +1691,12 @@ const pInW=v=>{if(v.group){const d=pDrv(v);return d?'com '+d.name:''}return v.tr
 const pOutW=v=>{if(!v.outAt)return'';if(v.outDrv!==undefined&&v.outDrv!==''){const d=S.visits.find(x=>x.id===v.outDrv);return d?'com '+d.name:''}if(v.outDrv===''||!v.group)return'';const d=pDrv(v);return d&&d.outAt&&d.outAt===v.outAt?'com '+d.name:''};
 const pIn=v=>{const w=CFG.showWith?pInW(v):'';return fT(v.inAt)+(w?'\n'+w:'')};
 const pOut=v=>{if(!v.outAt)return'';const w=CFG.showWith?pOutW(v):'';return fT(v.outAt)+(w?'\n'+w:'')};
-async function makePdf(shift){
-  const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb);
+async function makePdf(shift,opt={}){
+  const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb),dayM=U.rmode!=='m';
+  if(dayM&&!opt.again&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','',0,1);return}
   toast('Gerando PDF…');
   try{if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await loadScript('lib/jspdf.plugin.autotable.min.js')}catch(e){toast('Não foi possível gerar o PDF','Feche e abra o app de novo',0,1);return}
-  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),now=Date.now();
+  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),now=opt.at||Date.now();
   let logo=null;try{const b=await (await fetch('img/logo.png')).blob();logo=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){}
   const done=r.filter(v=>v.outAt),M=40;
   if(logo)doc.addImage(logo,'PNG',M,30,57,60);
@@ -1723,8 +1731,25 @@ async function makePdf(shift){
         for(const im of n.imgs){const src=await imgSrc(im.id);if(!src)continue;const sm=await shrinkSrc(src,420);if(!sm)continue;const k=Math.min(sz/sm.w,sz/sm.h);try{doc.addImage(sm.src,'JPEG',x,y,sm.w*k,sm.h*k)}catch(e){}x+=sz+10}
         y+=sz}
       y+=9;doc.setDrawColor(160,160,160);doc.setLineWidth(.25);doc.line(M,y,W-M,y)}}
-  await save(fileWhen(pa)+'.pdf',doc.output('blob'));audit('PDF gerado: '+lbl);saveLocal();
+  const blob=doc.output('blob'),fname=fileWhen(pa)+'.pdf';
+  if(!dayM){await save(fname,blob);audit('PDF gerado: '+lbl);saveLocal();return}
+  try{await IDB.put('pdf:'+pa,blob)}catch(e){}
+  if(opt.again)return blob;
+  const u=me();S.dpdf[pa]={at:now,by:u?u.name:'',who:shift||'',n:r.length};audit('PDF gerado: '+lbl+(shift?' · plantão '+shift:''));saveLocal();render();
+  if(window.AndroidApp&&AndroidApp.save){try{AndroidApp.save(fname,'application/pdf',await b64of(blob))}catch(e){}}
+  toast('PDF do dia gerado','Agora escolha o contato no WhatsApp');
+  setTimeout(()=>pdfShare(pa,blob),500);
 }
+const b64of=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
+async function pdfShare(pa,blob){const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
+  if(!blob){try{blob=await IDB.get('pdf:'+pa)}catch(e){}}
+  if(!blob){U.rmode='d';U.day=pa;try{blob=await makePdf(g.who,{again:true,at:g.at})}finally{U.rmode=sv;U.day=sd}}
+  if(!blob){toast('Não foi possível abrir o PDF','',0,1);return}
+  const fname=(()=>{U.rmode='d';const n=fileWhen(pa)+'.pdf';U.rmode=sv;return n})();
+  if(window.AndroidApp){const b=await b64of(blob);if(AndroidApp.shareWa)AndroidApp.shareWa(fname,'application/pdf',b);else AndroidApp.share(fname,'application/pdf',b);audit('PDF enviado no WhatsApp: '+fname);saveLocal();return}
+  const file=new File([blob],fname,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});audit('PDF compartilhado: '+fname);saveLocal();return}catch(e){if(e&&e.name==='AbortError')return}}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF baixado',fname)}
 
 /* ---------- senha, plantão e histórico ---------- */
 const SHA_K=[],SHA_H=[];{let pc=0;const comp={},mp=Math.pow,mw=mp(2,32);for(let c=2;pc<64;c++){if(!comp[c]){for(let i=0;i<313;i+=c)comp[i]=c;SHA_H[pc]=(mp(c,.5)*mw)|0;SHA_K[pc++]=(mp(c,1/3)*mw)|0}}}
@@ -2101,6 +2126,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='newtest')personSheet(null,{type:'teste'});
   else if(d.act==='new')U.seg==='p'?personSheet(null):carSheet(null);
   else if(d.act==='pdf')pdf();
+  else if(d.act==='pdfwa'){if(!busy('pdfwa',1500))pdfShare(period()[0])}
   else if(d.act==='csv')csv();
 });
 $('#qIn').addEventListener('input',renderIn);

@@ -350,6 +350,41 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void shareWa(String name, final String type, String b64) {
+            try {
+                byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                final File f = new File(dir, safeName(name));
+                FileOutputStream o = new FileOutputStream(f);
+                o.write(d);
+                o.close();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Uri u = Uri.parse("content://br.app.portaria.acesso.files/" + Uri.encode(f.getName()));
+                        String[] pk = {"com.whatsapp", "com.whatsapp.w4b"};
+                        for (String p : pk) {
+                            Intent i = new Intent(Intent.ACTION_SEND);
+                            i.setType(type);
+                            i.setPackage(p);
+                            i.putExtra(Intent.EXTRA_STREAM, u);
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            try { startActivity(i); return; } catch (Exception e) { }
+                        }
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType(type);
+                        i.putExtra(Intent.EXTRA_STREAM, u);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent c = Intent.createChooser(i, "Enviar " + f.getName());
+                        c.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try { startActivity(c); } catch (Exception e) { }
+                    }
+                });
+            } catch (Exception e) { }
+        }
+
+        @JavascriptInterface
         public void share(String name, final String type, String b64) {
             try {
                 byte[] d = Base64.decode(b64, Base64.DEFAULT);
