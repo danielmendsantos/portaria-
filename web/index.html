@@ -942,7 +942,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.8';
+const APP_VER='8.9';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1049,7 +1049,7 @@ function start(){
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal()}
   if(!localStorage.getItem('portaria.roster1')){S.people=S.people.filter(p=>!p.sample);S.cars=S.cars.filter(c=>!c.sample);S.visits=S.visits.filter(v=>!v.sample);addRoster();saveLocal();localStorage.setItem('portaria.roster1','1')}
   const fixed=repair();const nu=ensureUsers();if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
-  if(CFG.sess){CFG.sess=null;saveCfg()}mode='local';render();
+  mode='local';render();if(!me())showLock();else if(CFG.sess&&!S.users.some(u=>u.id===CFG.sess.u)){CFG.sess=null;saveCfg();showLock()}
   if(CFG.freshAt&&Date.now()-CFG.freshAt<60e3&&NATIVE)setTimeout(()=>toast('App começou do zero','Tem backup? Restaure em Configurações',()=>settings(),0,'Abrir'),900);if(fixed)setTimeout(()=>toast(plural(fixed,'registro duplicado removido','registros duplicados removidos'),'Os dados foram verificados'),600);
 }
 
@@ -1572,7 +1572,14 @@ function settings(){
   <p class="note" style="margin-top:-4px">Aparecem no fim do PDF, depois da lista de entradas e saídas.</p>
   <label class="sw2" style="margin-top:4px" id="sImgsB" ${CFG.pdfNotes!==false?'':'hidden'}>Incluir as fotos dos avisos<input type="checkbox" id="sImgs" ${CFG.pdfImgs!==false?'checked':''}></label>
   <p class="note" style="margin-top:-4px" id="sImgsN" ${CFG.pdfNotes!==false?'':'hidden'}>Com fotos o PDF fica maior para mandar no WhatsApp.</p>
-  ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}${mi('recB','shield','Novo código de recuperação','O código antigo deixa de valer')}</div>`:''}
+  <div class="sec">Meu perfil${me()?' · '+esc(me().name):''}</div>
+  <p class="note" style="margin-top:0">O tema e as opções do PDF ficam salvos no seu perfil.</p>
+  <div class="mlist" style="margin-top:0">${mi('sShift','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('sPin','key','Trocar minha senha','')}</div>
+  <div class="sec">Porteiros</div>
+  <div id="ptList"></div>
+  <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo porteiro" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar porteiro">${I('plus')}</button></div>
+  <p class="note">Porteiro novo entra com a senha 2026 e cria a dele no primeiro acesso. Se alguém esquecer a senha, toque na chave para voltar para 2026.</p>
+  ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}</div>`:''}
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button></div>
   <div class="sec">Backup</div>
   <p class="note" style="margin-top:0">Cada entrada e saída é gravada no celular na mesma hora. Se o celular desligar, nada se perde.</p>
@@ -1587,8 +1594,17 @@ function settings(){
   </form>`,r=>{
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
     r.querySelector('#sImgs').onchange=e=>{CFG.pdfImgs=e.target.checked;saveCfg()};
+    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${u&&x.id===u.id?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">${I('trash')}</button>`}`}</div>`).join('')};
+    ptDraw();
+    r.querySelector('#ptList').addEventListener('click',e=>{const b=e.target.closest('[data-ptr],[data-ptx]');if(!b)return;const x=S.users.find(y=>y.id===(b.dataset.ptr||b.dataset.ptx));if(!x||(x.dev&&b.dataset.ptx))return;
+      if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?'Toque de novo para voltar a senha de '+x.name+' para 2026':'Toque de novo para remover '+x.name,'',0,1);return}
+      if(b.dataset.ptr){resetUser(x);audit('Senha de '+x.name+' voltou para 2026');saveLocal();ptDraw();toast('Senha de '+x.name+' voltou para 2026','No próximo acesso ele cria uma nova')}
+      else{S.users=S.users.filter(y=>y.id!==x.id);audit('Porteiro removido: '+x.name);saveLocal();ptDraw();toast(x.name+' removido dos porteiros')}});
+    const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é porteiro','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Porteiro adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
+    r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
+    r.querySelector('#sShift').onclick=logout;
+    r.querySelector('#sPin').onclick=()=>{close();setTimeout(changePin,300)};
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
-    const recB=r.querySelector('#recB');if(recB)recB.onclick=()=>{close();setTimeout(recSheet,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
     r.querySelector('#bkDrive').onclick=()=>{if(busy('drive',2000))return;const name=BK_NAME,j=backupJson();
@@ -1604,7 +1620,7 @@ function settings(){
         r2.querySelector('#rsN').onclick=close;
         r2.querySelector('#rsY').onclick=()=>{const prev=JSON.parse(JSON.stringify({people:S.people,cars:S.cars,visits:S.visits,notes:S.notes,users:S.users,audit:S.audit,rec:S.rec}));
           S.people=d.people;S.cars=Array.isArray(d.cars)?d.cars:[];S.visits=nv;if(Array.isArray(d.notes))S.notes=d.notes;if(Array.isArray(d.users)&&d.users.length){S.users=d.users;S.rec=d.rec||S.rec}if(typeof d.audit==='string'){try{const a=JSON.parse(decodeURIComponent(escape(atob(d.audit))));if(Array.isArray(a))S.audit=a}catch(e){}}ensureUsers();audit('Backup restaurado (arquivo de '+(d.at?fDT(d.at):'data desconhecida')+')');for(const p of S.people)p.type=ptp(p.type);repair();if(d.cfg&&d.cfg.place)CFG.place=d.cfg.place;delete CFG.freshAt;saveCfg();saveLocal();close();render();
-          toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
+          toast('Backup restaurado',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros'),()=>{Object.assign(S,prev);saveLocal();render();toast('Dados anteriores de volta')});if(!me())setTimeout(showLock,400);}})}catch(err){toast('Arquivo de backup inválido','Escolha o arquivo .json gerado pelo app',0,1)}};
     const clr=r.querySelector('#clr');if(clr)confirmBtn(clr,()=>{for(const col of ['visits','cars','people'])for(const x of S[col].filter(x=>x.sample))apply(col,x.id,true);saveLocal();close();render();toast('Exemplos apagados','Agora é só cadastrar o pessoal da empresa')});
     r.querySelector('#sf').onsubmit=e=>{e.preventDefault();CFG.showWith=r.querySelector('#sWith').checked;CFG.place=r.querySelector('#sPl').value.trim()||'Portaria';saveCfg();close();render()};
   });
@@ -1646,14 +1662,14 @@ function pdf(){
       r.querySelector('#gpV').onclick=()=>{close();location.hash='#saida'};r.querySelector('#gp').onclick=()=>{if(busy('pdfgo',1500))return;close();makePdf(who)}})};
   const rec=(Array.isArray(CFG.plantao)?CFG.plantao:[]).filter(Boolean).slice(0,6);
   sheet(`<form id="shF"><h2>Quem está de plantão?</h2><p class="lead">O nome sai no PDF.</p>
-  <label class="f"><span>Nome</span><input id="shN" value="" placeholder="Digite o nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
+  <label class="f"><span>Nome</span><input id="shN" value="${esc(u?u.name:'')}" placeholder="Digite o nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
   ${rec.length?`<div class="opts" style="margin-top:4px">${rec.map(n=>`<button type="button" class="rp" data-shn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
   <div class="acts"><button class="btn pri full rp" type="submit">${I('doc')}Gerar PDF</button></div></form>`,r=>{
     const done=who=>{who=cleanName(who).split(' ').map((w,i)=>i&&/^(da|de|do|das|dos|e)$/i.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');if(!who){toast('Digite o nome de quem está de plantão','',0,1);r.querySelector('#shN').focus();return}if(busy('shn',800))return;
       CFG.plantao=[who,...rec.filter(x=>fold(x)!==fold(who))].slice(0,6);saveCfg();close();setTimeout(()=>go(who),pend?300:0)};
     r.addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(b)done(b.dataset.shn)});
     r.querySelector('#shF').onsubmit=e=>{e.preventDefault();done(r.querySelector('#shN').value)};
-    setTimeout(()=>{const i=r.querySelector('#shN');if(i&&!rec.length)i.focus()},350)});
+    setTimeout(()=>{const i=r.querySelector('#shN');if(i&&!rec.length&&!i.value)i.focus()},350)});
 }
 function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
   if(U.rmode==='m')return'Entradas e saídas do mês de '+MESES[x.getMonth()]+' de '+x.getFullYear();
@@ -1727,17 +1743,19 @@ const rndHex=n=>{const a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e
 const pinHash=(pin,salt)=>{let h=sha256(salt+':'+String(pin));for(let i=0;i<800;i++)h=sha256(h+salt);return h};
 const pinOk=(u,pin)=>!!u&&pinHash(pin,u.salt)===u.h;
 const mkUser=(name,dev)=>{const salt=rndHex(8);return{id:uid(),name:cleanName(name),salt,h:pinHash('2026',salt),len:4,must:true,dev:!!dev,created:Date.now()}};
-const resetUser=u=>{const salt=rndHex(8);Object.assign(u,{salt,h:pinHash('2026',salt),len:4,must:true})};
+const resetUser=u=>{const salt=rndHex(8);Object.assign(u,{salt,h:pinHash('2026',salt),len:4,must:true});delete u.rw};
 const setPin=(u,pin)=>{const salt=rndHex(8);Object.assign(u,{salt,h:pinHash(pin,salt),len:String(pin).length,must:false})};
+const rwNorm=v=>fold(String(v||'')).replace(/\s+/g,' ').trim();
+const setRw=(u,v)=>{const salt=rndHex(8);u.rw={salt,h:pinHash(v,salt)}};
 const badPin=p=>!/^\d{4,6}$/.test(p)?'A senha precisa ter de 4 a 6 números':p==='2026'?'Não pode ser 2026. Escolha outra.':/^(\d)\1+$/.test(p)?'Não use números todos iguais':'';
 function ensureUsers(){let ch=false;if(!Array.isArray(S.users)){S.users=[];ch=true}
   if(!S.users.length){const ns=[...new Set((CFG.shifts&&CFG.shifts.length?CFG.shifts:['Daniel','Edmilson','Bruno','Carlos Henrique']).map(cleanName).filter(Boolean))];if(!ns.some(n=>fold(n)==='daniel'))ns.unshift('Daniel');S.users=ns.map(n=>mkUser(n,fold(n)==='daniel'));ch=true}
   if(!S.users.some(u=>u.dev)){const d=S.users.find(u=>fold(u.name)==='daniel');if(d)d.dev=true;else S.users.unshift(mkUser('Daniel',true));ch=true}
   return ch}
-const me=()=>null; /* sem login: o app abre direto */
+const me=()=>CFG.sess&&Array.isArray(S.users)?S.users.find(u=>u.id===CFG.sess.u)||null:null;
 const isDev=()=>!!(me()&&me().dev);
 const usersSorted=()=>S.users.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt'));
-function audit(a,who){if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||'Portaria',a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
+function audit(a,who){if(!Array.isArray(S.audit))S.audit=[];S.audit.push({t:Date.now(),u:who||(me()?me().name:'Sem login'),a:String(a).slice(0,300)});if(S.audit.length>6000)S.audit.splice(0,S.audit.length-6000)}
 function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
   if(col==='visits'){const v=n||o,nm=v.name;
     if(rm)return'Registro apagado: '+nm+' (entrada '+fD(o.inAt)+' '+hm(o.inAt)+(o.outAt?', saída '+hm(o.outAt):'')+')';
@@ -1774,11 +1792,10 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   else if(LK.st==='pin'&&u)b=back('pick')+who(u)+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Digite sua senha')+dots(u.len||4)+kp(0)+`<div class="lk-foot"><button type="button" class="btn text" data-lf>Esqueci a senha</button></div>`;
   else if(LK.st==='new'&&u)b=who(u)+`<h2>Crie sua senha</h2>`+msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1);
   else if(LK.st==='new2'&&u)b=who(u)+`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0);
-  else if(LK.st==='code')b=`<h2>Código de recuperação</h2><p class="lead">Anote este código e guarde num lugar seguro. Se um dia você esquecer a senha, ele cria uma nova. Ele aparece só agora.</p><div class="lk-code">${esc(LK.code)}</div><div class="lk-go"><button type="button" class="ibt pri big rp" data-lok aria-label="Anotei, continuar">${I('arrow')}</button></div>`;
-  else if(LK.st==='forgot'&&u&&u.dev)b=back('pin')+`<h2>Esqueci a senha</h2><p class="lead">Para criar uma senha nova, use o código de recuperação que apareceu no seu primeiro acesso.</p><div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar código de recuperação</b><small>O código anotado no primeiro acesso</small></span>${I('chev')}</button></div>`;
-  else if(LK.st==='forgot'&&u)b=back('pin')+`<h2>Esqueci a senha</h2><p class="lead">Para ${esc(u.name)} criar uma senha nova, outro porteiro confirma com a senha dele.</p><div class="lk-list">${usersSorted().filter(x=>x.id!==u.id&&!x.must).map(x=>`<button type="button" class="row rp" data-la="${esc(x.id)}"><span class="lav">${esc(ini(x.name))}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">Confirma com a senha dele</span></span>${I('chev')}</button>`).join('')||'<p class="note">Nenhum outro porteiro com senha criada.</p>'}</div><div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar código de recuperação</b><small>Só se você tiver o código</small></span>${I('chev')}</button></div>`;
+  else if(LK.st==='word'&&u)b=who(u)+`<h2>Crie sua palavra de recuperação</h2>`+msg('Uma palavra ou frase só sua, por exemplo o nome do seu primeiro cachorro. Se você esquecer a senha, ela deixa criar uma nova.')+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
+  else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para quem estiver com o app aberto ir em Configurações › Porteiros e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Senha de '+(a?a.name:'')+' para liberar '+(u?u.name:''))+dots(a?a.len||4:4)+kp(0)}
-  else if(LK.st==='rcode')b=back('forgot')+`<h2>Código de recuperação</h2>`+msg('Digite o código anotado no primeiro acesso.')+`<label class="f"><input id="lkRc" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" style="text-transform:uppercase;font:600 26px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-align:center"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
+  else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
   L.innerHTML=`<div class="lk-top"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div><div class="lk-clock" id="lkClock">${fHM(now)}</div><div class="lk-sh">${esc(cap(longDay(now)))}</div></div><div class="lk-body">${b}</div>`;}
 function lockKey(k){if(Date.now()<LK.until)return;const u=S.users.find(x=>x.id===LK.u),a=S.users.find(x=>x.id===LK.for);
@@ -1792,42 +1809,47 @@ function lockFail(){LK.fails++;LK.pin='';LK.err='Senha errada. Tente de novo.';t
   if(LK.fails>=5){LK.fails=0;LK.until=Date.now()+30000;LK.err='';setTimeout(()=>{LK.err='';lockDraw()},30100)}lockDraw()}
 function lockNew(){const e=badPin(LK.pin);if(e){LK.err=e;LK.pin='';lockDraw();return}LK.tmp=LK.pin;LK.pin='';LK.err='';LK.st='new2';lockDraw()}
 function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
-  if(LK.st==='pin'){if(pinOk(u,LK.pin)){LK.fails=0;LK.pin='';if(u.must){LK.st='new';LK.auth=''}else return finishLogin()}else return lockFail()}
+  if(LK.st==='pin'){if(pinOk(u,LK.pin)){LK.fails=0;LK.pin='';if(u.must){LK.st='new';LK.auth=''}else if(!u.rw){LK.st='word'}else return finishLogin()}else return lockFail()}
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);if(pinOk(a,LK.pin)){LK.fails=0;LK.pin='';LK.auth=a.name;LK.st='new'}else return lockFail()}
   else if(LK.st==='new2'){if(LK.pin!==LK.tmp){LK.st='new';LK.pin='';LK.tmp='';LK.err='As senhas não são iguais. Crie de novo.';return lockDraw()}
     const first=u.must;setPin(u,LK.pin);audit(LK.auth?'Senha nova criada (liberada por '+LK.auth+')':first?'Criou a senha no primeiro acesso':'Senha criada',u.name);LK.pin='';LK.tmp='';
-    if(u.dev&&!S.rec){LK.code=newRecovery();saveLocal();LK.st='code';return lockDraw()}saveLocal();return finishLogin()}
+    if(!u.rw){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
   lockDraw()}
-function newRecovery(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(8);try{crypto.getRandomValues(r)}catch(e){for(let i=0;i<8;i++)r[i]=Math.random()*256|0}const c=[...r].map(x=>A[x%A.length]).join('');const salt=rndHex(8);S.rec={salt,h:pinHash(c,salt)};return c.slice(0,4)+'-'+c.slice(4)}
 function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now();
   CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
   hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:''});render();
   setTimeout(()=>{const un=unreadNotes();if(un.length&&$('#lock').hidden)briefSheet(un)},400)}
-$('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc]');if(!b||b.disabled)return;const d=b.dataset;
+$('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.st='pin';buzz();return lockDraw()}
   if(d.lb!==undefined){LK.st=d.lb||'pick';LK.pin='';LK.err='';return lockDraw()}
   if(d.lf!==undefined){LK.st='forgot';LK.pin='';LK.err='';return lockDraw()}
   if(d.la!==undefined){const tu=S.users.find(x=>x.id===LK.u);if(tu&&tu.dev)return;LK.for=d.la;LK.st='auth';LK.pin='';LK.err='';return lockDraw()}
   if(d.lr!==undefined){LK.st='rcode';LK.err='';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lok!==undefined)return finishLogin();
-  if(d.lrc!==undefined){const v=String($('#lkRc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(S.rec&&v.length===8&&pinHash(v,S.rec.salt)===S.rec.h){LK.auth='código de recuperação';LK.st='new';LK.pin='';LK.err='';return lockDraw()}LK.err='Código errado.';return lockDraw()}
+  if(d.lrc!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkRc').value);if(u&&u.rw&&v&&pinHash(v,u.rw.salt)===u.rw.h){LK.auth='palavra de recuperação';LK.st='new';LK.pin='';LK.err='';return lockDraw()}LK.err='Palavra errada.';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
+  if(d.lw!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkW').value);if(!u)return;if(v.length<3){LK.err='Escreva pelo menos 3 letras.';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},50);return}setRw(u,v);audit('Criou a palavra de recuperação',u.name);saveLocal();return finishLogin()}
   if(d.k!==undefined)lockKey(d.k)});
 document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.matches('input,textarea'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lockKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();lockKey('del')}else if(e.key==='Enter'){lockKey('ok')}});
 
 /* ---------- perfil ---------- */
 const mi=(id,ic,t,sub,c,x='')=>`<button type="button" class="mi rp${x}" id="${id}"${c?` style="--c:${c}"`:''}><span class="mic">${I(ic)}</span><span class="tx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${I('chev')}</button>`;
-function recSheet(){if(!isDev())return;
-  sheet(`<h2>Novo código de recuperação</h2><p class="lead">O código antigo deixa de valer. Anote o novo num lugar seguro.</p><div class="mlist">${mi('rcY','shield','Gerar o novo código','')}</div>`,r=>{
-    r.querySelector('#rcY').onclick=()=>{const c=newRecovery();audit('Novo código de recuperação gerado');saveLocal();
-      sheet(`<div class="stb"><h2>Código de recuperação</h2><button type="button" class="ibt pri rp" id="xC" aria-label="Anotei">${I('check')}</button></div><p class="lead">Anote e guarde num lugar seguro. Ele aparece só agora.</p><div class="lk-code">${esc(c)}</div>`,r2=>{r2.querySelector('#xC').onclick=close})}})}
 function logout(){audit('Saiu do perfil');CFG.sess=null;saveCfg();saveLocal();close();setTimeout(showLock,300)}
 function shiftSheet(){const u=me();if(!u)return showLock();
   sheet(`<div class="prof"><span class="lav">${esc(ini(u.name))}</span><div><h2>${esc(u.name)}</h2><p>Perfil aberto desde ${fD(CFG.sess.at)===fD(Date.now())?'hoje':fD(CFG.sess.at).slice(0,5)} às ${fHM(CFG.sess.at)}</p></div></div>
-  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê')+mi('pfRec','shield','Novo código de recuperação','O código antigo deixa de valer'):''}</div>`,r=>{
+  <div class="mlist">${mi('pfSw','swap','Trocar de perfil','Outro porteiro entra com a senha dele')}${mi('pfPin','key','Trocar minha senha','')}${mi('pfRw','shield','Trocar palavra de recuperação','Usada se você esquecer a senha')}${isDev()?mi('pfAud','hist','Histórico do sistema','Quem fez o quê'):''}</div>`,r=>{
     r.querySelector('#pfSw').onclick=logout;
     r.querySelector('#pfPin').onclick=()=>{close();setTimeout(changePin,300)};
     const a=r.querySelector('#pfAud');if(a)a.onclick=()=>{close();setTimeout(auditSheet,300)};
-    const c=r.querySelector('#pfRec');if(c)c.onclick=()=>{close();setTimeout(recSheet,300)};
+    r.querySelector('#pfRw').onclick=()=>{close();setTimeout(changeRw,300)};
+  })}
+function changeRw(){const u=me();if(!u)return;
+  sheet(`<form id="crf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Palavra de recuperação</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div><p class="lead">Se você esquecer a senha, essa palavra deixa criar uma nova.</p>
+  <label class="f"><span>Sua senha</span><input id="cr0" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+  <label class="f"><span>Nova palavra de recuperação</span><input id="cr1" maxlength="60" autocomplete="off"></label></form>`,r=>{
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#crf').onsubmit=e=>{e.preventDefault();const a=r.querySelector('#cr0').value.trim(),v=rwNorm(r.querySelector('#cr1').value);
+      if(!pinOk(u,a))return toast('Senha errada','',0,1);if(v.length<3)return toast('Escreva pelo menos 3 letras','',0,1);
+      setRw(u,v);audit('Trocou a palavra de recuperação');saveLocal();close();toast('Palavra de recuperação trocada')};
   })}
 function changePin(){const u=me();if(!u)return;
   sheet(`<form id="cpf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Trocar minha senha</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div><p class="lead">${esc(u.name)}</p>
