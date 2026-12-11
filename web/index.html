@@ -942,7 +942,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.7';
+const APP_VER='8.8';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1697,7 +1697,7 @@ async function makePdf(shift){
     const foot=()=>{doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})};
     const need=h=>{if(y+h>H-52){doc.addPage();foot();y=50}};
     need(70);y+=12;doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,y,W-M,y);y+=22;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(U.rmode==='m'?'Avisos e ocorrências do mês':'Avisos e ocorrências',M,y);y+=4;
-    for(const n of ns){const c=CATS[n.cat]||CATS.recado,head=c[0]+'  ·  '+fD(n.at)+' às '+fHM(n.at)+(n.by?'  ·  '+n.by:'')+(n.st==='done'?(n.cat==='bloqueio'?'  ·  voltou':'  ·  resolvido'):'');
+    for(const n of ns){const c=tipo(n),head=c[0]+'  ·  '+fD(n.at)+' às '+fHM(n.at)+(n.by?'  ·  '+n.by:'')+(n.st==='done'?(n.cat==='bloqueio'?'  ·  voltou':'  ·  resolvido'):'');
       doc.setFont('helvetica','normal');doc.setFontSize(10);
       const lines=[];if(n.cat==='bloqueio')lines.push(...doc.splitTextToSize((n.pname||'')+' — '+blockTxt(n)+(n.until?'':(n.why==='desligado'?'':' (sem data para terminar)')),CW));if(n.text)lines.push(...doc.splitTextToSize(String(n.text),CW));
       need(30+Math.min(lines.length,4)*13);y+=18;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(head,M,y);doc.setFont('helvetica','normal');doc.setFontSize(10);
@@ -1753,7 +1753,7 @@ function auditDesc(col,o,n,rm){const hm=t=>t?fHM(t):'—';
     if(ptp(o.type)!==ptp(n.type))return'Tipo alterado: '+n.name+' ('+TYPES[tp(o.type)]+' → '+TYPES[tp(n.type)]+')';
     if(o.name!==cleanName(n.name))return'Nome alterado: '+o.name+' → '+cleanName(n.name);return'Cadastro editado: '+n.name}
   if(col==='cars'){const c=n||o,ow=byId('people',c.owner),d=vnice(c)+(c.plate?' '+c.plate:'')+(ow?' · '+ow.name:'');if(rm)return'Veículo apagado: '+d;return(o?'Veículo editado: ':'Veículo cadastrado: ')+d}
-  if(col==='notes'){const x=n||o,d=(CATS[x.cat]||CATS.recado)[0]+' · '+noteTitle(x);if(rm)return'Aviso apagado: '+d;if(!o)return'Aviso criado: '+d;
+  if(col==='notes'){const x=n||o,d=tipo(x)[0]+' · '+noteTitle(x);if(rm)return'Aviso apagado: '+d;if(!o)return'Aviso criado: '+d;
     if(o.st!==n.st)return(n.st==='done'?(n.cat==='bloqueio'?'Tirou a marcação de ausência: ':'Aviso resolvido: '):'Aviso reaberto: ')+d;
     if(JSON.stringify(o.seen||{})!==JSON.stringify(n.seen||{}))return'Ciente no aviso: '+d;return'Aviso editado: '+d}
   return'Alteração em '+col}
@@ -1866,34 +1866,40 @@ async function gcImgs(){try{const ks=await IDB.keys();const used=new Set();for(c
 /* ---------- avisos ---------- */
 const CATS={recado:['Recado','#3b5bfd'],atencao:['Atenção','#d97706'],ocorrencia:['Ocorrência','#7c3aed'],bloqueio:['Férias e afastamento','#0d9488']};
 const NIC={recado:'msg',atencao:'alert',ocorrencia:'flag',bloqueio:'away'};
+/* férias e afastamento são tipos separados na tela (por dentro continuam 'bloqueio' + motivo) */
+const TIPOS=[['recado','Recado','#3b5bfd','msg'],['atencao','Atenção','#d97706','alert'],['ocorrencia','Ocorrência','#7c3aed','flag'],['b:ferias','Férias','#0d9488','away'],['b:afastado','Afastamento','#db2777','person']];
+const tkey=n=>n.cat==='bloqueio'?(n.why==='ferias'?'b:ferias':'b:afastado'):n.cat;
+const tipo=n=>{const k=tkey(n),t=TIPOS.find(x=>x[0]===k)||TIPOS[0];return n.cat==='bloqueio'&&n.why!=='ferias'&&n.why!=='afastado'?[AWAY[n.why]||'Afastamento',t[2],t[3]]:[t[1],t[2],t[3]]};
 const WHY={ferias:'Férias',desligado:'Desligado',afastado:'Afastado',outro:'Outro motivo'};
 const blockActive=n=>n.cat==='bloqueio'&&n.st!=='done'&&(!n.until||Date.now()<=n.until);
 const isOpenN=n=>n.cat==='bloqueio'?blockActive(n):n.st!=='done';
 const blockOf=pid=>pid&&Array.isArray(S.notes)?S.notes.filter(n=>n.pid===pid&&blockActive(n)).sort((a,b)=>b.at-a.at)[0]||null:null;
 const AWAY={ferias:'De férias',desligado:'Desligado',afastado:'Afastado',outro:'Ausente'},AWAYL={ferias:'de férias',desligado:'desligado',afastado:'afastado',outro:'ausente'},AWAYX={ferias:'Tirar das férias',desligado:'Tirar a marcação de desligado',afastado:'Tirar do afastamento',outro:'Tirar a marcação'};
 const blockTxt=n=>(AWAY[n.why]||'Ausente')+(n.until?' até '+fD(n.until).slice(0,5):'');
-const noteTitle=n=>n.cat==='bloqueio'?(n.pname||'Pessoa')+' · '+blockTxt(n):(String(n.text||'').split('\n')[0].trim().slice(0,90)||(CATS[n.cat]||CATS.recado)[0]);
+const noteTitle=n=>n.cat==='bloqueio'?(n.pname||'Pessoa')+' · '+blockTxt(n):(String(n.text||'').split('\n')[0].trim().slice(0,90)||tipo(n)[0]);
 const unreadN=n=>{const u=me();return!!u&&isOpenN(n)&&n.byU!==u.id&&!(n.seen&&n.seen[u.id])};
 const unreadNotes=()=>(S.notes||[]).filter(unreadN).sort((a,b)=>(b.cat==='bloqueio')-(a.cat==='bloqueio')||(b.cat==='atencao')-(a.cat==='atencao')||b.at-a.at);
 const whenN=t=>{if(!t)return'';const d0=day0(),y=new Date(t).getFullYear();return t>=d0&&t<d0+864e5?'hoje '+fHM(t):t>=d0-864e5&&t<d0?'ontem '+fHM(t):fD(t).slice(0,5)+(y!==new Date().getFullYear()?'/'+y:'')+' '+fHM(t)};
-const nrow=n=>{const c=CATS[n.cat]||CATS.recado;return`<button type="button" class="row nrow rp" data-nt="${esc(n.id)}"><span class="ncat" style="--c:${c[1]}">${I(NIC[n.cat]||'msg')}</span><span class="tx"><span class="nm">${esc(noteTitle(n))}</span><span class="sub"><b style="color:${c[1]}">${c[0]}</b> · ${esc(whenN(n.at))}${n.by?' · '+esc(n.by):''}${n.imgs&&n.imgs.length?' · '+plural(n.imgs.length,'foto','fotos'):''}${n.st==='done'?' · '+(n.cat==='bloqueio'?'voltou':'resolvido'):n.cat==='bloqueio'&&!blockActive(n)?' · encerrado':''}</span></span>${unreadN(n)?'<i class="udot" aria-label="Não lido"></i>':''}</button>`};
+const nrow=n=>{const c=tipo(n);return`<button type="button" class="row nrow rp" data-nt="${esc(n.id)}"><span class="ncat" style="--c:${c[1]}">${I(tipo(n)[2])}</span><span class="tx"><span class="nm">${esc(noteTitle(n))}</span><span class="sub"><b style="color:${c[1]}">${c[0]}</b> · ${esc(whenN(n.at))}${n.by?' · '+esc(n.by):''}${n.imgs&&n.imgs.length?' · '+plural(n.imgs.length,'foto','fotos'):''}${n.st==='done'?' · '+(n.cat==='bloqueio'?'voltou':'resolvido'):n.cat==='bloqueio'&&!blockActive(n)?' · encerrado':''}</span></span>${unreadN(n)?'<i class="udot" aria-label="Não lido"></i>':''}</button>`};
 function checkNote(o){if(!CATS[o.cat])return'Escolha o tipo do aviso';if(!Number.isFinite(o.at))return'Data inválida';if(o.cat==='bloqueio'){if(!o.pid)return'Escolha a pessoa'}else if(!String(o.text||'').trim())return'Escreva o aviso';return''}
 function calHtml(){if(!U.calM){const d=new Date();U.calM=new Date(d.getFullYear(),d.getMonth(),1).getTime()}
   const d=new Date(U.calM),y=d.getFullYear(),mo=d.getMonth(),days=new Date(y,mo+1,0).getDate(),first=d.getDay(),t0=day0(),by={};
-  for(const n of S.notes){const k=day0(new Date(n.at));(by[k]=by[k]||new Set()).add(n.cat)}
+  for(const n of S.notes){const k=day0(new Date(n.at));(by[k]=by[k]||new Set()).add(tkey(n))}
   let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
-  for(let i=1;i<=days;i++){const k=new Date(y,mo,i).getTime(),s=by[k];cells+=`<button type="button" class="cd${k===t0?' td':''}${s?' has':''}" data-cal="${k}">${i}<em>${s?Object.keys(CATS).filter(c=>s.has(c)).map(c=>`<i style="background:${CATS[c][1]}"></i>`).join(''):''}</em></button>`}
+  for(let i=1;i<=days;i++){const k=new Date(y,mo,i).getTime(),s=by[k];cells+=`<button type="button" class="cd${k===t0?' td':''}${s?' has':''}" data-cal="${k}">${i}<em>${s?TIPOS.filter(c=>s.has(c[0])).map(c=>`<i style="background:${c[2]}"></i>`).join(''):''}</em></button>`}
   return`<div class="hint" style="margin-top:8px"><span>Calendário · toque no dia para ver tudo</span></div><div class="cal"><div class="calh"><button type="button" class="ib rp" data-calm="-1" aria-label="Mês anterior">${I('left')}</button><b>${cap(MESES[mo])} de ${y}</b><button type="button" class="ib rp" data-calm="1" aria-label="Próximo mês">${I('chev')}</button></div><div class="calw">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div>
-  <div class="calk">${Object.entries(CATS).map(([k,c])=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div></div>`}
+  <div class="calk">${TIPOS.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]}</span>`).join('')}</div></div>`}
 function renderAvisos(){const blocks=S.notes.filter(blockActive).sort((a,b)=>b.at-a.at),opens=S.notes.filter(n=>n.cat!=='bloqueio'&&n.st!=='done').sort((a,b)=>(unreadN(b)-unreadN(a))||(b.at-a.at));
   let h='';
-  if(blocks.length)h+=`<div class="hint"><span>Férias e afastamentos</span><span>${blocks.length}</span></div>`+blocks.map(nrow).join('');
+  {const fe=blocks.filter(n=>n.why==='ferias'),af=blocks.filter(n=>n.why!=='ferias');
+  if(fe.length)h+=`<div class="hint"><span>Férias</span><span>${fe.length}</span></div>`+fe.map(nrow).join('');
+  if(af.length)h+=`<div class="hint"><span>Afastamentos</span><span>${af.length}</span></div>`+af.map(nrow).join('');}
   if(opens.length)h+=`<div class="hint"><span>Em aberto · fica aqui até marcarem como resolvido</span><span>${opens.length}</span></div>`+opens.map(nrow).join('');
   if(!blocks.length&&!opens.length)h+=`<p class="note" style="margin:14px 20px 4px">Nenhum aviso em aberto. Toque no + para registrar um recado, ocorrência ou quem está de férias.</p>`;
   return h+calHtml()+'<div style="height:84px"></div>'}
-function noteSheet(id){const n=byId('notes',id);if(!n)return;const u=me(),c=CATS[n.cat]||CATS.recado,un=unreadN(n),act=blockActive(n);
+function noteSheet(id){const n=byId('notes',id);if(!n)return;const u=me(),c=tipo(n),un=unreadN(n),act=blockActive(n);
   const seen=Object.entries(n.seen||{}).map(([k,t])=>{const x=S.users.find(y=>y.id===k);return x?x.name+' ('+whenN(t)+')':''}).filter(Boolean);
-  sheet(`<span class="ntag" style="--c:${c[1]}">${I(NIC[n.cat]||'msg')}${c[0]}</span>
+  sheet(`<span class="ntag" style="--c:${c[1]}">${I(tipo(n)[2])}${c[0]}</span>
   <h2 style="margin-top:10px">${esc(n.cat==='bloqueio'?(n.pname||'Pessoa'):noteTitle(n))}</h2>
   <p class="lead">${longDay(n.at)} de ${new Date(n.at).getFullYear()} às ${fHM(n.at)}${n.by?' · por '+esc(n.by):''}${n.edited?' · editado':''}</p>
   ${n.cat==='bloqueio'?`<p class="note" style="margin-top:0">${act?'Quando tocarem no nome para registrar a entrada, o app avisa que está '+esc(AWAYL[n.why]||'ausente')+'. A entrada não é bloqueada.':n.st==='done'?'Voltou · marcado por '+esc(n.doneBy||'—')+' · '+esc(whenN(n.doneAt)):'Terminou em '+fD(n.until)}</p>`:''}
@@ -1914,10 +1920,10 @@ function noteForm(id,pre={}){const o=id?byId('notes',id):null;if(id&&!o)return;
   const n=o?JSON.parse(JSON.stringify(o)):{cat:pre.cat||'recado',at:pre.at||Date.now(),text:'',imgs:[],why:'ferias',until:0,pid:pre.pid||'',pname:pre.pid&&byId('people',pre.pid)?byId('people',pre.pid).name:''};
   if(!n.why)n.why='ferias';const added=[];
   sheet(`<form id="nf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Cancelar">${I('x')}</button><h2>${o?'Editar aviso':'Novo aviso'}</h2><button class="ibt pri rp" type="submit" aria-label="Salvar">${I('check')}</button></div>
-  <div class="f"><span>Tipo</span><div class="opts" id="nCat">${Object.entries(CATS).map(([k,c])=>`<button type="button" data-nc="${k}" class="rp">${I(NIC[k])}${c[0]}</button>`).join('')}</div></div>
+  <div class="f"><span>Tipo</span><div class="opts" id="nCat">${TIPOS.map(t=>`<button type="button" data-nc="${t[0]}" class="rp">${I(t[3])}${t[1]}</button>`).join('')}</div></div>
   <div id="nBlk">
    <div class="f"><span>Quem</span><div id="nPsel"></div><label class="search" style="margin:6px 0 0"><svg><use href="#i-search"/></svg><input id="nPq" placeholder="Buscar no cadastro" autocomplete="off"></label><div class="hits" id="nHits"></div></div>
-   <div class="f"><span>Motivo</span><div class="opts" id="nWhy">${Object.entries(WHY).map(([k,l])=>`<button type="button" data-nw="${k}" class="rp">${l}</button>`).join('')}</div></div>
+   <div class="f" hidden><span>Motivo</span><div class="opts" id="nWhy">${Object.entries(WHY).map(([k,l])=>`<button type="button" data-nw="${k}" class="rp">${l}</button>`).join('')}</div></div>
    <label class="f" id="nUnB"><span>Volta quando (opcional)</span><input type="date" id="nUn" value="${n.until?ymd(new Date(n.until)):''}" min="${ymd(new Date())}"></label>
   </div>
   <label class="f"><span id="nAtL">Quando aconteceu</span><input type="datetime-local" id="nAt" value="${toLocal(n.at)}"></label>
@@ -1930,14 +1936,14 @@ function noteForm(id,pre={}){const o=id?byId('notes',id):null;if(id&&!o)return;
       q('#nTx').placeholder=b?'Ex.: volta dia 05/01':n.cat==='ocorrencia'?'Ex.: o portão 2 travou às 14h e o técnico foi chamado':n.cat==='atencao'?'Ex.: não liberar retirada de máquina sem falar com o gerente':'Ex.: o caminhão 3 só volta amanhã';
       q('#nPsel').innerHTML=n.pid?`<div class="psel"><b>${esc(n.pname)}</b><button type="button" class="shx rp" data-npx aria-label="Trocar pessoa">${I('x')}</button></div>`:'';
       q('#nPq').closest('.search').hidden=!!n.pid;
-      q('#nCat').querySelectorAll('[data-nc]').forEach(x=>x.classList.toggle('on',x.dataset.nc===n.cat));
+      q('#nCat').querySelectorAll('[data-nc]').forEach(x=>x.classList.toggle('on',x.dataset.nc===tkey(n)));
       q('#nWhy').querySelectorAll('[data-nw]').forEach(x=>x.classList.toggle('on',x.dataset.nw===n.why))};
     const hits=()=>{const s=q('#nPq').value.trim();q('#nHits').innerHTML=s?ppl().filter(p=>match(p,s)).slice(0,6).map(p=>`<button type="button" class="rp" data-np="${esc(p.id)}">${I('person')}<span style="color:var(--ink);font-weight:700;font-size:15.5px">${esc(p.name)}</span> <span>${subOf(p)}</span></button>`).join('')||'<p class="note">Ninguém com esse nome no cadastro.</p>':''};
     const imDraw=()=>{q('#nIm').innerHTML=n.imgs.map(x=>`<span class="nim"><img data-im="${esc(x.id)}" alt="Foto"><button type="button" class="nimx" data-nix="${esc(x.id)}" aria-label="Tirar foto">${I('x')}</button></span>`).join('')+(n.imgs.length<4?`<label class="nadd2 rp" for="nFile" id="nAddB" aria-label="Adicionar foto">${I('cam')}Foto</label>`:'');hydrate(q('#nIm'))};
     ui();imDraw();
     q('#nPq').addEventListener('input',hits);
     r.addEventListener('click',e=>{const t=e.target.closest('[data-nc],[data-nw],[data-np],[data-npx],[data-nix]');if(!t)return;const d=t.dataset;
-      if(d.nc){n.cat=d.nc;ui();if(n.cat==='bloqueio'&&!n.pid)setTimeout(()=>q('#nPq').focus(),50)}
+      if(d.nc){if(d.nc.startsWith('b:')){n.cat='bloqueio';n.why=d.nc.slice(2)}else n.cat=d.nc;ui();if(n.cat==='bloqueio'&&!n.pid)setTimeout(()=>q('#nPq').focus(),50)}
       else if(d.nw){n.why=d.nw;if(n.why==='desligado')q('#nUn').value='';ui()}
       else if(d.np){const p=byId('people',d.np);if(!p)return;n.pid=p.id;n.pname=p.name;q('#nPq').value='';hits();ui()}
       else if(d.npx!==undefined){n.pid='';n.pname='';ui();setTimeout(()=>q('#nPq').focus(),50)}
@@ -1951,7 +1957,7 @@ function noteForm(id,pre={}){const o=id?byId('notes',id):null;if(id&&!o)return;
       const obj={...(o||{id:uid(),created:Date.now(),by:u?u.name:'',byU:u?u.id:'',st:'open',seen:{}}),cat:n.cat,at,text:tx,imgs:n.imgs,pid:b?n.pid:'',pname:b?n.pname:'',why:b?n.why:'',until:b?until:0};
       if(o){obj.edited=true;obj.editedAt=Date.now()}
       const err=checkNote(obj);if(err){toast(err,'',0,1);if(!b&&!tx)q('#nTx').focus();return}
-      if(!put('notes',obj))return;close();buzz();toast(o?'Aviso atualizado':'Aviso registrado',CATS[obj.cat][0]+' · '+noteTitle(obj))};
+      if(!put('notes',obj))return;close();buzz();toast(o?'Aviso atualizado':'Aviso registrado',tipo(obj)[0]+' · '+noteTitle(obj))};
   })}
 function daySheet(k){const ns=S.notes.filter(n=>n.at>=k&&n.at<k+864e5).sort((a,b)=>a.at-b.at);
   sheet(`<div class="stb"><h2>${longDay(k)}</h2><button type="button" class="ibt pri rp" id="dn" aria-label="Novo aviso neste dia">${I('plus')}</button></div><p class="lead">${new Date(k).getFullYear()} · ${ns.length?plural(ns.length,'registro','registros'):'nenhum registro neste dia'}</p>
@@ -1967,8 +1973,8 @@ function briefSheet(list){
     r.querySelector('#xC').onclick=close;
     r.querySelector('#bAll').onclick=()=>{const u=me();if(!u)return;const t=Date.now();let c=0;for(const n of list){const x=byId('notes',n.id);if(x){apply('notes',{...x,seen:{...(x.seen||{}),[u.id]:t}});c++}}audit('Ciente de '+plural(c,'aviso','avisos')+' ao entrar');saveLocal();render();close();buzz();toast('Ciente registrado',plural(c,'aviso','avisos'))};
   })}
-function blockWarn(n,go){const c=CATS.bloqueio[1],nm=n.pname||'Essa pessoa';
-  sheet(`<span class="ntag" style="--c:${c}">${I('away')}${CATS.bloqueio[0]}</span><h2 style="margin-top:10px">${esc(nm)}</h2>
+function blockWarn(n,go){const tp_=tipo(n),c=tp_[1],nm=n.pname||'Essa pessoa';
+  sheet(`<span class="ntag" style="--c:${c}">${I(tp_[2])}${tp_[0]}</span><h2 style="margin-top:10px">${esc(nm)}</h2>
   <p class="lead">Foi marcado como ${esc(AWAYL[n.why]||'ausente')}${n.until?' até '+fD(n.until).slice(0,5):''} · por ${esc(n.by||'—')}, ${esc(whenN(n.at))}</p>
   ${n.text?`<p class="ntext">${esc(n.text)}</p>`:''}
   <div class="mlist">${mi('bGo','in','Registrar entrada','Continua marcado como '+esc(AWAYL[n.why]||'ausente'),'var(--in)')}${mi('bBack','check',AWAYX[n.why]||'Tirar a marcação','Já voltou · tira a marcação e registra a entrada',c)}</div>`,r=>{
