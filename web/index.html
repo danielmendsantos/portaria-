@@ -945,7 +945,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='9.5';
+const APP_VER='9.6';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1942,7 +1942,8 @@ const uname=id=>{const x=S.users.find(y=>y.id===id);if(x)return x.name;const g=(
 const rmVoters=q=>S.users.filter(u=>u.id!==q.target);
 const rmCount=q=>{const vs=rmVoters(q),ids=new Set(vs.map(u=>u.id));let ok=0,no=0;for(const[k,v]of Object.entries(q.votes||{}))if(ids.has(k)){if(v.v==='ok')ok++;else no++}const need=Math.floor(vs.length/2)+1;return{ok,no,need,total:vs.length,left:vs.length-ok-no}};
 const rmState=q=>{if(q.st!=='open')return q.st;if(!S.users.some(u=>u.id===q.target))return 'gone';const c=rmCount(q);if(c.ok>=c.need)return 'approved';if(c.ok+c.left<c.need)return 'rejected';return 'open'};
-const rmOpen=()=>(S.rmq||[]).filter(q=>q.st==='open'&&S.users.some(u=>u.id===q.target)).sort((a,b)=>b.at-a.at);
+const rmAll=()=>(S.rmq||[]).filter(q=>q.st==='open'&&S.users.some(u=>u.id===q.target)).sort((a,b)=>b.at-a.at);
+const rmOpen=()=>{const u=me();return rmAll().filter(q=>!u||q.target!==u.id)};
 /* o que este porteiro precisa ver: votos pendentes dele e novidades dos pedidos que ele fez */
 const rmNews=q=>{const u=me();if(!u||q.by!==u.id)return[];return Object.entries(q.votes||{}).filter(([k,v])=>k!==u.id&&!(q.told||{})[k]).map(([k,v])=>({id:k,v:v.v,at:v.at}))};
 const rmMine=()=>{const u=me();if(!u)return[];return rmOpen().filter(q=>(q.target!==u.id&&!(q.votes||{})[u.id])||rmNews(q).length||(q.by===u.id&&rmState(q)!=='open'))};
@@ -1950,7 +1951,7 @@ const rmLabel=q=>{const st=rmState(q),c=rmCount(q);return st==='approved'?'Aprov
 const rmRow=q=>{const u=me(),st=rmState(q),mine=u&&q.target!==u.id&&!(q.votes||{})[u.id],c=st==='rejected'?'#e5384f':st==='approved'?'#16a34a':'#e5384f';
   return`<button type="button" class="row nrow rp" data-rmq="${esc(q.id)}"><span class="ncat" style="--c:${c}">${I('trash')}</span><span class="tx"><span class="nm">Remover ${esc(q.tname)}</span><span class="sub"><b style="color:${c}">${mine?'Seu voto':'Pedido de '+esc(q.byName)}</b> · ${rmLabel(q)}</span></span>${mine||rmNews(q).length?'<i class="udot" aria-label="Novo"></i>':''}</button>`};
 function rmAsk(tid){const u=me(),t=S.users.find(x=>x.id===tid);if(!u||!t||t.dev||t.id===u.id)return;
-  const ex=rmOpen().find(q=>q.target===tid);if(ex){toast('Já existe um pedido para remover '+t.name,'Veja em Avisos',0,1);return rmSheet(ex.id)}
+  const ex=rmAll().find(q=>q.target===tid);if(ex){toast('Já existe um pedido para remover '+t.name,'Veja em Avisos',0,1);return rmSheet(ex.id)}
   const n=rmVoters({target:tid}).length,need=Math.floor(n/2)+1;
   sheet(`<form id="rmf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>Remover ${esc(t.name)}</h2><button class="ibt pri rp" type="submit" aria-label="Enviar pedido">${I('check')}</button></div>
   <p class="lead">Todos os porteiros recebem o pedido em Avisos e votam. Precisa de ${plural(need,'aprovação','aprovações')} de ${n} (${esc(t.name)} não vota). O seu pedido já conta como aprovação.</p>
@@ -1964,7 +1965,7 @@ function rmAsk(tid){const u=me(),t=S.users.find(x=>x.id===tid);if(!u||!t||t.dev|
       toast('Pedido enviado','Aparece em Avisos para todos votarem');
       if(rmState(q)==='approved')setTimeout(()=>rmSheet(q.id),350)};
   })}
-function rmSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u=me();if(!u)return;
+function rmSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u=me();if(!u||q.target===u.id)return;
   // quem pediu: marca como vistas as respostas
   if(q.by===u.id){const nw=rmNews(q);if(nw.length){q.told={...(q.told||{})};for(const x of nw)q.told[x.id]=Date.now();saveLocal();render()}}
   const st=rmState(q),c=rmCount(q),isT=q.target===u.id,isBy=q.by===u.id,my=(q.votes||{})[u.id];
@@ -1973,7 +1974,7 @@ function rmSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u
   <h2 style="margin-top:10px">Remover ${esc(q.tname)}</h2>
   <p class="lead">Pedido de ${esc(q.byName)} · ${longDay(q.at)} às ${fHM(q.at)}</p>
   <p class="ntext"><b>Motivo:</b> ${esc(q.why)}</p>
-  <p class="note">${st==='approved'?'A maioria aprovou. '+(isBy?'Agora é só você confirmar a remoção.':esc(q.byName)+' precisa confirmar a remoção.'):st==='rejected'?'A maioria rejeitou. '+esc(q.tname)+' continua.':`Precisa de ${c.need} de ${c.total} aprovações. Até agora: ${c.ok} ${c.ok===1?'aprovação':'aprovações'}, ${c.no} ${c.no===1?'rejeição':'rejeições'}.`}${isT?' Você não vota no pedido sobre você.':''}</p>
+  <p class="note">${st==='approved'?'A maioria aprovou. '+(isBy?'Agora é só você confirmar a remoção.':esc(q.byName)+' precisa confirmar a remoção.'):st==='rejected'?'A maioria rejeitou. '+esc(q.tname)+' continua.':`Precisa de ${c.need} de ${c.total} aprovações. Até agora: ${c.ok} ${c.ok===1?'aprovação':'aprovações'}, ${c.no} ${c.no===1?'rejeição':'rejeições'}.`}</p>
   <div class="pick">${vl}</div>
   ${st==='open'&&!isT&&!my?`<div class="qa"><button type="button" class="pri rp" id="rmOk" style="--c:#16a34a"><span class="qi">${I('check')}</span>Aprovar</button><button type="button" class="rp" id="rmNo" style="--c:#e5384f"><span class="qi">${I('x')}</span>Rejeitar</button></div>`:''}
   ${st==='open'&&!isT&&my&&!isBy?`<div class="acts"><button class="btn rp full" type="button" id="rmUn">Mudar meu voto (você ${my.v==='ok'?'aprovou':'rejeitou'})</button></div>`:''}
@@ -2091,7 +2092,7 @@ function blockWarn(n,go){const tp_=tipo(n),c=tp_[1],nm=n.pname||'Essa pessoa';
 /* ---------- events ---------- */
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-nt],[data-cal],[data-calm],[data-own],[data-tst],[data-month],[data-rm],[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('[data-nt],[data-rmq],[data-cal],[data-calm],[data-own],[data-tst],[data-month],[data-rm],[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
   if(t.matches('[data-cty]')){U.cty=d.cty;buzz();renderCad();return}
   if(d.abc!==undefined&&t.matches('[data-abc]')){U.abc=U.abc===d.abc?'':d.abc;buzz();renderIn();return}
