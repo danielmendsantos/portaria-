@@ -643,7 +643,7 @@ main{padding-bottom:110px}
 /* login */
 .lk-top{margin:calc(env(safe-area-inset-top,0px) + 14px) 16px 0;padding:24px 22px 26px;border-radius:32px;background:#3b5bfd!important;box-shadow:0 18px 40px -18px rgba(59,91,253,.75)}
 .lk-top::before{width:260px;height:260px;right:-70px;top:-110px;border:0;background:radial-gradient(circle at 40% 40%,#9db0ff 0%,#6f88ff 35%,rgba(59,91,253,0) 70%);opacity:.9}
-.lk-clock{font-weight:600;letter-spacing:-.05em}
+.lk-hi{position:relative;font-size:40px;line-height:46px;font-weight:700;letter-spacing:-.035em;margin-top:18px}.lk-top .lk-sh{margin-top:4px;font-size:15px;line-height:21px;padding-right:56px}.lk-ic{position:absolute;right:20px;bottom:22px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}.lk-ic svg{width:22px;height:22px;fill:#fff}
 .lk-body{margin-top:0;background:none;border-radius:0;padding-top:20px}
 .lk-body h2{font-weight:700}
 .lk-list{border-radius:28px;box-shadow:var(--sh2)}
@@ -942,7 +942,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='8.9';
+const APP_VER='9.0';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1797,7 +1797,9 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':'Senha de '+(a?a.name:'')+' para liberar '+(u?u.name:''))+dots(a?a.len||4:4)+kp(0)}
   else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
-  L.innerHTML=`<div class="lk-top"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div><div class="lk-clock" id="lkClock">${fHM(now)}</div><div class="lk-sh">${esc(cap(longDay(now)))}</div></div><div class="lk-body">${b}</div>`;}
+  const hr=new Date(now).getHours(),greet=hr>=5&&hr<12?'Bom dia':hr>=12&&hr<18?'Boa tarde':'Boa noite';
+  const sub={pick:'Toque no seu nome para entrar',pin:u?'Olá, '+u.name.split(' ')[0]+'!':'',new:'Primeiro acesso: crie sua senha',new2:'Confirme a senha nova',word:'Último passo antes de entrar',forgot:'Vamos recuperar seu acesso',rcode:'Vamos recuperar seu acesso',auth:'Outro porteiro libera a senha nova'}[LK.st]||'';
+  L.innerHTML=`<div class="lk-top"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div><div class="lk-hi">${greet}</div><div class="lk-sh">${esc(sub)}</div><span class="lk-ic">${I(LK.st==='pick'?'person':LK.st==='pin'?'key':'shield')}</span></div><div class="lk-body">${b}</div>`;}
 function lockKey(k){if(Date.now()<LK.until)return;const u=S.users.find(x=>x.id===LK.u),a=S.users.find(x=>x.id===LK.for);
   const max=LK.st==='pin'?(u&&u.len)||4:LK.st==='auth'?(a&&a.len)||4:LK.st==='new2'?LK.tmp.length:LK.st==='new'?6:0;if(!max)return;
   if(k==='del'){LK.pin=LK.pin.slice(0,-1);LK.err='';lockDraw();return}
@@ -2055,7 +2057,7 @@ SC.addEventListener('scroll',()=>{$('#appbar').classList.toggle('sc',SC.scrollTo
 
 let lastDay=day0();
 function tick(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>:'+pad(d.getSeconds())+'</small>';
-  if(!$('#lock').hidden){const c=$('#lkClock');if(c)c.textContent=fHM(d)}
+
   if(d.getSeconds()===0){pltDraw()}
   if(d.getSeconds()===0)document.querySelectorAll('[data-since]').forEach(el=>el.textContent=dur(Date.now()-Number(el.dataset.since)));
   if(day0()!==lastDay){lastDay=day0();render()}}
