@@ -44,6 +44,8 @@ class Repo(private val arquivo: File?) {
     val pessoas = mutableStateListOf<Pessoa>()
     val visitas = mutableStateListOf<Visita>()
     var porteiro by mutableStateOf("Porteiro de teste")
+    /** false = tocou na pessoa, ela já entra (sem perguntar). */
+    var confirmarEntrada by mutableStateOf(true)
     var agora: () -> Long = { System.currentTimeMillis() }
 
     init { carregar() }
@@ -136,6 +138,7 @@ class Repo(private val arquivo: File?) {
         val j = JSONObject()
         j.put("versao", 1)
         j.put("porteiro", porteiro)
+        j.put("confirmarEntrada", confirmarEntrada)
         j.put("pessoas", JSONArray().apply { pessoas.forEach { put(pjson(it)) } })
         j.put("visitas", JSONArray().apply { visitas.forEach { put(vjson(it)) } })
         val tmp = File(f.parentFile, f.name + ".tmp")
@@ -149,6 +152,7 @@ class Repo(private val arquivo: File?) {
         try {
             val j = JSONObject(f.readText())
             porteiro = j.optString("porteiro", porteiro)
+            confirmarEntrada = j.optBoolean("confirmarEntrada", true)
             val ps = j.optJSONArray("pessoas") ?: JSONArray()
             for (i in 0 until ps.length()) pessoa(ps.getJSONObject(i))?.let { pessoas.add(it) }
             val vs = j.optJSONArray("visitas") ?: JSONArray()

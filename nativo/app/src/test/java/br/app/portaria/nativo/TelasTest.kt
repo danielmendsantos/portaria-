@@ -186,6 +186,21 @@ class TelasTest {
         assertTrue(!g.ocupado)
     }
 
+    @Test fun portaoVarios() {
+        val g = Portao(); g.ajusta(200)
+        val ps = repo.pessoas.toList()
+        g.sync(ps.map { Fila(it.id, it.nome, it.avatar, null, "azul") }); roda(g, 1f)
+        val (a, b, c) = ps.filter { it.carro == null }.take(3)
+        g.entraAPe(a.id); roda(g, .6f)
+        g.entraAPe(b.id); roda(g, 3f)
+        g.entraAPe(c.id); roda(g, 1.5f); salva(g, "p11_varios_passando")
+        assertTrue(g.cancela > .9f)            // continua aberta enquanto chegam pessoas
+        roda(g, 25f); salva(g, "p12_varios_fechou")
+        assertTrue(g.gente[a.id] == null && g.gente[b.id] == null && g.gente[c.id] == null)
+        assertTrue(!g.ocupado)
+        assertTrue(g.cancela < .05f)
+    }
+
     @Test fun dialogoCarona() {
         rule.mainClock.autoAdvance = false
         val mot = repo.pessoas.first { it.carro != null && !it.carro!!.moto && !repo.estaDentro(it.id) }

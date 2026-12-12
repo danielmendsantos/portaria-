@@ -49,6 +49,28 @@ object Mini {
         listOf("...kppkpPk...", "..kbbkkbbk...", "..kkkk.kkk..."),
         listOf("...kppkpPk...", "...kbbkkbbk..", "...kkk.kkkk.."),
     )
+    private val LADO = listOf(
+        "...kkkkkk....",
+        ".kkhhhhhhkk..",
+        "khhLLhhhhhhk.",
+        "khhhhhhhhhhk.",
+        "kshhhhhhhhhk.",
+        "ksssshhhhhhk.",
+        "ksessshhhhhk.",
+        "kssssssShhk..",
+        ".kssmsSShk...",
+        "..kkSSSkkk...",
+        "...kccccck...",
+        "...kcccCck...",
+        "...kcccCck...",
+        "...kcstCck...",
+        "...kpppppk...",
+    )
+    private val PES_LADO = listOf(
+        listOf("...kpppPk....", "..kbbbbbk....", "..kkkkkkk...."),
+        listOf("..kppk.kPk...", ".kbbbk.kbbk..", ".kkkkk.kkkk.."),
+        listOf("...kppkPk....", "..kbbbkbbk...", "..kkkkkkkk..."),
+    )
     val PELE = listOf("#F1BD98", "#EDAA80", "#D9A070", "#C98A62", "#B5784F", "#A46A45", "#7A4A30")
     val CABELO = listOf("#1C1A18", "#3A2A20", "#5A3A24", "#8A5A34", "#C9A24A", "#9A4A22", "#8A8680", "#D8D4C8")
     val ROUPA = listOf(
@@ -64,9 +86,9 @@ object Mini {
 
     fun longo(a: Avatar) = a.fem && a.cabelo != "pixie"
 
-    /** quadro: 0 parado, 1 e 2 andando. costas = andando para cima. */
-    fun img(a: Avatar, quadro: Int, costas: Boolean): Img {
-        val chave = "$a/$quadro/$costas"
+    /** quadro: 0 parado, 1 e 2 andando. costas = andando para cima. lado = de perfil (olhando para a esquerda). */
+    fun img(a: Avatar, quadro: Int, costas: Boolean, lado: Boolean = false): Img {
+        val chave = "$a/$quadro/$costas/$lado"
         cache[chave]?.let { return it }
         val h = cor(CABELO, a.corCabelo); val c = cor(ROUPA, a.corCamisa); val p = cor(ROUPA, a.corCalca); val s = cor(PELE, a.pele)
         val sombra = 0xFF140F0A.toInt()
@@ -76,10 +98,15 @@ object Mini {
             'c' to c, 'C' to C.mix(c, sombra, .3f), 't' to C.mix(p, sombra, .4f), 'p' to p, 'P' to C.mix(p, sombra, .3f),
             'b' to 0xFF3A3228.toInt(),
         )
-        val linhas = (if (costas) COSTAS + CORPO.drop(COSTAS.size) else CORPO) + PES[quadro]
+        val linhas = when {
+            lado -> LADO + PES_LADO[quadro]
+            costas -> COSTAS + CORPO.drop(COSTAS.size) + PES[quadro]
+            else -> CORPO + PES[quadro]
+        }
         val im = Img(W, H)
         if (longo(a)) {
-            for (y in 3..11) for (x in 2..12) im.px[y * W + x] = h
+            val xs = if (lado) 7..12 else 2..12
+            for (y in 3..11) for (x in xs) im.px[y * W + x] = h
             contorna(im)
         }
         for ((y, r) in linhas.withIndex()) for ((x, ch) in r.withIndex()) {
@@ -226,19 +253,50 @@ class Portao(private val semente: Int = 7) : Cena {
     }
 
     // ---- cutscene: entrada a pé ----
+    // quem está passando pela cancela aberta (várias pessoas seguidas)
+    private var sessaoAPe = false
+    private val passando = HashSet<String>()
+    private var ultimaPassagem = 0f
+    private var nPassagem = 0
+    private val pendentes = mutableListOf<String>()
+
+    /** A pessoa vai até a cancela, espera abrir e entra. */
+    private fun passa(id: String) {
+        val p = gente[id] ?: run { reservados -= id; return }
+        passando += id
+        val k = nPassagem++ % 3
+        p.fila.clear()
+        p.roteiro(
+            Vai(VAO_X - 3f + k * 3f, ESPERA_Y + k * 2f), Vira(0),
+            Ate { cancela >= .98f },
+            Vai(VAO_X, 66f), Vai(VAO_X + 2f, 54f), Fade(0f, 3f),
+            Faz { gente.remove(id); reservados -= id; passando -= id; ultimaPassagem = this.t },
+        )
+    }
+
+    /**
+     * Entrada a pé. Se a cancela já está aberta (ou abrindo) para outra pessoa,
+     * a pessoa só entra junto; a cancela só fecha quando ninguém mais estiver passando.
+     */
     fun entraAPe(id: String) {
         reservados += id
+        if (sessaoAPe) { passa(id); return }
+        pendentes += id
+        if (pendentes.size > 1) return
         cortes.addLast {
-            val p = gente[id]
-            if (p == null) { reservados -= id; return@addLast }
-            etapa({
-                p.fila.clear(); p.roteiro(Vai(VAO_X, ESPERA_Y), Vira(0))
-                guardaVaiAoPainel()
-            }) { p.livre && guarda.livre }
+            sessaoAPe = true
+            val l = pendentes.toList(); pendentes.clear()
+            l.forEach { passa(it) }
+            etapa({ guardaVaiAoPainel() }) { guarda.livre }
             aperta(true)
-            etapa({ guarda.roteiro(Vai(LONGE_X, LONGE_Y), Vira(3)) }) { cancela >= .98f }
-            etapa({ p.roteiro(Vai(VAO_X, 66f), Vai(VAO_X + 2f, 54f), Fade(0f, 3f)) }) { p.alpha <= .01f }
-            etapa({ gente.remove(id); reservados -= id; guardaVaiAoPainel(false) }) { guarda.livre }
+            etapa({ guarda.roteiro(Vai(LONGE_X, LONGE_Y), Vira(3)) }) { cancela >= .98f && guarda.livre }
+            // espera todo mundo passar (e mais um pouquinho, caso alguém novo seja tocado)
+            etapa({ ultimaPassagem = this.t }) {
+                val acabou = passando.isEmpty() && this.t - ultimaPassagem > 1.6f
+                if (acabou) sessaoAPe = false
+                acabou
+            }
+            etapa({ guardaVaiAoPainel(false) }) { guarda.livre }
             aperta(false)
             etapa({ guarda.roteiro(Vai(CASA_X, CASA_Y), Vira(3)); reposiciona(true) }) { cancela <= .02f && guarda.livre }
         }
@@ -251,7 +309,7 @@ class Portao(private val semente: Int = 7) : Cena {
         cortes.addLast {
             val vao = todos.mapNotNull { gente[it] }
             if (vao.isEmpty()) { reservados -= todos.toSet(); return@addLast }
-            val resto = gente.filterKeys { it !in todos }.values.toList()
+            val resto = gente.filterKeys { it !in todos && it !in reservados }.values.toList()
             etapa({
                 // quem vai no veículo sai pela direita; o resto sai da tela
                 for (a in vao) { a.fila.clear(); a.roteiro(Vai(W + 12f, a.y, 30f), Fade(0f, 6f)) }
@@ -411,10 +469,11 @@ class Portao(private val semente: Int = 7) : Cena {
         val andando = a.pose == Pose.ANDANDO
         val q = if (andando) 1 + ((a.andou / 2.2f).toInt() % 2) else 0
         val costas = a.dir == 0
-        val im = Mini.img(av, q, costas)
+        val lado = a.dir == 1 || a.dir == 3
+        val im = Mini.img(av, q, costas, lado)
         t.sombra(a.x.toInt(), a.y.toInt(), 5, 1, .3f * a.alpha)
         val bob = if (andando && q == 1) 1 else 0
-        t.img(im, a.x.toInt() - Mini.W / 2, a.y.toInt() - Mini.H + 1 - bob, flip = a.dir == 1, alpha = a.alpha)
+        t.img(im, a.x.toInt() - Mini.W / 2, a.y.toInt() - Mini.H + 1 - bob, flip = a.dir == 3, alpha = a.alpha)
     }
 
     private fun desenhaVeiculo(t: Tela, v: Ator) {
@@ -428,10 +487,12 @@ class Portao(private val semente: Int = 7) : Cena {
             // quem pilota aparece em cima da moto
             val m = motorista
             if (m != null) {
-                val p = Mini.img(m, 0, !lado)
-                t.img(p, x - Mini.W / 2 + (if (lado) -1 else 0), y - im.h - 9, 0, 0, p.w, 13, flip = false, alpha = v.alpha)
+                val p = Mini.img(m, 0, !lado, lado)
+                t.img(p, x - Mini.W / 2 + (if (v.dir == 3) 1 else 0), y - im.h - 9, 0, 0, p.w, 14, flip = v.dir == 3, alpha = v.alpha)
             }
         }
-        t.img(im, x - im.w / 2, y - im.h + 1, flip = v.dir == 3, alpha = v.alpha)
+        // o carro está desenhado olhando para a esquerda; a moto, para a direita
+        val flip = if (veiculoTipo == "moto") v.dir == 1 else v.dir == 3
+        t.img(im, x - im.w / 2, y - im.h + 1, flip = flip, alpha = v.alpha)
     }
 }

@@ -153,7 +153,15 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     PortaoView(portao, { quadro }, minutoFixo, Modifier.fillMaxSize(),
-                        onToque = { id -> repo.pessoa(id)?.let { tocado = it } },
+                        onToque = { id ->
+                            repo.pessoa(id)?.let { p ->
+                                when {
+                                    repo.confirmarEntrada -> tocado = p
+                                    p.carro != null -> entrarDeVeiculo(p, emptyList())
+                                    else -> entrarAPe(p)
+                                }
+                            }
+                        },
                         onSegurar = { id -> editar = id })
                     TopoPortao(minutoFixo, fora.size, Modifier.align(Alignment.TopCenter), onCadastrar = { editar = "" }, onAjustes = { config = true })
                     if (repo.pessoas.isEmpty()) Column(Modifier.align(Alignment.BottomCenter).padding(16.dp).fillMaxWidth()
@@ -428,6 +436,16 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Text("Nome do controlador de acesso", style = txt(10, Cor.cinza))
         Spacer(Modifier.height(6.dp))
         Campo(repo.porteiro, { repo.porteiro = it.take(40) }, "Seu nome", Modifier.fillMaxWidth())
+        Spacer(Modifier.height(14.dp))
+        Text("Ao tocar na pessoa", style = txt(10, Cor.cinza))
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Chip("Perguntar", repo.confirmarEntrada, Modifier.weight(1f)) { repo.confirmarEntrada = true; repo.salvar() }
+            Spacer(Modifier.width(6.dp))
+            Chip("Entra direto", !repo.confirmarEntrada, Modifier.weight(1f)) { repo.confirmarEntrada = false; repo.salvar() }
+        }
+        Text(if (repo.confirmarEntrada) "Aparece a pergunta antes de marcar a entrada." else "Tocou, já entra. Quem tem veículo entra com ele (segure o dedo para editar).",
+            style = txt(9, Cor.cinza), modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(14.dp))
         BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.carregarTeste(); onFechar() }
         Spacer(Modifier.height(8.dp))
