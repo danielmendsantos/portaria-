@@ -35,7 +35,7 @@ jobs:
         run: |
           gradle -p nativo :app:testDebugUnitTest -Proborazzi.test.record=true --no-daemon --stacktrace || {
             # mostra o erro completo de cada teste que falhou
-            grep -h -A40 "<failure" nativo/app/build/test-results/testDebugUnitTest/*.xml | head -120
+            grep -h -A400 "<failure" nativo/app/build/test-results/testDebugUnitTest/*.xml | grep -vE "^\s+at (java|jdk|sun|org\.junit|org\.gradle|worker|org\.robolectric\.(internal|RobolectricTestRunner))" | head -150
             exit 1
           }
 
