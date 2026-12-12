@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -100,15 +101,15 @@ fun PecasBoneco(av: Avatar, acessorios: Boolean = false, onAv: (Avatar) -> Unit)
     if (acessorios) {
         Rotulo("CHAPÉU")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((c, n) in Avatar.CHAPEUS) Chip(n, av.chapeu == c) { onAv(av.copy(chapeu = c)) }
+            for ((c, n) in Avatar.CHAPEUS) Chip(n, av.chapeu == c, Modifier.testTag("chapeu_$c")) { onAv(av.copy(chapeu = c)) }
         }
         Rotulo("ÓCULOS")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((c, n) in Avatar.OCULOS) Chip(n, av.oculos == c) { onAv(av.copy(oculos = c)) }
+            for ((c, n) in Avatar.OCULOS) Chip(n, av.oculos == c, Modifier.testTag("oculos_$c")) { onAv(av.copy(oculos = c)) }
         }
         Rotulo("BARBA")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((c, n) in Avatar.BARBAS) Chip(n, av.barba == c) { onAv(av.copy(barba = c)) }
+            for ((c, n) in Avatar.BARBAS) Chip(n, av.barba == c, Modifier.testTag("barba_$c")) { onAv(av.copy(barba = c)) }
         }
     }
 }
