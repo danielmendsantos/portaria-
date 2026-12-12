@@ -61,7 +61,7 @@ class TelasTest {
         foto("1_inicio_dia")
         rule.onNodeWithText("Entrada").performClick(); foto("2_entrada_dia")
         rule.onNodeWithText("Saída").performClick(); foto("3_saida_dia")
-        rule.onNodeWithText("Início").performClick()
+        rule.onNodeWithText("Início").performClick(); rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText("+ CADASTRAR").performClick(); foto("4_cadastro")
         rule.onNodeWithText("✏ MONTAR").performClick(); foto("5_cadastro_montar")
     }

@@ -9,6 +9,7 @@ class Palco(val cena: Cena, private val max: Int = 8) {
     private var fila = ArrayDeque<Pair<String, Avatar>>()
     private var proximo = 0f
     private var ultimaLista: List<Pair<String, Avatar>> = emptyList()
+    private var iniciado = false
 
     /** Lista de quem deve estar na cena agora (id, bonequinho). */
     fun sync(lista: List<Pair<String, Avatar>>, chegando: Boolean = false) {
@@ -22,13 +23,14 @@ class Palco(val cena: Cena, private val max: Int = 8) {
             val g = gente.firstOrNull { it.id == id && it.modo != Andante.Modo.ENTRANDO && it.modo != Andante.Modo.SAINDO }
             if (g != null) { g.avatar = av; continue }
             if (gente.any { it.id == id }) continue
-            val a = if (chegando) {
+            val a = if (chegando && iniciado) {
                 Andante(id, av, cena.porta[0] - 6f, cena.porta[1] - 18f).also { it.alvo(cena, r); it.modo = Andante.Modo.CHEGANDO }
             } else {
                 Andante(id, av, 0f, 0f).also { it.alvo(cena, r); it.x = it.tx; it.y = it.ty; it.espera = r.nextFloat() * 3f }
             }
             gente.add(a)
         }
+        iniciado = true
     }
 
     private fun syncSaida(lista: List<Pair<String, Avatar>>) {
