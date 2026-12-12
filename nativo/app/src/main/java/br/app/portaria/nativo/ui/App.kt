@@ -232,24 +232,25 @@ private fun Topo(repo: Repo, minutoFixo: Int?) {
     val cal = Calendar.getInstance().apply { timeInMillis = agora }
     val min = minutoFixo ?: (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
     val retrato = remember { Arte.img("cena/retrato.png")?.bitmap() }
-    Row(Modifier.fillMaxWidth().background(Cor.azul).padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (retrato != null) PixelImg(retrato, Modifier.size(52.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text("Controlador de acesso", style = txt(10, Color(0xFFB9CBE3)))
-            Text(repo.porteiro, style = txt(16, Color.White, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("CONTROLADOR DE ACESSO", style = txt(10, Cor.creme2))
+            Text(repo.porteiro, style = txt(16, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             // barra do dia (quanto do dia já passou)
             Canvas(Modifier.fillMaxWidth(.9f).height(8.dp)) {
-                val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
-                drawRoundRect(Color(0x40FFFFFF), cornerRadius = r)
-                drawRoundRect(Cor.amarelo, size = Size(size.width * (min / 1440f), size.height), cornerRadius = r)
+                drawRect(Cor.preto)
+                val p = 2.dp.toPx()
+                drawRect(Cor.met1, Offset(p, p), Size(size.width - 2 * p, size.height - 2 * p))
+                drawRect(Cor.amarelo, Offset(p, p), Size((size.width - 2 * p) * (min / 1440f), size.height - 2 * p))
             }
         }
         Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Text("${DIAS[cal.get(Calendar.DAY_OF_WEEK) - 1]} ${cal.get(Calendar.DAY_OF_MONTH)}", style = txt(11, Color(0xFFB9CBE3)))
-            Text(if (minutoFixo != null) "%02d:%02d".format(min / 60, min % 60) else hora(agora), style = txt(24, Color.White, bold = true))
+            Text("${DIAS[cal.get(Calendar.DAY_OF_WEEK) - 1]} ${cal.get(Calendar.DAY_OF_MONTH)}", style = txt(11, Cor.creme2))
+            Text(if (minutoFixo != null) "%02d:%02d".format(min / 60, min % 60) else hora(agora), style = txt(24, bold = true))
         }
     }
 }
@@ -272,7 +273,7 @@ fun CenaView(cena: Cena, quadro: () -> Long, minutoFixo: Int?, sobre: @Composabl
 @Composable
 private fun Selo(texto: String, modifier: Modifier = Modifier) {
     Box(modifier) {
-        Box(Modifier.background(Color(0xE60B3260), androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp)) { Text(texto, style = txt(10, Color.White, bold = true)) }
+        Box(Modifier.background(Color(0xE62B2D35)).padding(horizontal = 8.dp, vertical = 4.dp)) { Text(texto, style = txt(10, Color.White, bold = true)) }
     }
 }
 
@@ -395,17 +396,17 @@ private fun Icone(nome: String, cor: Color, modifier: Modifier) {
 
 @Composable
 private fun Slots(aba: Aba, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit, onCadastrar: () -> Unit, onAjustes: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 8.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         @Composable
         fun S(t: String, ic: String, sel: Boolean, n: Int?, onClick: () -> Unit) {
             Box(Modifier.weight(1f).height(66.dp).slot(sel).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icone(ic, if (sel) Cor.azul else Cor.cinza, Modifier.size(36.dp, 26.dp))
+                    Icone(ic, if (sel) Cor.creme else Cor.cinza, Modifier.size(36.dp, 28.dp))
                     Spacer(Modifier.height(4.dp))
-                    Text(t, style = txt(9, if (sel) Cor.azul else Cor.cinza, bold = true), maxLines = 1)
+                    Text(t, style = txt(9, if (sel) Cor.creme else Cor.cinza, bold = sel), maxLines = 1)
                 }
-                if (n != null && n > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).background(Cor.vermelho, androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(horizontal = 6.dp)) {
-                    Text("$n", style = txt(9, Color.White, bold = true))
+                if (n != null && n > 0) Box(Modifier.align(Alignment.TopEnd).padding(3.dp).background(Cor.laranja).padding(horizontal = 4.dp)) {
+                    Text("$n", style = txt(9, Cor.preto, bold = true))
                 }
             }
         }
@@ -427,7 +428,7 @@ private fun AvisoBarra(a: Aviso?, n: Int, modifier: Modifier, onFim: () -> Unit)
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(x.texto, style = txt(14, Color.White, bold = true), modifier = Modifier.weight(1f))
-            if (x.desfazer != null) Text("DESFAZER", style = txt(13, Color(0xFF7FB2F0), bold = true),
+            if (x.desfazer != null) Text("DESFAZER", style = txt(13, Cor.amarelo, bold = true),
                 modifier = Modifier.clickable { x.desfazer?.invoke(); onFim() }.padding(6.dp))
         }
     }
