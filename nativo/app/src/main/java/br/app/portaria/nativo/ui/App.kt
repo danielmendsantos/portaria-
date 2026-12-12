@@ -167,7 +167,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     }
     if (personagem) {
         BackHandler { personagem = false }
-        Personagem(repo, onFechar = { msg -> personagem = false; if (msg != null) avisa(msg, null) })
+        Personagem(repo, animar = animar, onFechar = { msg -> personagem = false; if (msg != null) avisa(msg, null) })
         return
     }
     if (cameraAberta != null) BackHandler { cameraAberta = null }
