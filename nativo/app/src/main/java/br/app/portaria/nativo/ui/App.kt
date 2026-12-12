@@ -45,6 +45,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -449,7 +450,7 @@ private fun EscolheCaronas(
             itemsIndexed(opcoes, key = { _, o -> o.id }) { i, o ->
                 val on = o.id in sel
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 2.dp).background(if (on) Cor.selecao else if (i % 2 == 0) Cor.linha1 else Cor.linha2)
+                    Modifier.testTag("carona_${o.id}").fillMaxWidth().padding(vertical = 2.dp).background(if (on) Cor.selecao else if (i % 2 == 0) Cor.linha1 else Cor.linha2)
                         .clickable { sel = if (on) sel - o.id else sel + o.id }.padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

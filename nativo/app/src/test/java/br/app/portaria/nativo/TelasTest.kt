@@ -2,6 +2,7 @@ package br.app.portaria.nativo
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -161,10 +162,8 @@ class TelasTest {
         rule.onAllNodesWithText("ENTRAR")[1].performClick()          // Bruno (tem carro)
         foto("8_como_chegou")
         rule.onNodeWithText("DE CARRO", substring = true).performClick()
-        // a Gabi da janela (a mais alta na tela), não a da lista que fica atrás
-        val gabis = rule.onAllNodesWithText("Gabi Torres")
-        val i = gabis.fetchSemanticsNodes().withIndex().minBy { it.value.boundsInRoot.top }.index
-        gabis[i].performClick()
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag("carona_${gabi.id}").performClick()
         rule.mainClock.advanceTimeBy(100)
         foto("9_carona_entrada")
         rule.onNodeWithText("ENTRAR + 1 CARONA").performClick()
