@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -186,10 +187,10 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                     onCamera = { cameraAberta = it }, onPersonagem = { personagem = true }, onVoltar = { salaAberta = false })
             } else {
             when (aba) {
-                Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo, onToque = { x, _ -> if (x < Guarita.SALA) salaAberta = true }) {
+                Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo) {
                     Row(Modifier.fillMaxSize().padding(6.dp)) {
-                        // embaixo à direita da sala, para não tapar as câmeras
-                        Box(Modifier.weight(Guarita.SALA.toFloat()).fillMaxHeight()) {
+                        // a sala inteira é um botão que abre a guarita grande; o selo fica embaixo à direita
+                        Box(Modifier.weight(Guarita.SALA.toFloat()).fillMaxHeight().testTag("abrir_sala").clickableSemEfeito { salaAberta = true }) {
                             Box(Modifier.align(Alignment.BottomEnd)) { Selo("GUARITA") }
                         }
                         // embaixo, em cima da rua, para não tapar o logo da NAS no prédio

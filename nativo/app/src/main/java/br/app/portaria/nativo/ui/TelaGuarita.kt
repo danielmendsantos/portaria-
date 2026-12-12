@@ -3,6 +3,9 @@ package br.app.portaria.nativo.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,7 +35,6 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.abs
 
 private val CabecaEscura = Color(0xFF2B2D35)
 private val TextoClaro = Color(0xFFD9D2C2)
@@ -55,16 +57,24 @@ fun TelaSala(
             CenaView(
                 sala, quadro, minutoFixo,
                 modifier = Modifier.fillMaxHeight().aspectRatio(sala.w / sala.h.toFloat(), matchHeightConstraintsFirst = true).testTag("sala"),
-                onToque = { x, y ->
+            ) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val k = maxWidth / sala.w          // dp por pixel da cena
+                    // cada quadrinho da TV abre aquela câmera
                     val tv = g.tv()
                     val cw = (tv[2] - 2) / 3; val ch = (tv[3] - 1) / 2
-                    if (x >= tv[0] && x < tv[0] + tv[2] && y >= tv[1] && y < tv[1] + tv[3]) {
-                        val col = ((x - tv[0]) / (cw + 1)).toInt().coerceIn(0, 2)
-                        val lin = ((y - tv[1]) / (ch + 1)).toInt().coerceIn(0, 1)
-                        onCamera(col + 3 * lin)
-                    } else if (abs(x - g.guardaX) < 15 && y > g.guardaY - 54 && y < g.guardaY + 8) onPersonagem()
-                },
-            ) {}
+                    for (i in 0 until 6) {
+                        val x0 = tv[0] + (i % 3) * (cw + 1); val y0 = tv[1] + (i / 3) * (ch + 1)
+                        Box(Modifier.offset(k * x0, k * y0).size(k * cw, k * ch).testTag("camera_$i").clickableSemEfeito { onCamera(i) })
+                    }
+                    // o controlador (acompanha onde ele está a cada quadro)
+                    quadro()
+                    Box(
+                        Modifier.offset(k * (g.guardaX - 14), k * (g.guardaY - 52)).size(k * 28, k * 58)
+                            .testTag("controlador").clickableSemEfeito(onPersonagem),
+                    )
+                }
+            }
         }
     }
 }

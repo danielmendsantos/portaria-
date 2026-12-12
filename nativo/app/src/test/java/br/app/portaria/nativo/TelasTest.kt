@@ -7,9 +7,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.click
-import androidx.compose.ui.geometry.Offset
 import androidx.test.core.app.ApplicationProvider
 import br.app.portaria.nativo.dados.Repo
 import android.graphics.Bitmap
@@ -188,17 +185,15 @@ class TelasTest {
     @Test fun guaritaCamerasPersonagem() {
         rule.mainClock.autoAdvance = false
         rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
-        rule.onRoot().performTouchInput { click(Offset(width * .15f, height * .24f)) }
+        rule.onNodeWithTag("abrir_sala").performClick()
         foto("11_guarita_aberta")
-        // primeiro quadrinho da TV (TV em x 38..110, y 5..45 da sala de 152 x 252)
-        rule.onNodeWithTag("sala").performTouchInput { click(Offset(width * 50f / 152f, height * 15f / 252f)) }
+        rule.onNodeWithTag("camera_0").performClick()
         foto("12_camera")
         rule.onNodeWithText("PRÓXIMA ▶").performClick()
         foto("13_camera_2")
         rule.onNodeWithText("VOLTAR").performClick()
         rule.mainClock.advanceTimeBy(200)
-        // o controlador sentado na cadeira (pés em 74, 100)
-        rule.onNodeWithTag("sala").performTouchInput { click(Offset(width * 74f / 152f, height * 78f / 252f)) }
+        rule.onNodeWithTag("controlador").performClick()
         foto("14_personagem")
         rule.onNodeWithText("Chapéu").performScrollTo().performClick()
         rule.onNodeWithText("Escuros").performScrollTo().performClick()
