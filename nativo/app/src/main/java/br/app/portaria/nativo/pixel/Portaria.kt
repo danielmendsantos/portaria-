@@ -23,7 +23,7 @@ class Portaria : Cena {
         private const val RUA_Y = 474f     // faixa da rua por onde o carro vem
         private const val PIVO_X = OX + 293; private const val PIVO_Y = 280
         private const val BRACO = 214
-        private val BANCO = 213f to 300f
+        private val BANCO = 213f to 309f
         private val BOTAO = 296f to 266f
         private val TV = intArrayOf(166, 98, 95, 49)
     }
