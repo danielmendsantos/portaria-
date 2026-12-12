@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.pixel.Avatar
@@ -39,7 +40,7 @@ fun Personagem(repo: Repo, onFechar: (String?) -> Unit, animar: Boolean = true) 
     Column(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("PERSONAGEM", style = txt(19, bold = true), modifier = Modifier.weight(1f))
-            Text("✕", style = txt(22), modifier = Modifier.clickableSemEfeito { onFechar(null) }.padding(8.dp))
+            Text("✕", style = txt(22), modifier = Modifier.testTag("fechar_personagem").clickableSemEfeito { onFechar(null) }.padding(8.dp))
         }
         Text("Como o controlador de acesso aparece na guarita", style = txt(10, Cor.cinza))
         Spacer(Modifier.height(10.dp))
