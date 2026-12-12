@@ -3,6 +3,9 @@ name: Gerar APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'nativo/**'
+      - '.github/workflows/build-nativo.yml'
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,54 @@
+name: Gerar APK nativo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nativo/**'
+      - '.github/workflows/build-nativo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Montar APK nativo
+        run: gradle -p nativo :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Testes e prints das telas
+        id: telas
+        continue-on-error: true
+        run: gradle -p nativo :app:testDebugUnitTest -Proborazzi.test.record=true --no-daemon --stacktrace
+
+      - name: Juntar arquivos
+        run: |
+          mkdir -p saida
+          cp nativo/app/build/outputs/apk/release/app-release.apk saida/Portaria-Nativo.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify saida/Portaria-Nativo.apk
+          cp nativo/app/build/telas/*.png saida/ 2>/dev/null || echo "sem prints"
+          ls -la saida
+
+      - name: Publicar APK nativo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="nativo-v0.1-${{ github.run_number }}"
+          gh release create "$TAG" saida/* \
+            --title "Portaria Nativo $TAG" \
+            --notes "Versão nativa em construção (Kotlin). Testes: ${{ steps.telas.outcome }}" \
+            --prerelease --latest=false

@@ -1,0 +1,148 @@
+# Cenas do NAS Portaria. Tela lógica de 160x96 pixels.
+# cor nome dia tarde noite      -> cores que mudam com a hora
+# ceu x y w h                    -> céu em degradê conforme a hora (com estrelas à noite)
+# ret x y w h cor                -> retângulo
+# spr nome x y L=cor L=cor ...   -> sprite com as cores de cada letra
+# nuvem y                        -> nuvem andando (some à noite)
+# tela x y w h                   -> TV de câmera: pontinhos andando
+# porteiro x y                   -> o controlador de acesso sentado de costas
+# gente x0 x1 y0 y1              -> área onde os bonequinhos andam
+# porta x y                      -> por onde entram/saem (animação de entrada e saída)
+# chegada x y                    -> de onde vem quem chega
+# luz x y                        -> lâmpada que acende à noite
+
+cor contorno #22182a #22182a #0e0a14
+cor parede_guarita #4a5d7a #5a5470 #262c45
+cor parede_guarita2 #3f5070 #4c4762 #1f2439
+cor calcada #9aa3ad #b39a8e #4a5060
+cor calcada2 #8a929c #9f887d #3f4553
+cor rua #5a5f6b #5c5560 #2a2d38
+cor faixa #e8e2c9 #f0d9b0 #8f8a7a
+cor predio #d8c7a8 #e6b98f #6e6656
+cor vidro #7fb7e6 #f6c58e #ffe9a8
+cor portao #262a33 #2a2530 #14161c
+cor madeira #a8794e #b0784a #5e4430
+cor madeira2 #7a5234 #7d5030 #3e2c1e
+cor chao_guarita #7a6a5a #7d6455 #3d362e
+cor folha #4caf50 #6a9a3e #1f4d2a
+cor folha2 #3b8f40 #557d30 #173a20
+cor tronco #6b4430 #6b4430 #3a251a
+cor poste #5c6470 #5c6470 #3a404a
+cor lampada #d8dde6 #ffe9a8 #ffe066
+cor galpao #c8b89a #d1a888 #6b604f
+cor galpao2 #b3a385 #b99376 #5c5243
+cor chao_galpao #8e9298 #93887f #474a52
+cor amarelo #f2b632 #f2b632 #c48d1d
+cor azulnas #1f2b4d #1f2b4d #141c33
+
+@cena inicio
+ceu 0 0 160 62
+nuvem 4
+ret 0 62 160 10 calcada
+ret 0 62 160 1 calcada2
+ret 0 72 160 24 rua
+ret 4 84 10 2 faixa
+ret 24 84 10 2 faixa
+ret 44 84 10 2 faixa
+ret 64 84 10 2 faixa
+ret 84 84 10 2 faixa
+ret 104 84 10 2 faixa
+ret 124 84 10 2 faixa
+ret 144 84 10 2 faixa
+# prédio da empresa
+ret 96 22 64 40 predio
+ret 96 22 64 2 contorno
+ret 96 22 1 40 contorno
+ret 102 30 9 8 contorno
+ret 103 31 7 6 vidro
+ret 116 30 9 8 contorno
+ret 117 31 7 6 vidro
+ret 130 30 9 8 contorno
+ret 131 31 7 6 vidro
+ret 144 30 9 8 contorno
+ret 145 31 7 6 vidro
+ret 110 13 40 10 azulnas
+ret 110 13 40 1 contorno
+spr placa_nas 123 15 O=amarelo
+ret 104 44 28 18 contorno
+ret 105 45 26 17 portao
+porta 118 60
+spr arvore 142 34 O=contorno L=folha l=folha2 c=tronco
+spr poste 86 30 O=contorno Y=lampada c=poste
+luz 89 31
+# guarita (vista por dentro)
+ret 0 8 76 64 contorno
+ret 2 10 72 60 parede_guarita
+ret 2 10 72 28 parede_guarita2
+ret 0 6 78 3 azulnas
+tela 8 15 16 11
+tela 26 15 16 11
+tela 8 27 16 11
+tela 26 27 16 11
+tela 48 20 16 11
+spr mesa 6 47 O=contorno w=madeira d=madeira2
+spr caneca 38 42 O=contorno W=#ffffff R=#e2513b
+spr vaso 62 54 O=contorno L=folha l=folha2 c=#b5482a
+ret 2 60 72 10 chao_guarita
+ret 2 60 72 1 contorno
+porteiro 20 41
+gente 80 158 54 58
+chegada 170 56
+
+@cena dentro
+ret 0 0 160 96 galpao
+ret 0 0 160 4 contorno
+ret 0 4 160 3 galpao2
+ret 0 30 160 1 galpao2
+spr prateleira 8 12 O=contorno m=#8a6a4a Y=#f2b632 R=#e2513b B=#3b5bfd G=#2fb36b
+spr prateleira 36 12 O=contorno m=#8a6a4a Y=#2fb36b R=#f2b632 B=#e2513b G=#3b5bfd
+spr prateleira 118 12 O=contorno m=#8a6a4a Y=#e2513b R=#3b5bfd B=#f2b632 G=#f2b632
+# portão grande aberto com a luz de fora
+ret 66 8 44 38 contorno
+ceu 68 10 40 36
+ret 68 38 40 8 calcada
+ret 0 46 160 50 chao_galpao
+ret 0 46 160 1 contorno
+ret 0 70 160 2 amarelo
+ret 0 90 160 2 amarelo
+spr betoneira 6 54 O=contorno Y=#f2b632 c=#5c6470 B=#3b2a22
+spr betoneira 138 52 O=contorno Y=#e2513b c=#5c6470 B=#3b2a22
+spr caixa 30 62 O=contorno c=#c29a62
+spr caixa 34 56 O=contorno c=#d4ad74
+spr caixa 120 64 O=contorno c=#c29a62
+luz 30 4
+luz 130 4
+porta 88 40
+gente 20 140 50 74
+
+@cena saida
+ceu 0 0 160 62
+nuvem 10
+ret 0 62 160 10 calcada
+ret 0 62 160 1 calcada2
+ret 0 72 160 24 rua
+ret 10 84 10 2 faixa
+ret 34 84 10 2 faixa
+ret 58 84 10 2 faixa
+ret 82 84 10 2 faixa
+ret 106 84 10 2 faixa
+ret 130 84 10 2 faixa
+ret 154 84 10 2 faixa
+ret 0 18 58 44 predio
+ret 0 18 58 2 contorno
+ret 57 18 1 44 contorno
+ret 6 26 9 8 contorno
+ret 7 27 7 6 vidro
+ret 40 26 9 8 contorno
+ret 41 27 7 6 vidro
+ret 8 9 40 10 azulnas
+spr placa_nas 21 11 O=amarelo
+spr porta 22 50 O=contorno d=madeira2 Y=amarelo
+spr arvore 70 32 O=contorno L=folha l=folha2 c=tronco
+spr arvore 128 30 O=contorno L=folha l=folha2 c=tronco
+spr poste 104 30 O=contorno Y=lampada c=poste
+luz 107 31
+spr carro 112 76 O=contorno V=vidro T=#e2513b t=#b33a28 B=#22182a Y=#ffe066
+porta 28 58
+gente 40 150 54 58
+saida 175 56
