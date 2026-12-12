@@ -56,7 +56,7 @@ import androidx.core.content.res.ResourcesCompat
 import br.app.portaria.nativo.R
 import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.pixel.Mini
-import br.app.portaria.nativo.pixel.Portao
+import br.app.portaria.nativo.pixel.Palco
 import br.app.portaria.nativo.pixel.Tela
 import br.app.portaria.nativo.pixel.minutoAgora
 import kotlin.math.floor
@@ -112,7 +112,7 @@ private val ICONE_MOTO = listOf("........kk...", ".......kc....", "..kkkkkkk....
 /** A cena do portão com os nomes em cima de cada um. Toque na pessoa para marcar a entrada. */
 @Composable
 fun PortaoView(
-    portao: Portao, quadro: () -> Long, minutoFixo: Int?, modifier: Modifier = Modifier,
+    portao: Palco, quadro: () -> Long, minutoFixo: Int?, modifier: Modifier = Modifier,
     onToque: (String) -> Unit, onSegurar: (String) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -123,7 +123,7 @@ fun PortaoView(
     BoxWithConstraints(modifier.fillMaxWidth().background(Oliva.fundo)) {
         val larg = with(dens) { maxWidth.toPx() }
         val alt = with(dens) { maxHeight.toPx() }
-        val esc = larg / Portao.W
+        val esc = larg / portao.w
         val hCena = floor(alt / esc).toInt()
         portao.ajusta(hCena)
         val tela = remember(portao.h) { Tela(portao.w, portao.h) }
@@ -146,7 +146,7 @@ fun PortaoView(
     }
 }
 
-private fun DrawScope.rotulos(portao: Portao, esc: Float, pinta: Paint) {
+private fun DrawScope.rotulos(portao: Palco, esc: Float, pinta: Paint) {
     val tam = esc * 2.7f
     pinta.textSize = tam
     val alt = tam * 1.3f
@@ -194,18 +194,30 @@ private fun DrawScope.rotulos(portao: Portao, esc: Float, pinta: Paint) {
 @Composable
 fun MenuPortao(aba: Aba, nDentro: Int, onAba: (Aba) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(Oliva.fundo).drawBehind {
-            q(0f, 0f, size.width, 3.dp.toPx(), Oliva.borda); q(0f, 3.dp.toPx(), size.width, 2.dp.toPx(), Oliva.luz)
-        }.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        Modifier.fillMaxWidth().background(Color(0xFF1B1813)).drawBehind {
+            q(0f, 0f, size.width, 2.dp.toPx(), Color(0xFF4A4234))
+        }.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         @Composable
         fun B(t: String, a: Aba, n: Int = 0) {
             val on = aba == a
-            Box(Modifier.weight(1f).height(52.dp).caixaPixel(if (on) Oliva.laranja else Oliva.apagado,
-                if (on) Oliva.laranjaLuz else Color(0xFF8E846C), if (on) Oliva.laranjaSombra else Color(0xFF4A4334))
-                .clickable { onAba(a) }, contentAlignment = Alignment.Center) {
-                Text(t + if (n > 0) " ($n)" else "", style = ptxt(15, if (on) Oliva.borda else Oliva.texto), maxLines = 1)
+            Column(
+                Modifier.weight(1f).height(54.dp).drawBehind {
+                    val r = 3.dp.toPx()
+                    if (on) {
+                        q(0f, 0f, size.width, size.height, Color(0xFFE8DCC0))
+                        q(0f, size.height - r, size.width, r, Color(0xFFB9A57A))
+                    } else {
+                        q(0f, 0f, size.width, size.height, Color(0xFF2C2720))
+                        q(0f, size.height - r, size.width, r, Color(0xFF221E18))
+                    }
+                }.clickable { onAba(a) },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                Text(t + if (n > 0) " ($n)" else "", maxLines = 1,
+                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (on) Color(0xFF1E1A14) else Color(0xFFB8AC90)))
+                Box(Modifier.padding(top = 5.dp).width(22.dp).height(3.dp).background(if (on) Color(0xFF6E8A3E) else Color.Transparent))
             }
         }
         B("Funcionários", Aba.INICIO)
@@ -239,7 +251,8 @@ fun MiniRosto(p: Pessoa, tam: Int = 48) {
  * Quem tem carro ou moto pode entrar com o veículo e dar carona.
  */
 @Composable
-fun DialogoEntrada(p: Pessoa, outros: List<Pessoa>, onFechar: () -> Unit, onAPe: () -> Unit, onVeiculo: (List<Pessoa>) -> Unit) {
+fun DialogoEntrada(p: Pessoa, outros: List<Pessoa>, onFechar: () -> Unit, onAPe: () -> Unit, onVeiculo: (List<Pessoa>) -> Unit, saida: Boolean = false) {
+    val verbo = if (saida) "Sair" else "Entrar"
     var carona by remember { mutableStateOf(false) }
     val marcados = remember { mutableStateListOf<String>() }
     val moto = p.carro?.moto == true
@@ -259,12 +272,12 @@ fun DialogoEntrada(p: Pessoa, outros: List<Pessoa>, onFechar: () -> Unit, onAPe:
         }
         Spacer(Modifier.height(16.dp))
         if (!carona) {
-            Text("Marcar a entrada?", style = ptxt(17))
+            Text(if (saida) "Marcar a saída?" else "Marcar a entrada?", style = ptxt(17))
             Spacer(Modifier.height(12.dp))
-            BotaoPixel(if (p.carro != null) "Entrar a pé" else "Entrar", Modifier.fillMaxWidth(), "verde", onClick = onAPe)
+            BotaoPixel(if (p.carro != null) "$verbo a pé" else verbo, Modifier.fillMaxWidth(), "verde", onClick = onAPe)
             if (p.carro != null) {
                 Spacer(Modifier.height(8.dp))
-                BotaoPixel("Entrar de $nomeV", Modifier.fillMaxWidth()) { if (outros.isEmpty()) onVeiculo(emptyList()) else carona = true }
+                BotaoPixel("$verbo de $nomeV", Modifier.fillMaxWidth()) { if (outros.isEmpty()) onVeiculo(emptyList()) else carona = true }
             }
             Spacer(Modifier.height(8.dp))
             BotaoPixel("Cancelar", Modifier.fillMaxWidth(), "cinza", onClick = onFechar)
@@ -294,7 +307,7 @@ fun DialogoEntrada(p: Pessoa, outros: List<Pessoa>, onFechar: () -> Unit, onAPe:
                 }
             }
             Spacer(Modifier.height(12.dp))
-            BotaoPixel(if (marcados.isEmpty()) "Entrar sem carona" else "Entrar (${marcados.size + 1} pessoas)", Modifier.fillMaxWidth(), "verde") {
+            BotaoPixel(if (marcados.isEmpty()) "$verbo sem carona" else "$verbo (${marcados.size + 1} pessoas)", Modifier.fillMaxWidth(), "verde") {
                 onVeiculo(outros.filter { it.id in marcados })
             }
             Spacer(Modifier.height(8.dp))

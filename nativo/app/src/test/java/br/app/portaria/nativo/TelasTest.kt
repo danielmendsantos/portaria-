@@ -2,6 +2,8 @@ package br.app.portaria.nativo
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -83,6 +85,8 @@ class TelasTest {
         foto("1_inicio")
         rule.onNodeWithText("Entrada (3)").performClick(); foto("2_entrada")
         rule.onNodeWithText("Saída").performClick(); foto("3_saida")
+        rule.onNodeWithText("Saíram hoje: 2 ›").performClick(); foto("3b_saiu_hoje")
+        rule.onNodeWithText("Fechar").performClick(); rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText("Funcionários").performClick(); rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText("+").performClick(); foto("4_cadastro")
         rule.onNodeWithText("MONTAR").performClick(); foto("5_cadastro_montar")
@@ -209,6 +213,49 @@ class TelasTest {
         rule.onNodeWithText("Entrar de carro").performClick(); rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText(repo.pessoas.filter { !repo.estaDentro(it.id) && it.id != mot.id }[0].nome).performClick()
         foto("9_carona")
+    }
+
+    @Test fun cenaGalpao() {
+        val g = br.app.portaria.nativo.pixel.Galpao(); g.ajusta(200)
+        val ps = repo.pessoas.toList()
+        fun d(l: List<br.app.portaria.nativo.dados.Pessoa>) = l.map { br.app.portaria.nativo.pixel.DentroG(it.id, it.nome, it.avatar, null) }
+        g.sync(d(ps.take(10))); roda(g, 1f); salva(g, "g1_galpao")
+        roda(g, 20f); salva(g, "g2_galpao_depois")
+        g.sync(d(ps.take(11))); roda(g, 1.2f); salva(g, "g3_chegando")
+        g.sync(d(ps.take(9))); roda(g, 1.5f); salva(g, "g4_indo_embora")
+        roda(g, 20f)
+        assertEquals(9, g.rotulos().size)
+    }
+
+    @Test fun cenaPortaoSaida() {
+        val g = Portao(saida = true); g.ajusta(200)
+        val ps = repo.pessoas.toList().take(8)
+        fun fila(l: List<br.app.portaria.nativo.dados.Pessoa>) = l.map { Fila(it.id, it.nome, it.avatar, it.carro?.let { c -> if (c.moto) "moto" else "carro" }, "azul") }
+        g.sync(fila(ps)); roda(g, 2f); salva(g, "s1_saida")
+        val pe = ps.first { it.carro == null }
+        g.entraAPe(pe.id); g.sync(fila(ps.filter { it.id != pe.id }))
+        roda(g, 5f); salva(g, "s2_abrindo")
+        roda(g, 2.5f); salva(g, "s3_saindo")
+        roda(g, 20f); salva(g, "s4_fechou")
+        assertTrue(g.gente[pe.id] == null && !g.ocupado && g.cancela < .05f)
+        val mot = ps.first { it.carro != null }
+        val sobra = ps.filter { it.id != pe.id && it.id != mot.id }
+        g.entraDeVeiculo(mot.id, "carro", "vermelho", emptyList()); g.sync(fila(sobra))
+        roda(g, 7f); salva(g, "s5_carro")
+        roda(g, 2.5f); salva(g, "s6_carro_saindo")
+        roda(g, 30f)
+        assertTrue(!g.ocupado)
+    }
+
+    @Test fun aviso() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF2B261E))) {
+                br.app.portaria.nativo.ui.AvisoBarra(br.app.portaria.nativo.ui.Aviso("Ana entrou de carro com Bruno", {}, 1), 1,
+                    androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter)) {}
+            }
+        }
+        foto("10_aviso")
     }
 
     @Test fun noite() {

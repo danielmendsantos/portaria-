@@ -136,7 +136,7 @@ object Mini {
  * os funcionários esperando para entrar (embaixo). Tem as cenas de entrada
  * a pé e de carro/moto (com carona).
  */
-class Portao(private val semente: Int = 7) : Cena {
+class Portao(private val semente: Int = 7, val saida: Boolean = false) : Palco {
     override val w = W
     override var h = 190
         private set
@@ -180,7 +180,7 @@ class Portao(private val semente: Int = 7) : Cena {
     private fun espera(s: Float) { var r = s; etapa({ r = s }) { r -= ultimoDt; r <= 0f } }
     private var ultimoDt = 0f
 
-    fun ajusta(novoH: Int) {
+    override fun ajusta(novoH: Int) {
         val n = max(150, novoH)
         if (n != h) { h = n; reposiciona(false) }
     }
@@ -269,7 +269,8 @@ class Portao(private val semente: Int = 7) : Cena {
         p.roteiro(
             Vai(VAO_X - 3f + k * 3f, ESPERA_Y + k * 2f), Vira(0),
             Ate { cancela >= .98f },
-            Vai(VAO_X, 66f), Vai(VAO_X + 2f, 54f), Fade(0f, 3f),
+            *(if (saida) arrayOf(Vai(VAO_X, 56f), Vai(VAO_X, 49f), Vai(if (rnd.nextBoolean()) -14f else W + 14f, 49f), Fade(0f, 6f))
+              else arrayOf(Vai(VAO_X, 66f), Vai(VAO_X + 2f, 54f), Fade(0f, 3f))),
             Faz { gente.remove(id); reservados -= id; passando -= id; ultimaPassagem = this.t },
         )
     }
@@ -322,7 +323,8 @@ class Portao(private val semente: Int = 7) : Cena {
                 veiculoTipo = tipo; motorista = dados[id]?.av
                 veiculo = Ator("veiculo", null, W + 30f, CURVA + 22f).apply {
                     carro = cor; dir = 1
-                    roteiro(Vai(VAO_X, CURVA + 22f, 34f), Pausa(.35f), Vira(0), Vai(VAO_X, 66f, 22f), Vai(VAO_X, 50f, 18f), Fade(0f, 3f))
+                    if (saida) roteiro(Vai(VAO_X, CURVA + 22f, 34f), Pausa(.35f), Vira(0), Vai(VAO_X, 42f, 22f), Pausa(.2f), Vai(W + 40f, 40f, 40f), Fade(0f, 6f))
+                    else roteiro(Vai(VAO_X, CURVA + 22f, 34f), Pausa(.35f), Vira(0), Vai(VAO_X, 66f, 22f), Vai(VAO_X, 50f, 18f), Fade(0f, 3f))
                 }
             }) { cancela >= .98f && (veiculo?.alpha ?: 0f) <= .01f }
             etapa({
@@ -359,13 +361,13 @@ class Portao(private val semente: Int = 7) : Cena {
         luzVerde = max(0f, luzVerde - dt * .7f); luzVermelha = max(0f, luzVermelha - dt * .7f)
     }
 
-    fun rotulos(): List<Rotulo> = gente.values.filter { it.alpha > .6f && it.x > -6 && it.x < W + 6 }.map { a ->
+    override fun rotulos(): List<Rotulo> = gente.values.filter { it.alpha > .6f && it.x > -6 && it.x < W + 6 }.map { a ->
         val f = dados[a.id]
         Rotulo(a.id, f?.nome ?: "", a.x, a.y - Mini.H, f?.veiculo)
     }
 
     /** Quem foi tocado (coordenadas da cena). */
-    fun quem(x: Float, y: Float): String? {
+    override fun quem(x: Float, y: Float): String? {
         return gente.values.filter { it.alpha > .6f && it.id !in reservados }.sortedByDescending { it.y }.firstOrNull { a ->
             x >= a.x - 8f && x <= a.x + 8f && y >= a.y - Mini.H - 7f && y <= a.y + 2f
         }?.id
@@ -374,7 +376,7 @@ class Portao(private val semente: Int = 7) : Cena {
     // ---- desenho ----
     override fun desenha(t: Tela, minuto: Int) {
         t.semRecorte()
-        Arte.img("portao/fundo.png")?.let { t.img(it, 0, 0) }
+        Arte.img(if (saida) "portao/saida_fundo.png" else "portao/fundo.png")?.let { t.img(it, 0, 0) }
         val chao = Arte.img("portao/chao.png")
         if (chao != null) {
             var y = 87; var vira = false
@@ -389,12 +391,18 @@ class Portao(private val semente: Int = 7) : Cena {
         }
         val k = 0xFF0E0A06.toInt()
         t.ret(0, CURVA, W, 2, k); t.ret(0, CURVA + 2, W, 2, 0xFF968C76.toInt()); t.ret(0, CURVA + 4, W, 1, 0xFF3C362C.toInt())
+        if (saida) {
+            // pátio de dentro: vagas pintadas de amarelo
+            val am = 0xFFB8963A.toInt()
+            for (x in 4 until W step 19) t.ret(x, CURVA + 6, 1, 14, am)
+            for (x in 0 until W step 6) t.ret(x, h - 3, 3, 1, am)
+        }
 
         val itens = mutableListOf<Item>()
         // painel dos botões
         itens += Item(66f) { painel(t) }
         itens += Item(guarda.y) { desenhaGuarda(t) }
-        itens += Item(76f) { cancela(t) }
+        itens += Item(76f) { if (saida) grade(t) else cancela(t) }
         for (a in gente.values) itens += Item(a.y) { pessoa(t, a) }
         veiculo?.let { v -> itens += Item(v.y) { desenhaVeiculo(t, v) } }
         desenhaOrdenado(itens)
@@ -460,6 +468,27 @@ class Portao(private val semente: Int = 7) : Cena {
             t.ponto((x - cy).toInt(), (y + cx).toInt() - 1, C.mix(c, 0xFFFFF0D0.toInt(), .3f))
             s += .5f
         }
+        Arte.img("portao/caixa.png")?.let { t.sombra(86, 83, 8, 2, .35f); t.img(it, 79, 53) }
+    }
+
+    /** Portão de grade que desliza para a direita (saída). */
+    private fun grade(t: Tela) {
+        val k = 0xFF0E0A06.toInt(); val m = 0xFF3C4A3A.toInt(); val l = 0xFF66765E.toInt()
+        val abre = (cancela * 78f).toInt()
+        t.sombra(44, 67, 40, 1, .25f)
+        t.recorta(4, 0, 82, h)
+        val x0 = 4 + abre; val x1 = 81 + abre
+        t.ret(x0 - 1, 48, x1 - x0 + 3, 3, k); t.ret(x0, 49, x1 - x0 + 1, 1, l)
+        t.ret(x0 - 1, 63, x1 - x0 + 3, 3, k); t.ret(x0, 64, x1 - x0 + 1, 1, m)
+        var x = x0
+        while (x <= x1) {
+            t.ret(x - 1, 46, 3, 18, k); t.ret(x, 47, 1, 16, m); t.ponto(x, 47, l)
+            x += 4
+        }
+        t.ret(x0 + 30, 54, 16, 5, k); t.ret(x0 + 31, 55, 14, 3, 0xFFE1D7BE.toInt()); t.ret(x0 + 33, 56, 10, 1, 0xFFC98A2C.toInt())
+        t.semRecorte()
+        // pilar da esquerda
+        t.ret(0, 42, 5, 26, k); t.ret(1, 43, 3, 24, 0xFF948B72.toInt()); t.ret(1, 43, 3, 1, 0xFFB0A68C.toInt())
         Arte.img("portao/caixa.png")?.let { t.sombra(86, 83, 8, 2, .35f); t.img(it, 79, 53) }
     }
 
