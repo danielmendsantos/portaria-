@@ -1,6 +1,8 @@
 package br.app.portaria.nativo
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -147,6 +149,33 @@ class TelasTest {
         roda(s, 7f); salva(s, "c15_saida_carro")
         roda(s, 30f)
         assertTrue(s.rua.atores.isEmpty())
+    }
+
+    /** Entra de carro com uma carona e depois sai: a carona já vem marcada na saída. */
+    @Test fun carona() {
+        val agora = System.currentTimeMillis()
+        repo.agora = { agora }
+        val bruno = repo.pessoas.first { it.nome == "Bruno Lima" }
+        val gabi = repo.pessoas.first { it.nome == "Gabi Torres" }
+        rule.mainClock.autoAdvance = false
+        rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
+        rule.onAllNodesWithText("ENTRAR")[1].performClick()          // Bruno (tem carro)
+        foto("8_como_chegou")
+        rule.onNodeWithText("DE CARRO", substring = true).performClick()
+        rule.onAllNodesWithText("Gabi Torres").onLast().performClick()
+        foto("9_carona_entrada")
+        rule.onNodeWithText("ENTRAR + 1 CARONA").performClick()
+        rule.mainClock.advanceTimeBy(300)
+        assertTrue(repo.estaDentro(bruno.id))
+        assertEquals(listOf(gabi.id), repo.caronasDe(bruno.id).map { it.pid })
+        rule.onNodeWithText("SAÍDA").performClick()
+        rule.mainClock.advanceTimeBy(300)
+        rule.onAllNodesWithText("SAIR")[0].performClick()            // Bruno
+        foto("10_carona_saida")
+        rule.onNodeWithText("SAIR + 1 CARONA").performClick()
+        rule.mainClock.advanceTimeBy(300)
+        assertTrue(!repo.estaDentro(bruno.id) && !repo.estaDentro(gabi.id))
+        assertEquals(bruno.id, repo.saidasHoje().first { it.pid == gabi.id }.saiuCom)
     }
 
     @Test fun noite() {

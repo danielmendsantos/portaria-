@@ -160,7 +160,7 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
             }
             if (temCarro) {
                 Spacer(Modifier.height(8.dp))
-                Campo(placa, { placa = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(7); erro = null }, "Placa ABC1D23", Modifier.fillMaxWidth(), maiusculas = true)
+                Campo(placa, { placa = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(7); erro = null }, "Placa (opcional)", Modifier.fillMaxWidth(), maiusculas = true)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Campo(modelo, { modelo = it.take(30) }, "Modelo", Modifier.weight(1f))
@@ -180,7 +180,7 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
             erro = when {
                 n.count { it.isLetter() } < 2 -> "Escreva o nome."
                 repo.nomeExiste(n, velho?.id) -> "Já tem alguém com esse nome."
-                temCarro && !placaOk(pl) -> "Placa inválida. Use o formato ABC1D23."
+                temCarro && pl.isNotEmpty() && !placaOk(pl) -> "Placa inválida. Use o formato ABC1D23 ou deixe em branco."
                 temCarro && repo.placaExiste(pl, velho?.id) -> "Essa placa já está cadastrada."
                 else -> null
             }

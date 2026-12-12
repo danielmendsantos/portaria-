@@ -94,4 +94,4 @@ Guarita, rua, portão, escritório e carros: desenhados para este app.
 
 FONTE
 
-Silkscreen, de Jason Kottke (SIL Open Font License 1.1).
+Inter, de Rasmus Andersson e The Inter Project Authors (SIL Open Font License 1.1).

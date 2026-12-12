@@ -33,6 +33,10 @@ data class Visita(
     val deCarro: Boolean = false,
     val placa: String = "",
     val por: String = "",
+    /** id da pessoa que estava dirigindo, se esta pessoa veio (ou saiu) de carona. */
+    val motorista: String = "",
+    /** id de quem estava dirigindo na saída, se saiu de carona. */
+    val saiuCom: String = "",
 )
 
 fun inicioDoDia(t: Long = System.currentTimeMillis()): Long = Calendar.getInstance().apply {
@@ -63,23 +67,27 @@ class Repo(private val arquivo: File?) {
 
     fun pessoa(id: String) = pessoas.firstOrNull { it.id == id }
 
-    fun entrar(p: Pessoa, deCarro: Boolean = false): Visita? {
+    fun entrar(p: Pessoa, deCarro: Boolean = false, motorista: String = ""): Visita? {
         if (estaDentro(p.id)) return null
-        val v = Visita(pid = p.id, nome = p.nome, entrada = agora(), deCarro = deCarro, placa = if (deCarro) p.carro?.placa ?: "" else "", por = porteiro)
+        val v = Visita(pid = p.id, nome = p.nome, entrada = agora(), deCarro = deCarro, placa = if (deCarro) p.carro?.placa ?: "" else "", por = porteiro,
+            motorista = motorista)
         visitas.add(v); salvar(); return v
     }
 
-    fun sair(pid: String): Visita? {
+    /** Quem está dentro e entrou de carona com [pid]. */
+    fun caronasDe(pid: String) = dentro().filter { it.motorista == pid }
+
+    fun sair(pid: String, saiuCom: String = ""): Visita? {
         val i = visitas.indexOfFirst { it.pid == pid && it.saida == null && it.entrada >= inicioDoDia(agora()) }
         if (i < 0) return null
-        val v = visitas[i].copy(saida = agora())
+        val v = visitas[i].copy(saida = agora(), saiuCom = saiuCom)
         visitas[i] = v; salvar(); return v
     }
 
     fun desfazer(v: Visita, eraEntrada: Boolean) {
         val i = visitas.indexOfFirst { it.id == v.id }
         if (i < 0) return
-        if (eraEntrada) visitas.removeAt(i) else visitas[i] = visitas[i].copy(saida = null)
+        if (eraEntrada) visitas.removeAt(i) else visitas[i] = visitas[i].copy(saida = null, saiuCom = "")
         salvar()
     }
 
@@ -182,14 +190,14 @@ class Repo(private val arquivo: File?) {
     private fun vjson(v: Visita) = JSONObject().apply {
         put("id", v.id); put("pid", v.pid); put("nome", v.nome); put("entrada", v.entrada)
         if (v.saida != null) put("saida", v.saida)
-        put("deCarro", v.deCarro); put("placa", v.placa); put("por", v.por)
+        put("deCarro", v.deCarro); put("placa", v.placa); put("por", v.por); put("motorista", v.motorista); put("saiuCom", v.saiuCom)
     }
 
     private fun visita(o: JSONObject): Visita? {
         if (!o.has("entrada")) return null
         return Visita(id = o.optString("id"), pid = o.optString("pid"), nome = o.optString("nome"), entrada = o.getLong("entrada"),
             saida = if (o.has("saida")) o.getLong("saida") else null, deCarro = o.optBoolean("deCarro"),
-            placa = o.optString("placa"), por = o.optString("por"))
+            placa = o.optString("placa"), por = o.optString("por"), motorista = o.optString("motorista"), saiuCom = o.optString("saiuCom"))
     }
 
     companion object {

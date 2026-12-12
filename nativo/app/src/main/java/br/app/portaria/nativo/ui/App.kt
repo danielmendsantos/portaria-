@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -90,6 +91,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     var aviso by remember { mutableStateOf<Aviso?>(null) }
     var avisoN by remember { mutableIntStateOf(0) }
     var perguntaCarro by remember { mutableStateOf<Pessoa?>(null) }
+    var caronaEntrada by remember { mutableStateOf<Pessoa?>(null) }   // motorista escolhendo quem veio junto
+    var caronaSaida by remember { mutableStateOf<Visita?>(null) }     // motorista escolhendo quem sai junto
 
     val dentroIds = repo.dentro().map { it.pid }.toSet()
     val fora = repo.pessoas.filter { it.id !in dentroIds }.sortedBy { dobra(it.nome) }
@@ -119,18 +122,30 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     fun avisa(t: String, d: (() -> Unit)?) { aviso = Aviso(t, d); avisoN++ }
 
-    fun entrar(p: Pessoa, deCarro: Boolean) {
+    fun primeiro(n: String) = n.substringBefore(' ')
+    fun comQuem(n: Int) = when (n) { 0 -> ""; 1 -> " com 1 carona"; else -> " com $n caronas" }
+
+    fun entrar(p: Pessoa, deCarro: Boolean, caronas: List<Pessoa> = emptyList()) {
         val v = repo.entrar(p, deCarro) ?: return
         guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null)
-        avisa("${p.nome.substringBefore(' ')} entrou" + if (deCarro) " de carro" else "") { repo.desfazer(v, true) }
+        val vs = caronas.mapNotNull { c -> repo.entrar(c, false, motorista = p.id)?.also { guarita.entra(c.id, c.avatar, null) } }
+        avisa("${primeiro(p.nome)} entrou" + (if (deCarro) " de carro" else "") + comQuem(vs.size)) {
+            repo.desfazer(v, true); vs.forEach { repo.desfazer(it, true) }
+        }
     }
 
-    fun sair(v: Visita) {
+    fun sair(v: Visita, caronas: List<Visita> = emptyList()) {
         val p = repo.pessoa(v.pid)
         val s = repo.sair(v.pid) ?: return
         if (p != null) saida.sai(p.id, p.avatar, if (v.deCarro) corDe(p) else null)
-        avisa("${v.nome.substringBefore(' ')} saiu") { repo.desfazer(s, false) }
+        val ss = caronas.mapNotNull { c ->
+            repo.sair(c.pid, saiuCom = v.pid)?.also { repo.pessoa(c.pid)?.let { cp -> saida.sai(cp.id, cp.avatar, null) } }
+        }
+        avisa("${primeiro(v.nome)} saiu" + (if (v.deCarro) " de carro" else "") + comQuem(ss.size)) {
+            repo.desfazer(s, false); ss.forEach { repo.desfazer(it, false) }
+        }
     }
+    fun pedeSair(v: Visita) { if (v.deCarro) caronaSaida = v else sair(v) }
 
     if (editar != null) {
         BackHandler { editar = null }
@@ -160,8 +175,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                     Aba.INICIO -> ListaFora(fora, vazio = repo.pessoas.isEmpty(),
                         onEntrar = { p -> if (p.carro != null) perguntaCarro = p else entrar(p, false) },
                         onEditar = { editar = it.id }, onTeste = { repo.carregarTeste() })
-                    Aba.ENTRADA -> ListaDentro(repo, dentro, onSair = { sair(it) }, onEditar = { editar = it })
-                    Aba.SAIDA -> ListaSaida(repo, dentro, saiu, onSair = { sair(it) })
+                    Aba.ENTRADA -> ListaDentro(repo, dentro, onSair = { pedeSair(it) }, onEditar = { editar = it })
+                    Aba.SAIDA -> ListaSaida(repo, dentro, saiu, onSair = { pedeSair(it) })
                 }
             }
             Slots(aba, dentro.size, saiu.size, onAba = { aba = it }, onCadastrar = { editar = "" }, onAjustes = { config = true })
@@ -171,12 +186,38 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     perguntaCarro?.let { p ->
         Dialogo(onFechar = { perguntaCarro = null }) {
-            Text("Como ${p.nome.substringBefore(' ')} chegou?", style = txt(17, bold = true))
+            Text("Como ${primeiro(p.nome)} chegou?", style = txt(19, bold = true))
             Spacer(Modifier.height(16.dp))
             BotaoCinza("A PÉ", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, false) }
             Spacer(Modifier.height(10.dp))
-            Botao("DE CARRO · ${p.carro?.placa ?: ""}", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, true) }
+            val placa = p.carro?.placa.orEmpty()
+            Botao(if (placa.isEmpty()) "DE CARRO" else "DE CARRO · $placa", Modifier.fillMaxWidth()) { perguntaCarro = null; caronaEntrada = p }
         }
+    }
+    caronaEntrada?.let { p ->
+        val opcoes = fora.filter { it.id != p.id }
+        EscolheCaronas(
+            titulo = "Quem veio com ${primeiro(p.nome)}?",
+            dica = "Marque quem estava no carro. Pode deixar sem ninguém.",
+            opcoes = opcoes.map { Opcao(it.id, it.nome, subPessoa(it), it) },
+            marcados = emptySet(),
+            botao = "ENTRAR",
+            onFechar = { caronaEntrada = null },
+            onConfirmar = { ids -> caronaEntrada = null; entrar(p, true, opcoes.filter { it.id in ids }) },
+        )
+    }
+    caronaSaida?.let { v ->
+        val opcoes = dentro.filter { it.pid != v.pid }
+        EscolheCaronas(
+            titulo = "Quem vai sair com ${primeiro(v.nome)}?",
+            dica = "Já vem marcado quem entrou junto. Desmarque ou marque outras pessoas que estão lá dentro.",
+            opcoes = opcoes.map { o -> Opcao(o.pid, o.nome, if (o.motorista == v.pid) "Entrou junto às ${hora(o.entrada)}" else "Entrou às ${hora(o.entrada)}", repo.pessoa(o.pid)) },
+            marcados = repo.caronasDe(v.pid).map { it.pid }.toSet(),
+            botao = "SAIR",
+            vermelho = true,
+            onFechar = { caronaSaida = null },
+            onConfirmar = { ids -> caronaSaida = null; sair(v, opcoes.filter { it.pid in ids }) },
+        )
     }
     if (config) Config(repo, onFechar = { config = false })
 }
@@ -190,25 +231,24 @@ private fun Topo(repo: Repo, minutoFixo: Int?) {
     val cal = Calendar.getInstance().apply { timeInMillis = agora }
     val min = minutoFixo ?: (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
     val retrato = remember { Arte.img("cena/retrato.png")?.bitmap() }
-    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(Cor.azul).padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (retrato != null) PixelImg(retrato, Modifier.size(52.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text("CONTROLADOR DE ACESSO", style = txt(10, Cor.creme2))
-            Text(repo.porteiro, style = txt(16, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Controlador de acesso", style = txt(10, Color(0xFFB9CBE3)))
+            Text(repo.porteiro, style = txt(16, Color.White, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             // barra do dia (quanto do dia já passou)
             Canvas(Modifier.fillMaxWidth(.9f).height(8.dp)) {
-                drawRect(Cor.preto)
-                val p = 2.dp.toPx()
-                drawRect(Cor.met1, Offset(p, p), Size(size.width - 2 * p, size.height - 2 * p))
-                drawRect(Cor.amarelo, Offset(p, p), Size((size.width - 2 * p) * (min / 1440f), size.height - 2 * p))
+                val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+                drawRoundRect(Color(0x40FFFFFF), cornerRadius = r)
+                drawRoundRect(Cor.amarelo, size = Size(size.width * (min / 1440f), size.height), cornerRadius = r)
             }
         }
         Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Text("${DIAS[cal.get(Calendar.DAY_OF_WEEK) - 1]} ${cal.get(Calendar.DAY_OF_MONTH)}", style = txt(11, Cor.creme2))
-            Text(if (minutoFixo != null) "%02d:%02d".format(min / 60, min % 60) else hora(agora), style = txt(24, bold = true))
+            Text("${DIAS[cal.get(Calendar.DAY_OF_WEEK) - 1]} ${cal.get(Calendar.DAY_OF_MONTH)}", style = txt(11, Color(0xFFB9CBE3)))
+            Text(if (minutoFixo != null) "%02d:%02d".format(min / 60, min % 60) else hora(agora), style = txt(24, Color.White, bold = true))
         }
     }
 }
@@ -231,7 +271,7 @@ fun CenaView(cena: Cena, quadro: () -> Long, minutoFixo: Int?, sobre: @Composabl
 @Composable
 private fun Selo(texto: String, modifier: Modifier = Modifier) {
     Box(modifier) {
-        Box(Modifier.background(Color(0xE62B2D35)).padding(horizontal = 8.dp, vertical = 4.dp)) { Text(texto, style = txt(10, Color.White, bold = true)) }
+        Box(Modifier.background(Color(0xE60B3260), androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp)) { Text(texto, style = txt(10, Color.White, bold = true)) }
     }
 }
 
@@ -258,6 +298,16 @@ private fun Linha(i: Int, p: Pessoa?, nome: String, sub: String, extra: String?,
         }
         Spacer(Modifier.width(8.dp))
         botao()
+    }
+}
+
+private fun extraVisita(repo: Repo, v: Visita): String? {
+    fun nome(id: String) = (repo.pessoa(id)?.nome ?: "").substringBefore(' ')
+    return when {
+        v.deCarro -> "De carro ${v.placa}".trim()
+        v.saida != null && v.saiuCom.isNotEmpty() -> "Saiu de carona com ${nome(v.saiuCom)}"
+        v.motorista.isNotEmpty() -> "Veio de carona com ${nome(v.motorista)}"
+        else -> null
     }
 }
 
@@ -297,7 +347,7 @@ private fun ListaDentro(repo: Repo, lista: List<Visita>, onSair: (Visita) -> Uni
     if (lista.isEmpty()) { Text("Ninguém no QTH agora.", style = txt(13, Cor.creme2)); return }
     LazyColumn(contentPadding = PadLista) {
         itemsIndexed(lista, key = { _, v -> v.id }) { i, v ->
-            Linha(i, repo.pessoa(v.pid), v.nome, "Entrou às ${hora(v.entrada)}", if (v.deCarro) "De carro ${v.placa}" else null,
+            Linha(i, repo.pessoa(v.pid), v.nome, "Entrou às ${hora(v.entrada)}", extraVisita(repo, v),
                 botao = { BotaoVermelho("SAIR", tamanho = 13) { onSair(v) } }, onSegurar = { onEditar(v.pid) }, onToque = null)
         }
     }
@@ -309,14 +359,14 @@ private fun ListaSaida(repo: Repo, dentro: List<Visita>, saiu: List<Visita>, onS
     if (dentro.isEmpty() && saiu.isEmpty()) { Text("Ninguém no QTH agora.", style = txt(13, Cor.creme2)); return }
     LazyColumn(contentPadding = PadLista) {
         itemsIndexed(dentro, key = { _, v -> "d" + v.id }) { i, v ->
-            Linha(i, repo.pessoa(v.pid), v.nome, "Entrou às ${hora(v.entrada)}", if (v.deCarro) "De carro ${v.placa}" else null,
+            Linha(i, repo.pessoa(v.pid), v.nome, "Entrou às ${hora(v.entrada)}", extraVisita(repo, v),
                 botao = { BotaoVermelho("SAIR", tamanho = 13) { onSair(v) } }, onSegurar = null, onToque = null)
         }
         if (saiu.isNotEmpty()) item(key = "titulo_saiu") {
             Text("JÁ SAÍRAM HOJE", style = txt(12, Cor.creme2, bold = true), modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
         }
         itemsIndexed(saiu, key = { _, v -> "s" + v.id }) { i, v ->
-            Linha(i, repo.pessoa(v.pid), v.nome, "${hora(v.entrada)} até ${hora(v.saida ?: 0)}", if (v.deCarro) "De carro ${v.placa}" else null,
+            Linha(i, repo.pessoa(v.pid), v.nome, "${hora(v.entrada)} até ${hora(v.saida ?: 0)}", extraVisita(repo, v),
                 botao = {}, onSegurar = null, onToque = null)
         }
     }
@@ -344,17 +394,17 @@ private fun Icone(nome: String, cor: Color, modifier: Modifier) {
 
 @Composable
 private fun Slots(aba: Aba, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit, onCadastrar: () -> Unit, onAjustes: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+    Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 8.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         @Composable
         fun S(t: String, ic: String, sel: Boolean, n: Int?, onClick: () -> Unit) {
             Box(Modifier.weight(1f).height(66.dp).slot(sel).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icone(ic, if (sel) Cor.creme else Cor.cinza, Modifier.size(36.dp, 28.dp))
+                    Icone(ic, if (sel) Cor.azul else Cor.cinza, Modifier.size(36.dp, 26.dp))
                     Spacer(Modifier.height(4.dp))
-                    Text(t, style = txt(9, if (sel) Cor.creme else Cor.cinza, bold = sel), maxLines = 1)
+                    Text(t, style = txt(9, if (sel) Cor.azul else Cor.cinza, bold = true), maxLines = 1)
                 }
-                if (n != null && n > 0) Box(Modifier.align(Alignment.TopEnd).padding(3.dp).background(Cor.laranja).padding(horizontal = 4.dp)) {
-                    Text("$n", style = txt(9, Cor.preto, bold = true))
+                if (n != null && n > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).background(Cor.vermelho, androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(horizontal = 6.dp)) {
+                    Text("$n", style = txt(9, Color.White, bold = true))
                 }
             }
         }
@@ -376,8 +426,62 @@ private fun AvisoBarra(a: Aviso?, n: Int, modifier: Modifier, onFim: () -> Unit)
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(x.texto, style = txt(14, Color.White, bold = true), modifier = Modifier.weight(1f))
-            if (x.desfazer != null) Text("DESFAZER", style = txt(13, Cor.amarelo, bold = true),
+            if (x.desfazer != null) Text("DESFAZER", style = txt(13, Color(0xFF7FB2F0), bold = true),
                 modifier = Modifier.clickable { x.desfazer?.invoke(); onFim() }.padding(6.dp))
+        }
+    }
+}
+
+class Opcao(val id: String, val nome: String, val sub: String, val pessoa: Pessoa?)
+
+/** Lista com caixinhas para marcar quem veio (ou vai) de carona. */
+@Composable
+private fun EscolheCaronas(
+    titulo: String, dica: String, opcoes: List<Opcao>, marcados: Set<String>, botao: String, vermelho: Boolean = false,
+    onFechar: () -> Unit, onConfirmar: (Set<String>) -> Unit,
+) {
+    var sel by remember { mutableStateOf(marcados) }
+    Dialogo(onFechar) {
+        Text(titulo, style = txt(19, bold = true))
+        Text(dica, style = txt(13, Cor.creme2), modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+        if (opcoes.isEmpty()) Text("Não tem mais ninguém para marcar.", style = txt(14, Cor.cinza), modifier = Modifier.padding(vertical = 12.dp))
+        else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
+            itemsIndexed(opcoes, key = { _, o -> o.id }) { i, o ->
+                val on = o.id in sel
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 2.dp).background(if (on) Cor.selecao else if (i % 2 == 0) Cor.linha1 else Cor.linha2)
+                        .clickable { sel = if (on) sel - o.id else sel + o.id }.padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (o.pessoa != null) Rosto(o.pessoa.avatar, Modifier.size(44.dp)) else Box(Modifier.size(44.dp).slot())
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(o.nome, style = txt(15, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(o.sub, style = txt(12, Cor.cinza), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Caixinha(on)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        val n = sel.size
+        val t = botao + when (n) { 0 -> ""; 1 -> " + 1 CARONA"; else -> " + $n CARONAS" }
+        if (vermelho) BotaoVermelho(t, Modifier.fillMaxWidth()) { onConfirmar(sel) } else Botao(t, Modifier.fillMaxWidth()) { onConfirmar(sel) }
+        Spacer(Modifier.height(8.dp))
+        BotaoCinza("CANCELAR", Modifier.fillMaxWidth(), onClick = onFechar)
+    }
+}
+
+@Composable
+private fun Caixinha(on: Boolean) {
+    Canvas(Modifier.size(28.dp)) {
+        val b = 2.dp.toPx()
+        drawRect(if (on) Cor.azul else Cor.borda)
+        drawRect(if (on) Cor.azul else Color.White, Offset(b, b), Size(size.width - 2 * b, size.height - 2 * b))
+        if (on) {
+            val w = size.width
+            drawLine(Color.White, Offset(w * .22f, w * .52f), Offset(w * .42f, w * .72f), strokeWidth = 3.dp.toPx())
+            drawLine(Color.White, Offset(w * .42f, w * .72f), Offset(w * .78f, w * .30f), strokeWidth = 3.dp.toPx())
         }
     }
 }
@@ -419,6 +523,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3 · em construção", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.1", style = txt(9, Cor.cinza))
     }
 }

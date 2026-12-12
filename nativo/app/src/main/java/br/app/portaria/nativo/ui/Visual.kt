@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -43,59 +45,52 @@ import br.app.portaria.nativo.pixel.Avatar
 import br.app.portaria.nativo.pixel.Boneco
 import br.app.portaria.nativo.pixel.Img
 
-/** Cores claras, de empresa arrumada (madeira, creme, verde e laranja da marca). */
+/** Cores da NAS: azul-marinho, vermelho e verde do logo, sobre fundo claro. */
 object Cor {
-    val fundo = Color(0xFFF4EFE6)
-    val preto = Color(0xFF2B2D35)
-    val linha1 = Color(0xFFFFFDF8)
-    val linha2 = Color(0xFFF6F1E7)
-    val creme = Color(0xFF2B2D35)      // texto principal
-    val creme2 = Color(0xFF5A5E6A)     // texto secundário
-    val cinza = Color(0xFF8A8E98)
-    val fer0 = Color(0xFF6B4A30)
-    val fer1 = Color(0xFF9A7048)
-    val fer3 = Color(0xFFC99A6A)
-    val fer4 = Color(0xFFE6C496)
-    val met1 = Color(0xFFE8E2D6)
-    val met2 = Color(0xFFF1ECE2)
-    val met3 = Color(0xFFFAF7F1)
+    val fundo = Color(0xFFEEF2F7)
+    val preto = Color(0xFF16233A)
+    val linha1 = Color(0xFFFFFFFF)
+    val linha2 = Color(0xFFF5F7FA)
+    val creme = Color(0xFF16233A)      // texto principal
+    val creme2 = Color(0xFF475467)     // texto secundário
+    val cinza = Color(0xFF6B7585)
+    val azul = Color(0xFF104682)
+    val azulEscuro = Color(0xFF0B3260)
+    val borda = Color(0xFFCBD3DE)
+    val selecao = Color(0xFFE3EDF9)
+    val met1 = Color(0xFFDDE3EB)
+    val met2 = Color(0xFFF1F4F8)
+    val met3 = Color(0xFFF8FAFC)
     val met4 = Color(0xFFFFFFFF)
-    val verde = Color(0xFF3E9A5A); val verdeLuz = Color(0xFF6CC07A); val verdeSombra = Color(0xFF2A6A3E); val verdeTexto = Color(0xFFFFFFFF)
-    val vermelho = Color(0xFFD0503A); val vermelhoLuz = Color(0xFFF07A60); val vermelhoSombra = Color(0xFF8E3424)
-    val amarelo = Color(0xFFF0A030)
-    val laranja = Color(0xFFF08A30)
-    val erro = Color(0xFFD04030)
-    val ouro = Color(0xFFB0702A)
+    val verde = Color(0xFF15934A); val verdeLuz = Color(0xFF2DB264); val verdeSombra = Color(0xFF0D6B34); val verdeTexto = Color(0xFFFFFFFF)
+    val vermelho = Color(0xFFE3342A); val vermelhoLuz = Color(0xFFF05A4F); val vermelhoSombra = Color(0xFFA8231B)
+    val amarelo = Color(0xFFF5B700)
+    val laranja = Color(0xFFE3342A)
+    val erro = Color(0xFFD0302A)
+    val ouro = Color(0xFF104682)
 }
 
-val Pixel = FontFamily(Font(R.font.silk, FontWeight.Normal), Font(R.font.silk_negrito, FontWeight.Bold))
+val Fonte = FontFamily(Font(R.font.inter, FontWeight.Normal), Font(R.font.inter_negrito, FontWeight.Bold))
 
-fun txt(size: Int = 14, cor: Color = Cor.creme, bold: Boolean = false) =
-    TextStyle(fontFamily = Pixel, fontSize = size.sp, color = cor, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, letterSpacing = 0.5.sp)
-
-private fun DrawScope.r(x: Float, y: Float, w: Float, h: Float, c: Color) = drawRect(c, Offset(x, y), Size(w, h))
-
-/** Painel com moldura de madeira e parafusos nos cantos. */
-fun Modifier.painelFerro(rebites: Boolean = true, dentro: Color = Cor.fundo, px: Dp = 3.dp) = this.drawBehind {
-    val p = px.toPx(); val w = size.width; val h = size.height
-    r(0f, 0f, w, h, Cor.fer0)
-    r(p, p, w - 2 * p, h - 2 * p, Cor.fer3)
-    r(p, p, w - 2 * p, p, Cor.fer4)
-    r(p, h - 2 * p, w - 2 * p, p, Cor.fer1)
-    r(2 * p, 2 * p, w - 4 * p, h - 4 * p, Cor.preto)
-    r(3 * p, 3 * p, w - 6 * p, h - 6 * p, dentro)
-    if (rebites) for ((a, b) in listOf(3 * p to 3 * p, w - 5 * p to 3 * p, 3 * p to h - 5 * p, w - 5 * p to h - 5 * p)) {
-        r(a, b, 2 * p, 2 * p, Cor.fer4); r(a + p, b + p, p, p, Cor.fer0)
-    }
+/** Tamanhos pensados para a fonte antiga; a Inter fica um pouco maior para ler bem. */
+fun txt(size: Int = 14, cor: Color = Cor.creme, bold: Boolean = false): TextStyle {
+    val s = when { size <= 9 -> 11; size <= 12 -> size + 2; else -> size + 1 }
+    return TextStyle(fontFamily = Fonte, fontSize = s.sp, color = cor, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+        letterSpacing = 0.sp, lineHeight = (s * 1.3f).sp)
 }
 
-/** Slot (como os do inventário de um jogo). */
+/** Cartão branco com borda fina e cantos arredondados. */
+fun Modifier.painelFerro(rebites: Boolean = true, dentro: Color = Cor.linha1, px: Dp = 1.dp) = this.drawBehind {
+    val b = px.toPx().coerceAtLeast(1f); val raio = CornerRadius(14.dp.toPx())
+    drawRoundRect(if (dentro == Cor.preto) Cor.preto else Cor.borda, cornerRadius = raio)
+    drawRoundRect(dentro, Offset(b, b), Size(size.width - 2 * b, size.height - 2 * b), CornerRadius(raio.x - b))
+}
+
+/** Caixa clara (campo, chip, item do menu). Selecionada fica azul. */
 fun Modifier.slot(sel: Boolean = false, px: Dp = 3.dp) = this.drawBehind {
-    val p = px.toPx(); val w = size.width; val h = size.height
-    if (sel) r(-p, -p, w + 2 * p, h + 2 * p, Cor.creme)
-    r(0f, 0f, w, h, Cor.preto)
-    r(p, p, w - 2 * p, h - 2 * p, if (sel) Cor.met2 else Cor.met1)
-    r(p, p, w - 2 * p, p, if (sel) Cor.met4 else Cor.met3)
+    val b = (if (sel) 2.dp else 1.dp).toPx(); val raio = CornerRadius(10.dp.toPx())
+    drawRoundRect(if (sel) Cor.azul else Cor.borda, cornerRadius = raio)
+    drawRoundRect(if (sel) Cor.selecao else Cor.linha1, Offset(b, b), Size(size.width - 2 * b, size.height - 2 * b), CornerRadius(raio.x - b))
 }
 
 /** Botão de jogo com relevo: afunda quando aperta. */
@@ -116,17 +111,17 @@ fun Botao(
             .heightIn(min = 46.dp)
             .drawBehind {
                 val p = 3.dp.toPx(); val w = size.width; val h = size.height; val d = if (apertado) p else 0f
-                r(0f, 0f, w, h, Cor.preto)
-                r(p, p + d, w - 2 * p, h - 2 * p - d, c)
-                if (!apertado) r(p, p, w - 2 * p, p, if (enabled) luz else Cor.met3)
-                r(p, h - 2 * p, w - 2 * p, p, if (enabled) sombra else Cor.met1)
+                val raio = CornerRadius(10.dp.toPx())
+                drawRoundRect(if (enabled) sombra else Cor.met1, Offset(0f, p), Size(w, h - p), raio)
+                drawRoundRect(c, Offset(0f, d), Size(w, h - p), raio)
+                if (c == Cor.met2 || c == Cor.linha1) drawRoundRect(Cor.borda, Offset(0f, d), Size(w, h - p), raio, style = Stroke(1.dp.toPx()))
             }
             .clickable(src, null, enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(texto, style = txt(tamanho, if (enabled) corTexto else Cor.cinza, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = if (apertado) 3.dp else 0.dp))
+            modifier = Modifier.padding(top = if (apertado) 3.dp else 0.dp, bottom = if (apertado) 0.dp else 3.dp))
     }
 }
 
@@ -136,7 +131,7 @@ fun BotaoVermelho(texto: String, modifier: Modifier = Modifier, tamanho: Int = 1
 
 @Composable
 fun BotaoCinza(texto: String, modifier: Modifier = Modifier, tamanho: Int = 15, onClick: () -> Unit) =
-    Botao(texto, modifier, Cor.met2, Cor.met4, Cor.met1, Cor.creme, tamanho, onClick = onClick)
+    Botao(texto, modifier, Cor.linha1, Cor.met4, Cor.met1, Cor.azul, tamanho, onClick = onClick)
 
 @Composable
 fun Chip(texto: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
