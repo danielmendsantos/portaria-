@@ -48,6 +48,8 @@ class Repo(private val arquivo: File?) {
     val pessoas = mutableStateListOf<Pessoa>()
     val visitas = mutableStateListOf<Visita>()
     var porteiro by mutableStateOf("Porteiro de teste")
+    /** Como o controlador de acesso aparece na guarita (roupa, cabelo, acessórios). */
+    var controlador by mutableStateOf(Avatar.CONTROLADOR)
     var agora: () -> Long = { System.currentTimeMillis() }
 
     init { carregar() }
@@ -139,6 +141,7 @@ class Repo(private val arquivo: File?) {
         val j = JSONObject()
         j.put("versao", 1)
         j.put("porteiro", porteiro)
+        j.put("controlador", avJson(controlador))
         j.put("pessoas", JSONArray().apply { pessoas.forEach { put(pjson(it)) } })
         j.put("visitas", JSONArray().apply { visitas.forEach { put(vjson(it)) } })
         val tmp = File(f.parentFile, f.name + ".tmp")
@@ -152,6 +155,7 @@ class Repo(private val arquivo: File?) {
         try {
             val j = JSONObject(f.readText())
             porteiro = j.optString("porteiro", porteiro)
+            j.optJSONObject("controlador")?.let { controlador = avDe(it) }
             val ps = j.optJSONArray("pessoas") ?: JSONArray()
             for (i in 0 until ps.length()) pessoa(ps.getJSONObject(i))?.let { pessoas.add(it) }
             val vs = j.optJSONArray("visitas") ?: JSONArray()
@@ -164,11 +168,7 @@ class Repo(private val arquivo: File?) {
 
     private fun pjson(p: Pessoa) = JSONObject().apply {
         put("id", p.id); put("nome", p.nome); put("tipo", p.tipo); put("setor", p.setor); put("teste", p.teste)
-        put("avatar", JSONObject().apply {
-            val a = p.avatar
-            put("v", 2); put("fem", a.fem); put("pele", a.pele); put("cabelo", a.cabelo); put("corCabelo", a.corCabelo)
-            put("olho", a.olho); put("camisa", a.camisa); put("corCamisa", a.corCamisa); put("corCalca", a.corCalca); put("saia", a.saia)
-        })
+        put("avatar", avJson(p.avatar))
         p.carro?.let { c -> put("carro", JSONObject().apply { put("placa", c.placa); put("modelo", c.modelo); put("cor", c.cor) }) }
     }
 
@@ -177,15 +177,24 @@ class Repo(private val arquivo: File?) {
         if (nome.isEmpty()) return null
         val a = o.optJSONObject("avatar")
         // bonecos da versão antiga (v1) são refeitos a partir do nome
-        val av = if (a == null || a.optInt("v") < 2) Avatar.doNome(nome, a?.optBoolean("fem") ?: false) else Avatar(
-            fem = a.optBoolean("fem"), pele = a.optInt("pele", 2), cabelo = a.optString("cabelo", "parted"),
-            corCabelo = a.optInt("corCabelo"), olho = a.optInt("olho"), camisa = a.optString("camisa", "polo"),
-            corCamisa = a.optInt("corCamisa", 4), corCalca = a.optInt("corCalca", 5), saia = a.optBoolean("saia"),
-        )
+        val av = if (a == null || a.optInt("v") < 2) Avatar.doNome(nome, a?.optBoolean("fem") ?: false) else avDe(a)
         val c = o.optJSONObject("carro")?.let { Carro(it.optString("placa"), it.optString("modelo"), it.optString("cor")) }
         return Pessoa(id = o.optString("id", UUID.randomUUID().toString()), nome = nome, tipo = o.optString("tipo", "funcionario"),
             setor = o.optString("setor"), avatar = av, carro = c, teste = o.optBoolean("teste"))
     }
+
+    private fun avJson(a: Avatar) = JSONObject().apply {
+        put("v", 2); put("fem", a.fem); put("pele", a.pele); put("cabelo", a.cabelo); put("corCabelo", a.corCabelo)
+        put("olho", a.olho); put("camisa", a.camisa); put("corCamisa", a.corCamisa); put("corCalca", a.corCalca); put("saia", a.saia)
+        put("chapeu", a.chapeu); put("oculos", a.oculos); put("barba", a.barba)
+    }
+
+    private fun avDe(a: JSONObject) = Avatar(
+        fem = a.optBoolean("fem"), pele = a.optInt("pele", 2), cabelo = a.optString("cabelo", "parted"),
+        corCabelo = a.optInt("corCabelo"), olho = a.optInt("olho"), camisa = a.optString("camisa", "polo"),
+        corCamisa = a.optInt("corCamisa", 4), corCalca = a.optInt("corCalca", 5), saia = a.optBoolean("saia"),
+        chapeu = a.optString("chapeu"), oculos = a.optString("oculos"), barba = a.optString("barba"),
+    )
 
     private fun vjson(v: Visita) = JSONObject().apply {
         put("id", v.id); put("pid", v.pid); put("nome", v.nome); put("entrada", v.entrada)

@@ -88,6 +88,38 @@ feitas pelos artistas do Liberated Pixel Cup. As cores foram trocadas pelo app.
   Autores: ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)
   Licenças: OGA-BY 3.0
 
+ACESSÓRIOS DO CONTROLADOR DE ACESSO (mesmo gerador LPC)
+
+• hat/formal/bowler/adult, hat/formal/tophat/adult
+  Autores: bluecarrot16
+  Licenças: CC-BY-SA 3.0,GPL 3.0
+
+• hat/cloth/bandana/adult
+  Autores: Matthew Krohn (makrohn),JaidynReiman,Marcel van de Steeg (MadMarcel),JaidynReiman
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0
+
+• facial/glasses/glasses/adult, beards/mustache/handlebar
+  Autores: ElizaWy
+  Licenças: OGA-BY 3.0
+
+• facial/glasses/sunglasses/adult
+  Autores: Michael Whitlock (bigbeargames),Thane Brimhall (pennomi),laetissima
+  Licenças: CC-BY-SA 3.0,GPL 3.0
+
+• facial/glasses/nerd/adult, beards/beard/5oclock_shadow
+  Autores: JaidynReiman,Thane Brimhall (pennomi),laetissima
+  Licenças: CC-BY-SA 3.0,GPL 3.0
+
+• facial/glasses/round/adult
+  Autores: bluecarrot16,Thane Brimhall (pennomi),laetissima
+  Licenças: CC-BY-SA 3.0,GPL 3.0
+
+• beards/beard/basic, beards/mustache/basic
+  Autores: JaidynReiman,Carlo Enrico Victoria (Nemisys)
+  Licenças: CC-BY-SA 3.0,GPL 3.0
+
+O movimento de apertar o botão (thrust) das peças acima e das roupas, corpos e cabelos vem do mesmo gerador, com os mesmos autores de cada peça.
+
 CENÁRIOS
 
 Guarita, rua, portão, escritório e carros: desenhados para este app.

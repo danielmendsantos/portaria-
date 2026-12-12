@@ -6,6 +6,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import androidx.test.core.app.ApplicationProvider
 import br.app.portaria.nativo.dados.Repo
 import android.graphics.Bitmap
@@ -178,6 +182,34 @@ class TelasTest {
         rule.mainClock.advanceTimeBy(300)
         assertTrue(!repo.estaDentro(bruno.id) && !repo.estaDentro(gabi.id))
         assertEquals(bruno.id, repo.saidasHoje().first { it.pid == gabi.id }.saiuCom)
+    }
+
+    /** Toca na sala: ela abre grande; toca numa câmera e depois no controlador para trocar o visual. */
+    @Test fun guaritaCamerasPersonagem() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
+        rule.onRoot().performTouchInput { click(Offset(width * .15f, height * .24f)) }
+        foto("11_guarita_aberta")
+        // primeiro quadrinho da TV (TV em x 38..110, y 5..45 da sala de 152 x 252)
+        rule.onNodeWithTag("sala").performTouchInput { click(Offset(width * 50f / 152f, height * 15f / 252f)) }
+        foto("12_camera")
+        rule.onNodeWithText("PRÓXIMA ▶").performClick()
+        foto("13_camera_2")
+        rule.onNodeWithText("VOLTAR").performClick()
+        rule.mainClock.advanceTimeBy(200)
+        // o controlador sentado na cadeira (pés em 74, 100)
+        rule.onNodeWithTag("sala").performTouchInput { click(Offset(width * 74f / 152f, height * 78f / 252f)) }
+        foto("14_personagem")
+        rule.onNodeWithText("Chapéu").performScrollTo().performClick()
+        rule.onNodeWithText("Escuros").performScrollTo().performClick()
+        rule.onNodeWithText("Bigode").performScrollTo().performClick()
+        rule.mainClock.advanceTimeBy(200)
+        rule.onNodeWithText("SALVAR").performScrollTo().performClick()
+        rule.mainClock.advanceTimeBy(200)
+        assertEquals("bowler", repo.controlador.chapeu)
+        assertEquals("sunglasses", repo.controlador.oculos)
+        assertEquals("mustache", repo.controlador.barba)
+        foto("15_guarita_com_visual_novo")
     }
 
     @Test fun noite() {

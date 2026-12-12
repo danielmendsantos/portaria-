@@ -74,6 +74,45 @@ private fun Cores(lista: List<IntArray>, sel: Int, onSel: (Int) -> Unit) {
     }
 }
 
+/** Peças do boneco: cabelo, cores, pele, olhos, roupa. Com [acessorios], também chapéu, óculos e barba. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PecasBoneco(av: Avatar, acessorios: Boolean = false, onAv: (Avatar) -> Unit) {
+    Rotulo("CABELO")
+    val ordem = if (av.fem) Avatar.CABELOS_F + Avatar.CABELOS_M else Avatar.CABELOS_M + Avatar.CABELOS_F
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((c, n) in ordem) Chip(n, av.cabelo == c) { onAv(av.copy(cabelo = c)) }
+    }
+    Rotulo("COR DO CABELO"); Cores(Paletas.cabelo, av.corCabelo) { onAv(av.copy(corCabelo = it)) }
+    Rotulo("PELE"); Cores(Paletas.pele, av.pele) { onAv(av.copy(pele = it)) }
+    Rotulo("OLHOS"); Cores(Paletas.olho, av.olho) { onAv(av.copy(olho = it)) }
+    Rotulo("CAMISA")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((c, n) in Avatar.CAMISAS) Chip(n, av.camisa == c) { onAv(av.copy(camisa = c)) }
+    }
+    Rotulo("COR DA CAMISA"); Cores(Paletas.roupa, av.corCamisa) { onAv(av.copy(corCamisa = it)) }
+    Rotulo("CALÇA OU SAIA")
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Chip("Calça", !av.saia) { onAv(av.copy(saia = false)) }
+        Chip("Saia", av.saia) { onAv(av.copy(saia = true)) }
+    }
+    Rotulo("COR DA CALÇA / SAIA"); Cores(Paletas.roupa, av.corCalca) { onAv(av.copy(corCalca = it)) }
+    if (acessorios) {
+        Rotulo("CHAPÉU")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((c, n) in Avatar.CHAPEUS) Chip(n, av.chapeu == c) { onAv(av.copy(chapeu = c)) }
+        }
+        Rotulo("ÓCULOS")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((c, n) in Avatar.OCULOS) Chip(n, av.oculos == c) { onAv(av.copy(oculos = c)) }
+        }
+        Rotulo("BARBA")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((c, n) in Avatar.BARBAS) Chip(n, av.barba == c) { onAv(av.copy(barba = c)) }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boolean = true) {
@@ -116,27 +155,7 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
 
         if (manual) {
             Spacer(Modifier.height(8.dp))
-            Column(Modifier.fillMaxWidth().painelFerro().padding(14.dp)) {
-                Rotulo("CABELO")
-                val ordem = if (av.fem) Avatar.CABELOS_F + Avatar.CABELOS_M else Avatar.CABELOS_M + Avatar.CABELOS_F
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for ((c, n) in ordem) Chip(n, av.cabelo == c) { av = av.copy(cabelo = c) }
-                }
-                Rotulo("COR DO CABELO"); Cores(Paletas.cabelo, av.corCabelo) { av = av.copy(corCabelo = it) }
-                Rotulo("PELE"); Cores(Paletas.pele, av.pele) { av = av.copy(pele = it) }
-                Rotulo("OLHOS"); Cores(Paletas.olho, av.olho) { av = av.copy(olho = it) }
-                Rotulo("CAMISA")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for ((c, n) in Avatar.CAMISAS) Chip(n, av.camisa == c) { av = av.copy(camisa = c) }
-                }
-                Rotulo("COR DA CAMISA"); Cores(Paletas.roupa, av.corCamisa) { av = av.copy(corCamisa = it) }
-                Rotulo("CALÇA OU SAIA")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Chip("Calça", !av.saia) { av = av.copy(saia = false) }
-                    Chip("Saia", av.saia) { av = av.copy(saia = true) }
-                }
-                Rotulo("COR DA CALÇA / SAIA"); Cores(Paletas.roupa, av.corCalca) { av = av.copy(corCalca = it) }
-            }
+            Column(Modifier.fillMaxWidth().painelFerro().padding(14.dp)) { PecasBoneco(av) { av = it } }
         }
 
         // ---- dados ----

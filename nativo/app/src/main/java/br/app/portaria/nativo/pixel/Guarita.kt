@@ -20,6 +20,17 @@ class Guarita : Cena {
         // lugares de espera na calçada (coordenadas da rua)
         private val VAGAS_PE = listOf(100f to 140f, 248f to 138f, 122f to 154f, 268f to 154f, 96f to 162f, 240f to 160f)
         private val FILA_CARRO = listOf(Rua.GX to 214f, Rua.GX to 252f)
+
+        class Camera(val nome: String, val area: IntArray)
+        /** O que cada câmera mostra (x, y, largura, altura na cena), na ordem dos quadrinhos da TV. */
+        val CAMERAS = listOf(
+            Camera("PORTÃO", intArrayOf(SALA + 24, 64, 156, 117)),
+            Camera("PÁTIO", intArrayOf(SALA, 0, W - SALA, 153)),
+            Camera("CALÇADA ESQUERDA", intArrayOf(SALA, 104, 120, 90)),
+            Camera("CALÇADA DIREITA", intArrayOf(W - 120, 104, 120, 90)),
+            Camera("RUA", intArrayOf(SALA, 150, 136, 102)),
+            Camera("GUARITA", intArrayOf(0, 60, SALA, 117)),
+        )
     }
 
     override val w = W
@@ -34,6 +45,14 @@ class Guarita : Cena {
     private val guarda = Ator("guarda", null, CADEIRA.first, CADEIRA.second).apply { pose = Pose.SENTADO; dir = 0; vel = 34f }
     private var passeio = 25f + r.nextFloat() * 30f
     private var tAperta = 0f
+    /** Roupa, cabelo e acessórios do controlador (vem dos dados). */
+    var visual: Avatar = Avatar.CONTROLADOR
+    val tempoCena get() = tempo
+    /** Onde estão os pés do controlador (coordenadas da sala). */
+    val guardaX get() = guarda.x
+    val guardaY get() = guarda.y
+    /** Retângulo da TV das câmeras na sala: x, y, largura, altura. */
+    fun tv(): IntArray = pt("tv")
 
     private val info by lazy { Arte.json("cena/sala.json") }
     private fun pt(k: String): IntArray = info.optJSONArray(k)?.let { a -> IntArray(a.length()) { a.getInt(it) } } ?: IntArray(4)
@@ -184,16 +203,11 @@ class Guarita : Cena {
     private fun desenhaGuarda(t: Tela) {
         val g = guarda
         val x = g.x.toInt(); val y = g.y.toInt()
-        fun folha(n: String) = Arte.img("cena/guarda/$n.png")
         when (g.pose) {
-            Pose.SENTADO -> folha("sit")?.let { t.img(it, x - 32, y - 58, 2 * 64, g.dir * 64, 64, 64) }
-            Pose.ANDANDO -> folha("walk")?.let { t.sombra(x, y - 1, 9, 3, .3f); t.img(it, x - 32, y - 62, (1 + (g.andou / 3.6f).toInt() % 8) * 64, g.dir * 64, 64, 64) }
-            Pose.APERTANDO -> folha("thrust")?.let {
-                t.sombra(x, y - 1, 9, 3, .3f)
-                val q = (tAperta * 12f).toInt().coerceIn(0, 6)
-                t.img(it, x - 32, y - 62, q * 64, g.dir * 64, 64, 64)
-            }
-            Pose.EM_PE -> folha("idle")?.let { t.sombra(x, y - 1, 9, 3, .3f); t.img(it, x - 32, y - 62, ((tempo * 1.4f).toInt() % 2) * 64, g.dir * 64, 64, 64) }
+            Pose.SENTADO -> Boneco.desenha(t, visual, Anim.SENTA, g.dir, 2, x, y + 4, sombra = false)
+            Pose.ANDANDO -> Boneco.desenha(t, visual, Anim.ANDA, g.dir, 1 + (g.andou / 3.6f).toInt() % 8, x, y)
+            Pose.APERTANDO -> Boneco.desenha(t, visual, Anim.APERTA, g.dir, (tAperta * 12f).toInt().coerceIn(0, 6), x, y)
+            Pose.EM_PE -> Boneco.desenha(t, visual, Anim.PARADO, g.dir, (tempo * 1.4f).toInt() % 2, x, y)
         }
     }
 
@@ -202,10 +216,7 @@ class Guarita : Cena {
         val tv = pt("tv")
         val tx = tv[0]; val ty = tv[1]; val tw = tv[2]; val th = tv[3]
         val cw = (tw - 2) / 3; val ch = (th - 1) / 2
-        val vistas = listOf(
-            intArrayOf(SALA, 0, W - SALA, H), intArrayOf(SALA + 34, 70, 120, 100), intArrayOf(SALA, 112, 90, 80),
-            intArrayOf(W - 90, 112, 90, 80), intArrayOf(SALA, 168, W - SALA, 84), intArrayOf(0, 58, SALA - 8, H - 58),
-        )
+        val vistas = CAMERAS.map { it.area }
         val src = t.px.copyOf()
         for ((i, v) in vistas.withIndex()) {
             val x0 = tx + (i % 3) * (cw + 1); val y0 = ty + (i / 3) * (ch + 1)

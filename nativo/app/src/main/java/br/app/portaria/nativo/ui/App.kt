@@ -12,6 +12,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -57,6 +59,9 @@ import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
 import br.app.portaria.nativo.pixel.Arte
+import br.app.portaria.nativo.pixel.Boneco
+import br.app.portaria.nativo.pixel.CameraCheia
+import br.app.portaria.nativo.pixel.SalaAmpliada
 import br.app.portaria.nativo.pixel.Carros
 import br.app.portaria.nativo.pixel.Cena
 import br.app.portaria.nativo.pixel.Dentro
@@ -86,6 +91,11 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     val guarita = remember { Guarita() }
     val escritorio = remember { Escritorio() }
     val saida = remember { Saida() }
+    val sala = remember { SalaAmpliada(guarita) }
+    val camera = remember { CameraCheia(guarita) }
+    var salaAberta by remember { mutableStateOf(false) }
+    var cameraAberta by remember { mutableStateOf<Int?>(null) }
+    var personagem by remember { mutableStateOf(false) }
     var aba by remember { mutableStateOf(Aba.INICIO) }
     var editar by remember { mutableStateOf<String?>(null) } // id da pessoa ou "" para nova
     var config by remember { mutableStateOf(false) }
@@ -102,6 +112,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     fun corDe(p: Pessoa?) = Carros.cor(p?.carro?.cor, p?.id ?: "")
     val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) }
+    guarita.visual = repo.controlador
     guarita.sync(fora.map { Esperando(it.id, it.avatar, it.carro?.let { _ -> corDe(it) }) }, deCarro)
     escritorio.sync(dentro.mapNotNull { v -> repo.pessoa(v.pid)?.let { Dentro(it.id, it.avatar, it.tipo == "visitante") } })
     saida.sync(deCarro)
@@ -153,15 +164,34 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) })
         return
     }
-    if (aba != Aba.INICIO) BackHandler { aba = Aba.INICIO }
+    if (personagem) {
+        BackHandler { personagem = false }
+        Personagem(repo, onFechar = { msg -> personagem = false; if (msg != null) avisa(msg, null) })
+        return
+    }
+    if (cameraAberta != null) BackHandler { cameraAberta = null }
+    else if (salaAberta) BackHandler { salaAberta = false }
+    else if (aba != Aba.INICIO) BackHandler { aba = Aba.INICIO }
 
     Box(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding()) {
         Column(Modifier.fillMaxSize()) {
             Topo(repo, minutoFixo)
+            val cam = cameraAberta
+            if (aba == Aba.INICIO && cam != null) {
+                camera.qual = cam
+                TelaCamera(camera, cam, { quadro }, minutoFixo, Modifier.weight(1f),
+                    onTroca = { cameraAberta = (cam + it).mod(Guarita.CAMERAS.size) }, onVoltar = { cameraAberta = null })
+            } else if (aba == Aba.INICIO && salaAberta) {
+                TelaSala(sala, guarita, { quadro }, minutoFixo, Modifier.weight(1f),
+                    onCamera = { cameraAberta = it }, onPersonagem = { personagem = true }, onVoltar = { salaAberta = false })
+            } else {
             when (aba) {
-                Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo) {
+                Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo, onToque = { x, _ -> if (x < Guarita.SALA) salaAberta = true }) {
                     Row(Modifier.fillMaxSize().padding(6.dp)) {
-                        Selo("GUARITA", Modifier.weight(Guarita.SALA.toFloat()))
+                        // embaixo à direita da sala, para não tapar as câmeras
+                        Box(Modifier.weight(Guarita.SALA.toFloat()).fillMaxHeight()) {
+                            Box(Modifier.align(Alignment.BottomEnd)) { Selo("GUARITA") }
+                        }
                         // embaixo, em cima da rua, para não tapar o logo da NAS no prédio
                         Box(Modifier.weight((Guarita.W - Guarita.SALA).toFloat()).fillMaxHeight().padding(start = 8.dp)) {
                             Box(Modifier.align(Alignment.BottomStart)) { Selo("LÁ FORA · ${fora.size}") }
@@ -180,7 +210,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                     Aba.SAIDA -> ListaSaida(repo, dentro, saiu, onSair = { pedeSair(it) })
                 }
             }
-            Slots(aba, dentro.size, saiu.size, onAba = { aba = it }, onCadastrar = { editar = "" }, onAjustes = { config = true })
+            }
+            Slots(aba, dentro.size, saiu.size, onAba = { aba = it; salaAberta = false; cameraAberta = null }, onCadastrar = { editar = "" }, onAjustes = { config = true })
         }
         AvisoBarra(aviso, avisoN, Modifier.align(Alignment.BottomCenter)) { aviso = null }
     }
@@ -231,9 +262,9 @@ private fun Topo(repo: Repo, minutoFixo: Int?) {
     LaunchedEffect(Unit) { while (true) { delay(1000); agora = System.currentTimeMillis() } }
     val cal = Calendar.getInstance().apply { timeInMillis = agora }
     val min = minutoFixo ?: (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
-    val retrato = remember { Arte.img("cena/retrato.png")?.bitmap() }
+    val retrato = remember(repo.controlador) { Boneco.cabeca(repo.controlador).bitmap() }
     Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (retrato != null) PixelImg(retrato, Modifier.size(52.dp))
+        PixelImg(retrato, Modifier.size(52.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text("CONTROLADOR DE ACESSO", style = txt(10, Cor.creme2))
@@ -256,10 +287,18 @@ private fun Topo(repo: Repo, minutoFixo: Int?) {
 }
 
 @Composable
-fun CenaView(cena: Cena, quadro: () -> Long, minutoFixo: Int?, sobre: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+fun CenaView(
+    cena: Cena, quadro: () -> Long, minutoFixo: Int?,
+    modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(cena.w / cena.h.toFloat()),
+    onToque: ((Float, Float) -> Unit)? = null,
+    sobre: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
     val tela = remember(cena) { Tela(cena.w, cena.h) }
     val bmp = remember(cena) { Bitmap.createBitmap(cena.w, cena.h, Bitmap.Config.ARGB_8888) }
-    Box(Modifier.fillMaxWidth().aspectRatio(cena.w / cena.h.toFloat())) {
+    val toque = if (onToque == null) Modifier else Modifier.pointerInput(cena) {
+        detectTapGestures { o -> onToque(o.x / size.width * cena.w, o.y / size.height * cena.h) }
+    }
+    Box(modifier.then(toque)) {
         Canvas(Modifier.fillMaxSize()) {
             quadro()
             cena.desenha(tela, minutoFixo ?: minutoAgora())
@@ -271,7 +310,7 @@ fun CenaView(cena: Cena, quadro: () -> Long, minutoFixo: Int?, sobre: @Composabl
 }
 
 @Composable
-private fun Selo(texto: String, modifier: Modifier = Modifier) {
+fun Selo(texto: String, modifier: Modifier = Modifier) {
     Box(modifier) {
         Box(Modifier.background(Color(0xE62B2D35)).padding(horizontal = 8.dp, vertical = 4.dp)) { Text(texto, style = txt(10, Color.White, bold = true)) }
     }
@@ -525,6 +564,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.1", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.2", style = txt(9, Cor.cinza))
     }
 }
