@@ -118,7 +118,7 @@ class Portao(private val semente: Int = 7) : Cena {
         const val W = 97
         const val CURVA = 88          // meio-fio (começo da parte de fora)
         const val CASA_X = 44f; const val CASA_Y = 70f     // onde o guarda fica
-        const val PAINEL_X = 46f; const val PAINEL_Y = 71f
+        const val PAINEL_X = 48f; const val PAINEL_Y = 71f
         const val LONGE_X = 17f; const val LONGE_Y = 73f   // para onde ele se afasta
         const val VAO_X = 47f                               // por onde se passa
         const val ESPERA_Y = 84f
