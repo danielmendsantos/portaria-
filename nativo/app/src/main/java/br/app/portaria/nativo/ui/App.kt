@@ -144,9 +144,12 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             Topo(repo, minutoFixo)
             when (aba) {
                 Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo) {
-                    Row(Modifier.fillMaxWidth().padding(6.dp)) {
+                    Row(Modifier.fillMaxSize().padding(6.dp)) {
                         Selo("GUARITA", Modifier.weight(Guarita.SALA.toFloat()))
-                        Box(Modifier.weight((Guarita.W - Guarita.SALA).toFloat()).padding(start = 8.dp)) { Selo("LÁ FORA · ${fora.size}") }
+                        // embaixo, em cima da rua, para não tapar o logo da NAS no prédio
+                        Box(Modifier.weight((Guarita.W - Guarita.SALA).toFloat()).fillMaxHeight().padding(start = 8.dp)) {
+                            Box(Modifier.align(Alignment.BottomStart)) { Selo("LÁ FORA · ${fora.size}") }
+                        }
                     }
                 }
                 Aba.ENTRADA -> CenaView(escritorio, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("NO QTH · ${dentro.size}") } }
