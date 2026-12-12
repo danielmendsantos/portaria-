@@ -144,7 +144,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         val v = repo.entrar(p, deCarro) ?: return
         val vs = caronas.mapNotNull { c -> repo.entrar(c, false, motorista = p.id) }
         // quem veio de carona entra junto, dentro do carro (ou na garupa da moto)
-        guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null, vs.map { it.pid })
+        guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null, caronas.filter { c -> vs.any { it.pid == c.id } }.map { it.id to it.avatar })
         avisa("${primeiro(p.nome)} entrou" + (if (deCarro) " " + deQue(p) else "") + comQuem(vs.size)) {
             repo.desfazer(v, true); vs.forEach { repo.desfazer(it, true) }
         }
@@ -153,10 +153,11 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     fun sair(v: Visita, caronas: List<Visita> = emptyList()) {
         val p = repo.pessoa(v.pid)
         val s = repo.sair(v.pid) ?: return
-        if (p != null) saida.sai(p.id, p.avatar, if (v.deCarro) corDe(p) else null)
         val ss = caronas.mapNotNull { c ->
             repo.sair(c.pid, saiuCom = v.pid)   // vai junto, dentro do veículo
         }
+        val garupa = if (p?.carro?.moto == true) ss.firstOrNull()?.let { repo.pessoa(it.pid)?.avatar } else null
+        if (p != null) saida.sai(p.id, p.avatar, if (v.deCarro) corDe(p) else null, garupa)
         avisa("${primeiro(v.nome)} saiu" + (if (v.deCarro) " " + deQue(p) else "") + comQuem(ss.size)) {
             repo.desfazer(s, false); ss.forEach { repo.desfazer(it, false) }
         }

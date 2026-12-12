@@ -9,9 +9,9 @@ class Saida : Cena {
 
     fun sync(dentroDeCarro: List<Pair<String, String>>) = rua.syncVagas(dentroDeCarro)
 
-    fun sai(id: String, av: Avatar, carro: String?) {
+    fun sai(id: String, av: Avatar, carro: String?, garupa: Avatar? = null) {
         lado = !lado
-        if (carro != null) rua.saiDeCarro(id, carro, lado, av) else rua.saiAPe(id, av, lado)
+        if (carro != null) rua.saiDeCarro(id, carro, lado, av, garupa) else rua.saiAPe(id, av, lado)
     }
 
     override fun passo(dt: Float) = rua.passo(dt)

@@ -82,16 +82,19 @@ class Guarita : Cena {
      * De carro ou moto: quem vai de carona sai andando para a direita (vai até o carro, fora da tela),
      * depois o veículo vem pela rua, da direita, já com eles dentro, e entra.
      */
-    fun entra(id: String, av: Avatar, carro: String?, caronas: List<String> = emptyList()) {
+    fun entra(id: String, av: Avatar, carro: String?, caronas: List<Pair<String, Avatar>> = emptyList()) {
         val ant = rua.ator(id)
         if (carro != null) {
-            val vao = caronas.mapNotNull { rua.ator(it) }.filter { it.carro == null && it.papel == "espera" }
+            val vao = caronas.mapNotNull { rua.ator(it.first) }.filter { it.carro == null && it.papel == "espera" }
             for (c in vao) {
                 c.fila.clear(); c.papel = "carona"; c.spot = -1; c.pose = Pose.EM_PE; c.vel = 40f
                 c.roteiro(Vai(c.x + 6f, 150f), Vai(Rua.W + 34f, 150f), Faz { it.fim = true })
             }
             ant?.let { rua.atores.remove(it) }
-            val a = Ator(id, av, Rua.W + 60f, Rua.FAIXA_ESQ).apply { this.carro = carro; dir = 1; papel = "entrando" }
+            val a = Ator(id, av, Rua.W + 60f, Rua.FAIXA_ESQ).apply {
+                this.carro = carro; dir = 1; papel = "entrando"
+                if (Carros.moto(carro)) garupa = caronas.firstOrNull()?.second
+            }
             if (vao.isNotEmpty()) a.roteiro(Ate { rua.atores.none { it.papel == "carona" && !it.fim } }, Pausa(1.2f))
             a.roteiro(Vai(Rua.GX + 20f, Rua.FAIXA_ESQ), Vai(Rua.GX, 214f))
             rua.roteiroEntraDeCarro(a)

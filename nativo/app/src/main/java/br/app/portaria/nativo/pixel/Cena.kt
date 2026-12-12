@@ -48,6 +48,7 @@ class Vira(val dir: Int) : Passo()
  */
 class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
     var carro: String? = null      // cor do carro, quando é um carro
+    var garupa: Avatar? = null     // quem vai na garupa, quando é uma moto
     var papel = ""
     var dir = 2                    // 0 cima, 1 esquerda, 2 baixo, 3 direita
     var pose = Pose.EM_PE
@@ -105,7 +106,7 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
         if (alpha <= 0.01f) return
         val px = x.toInt() + dx; val py = y.toInt() + dy
         val c = carro
-        if (c != null) { Carros.desenha(t, c, dir, px, py, alpha, piloto = av); return }
+        if (c != null) { Carros.desenha(t, c, dir, px, py, alpha, piloto = av, garupa = garupa); return }
         val a = av ?: return
         when (pose) {
             Pose.ANDANDO -> Boneco.desenha(t, a, Anim.ANDA, dir, 1 + ((andou / 3.6f).toInt() % 8), px, py, alpha)
@@ -139,8 +140,8 @@ object Carros {
     fun moto(cor: String) = cor.startsWith("moto:")
 
     /** Desenha o carro (ou a moto, com o [piloto] sentado nela). */
-    fun desenha(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float = 1f, piloto: Avatar? = null) {
-        if (moto(cor)) { desenhaMoto(t, cor.removePrefix("moto:"), dir, x, y, alpha, piloto); return }
+    fun desenha(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float = 1f, piloto: Avatar? = null, garupa: Avatar? = null) {
+        if (moto(cor)) { desenhaMoto(t, cor.removePrefix("moto:"), dir, x, y, alpha, piloto, garupa); return }
         when (dir) {
             0 -> Arte.img("cena/carros/${cor}_costas.png")?.let { t.img(it, x - it.w / 2, y - it.h + 2, alpha = alpha) }
             2 -> Arte.img("cena/carros/${cor}_frente.png")?.let { t.img(it, x - it.w / 2, y - it.h + 2, alpha = alpha) }
@@ -148,15 +149,19 @@ object Carros {
         }
     }
 
-    private fun desenhaMoto(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float, piloto: Avatar?) {
+    private fun desenhaMoto(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float, piloto: Avatar?, garupa: Avatar? = null) {
         val vista = when (dir) { 0 -> "costas"; 2 -> "frente"; else -> "lado" }
         val im = Arte.img("cena/motos/${cor}_$vista.png") ?: return
         val ix = x - im.w / 2; val iy = y - im.h + 2
         t.sombra(x, y + 1, im.w / 2, 2)
         t.img(im, ix, iy, flip = dir == 1, alpha = alpha)
+        // a garupa senta atrás do piloto (de costas, fica na frente dele)
+        val (gx, gy) = when (dir) { 0 -> 0 to -9; 2 -> 0 to -17; 1 -> 27 to -12; else -> -27 to -12 }
+        if (garupa != null && dir != 0) Boneco.desenha(t, garupa, Anim.SENTA, dir, 2, x + gx, y + 2 + gy, alpha, sombra = false)
         if (piloto != null) {
             val (dx, dy) = when (dir) { 0 -> 0 to -12; 2 -> 0 to -14; 1 -> 17 to -12; else -> -17 to -12 }
             Boneco.desenha(t, piloto, Anim.SENTA, dir, 2, x + dx, y + 2 + dy, alpha, sombra = false)
+            if (garupa != null && dir == 0) Boneco.desenha(t, garupa, Anim.SENTA, dir, 2, x + gx, y + 2 + gy, alpha, sombra = false)
             // de frente, o guidão fica na frente das mãos
             if (dir == 2) t.img(im, ix, iy + 8, 0, 8, im.w, 5, alpha = alpha)
         }
