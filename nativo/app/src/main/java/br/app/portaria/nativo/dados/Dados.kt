@@ -12,7 +12,7 @@ import java.io.File
 import java.util.Calendar
 import java.util.UUID
 
-data class Carro(val placa: String, val modelo: String, val cor: String)
+data class Carro(val placa: String, val modelo: String, val cor: String, val moto: Boolean = false)
 
 data class Pessoa(
     val id: String = UUID.randomUUID().toString(),
@@ -105,13 +105,18 @@ class Repo(private val arquivo: File?) {
             "Ana Souza" to true, "Bruno Lima" to false, "Carla Dias" to true, "Diego Alves" to false,
             "Elisa Rocha" to true, "Fábio Nunes" to false, "Gabi Torres" to true, "Hugo Martins" to false,
             "Iara Gomes" to true, "João Pedro" to false, "Karen Melo" to true, "Lucas Prado" to false,
-            "Marta Silva" to true, "Nelson Cruz" to false,
+            "Marta Silva" to true, "Nelson Cruz" to false, "Olga Reis" to true, "Pedro Ramos" to false,
+            "Rita Campos" to true, "Sérgio Leal" to false, "Tânia Lopes" to true, "Vitor Hugo" to false,
         )
         val setores = listOf("Locação", "Oficina", "Expedição", "Financeiro", "Manutenção")
         for ((i, par) in nomes.withIndex()) {
             val (n, fem) = par
             if (nomeExiste(n)) continue
-            val carro = if (i % 4 == 1) Carro(placa = "TST${i}A${10 + i}", modelo = listOf("Gol", "Onix", "HB20", "Strada")[i % 4], cor = "Prata") else null
+            val carro = when (i % 5) {
+                1 -> Carro(placa = "TST${i % 10}A${10 + i}", modelo = listOf("Gol", "Onix", "HB20", "Strada")[i % 4], cor = listOf("Prata", "Azul", "Vermelho", "Branco", "Verde")[i % 5 + (i / 5) % 4 % 5])
+                3 -> if (i % 2 == 1) Carro(placa = "MTO${i % 10}B${10 + i}", modelo = "CG 160", cor = listOf("Preta", "Vermelha")[i % 2], moto = true) else null
+                else -> null
+            }
             pessoas.add(Pessoa(nome = n, tipo = if (i % 6 == 5) "visitante" else "funcionario", setor = setores[i % setores.size],
                 avatar = Avatar.aleatorio(fem, r), carro = carro, teste = true))
         }
@@ -161,7 +166,7 @@ class Repo(private val arquivo: File?) {
             put("v", 2); put("fem", a.fem); put("pele", a.pele); put("cabelo", a.cabelo); put("corCabelo", a.corCabelo)
             put("olho", a.olho); put("camisa", a.camisa); put("corCamisa", a.corCamisa); put("corCalca", a.corCalca); put("saia", a.saia)
         })
-        p.carro?.let { c -> put("carro", JSONObject().apply { put("placa", c.placa); put("modelo", c.modelo); put("cor", c.cor) }) }
+        p.carro?.let { c -> put("carro", JSONObject().apply { put("placa", c.placa); put("modelo", c.modelo); put("cor", c.cor); put("moto", c.moto) }) }
     }
 
     private fun pessoa(o: JSONObject): Pessoa? {
@@ -174,7 +179,7 @@ class Repo(private val arquivo: File?) {
             corCabelo = a.optInt("corCabelo"), olho = a.optInt("olho"), camisa = a.optString("camisa", "polo"),
             corCamisa = a.optInt("corCamisa", 4), corCalca = a.optInt("corCalca", 5), saia = a.optBoolean("saia"),
         )
-        val c = o.optJSONObject("carro")?.let { Carro(it.optString("placa"), it.optString("modelo"), it.optString("cor")) }
+        val c = o.optJSONObject("carro")?.let { Carro(it.optString("placa"), it.optString("modelo"), it.optString("cor"), it.optBoolean("moto")) }
         return Pessoa(id = o.optString("id", UUID.randomUUID().toString()), nome = nome, tipo = o.optString("tipo", "funcionario"),
             setor = o.optString("setor"), avatar = av, carro = c, teste = o.optBoolean("teste"))
     }

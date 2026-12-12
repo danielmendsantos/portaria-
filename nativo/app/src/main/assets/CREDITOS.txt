@@ -95,3 +95,6 @@ Guarita, rua, portão, escritório e carros: desenhados para este app.
 FONTE
 
 Silkscreen, de Jason Kottke (SIL Open Font License 1.1).
+
+Portão (controlador de acesso, fundo e barreira): arte enviada pelo dono do app; cancela, painel, funcionários, carros e motos desenhados para este app no mesmo traço.
+Fonte Pixelify Sans: Copyright The Pixelify Sans Project Authors, licença SIL Open Font License 1.1.

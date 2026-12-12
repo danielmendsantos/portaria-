@@ -47,7 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="nativo-v0.3-${{ github.run_number }}"
+          TAG="nativo-v0.4-${{ github.run_number }}"
           gh release create "$TAG" saida/* \
             --title "Portaria Nativo $TAG" \
             --notes "Versão nativa em construção (Kotlin). Testes: ${{ steps.telas.outcome }}" \

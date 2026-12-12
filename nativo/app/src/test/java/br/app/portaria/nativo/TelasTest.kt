@@ -15,6 +15,8 @@ import br.app.portaria.nativo.pixel.Escritorio
 import br.app.portaria.nativo.pixel.Esperando
 import br.app.portaria.nativo.pixel.Guarita
 import br.app.portaria.nativo.pixel.Paletas
+import br.app.portaria.nativo.pixel.Portao
+import br.app.portaria.nativo.pixel.Fila
 import br.app.portaria.nativo.pixel.Saida
 import br.app.portaria.nativo.pixel.Tela
 import java.io.File
@@ -64,7 +66,7 @@ class TelasTest {
     }
 
     @Test fun dados() {
-        assertEquals(14, repo.pessoas.size)
+        assertEquals(20, repo.pessoas.size)
         assertEquals(3, repo.dentro().size)
         assertEquals(2, repo.saidasHoje().size)
         val p = repo.pessoas.last()
@@ -79,9 +81,10 @@ class TelasTest {
         rule.mainClock.autoAdvance = false
         rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
         foto("1_inicio")
-        rule.onNodeWithText("ENTRADA").performClick(); foto("2_entrada")
-        rule.onNodeWithText("SAÍDA").performClick(); foto("3_saida")
-        rule.onNodeWithText("CADASTRAR").performClick(); foto("4_cadastro")
+        rule.onNodeWithText("Entrada (3)").performClick(); foto("2_entrada")
+        rule.onNodeWithText("Saída").performClick(); foto("3_saida")
+        rule.onNodeWithText("Funcionários").performClick()
+        rule.onNodeWithText("+").performClick(); foto("4_cadastro")
         rule.onNodeWithText("MONTAR").performClick(); foto("5_cadastro_montar")
     }
 
@@ -147,6 +150,50 @@ class TelasTest {
         roda(s, 7f); salva(s, "c15_saida_carro")
         roda(s, 30f)
         assertTrue(s.rua.atores.isEmpty())
+    }
+
+    @Test fun cenaPortao() {
+        val g = Portao(); g.ajusta(200)
+        val ps = repo.pessoas.toList()
+        fun fila(l: List<br.app.portaria.nativo.dados.Pessoa>) = l.map { Fila(it.id, it.nome, it.avatar, it.carro?.let { c -> if (c.moto) "moto" else "carro" }, "azul") }
+        g.sync(fila(ps)); roda(g, 6f); salva(g, "p1_portao")
+        assertEquals(20, g.rotulos().size)
+        val pe = ps.first { it.carro == null }
+        g.entraAPe(pe.id); g.sync(fila(ps.filter { it.id != pe.id }))
+        roda(g, 2.5f); salva(g, "p2_vai_ao_painel")
+        roda(g, 1.6f); salva(g, "p3_cancela_abrindo")
+        roda(g, 2.2f); salva(g, "p4_passando")
+        roda(g, 15f); salva(g, "p5_fechou")
+        assertTrue(g.gente[pe.id] == null)
+        assertTrue(!g.ocupado)
+        assertTrue(g.cancela < .05f)
+        // de carro com 2 caronas
+        val mot = ps.first { it.carro != null && !it.carro!!.moto }
+        val car = ps.filter { it.carro == null && it.id != pe.id }.take(2)
+        val sobra = ps.filter { it.id != pe.id && it.id != mot.id && it !in car }
+        g.entraDeVeiculo(mot.id, "carro", "azul", car.map { it.id }); g.sync(fila(sobra))
+        roda(g, 3f); salva(g, "p6_saindo_da_tela")
+        roda(g, 4f); salva(g, "p7_carro_chega")
+        roda(g, 2.5f); salva(g, "p8_carro_entra")
+        roda(g, 25f); salva(g, "p9_voltaram")
+        assertTrue(!g.ocupado)
+        assertEquals(sobra.size, g.gente.size)
+        // moto
+        val mo = ps.first { it.carro?.moto == true }
+        g.entraDeVeiculo(mo.id, "moto", "vermelho", emptyList()); g.sync(fila(sobra.filter { it.id != mo.id }))
+        roda(g, 8.5f); salva(g, "p10_moto")
+        roda(g, 25f)
+        assertTrue(!g.ocupado)
+    }
+
+    @Test fun dialogoCarona() {
+        rule.mainClock.autoAdvance = false
+        val mot = repo.pessoas.first { it.carro != null && !it.carro!!.moto && !repo.estaDentro(it.id) }
+        rule.setContent { br.app.portaria.nativo.ui.DialogoEntrada(mot, repo.pessoas.filter { !repo.estaDentro(it.id) && it.id != mot.id }, {}, {}, {}) }
+        foto("8_entrada_dialogo")
+        rule.onNodeWithText("Entrar de carro").performClick()
+        rule.onNodeWithText(repo.pessoas.filter { !repo.estaDentro(it.id) && it.id != mot.id }[0].nome).performClick()
+        foto("9_carona")
     }
 
     @Test fun noite() {
