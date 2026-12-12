@@ -402,7 +402,7 @@ class Portao(private val semente: Int = 7, val saida: Boolean = false) : Palco {
         // painel dos botões
         itens += Item(66f) { painel(t) }
         itens += Item(guarda.y) { desenhaGuarda(t) }
-        itens += Item(76f) { if (saida) grade(t) else cancela(t) }
+        itens += Item(if (saida) 60f else 76f) { if (saida) grade(t) else cancela(t) }
         for (a in gente.values) itens += Item(a.y) { pessoa(t, a) }
         veiculo?.let { v -> itens += Item(v.y) { desenhaVeiculo(t, v) } }
         desenhaOrdenado(itens)
