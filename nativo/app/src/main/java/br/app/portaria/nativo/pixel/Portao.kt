@@ -488,7 +488,7 @@ class Portao(private val semente: Int = 7) : Cena {
             val m = motorista
             if (m != null) {
                 val p = Mini.img(m, 0, !lado, lado)
-                t.img(p, x - Mini.W / 2 + (if (v.dir == 3) 1 else 0), y - im.h - 9, 0, 0, p.w, 14, flip = v.dir == 3, alpha = v.alpha)
+                t.img(p, x - Mini.W / 2 + (if (v.dir == 3) 1 else 0), y - im.h - 11, 0, 0, p.w, 14, flip = v.dir == 3, alpha = v.alpha)
             }
         }
         // o carro está desenhado olhando para a esquerda; a moto, para a direita
