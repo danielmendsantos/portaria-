@@ -29,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.robolectric.shadows.ShadowTrace
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -55,6 +56,7 @@ class TelasTest {
 
     private fun foto(nome: String) {
         rule.mainClock.advanceTimeBy(500)
+        ShadowTrace.reset() // o Robolectric guarda todo rastro de desenho e lota a memória
         rule.onRoot().captureRoboImage("build/telas/$nome.png")
     }
 
@@ -195,10 +197,14 @@ class TelasTest {
         rule.mainClock.advanceTimeBy(200)
         rule.onNodeWithTag("controlador").performClick()
         foto("14_personagem")
+        ShadowTrace.reset()
         rule.onNodeWithTag("chapeu_bowler").performScrollTo().performClick()
+        ShadowTrace.reset()
         rule.onNodeWithTag("oculos_sunglasses").performScrollTo().performClick()
+        ShadowTrace.reset()
         rule.onNodeWithTag("barba_mustache").performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(200)
+        ShadowTrace.reset()
         rule.onNodeWithText("SALVAR").performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(200)
         assertEquals("bowler", repo.controlador.chapeu)
