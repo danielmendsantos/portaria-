@@ -144,8 +144,8 @@ class Portao(private val semente: Int = 7) : Cena {
     companion object {
         const val W = 97
         const val CURVA = 88          // meio-fio (começo da parte de fora)
-        const val CASA_X = 38f; const val CASA_Y = 70f     // onde o guarda fica
-        const val PAINEL_X = 50f; const val PAINEL_Y = 65f
+        const val CASA_X = 36f; const val CASA_Y = 72f     // onde o guarda fica
+        const val PAINEL_X = 45f; const val PAINEL_Y = 70f
         const val LONGE_X = 17f; const val LONGE_Y = 73f   // para onde ele se afasta
         const val VAO_X = 47f                               // por onde se passa
         const val ESPERA_Y = 84f
@@ -427,12 +427,12 @@ class Portao(private val semente: Int = 7) : Cena {
         val flip = g.dir == 1
         val bob = if (g.pose == Pose.EM_PE && ((this.t * 1.2f).toInt() % 2 == 1)) 1 else 0
         val ap = 0
-        t.sombra(g.x.toInt(), g.y.toInt(), 6, 1, .3f)
+        t.sombra(g.x.toInt(), g.y.toInt(), 8, 2, .3f)
         t.img(im, g.x.toInt() - im.w / 2 + (if (flip) ap else -ap), g.y.toInt() - im.h + 1, flip = flip)
         if (bob == 1) {
             // respirando: a parte de cima sobe 1 pixel
             val x0 = g.x.toInt() - im.w / 2; val y0 = g.y.toInt() - im.h + 1
-            t.img(im, x0, y0 - 1, 0, 0, im.w, 15, flip = flip)
+            t.img(im, x0, y0 - 1, 0, 0, im.w, 21, flip = flip)
         }
     }
 
