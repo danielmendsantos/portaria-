@@ -1,0 +1,97 @@
+PERSONAGENS
+
+Os bonecos usam peças do Universal LPC Spritesheet Character Generator
+(github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator),
+feitas pelos artistas do Liberated Pixel Cup. As cores foram trocadas pelo app.
+
+• body/bodies/female
+  Autores: Benjamin K. Smith (BenCreating),bluecarrot16,TheraHedwig,Evert,MuffinElZangano,Durrani,Pierre Vigier (pvigier),ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• body/bodies/male
+  Autores: bluecarrot16,JaidynReiman,Benjamin K. Smith (BenCreating),Evert,Eliza Wyatt (ElizaWy),TheraHedwig,MuffinElZangano,Durrani,Johannes Sjölund (wulax),Stephen Challener (Redshrike)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• eyes/eyebrows/thick/adult, eyes/eyebrows/thin/adult, hair/balding/adult, hair/buzzcut/adult, hair/curly_long/adult, hair/curly_short/adult
+  Autores: ElizaWy
+  Licenças: OGA-BY 3.0
+
+• feet/shoes/basic/male
+  Autores: JaidynReiman,bluecarrot16,Johannes Sjölund (wulax)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• feet/shoes/basic/thin
+  Autores: JaidynReiman,Joe White,Johannes Sjölund (wulax)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• hair/afro/adult
+  Autores: bluecarrot16
+  Licenças: CC0
+
+• hair/bangs_bun/adult, hair/bob/adult, hair/flat_top_fade/adult
+  Autores: ElizaWy,bluecarrot16
+  Licenças: CC0
+
+• hair/bedhead/adult, hair/long/adult, hair/messy1/adult, hair/pixie/adult, hair/ponytail/adult/bg, hair/ponytail/adult/fg
+  Autores: JaidynReiman,Manuel Riecke (MrBeast)
+  Licenças: CC-BY-SA 3.0,GPL 3.0
+
+• hair/braid/adult/bg, hair/braid/adult/fg
+  Autores: Nila122,ElizaWy
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0,GPL 2.0
+
+• hair/high_ponytail/adult/bg, hair/high_ponytail/adult/fg
+  Autores: JaidynReiman,ElizaWy,bluecarrot16
+  Licenças: OGA-BY 3.0
+
+• hair/long_straight/adult
+  Autores: JaidynReiman,thecilekli,bluecarrot16
+  Licenças: CC0
+
+• hair/parted/adult
+  Autores: JaidynReiman,Joe White,Manuel Riecke (MrBeast)
+  Licenças: CC-BY-SA 3.0,GPL 3.0
+
+• hair/shoulderl/adult/bg, hair/shoulderl/adult/fg
+  Autores: JaidynReiman,Lanea Zimmerman (Sharm),Manuel Riecke (MrBeast)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• hair/spiked/adult
+  Autores: kcilds/Rocetti/Eredah
+  Licenças: CC-BY 4.0
+
+• head/heads/human/female, head/heads/human/male
+  Autores: bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• legs/pants/male
+  Autores: bluecarrot16,JaidynReiman,ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike)
+  Licenças: OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0
+
+• legs/pants/thin
+  Autores: bluecarrot16,JaidynReiman,ElizaWy,Joe White,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike)
+  Licenças: OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0
+
+• legs/skirts/plain/male, legs/skirts/plain/thin
+  Autores: bluecarrot16,Pierre Vigier (pvigier),Johannes Sjölund (wulax),Ahmad3366,JaidynReiman
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• torso/clothes/longsleeve/longsleeve/female
+  Autores: bluecarrot16,ElizaWy,JaidynReiman,Stephen Challener (Redshrike)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• torso/clothes/longsleeve/longsleeve/male
+  Autores: JaidynReiman,Johannes Sjölund (wulax)
+  Licenças: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+
+• torso/clothes/longsleeve/longsleeve2_buttoned/female, torso/clothes/longsleeve/longsleeve2_buttoned/male, torso/clothes/shortsleeve/shortsleeve_polo/female, torso/clothes/shortsleeve/shortsleeve_polo/male, torso/clothes/shortsleeve/tshirt/female, torso/clothes/shortsleeve/tshirt/male, torso/clothes/shortsleeve/tshirt_vneck/female, torso/clothes/shortsleeve/tshirt_vneck/male
+  Autores: ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)
+  Licenças: OGA-BY 3.0
+
+CENÁRIOS
+
+Guarita e portão: baseados na arte enviada pelo dono do app.
+
+FONTE
+
+Silkscreen, de Jason Kottke (SIL Open Font License 1.1).

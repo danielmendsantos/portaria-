@@ -10,24 +10,27 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
@@ -49,11 +54,9 @@ import androidx.compose.ui.unit.dp
 import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
-import br.app.portaria.nativo.pixel.Cena
-import br.app.portaria.nativo.pixel.Cenas
-import br.app.portaria.nativo.pixel.Hora
-import br.app.portaria.nativo.pixel.Palco
-import br.app.portaria.nativo.pixel.PixelCanvas
+import br.app.portaria.nativo.pixel.Arte
+import br.app.portaria.nativo.pixel.Portaria
+import br.app.portaria.nativo.pixel.Tela
 import kotlinx.coroutines.delay
 import java.text.Normalizer
 import java.text.SimpleDateFormat
@@ -61,11 +64,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-enum class Aba(val titulo: String, val cena: String, val rotulo: String) {
-    INICIO("Início", "inicio", "Lá fora"),
-    ENTRADA("Entrada", "dentro", "No QTH"),
-    SAIDA("Saída", "saida", "Foram embora"),
-}
+enum class Aba { INICIO, ENTRADA, SAIDA }
 
 private val hm = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
 fun hora(t: Long): String = hm.format(Date(t))
@@ -73,49 +72,35 @@ fun dobra(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Rege
 
 class Aviso(val texto: String, val desfazer: (() -> Unit)?)
 
-/** Estado da tela principal: as três cenas continuam vivas quando troca de aba. */
-class Palcos {
-    val fora = Palco(Cenas["inicio"])
-    val dentro = Palco(Cenas["dentro"])
-    val saida = Palco(Cenas["saida"])
-    fun de(a: Aba) = when (a) { Aba.INICIO -> fora; Aba.ENTRADA -> dentro; Aba.SAIDA -> saida }
-}
-
 @Composable
-fun App(repo: Repo, horaFixa: Hora? = null, animar: Boolean = true) {
-    val palcos = remember { Palcos() }
+fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
+    val cena = remember { Portaria() }
     var aba by remember { mutableStateOf(Aba.INICIO) }
     var editar by remember { mutableStateOf<String?>(null) } // id da pessoa ou "" para nova
     var config by remember { mutableStateOf(false) }
     var aviso by remember { mutableStateOf<Aviso?>(null) }
     var avisoN by remember { mutableIntStateOf(0) }
     var perguntaCarro by remember { mutableStateOf<Pessoa?>(null) }
-    var horaAgora by remember { mutableStateOf(Hora.de(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); horaAgora = Hora.de(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) } }
-    val h = horaFixa ?: horaAgora
 
     val dentroIds = repo.dentro().map { it.pid }.toSet()
     val fora = repo.pessoas.filter { it.id !in dentroIds }.sortedBy { dobra(it.nome) }
     val dentro = repo.dentro().sortedByDescending { it.entrada }
     val saiu = repo.saidasHoje()
 
-    // a cena acompanha a lista
-    palcos.fora.sync(fora.map { it.id to it.avatar })
-    palcos.dentro.sync(dentro.mapNotNull { v -> repo.pessoa(v.pid)?.let { v.pid to it.avatar } }, chegando = true)
-    palcos.saida.sync(saiu.mapNotNull { v -> repo.pessoa(v.pid)?.let { v.pid to it.avatar } })
+    cena.sync(fora.map { it.id to it.avatar })
 
     fun avisa(t: String, d: (() -> Unit)?) { aviso = Aviso(t, d); avisoN++ }
 
     fun entrar(p: Pessoa, deCarro: Boolean) {
         val v = repo.entrar(p, deCarro) ?: return
-        palcos.fora.entra(p.id, p.avatar)
+        cena.entra(p.id, p.avatar)
         avisa("${p.nome.substringBefore(' ')} entrou" + if (deCarro) " de carro" else "") { repo.desfazer(v, true) }
     }
 
     fun sair(v: Visita) {
         val p = repo.pessoa(v.pid)
         val s = repo.sair(v.pid) ?: return
-        if (p != null) palcos.dentro.sai(p.id, p.avatar)
+        if (p != null) cena.sai(p.id, p.avatar)
         avisa("${v.nome.substringBefore(' ')} saiu") { repo.desfazer(s, false) }
     }
 
@@ -124,170 +109,224 @@ fun App(repo: Repo, horaFixa: Hora? = null, animar: Boolean = true) {
         Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) })
         return
     }
+    if (aba != Aba.INICIO) BackHandler { aba = Aba.INICIO }
 
-    Box(Modifier.fillMaxSize().background(Cor.fundo)) {
+    Box(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding()) {
         Column(Modifier.fillMaxSize()) {
-            Topo(repo, onConfig = { config = true })
-            Box(Modifier.padding(horizontal = 10.dp).border(3.dp, Cor.contorno)) {
-                CenaView(Cenas[aba.cena], palcos.de(aba), h, animar)
-                val n = when (aba) { Aba.INICIO -> fora.size; Aba.ENTRADA -> dentro.size; Aba.SAIDA -> saiu.size }
-                Selo("${aba.rotulo.uppercase()} · $n", Cor.amarelo, Modifier.padding(6.dp).align(Alignment.TopEnd))
+            Topo(repo, minutoFixo)
+            CenaView(cena, animar, minutoFixo, fora.size)
+            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).painelFerro().padding(12.dp)) {
+                when (aba) {
+                    Aba.INICIO -> ListaFora(fora, vazio = repo.pessoas.isEmpty(),
+                        onEntrar = { p -> if (p.carro != null) perguntaCarro = p else entrar(p, false) },
+                        onEditar = { editar = it.id }, onTeste = { repo.carregarTeste() })
+                    Aba.ENTRADA -> ListaDentro(repo, dentro, onSair = { sair(it) }, onEditar = { editar = it })
+                    Aba.SAIDA -> ListaSaida(repo, saiu)
+                }
             }
-            Abas(aba, fora.size, dentro.size, saiu.size) { aba = it }
-            var busca by remember(aba) { mutableStateOf("") }
-            Campo(busca, { busca = it }, "Buscar nome", Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp))
-            val q = dobra(busca.trim())
-            when (aba) {
-                Aba.INICIO -> ListaFora(fora.filter { q.isEmpty() || dobra(it.nome + " " + it.setor).contains(q) },
-                    vazio = repo.pessoas.isEmpty(),
-                    onEntrar = { p -> if (p.carro != null) perguntaCarro = p else entrar(p, false) },
-                    onEditar = { editar = it.id }, onTeste = { repo.carregarTeste() })
-                Aba.ENTRADA -> ListaDentro(repo, dentro.filter { q.isEmpty() || dobra(it.nome).contains(q) }, onSair = { sair(it) }, onEditar = { editar = it })
-                Aba.SAIDA -> ListaSaida(repo, saiu.filter { q.isEmpty() || dobra(it.nome).contains(q) })
-            }
+            Slots(aba, dentro.size, saiu.size, onAba = { aba = it }, onCadastrar = { editar = "" }, onAjustes = { config = true })
         }
-        if (aba == Aba.INICIO) BotaoPixel("+ CADASTRAR", Modifier.align(Alignment.BottomEnd).padding(16.dp).width(190.dp), cor = Cor.verde, corTexto = Cor.texto) { editar = "" }
-        AvisoBarra(aviso, avisoN, Modifier.align(Alignment.BottomStart)) { aviso = null }
+        AvisoBarra(aviso, avisoN, Modifier.align(Alignment.BottomCenter)) { aviso = null }
     }
 
     perguntaCarro?.let { p ->
         Dialogo(onFechar = { perguntaCarro = null }) {
-            Text("Como ${p.nome.substringBefore(' ')} chegou?", style = txt(20, bold = true))
-            Spacer(Modifier.height(14.dp))
-            BotaoPixel("A PÉ", Modifier.fillMaxWidth(), cor = Cor.painel2, corTexto = Cor.texto) { perguntaCarro = null; entrar(p, false) }
+            Text("Como ${p.nome.substringBefore(' ')} chegou?", style = txt(17, bold = true))
+            Spacer(Modifier.height(16.dp))
+            BotaoCinza("A PÉ", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, false) }
             Spacer(Modifier.height(10.dp))
-            BotaoPixel("DE CARRO · ${p.carro?.placa ?: ""}", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, true) }
+            Botao("DE CARRO · ${p.carro?.placa ?: ""}", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, true) }
         }
     }
     if (config) Config(repo, onFechar = { config = false })
 }
 
-@Composable
-fun CenaView(cena: Cena, palco: Palco, h: Hora, animar: Boolean = true) {
-    var t by remember { mutableLongStateOf(0L) }
-    if (animar) LaunchedEffect(palco) {
-        var ultimo = 0L
-        while (true) withFrameNanos { n ->
-            if (ultimo != 0L) palco.passo(((n - ultimo) / 1e9f).coerceAtMost(0.1f))
-            ultimo = n; t = n / 1_000_000
-        }
-    }
-    val pc = remember { PixelCanvas(Cenas.W, Cenas.H) }
-    val bmp = remember { Bitmap.createBitmap(Cenas.W, Cenas.H, Bitmap.Config.ARGB_8888) }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(Cenas.W / Cenas.H.toFloat())) {
-        pc.clear(0xFF000000.toInt())
-        Cenas.desenha(pc, cena, h, if (animar) t else 1500L, palco.gente)
-        bmp.setPixels(pc.px, 0, pc.w, 0, 0, pc.w, pc.h)
-        drawImage(bmp.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.None)
-    }
-}
+private val DIAS = listOf("DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB")
 
 @Composable
-private fun Topo(repo: Repo, onConfig: () -> Unit) {
+private fun Topo(repo: Repo, minutoFixo: Int?) {
     var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); agora = System.currentTimeMillis() } }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val cal = Calendar.getInstance().apply { timeInMillis = agora }
+    val min = minutoFixo ?: (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
+    val retrato = remember { Arte.img("cena/retrato.png")?.bitmap() }
+    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (retrato != null) PixelImg(retrato, Modifier.size(52.dp))
+        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text("NAS PORTARIA", style = txt(22, Cor.amarelo, bold = true))
-            Text("Controlador: ${repo.porteiro}", style = txt(13, Cor.texto2), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("CONTROLADOR DE ACESSO", style = txt(10, Cor.creme2))
+            Text(repo.porteiro, style = txt(16, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(4.dp))
+            // barra do dia (quanto do dia já passou)
+            Canvas(Modifier.fillMaxWidth(.9f).height(8.dp)) {
+                drawRect(Cor.preto)
+                val p = 2.dp.toPx()
+                drawRect(Cor.met1, Offset(p, p), Size(size.width - 2 * p, size.height - 2 * p))
+                drawRect(Cor.amarelo, Offset(p, p), Size((size.width - 2 * p) * (min / 1440f), size.height - 2 * p))
+            }
         }
-        Text(hora(agora), style = txt(26, bold = true), modifier = Modifier.padding(end = 10.dp))
-        Box(Modifier.size(44.dp).pixelBox(Cor.painel2).clickable(onClick = onConfig), contentAlignment = Alignment.Center) {
-            Text("⚙", style = txt(22))
+        Spacer(Modifier.width(10.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Text("${DIAS[cal.get(Calendar.DAY_OF_WEEK) - 1]} ${cal.get(Calendar.DAY_OF_MONTH)}", style = txt(11, Cor.creme2))
+            Text(if (minutoFixo != null) "%02d:%02d".format(min / 60, min % 60) else hora(agora), style = txt(24, bold = true))
         }
     }
 }
 
 @Composable
-private fun Abas(aba: Aba, nFora: Int, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (a in Aba.entries) {
-            val on = a == aba
-            val n = when (a) { Aba.INICIO -> nFora; Aba.ENTRADA -> nDentro; Aba.SAIDA -> nSaiu }
-            Box(
-                Modifier.weight(1f).pixelBox(if (on) Cor.amarelo else Cor.painel).clickable { onAba(a) }.padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(a.titulo, style = txt(16, if (on) Cor.contorno else Cor.texto, bold = true))
-                    Spacer(Modifier.width(6.dp))
-                    Box(Modifier.background(if (on) Cor.contorno else Cor.painel2, Recorte).padding(horizontal = 6.dp, vertical = 1.dp)) {
-                        Text("$n", style = txt(13, if (on) Cor.amarelo else Cor.texto2, bold = true))
-                    }
-                }
+fun CenaView(cena: Portaria, animar: Boolean, minutoFixo: Int?, nFora: Int) {
+    var t by remember { mutableLongStateOf(0L) }
+    if (animar) LaunchedEffect(cena) {
+        var ultimo = 0L
+        while (true) withFrameNanos { n ->
+            if (ultimo == 0L || n - ultimo > 45_000_000L) {   // ~20 quadros por segundo
+                if (ultimo != 0L) cena.passo(((n - ultimo) / 1e9f).coerceAtMost(0.12f))
+                ultimo = n; t = n
             }
         }
+    } else remember(cena) { repeat(20) { cena.passo(0.1f) }; 0 }
+    val tela = remember { Tela(Portaria.W, Portaria.H) }
+    val bmp = remember { Bitmap.createBitmap(Portaria.W, Portaria.H, Bitmap.Config.ARGB_8888) }
+    Box(Modifier.fillMaxWidth().aspectRatio(Portaria.W / Portaria.H.toFloat())) {
+        Canvas(Modifier.fillMaxSize()) {
+            t.let { }
+            if (minutoFixo != null) cena.desenha(tela, minutoFixo) else cena.desenha(tela)
+            bmp.setPixels(tela.px, 0, tela.w, 0, 0, tela.w, tela.h)
+            drawImage(bmp.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.None)
+        }
+        Row(Modifier.fillMaxWidth().padding(6.dp)) {
+            Box(Modifier.weight(1f)) { Selo("GUARITA") }
+            Box(Modifier.weight(1f).padding(start = 12.dp)) { Selo("LÁ FORA · $nFora") }
+        }
     }
+}
+
+@Composable
+private fun Selo(texto: String, modifier: Modifier = Modifier) {
+    Box(modifier.slot().padding(horizontal = 8.dp, vertical = 4.dp)) { Text(texto, style = txt(10, Cor.creme, bold = true)) }
+}
+
+@Composable
+private fun Titulo(t: String, s: String) {
+    Text(t, style = txt(17, bold = true))
+    Text(s, style = txt(10, Cor.cinza), modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Cartao(p: Pessoa?, nome: String, sub: String, acao: String, corAcao: Color, onAcao: () -> Unit, onSegurar: (() -> Unit)? = null) {
+private fun Linha(i: Int, p: Pessoa?, nome: String, sub: String, extra: String?, botao: @Composable () -> Unit, onSegurar: (() -> Unit)?, onToque: (() -> Unit)?) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).pixelBox(Cor.painel)
-            .combinedClickable(onClick = onAcao, onLongClick = onSegurar).padding(8.dp),
+        Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (i % 2 == 0) Cor.linha1 else Cor.linha2)
+            .combinedClickable(onClick = { onToque?.invoke() }, onLongClick = onSegurar).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp).background(Cor.painel2, Recorte), contentAlignment = Alignment.Center) {
-            if (p != null) Bonequinho(p.avatar, Modifier.size(44.dp), so_cabeca = true)
-        }
-        Spacer(Modifier.width(10.dp))
+        if (p != null) Rosto(p.avatar) else Box(Modifier.size(58.dp).slot())
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(nome, style = txt(18, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub.isNotEmpty()) Text(sub, style = txt(13, Cor.texto2), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(nome, style = txt(15, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotEmpty()) Text(sub, style = txt(10, Cor.cinza), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!extra.isNullOrEmpty()) Text(extra, style = txt(10, Color(0xFFC8A060)), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (acao.isNotEmpty()) Selo(acao, corAcao)
+        Spacer(Modifier.width(8.dp))
+        botao()
     }
 }
 
-private fun subPessoa(p: Pessoa) = listOfNotNull(
-    if (p.tipo == "visitante") "Visitante" else p.setor.ifEmpty { "Funcionário" },
-    p.carro?.let { "${it.modelo} ${it.placa}".trim() },
-).joinToString(" · ")
+private fun subPessoa(p: Pessoa) =
+    if (p.tipo == "visitante") "Visitante" + (if (p.setor.isNotEmpty()) " · ${p.setor}" else "")
+    else "Funcionário" + (if (p.setor.isNotEmpty()) " · ${p.setor}" else "")
+
+@Composable
+private fun Busca(lista: Int, busca: String, onBusca: (String) -> Unit) {
+    if (lista > 6 || busca.isNotEmpty()) Campo(busca, onBusca, "Buscar nome", Modifier.fillMaxWidth().padding(bottom = 6.dp))
+}
 
 @Composable
 private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, onEntrar: (Pessoa) -> Unit, onEditar: (Pessoa) -> Unit, onTeste: () -> Unit) {
+    Titulo("QUEM ESTÁ LÁ FORA", "Toque em ENTRAR para abrir o portão")
     if (vazio) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Ninguém cadastrado ainda", style = txt(18, bold = true))
-            Text("Toque em + CADASTRAR ou carregue os dados de teste.", style = txt(14, Cor.texto2), modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
-            BotaoPixel("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), cor = Cor.painel2, corTexto = Cor.texto, onClick = onTeste)
-        }
+        Text("Ninguém cadastrado ainda.", style = txt(13, Cor.creme2))
+        Text("Toque em CADASTRAR lá embaixo ou carregue os dados de teste.", style = txt(10, Cor.cinza), modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+        BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 13, onClick = onTeste)
         return
     }
+    if (lista.isEmpty()) { Text("Todo mundo já entrou.", style = txt(13, Cor.creme2)); return }
+    var busca by remember { mutableStateOf("") }
+    Busca(lista.size, busca) { busca = it }
+    val q = dobra(busca.trim())
     LazyColumn(contentPadding = PadLista) {
-        item { Text("Toque no nome para a pessoa ENTRAR", style = txt(13, Cor.texto2), modifier = Modifier.padding(bottom = 4.dp)) }
-        items(lista, key = { it.id }) { p -> Cartao(p, p.nome, subPessoa(p), "ENTRAR ▶", Cor.verde, { onEntrar(p) }, { onEditar(p) }) }
+        itemsIndexed(lista.filter { q.isEmpty() || dobra(it.nome + " " + it.setor).contains(q) }, key = { _, p -> p.id }) { i, p ->
+            Linha(i, p, p.nome, subPessoa(p), p.carro?.let { "Carro: ${it.modelo} ${it.placa}".trim() },
+                botao = { Botao("ENTRAR", tamanho = 13) { onEntrar(p) } }, onSegurar = { onEditar(p) }, onToque = null)
+        }
     }
 }
 
 @Composable
 private fun ListaDentro(repo: Repo, lista: List<Visita>, onSair: (Visita) -> Unit, onEditar: (String) -> Unit) {
-    if (lista.isEmpty()) { Vazio("Ninguém no QTH agora", "Quem entrar aparece aqui."); return }
+    Titulo("QUEM ESTÁ NO QTH", "Toque em SAIR quando a pessoa for embora")
+    if (lista.isEmpty()) { Text("Ninguém no QTH agora.", style = txt(13, Cor.creme2)); return }
     LazyColumn(contentPadding = PadLista) {
-        item { Text("Toque no nome quando a pessoa SAIR", style = txt(13, Cor.texto2), modifier = Modifier.padding(bottom = 4.dp)) }
-        items(lista, key = { it.id }) { v ->
-            val p = repo.pessoa(v.pid)
-            Cartao(p, v.nome, "Entrou ${hora(v.entrada)}" + if (v.deCarro) " · de carro ${v.placa}" else "", "◀ SAIR", Cor.vermelho, { onSair(v) }, { onEditar(v.pid) })
+        itemsIndexed(lista, key = { _, v -> v.id }) { i, v ->
+            Linha(i, repo.pessoa(v.pid), v.nome, "Entrou às ${hora(v.entrada)}", if (v.deCarro) "De carro ${v.placa}" else null,
+                botao = { BotaoVermelho("SAIR", tamanho = 13) { onSair(v) } }, onSegurar = { onEditar(v.pid) }, onToque = null)
         }
     }
 }
 
 @Composable
 private fun ListaSaida(repo: Repo, lista: List<Visita>) {
-    if (lista.isEmpty()) { Vazio("Ninguém saiu hoje", "Quem sair aparece aqui, com a hora."); return }
+    Titulo("QUEM JÁ SAIU HOJE", "Entrada e saída de cada um")
+    if (lista.isEmpty()) { Text("Ninguém saiu hoje.", style = txt(13, Cor.creme2)); return }
     LazyColumn(contentPadding = PadLista) {
-        items(lista, key = { it.id }) { v ->
-            Cartao(repo.pessoa(v.pid), v.nome, "${hora(v.entrada)} – ${hora(v.saida ?: 0)}" + if (v.deCarro) " · de carro" else "", "", Cor.painel2, {})
+        itemsIndexed(lista, key = { _, v -> v.id }) { i, v ->
+            Linha(i, repo.pessoa(v.pid), v.nome, "${hora(v.entrada)} até ${hora(v.saida ?: 0)}", if (v.deCarro) "De carro ${v.placa}" else null,
+                botao = {}, onSegurar = null, onToque = null)
         }
     }
 }
 
+// ---------------- barra de slots (menu) ----------------
+
+private val ICONES = mapOf(
+    "casa" to listOf("......##......", ".....####.....", "....######....", "...########...", "..##########..", ".############.", "..##########..", "..###....###..", "..###....###..", "..###....###..", "..##########.."),
+    "entra" to listOf(".#########....", ".#.......#....", ".#...#...#....", ".#....#..#....", "##########....", ".#....#..#....", ".#...#...#....", ".#.......#....", ".#########...."),
+    "sai" to listOf("....#########.", "....#.......#.", ".#..#.......#.", "..#.#.......#.", "##########..#.", "..#.#.......#.", ".#..#.......#.", "....#.......#.", "....#########."),
+    "mais" to listOf("....####......", "...######.....", "...######.....", "...######..##.", "....####..####", "...........##.", "..########....", ".##########...", ".##########...", ".##########..."),
+    "eng" to listOf(".....####.....", "..##.####.##..", "..##########..", "...###..###...", ".####....####.", ".####....####.", "...###..###...", "..##########..", "..##.####.##..", ".....####....."),
+)
+
 @Composable
-private fun Vazio(t: String, s: String) {
-    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(t, style = txt(18, bold = true))
-        Text(s, style = txt(14, Cor.texto2), modifier = Modifier.padding(top = 4.dp))
+private fun Icone(nome: String, cor: Color, modifier: Modifier) {
+    val g = ICONES[nome] ?: return
+    Canvas(modifier) {
+        val k = minOf(size.width / 14f, size.height / g.size).toInt().toFloat().coerceAtLeast(1f)
+        val ox = (size.width - 14 * k) / 2; val oy = (size.height - g.size * k) / 2
+        for ((j, row) in g.withIndex()) for ((i, ch) in row.withIndex()) if (ch == '#') drawRect(cor, Offset(ox + i * k, oy + j * k), Size(k, k))
+    }
+}
+
+@Composable
+private fun Slots(aba: Aba, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit, onCadastrar: () -> Unit, onAjustes: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        @Composable
+        fun S(t: String, ic: String, sel: Boolean, n: Int?, onClick: () -> Unit) {
+            Box(Modifier.weight(1f).height(66.dp).slot(sel).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icone(ic, if (sel) Cor.creme else Cor.cinza, Modifier.size(36.dp, 28.dp))
+                    Spacer(Modifier.height(4.dp))
+                    Text(t, style = txt(9, if (sel) Cor.creme else Cor.cinza, bold = sel), maxLines = 1)
+                }
+                if (n != null && n > 0) Box(Modifier.align(Alignment.TopEnd).padding(3.dp).background(Cor.laranja).padding(horizontal = 4.dp)) {
+                    Text("$n", style = txt(9, Cor.preto, bold = true))
+                }
+            }
+        }
+        S("INÍCIO", "casa", aba == Aba.INICIO, null) { onAba(Aba.INICIO) }
+        S("ENTRADA", "entra", aba == Aba.ENTRADA, nDentro) { onAba(Aba.ENTRADA) }
+        S("SAÍDA", "sai", aba == Aba.SAIDA, nSaiu) { onAba(Aba.SAIDA) }
+        S("CADASTRAR", "mais", false, null, onCadastrar)
+        S("AJUSTES", "eng", false, null, onAjustes)
     }
 }
 
@@ -297,11 +336,11 @@ private fun AvisoBarra(a: Aviso?, n: Int, modifier: Modifier, onFim: () -> Unit)
     AnimatedVisibility(a != null, modifier, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val x = a ?: return@AnimatedVisibility
         Row(
-            Modifier.padding(start = 12.dp, end = 12.dp, bottom = 84.dp).fillMaxWidth().pixelBox(Cor.contorno, Cor.amarelo).padding(12.dp),
+            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 92.dp).fillMaxWidth().painelFerro(rebites = false, dentro = Cor.preto).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(x.texto, style = txt(17, bold = true), modifier = Modifier.weight(1f))
-            if (x.desfazer != null) Text("DESFAZER", style = txt(15, Cor.amarelo, bold = true),
+            Text(x.texto, style = txt(14, bold = true), modifier = Modifier.weight(1f))
+            if (x.desfazer != null) Text("DESFAZER", style = txt(13, Cor.amarelo, bold = true),
                 modifier = Modifier.clickable { x.desfazer?.invoke(); onFim() }.padding(6.dp))
         }
     }
@@ -310,26 +349,40 @@ private fun AvisoBarra(a: Aviso?, n: Int, modifier: Modifier, onFim: () -> Unit)
 @Composable
 fun Dialogo(onFechar: () -> Unit, content: @Composable () -> Unit) {
     BackHandler(onBack = onFechar)
-    Box(Modifier.fillMaxSize().background(Color(0xAA05070F)).clickable(onClick = onFechar), contentAlignment = Alignment.Center) {
-        Column(Modifier.padding(24.dp).fillMaxWidth().pixelBox(Cor.painel, Cor.contorno, 4.dp).clickable(remember { MutableInteractionSource() }, null) {}.padding(18.dp)) { content() }
+    Box(Modifier.fillMaxSize().background(Color(0xCC0E0D12)).clickable(onClick = onFechar), contentAlignment = Alignment.Center) {
+        Column(Modifier.padding(20.dp).fillMaxWidth().painelFerro().clickable(remember { MutableInteractionSource() }, null) {}.padding(20.dp)) { content() }
     }
 }
 
 @Composable
 private fun Config(repo: Repo, onFechar: () -> Unit) {
+    var creditos by remember { mutableStateOf(false) }
+    if (creditos) {
+        Dialogo({ creditos = false }) {
+            Text("CRÉDITOS", style = txt(17, bold = true))
+            Spacer(Modifier.height(8.dp))
+            val texto = remember { Arte.texto("CREDITOS.txt") }
+            Column(Modifier.height(420.dp).verticalScroll(rememberScrollState())) { Text(texto, style = txt(9, Cor.creme2)) }
+            Spacer(Modifier.height(10.dp))
+            BotaoCinza("FECHAR", Modifier.fillMaxWidth()) { creditos = false }
+        }
+        return
+    }
     Dialogo(onFechar) {
-        Text("Configurações", style = txt(22, Cor.amarelo, bold = true))
+        Text("AJUSTES", style = txt(18, bold = true))
         Spacer(Modifier.height(12.dp))
-        Text("Nome do controlador de acesso (teste)", style = txt(14, Cor.texto2))
+        Text("Nome do controlador de acesso", style = txt(10, Cor.cinza))
         Spacer(Modifier.height(6.dp))
         Campo(repo.porteiro, { repo.porteiro = it.take(40) }, "Seu nome", Modifier.fillMaxWidth())
         Spacer(Modifier.height(14.dp))
-        BotaoPixel("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), cor = Cor.painel2, corTexto = Cor.texto) { repo.carregarTeste(); onFechar() }
+        BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.carregarTeste(); onFechar() }
+        Spacer(Modifier.height(8.dp))
+        BotaoVermelho("APAGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.apagarTeste(); onFechar() }
+        Spacer(Modifier.height(8.dp))
+        BotaoCinza("CRÉDITOS DA ARTE", Modifier.fillMaxWidth(), tamanho = 12) { creditos = true }
+        Spacer(Modifier.height(8.dp))
+        Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        BotaoPixel("APAGAR DADOS DE TESTE", Modifier.fillMaxWidth(), cor = Cor.vermelho, corTexto = Cor.texto) { repo.apagarTeste(); onFechar() }
-        Spacer(Modifier.height(10.dp))
-        BotaoPixel("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
-        Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.1 · em construção", style = txt(12, Cor.texto2))
+        Text("Versão nativa 0.2 · em construção", style = txt(9, Cor.cinza))
     }
 }

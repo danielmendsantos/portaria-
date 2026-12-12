@@ -157,8 +157,9 @@ class Repo(private val arquivo: File?) {
     private fun pjson(p: Pessoa) = JSONObject().apply {
         put("id", p.id); put("nome", p.nome); put("tipo", p.tipo); put("setor", p.setor); put("teste", p.teste)
         put("avatar", JSONObject().apply {
-            put("fem", p.avatar.fem); put("pele", p.avatar.pele); put("cabelo", p.avatar.cabelo)
-            put("corCabelo", p.avatar.corCabelo); put("roupa", p.avatar.roupa); put("saia", p.avatar.saia)
+            val a = p.avatar
+            put("v", 2); put("fem", a.fem); put("pele", a.pele); put("cabelo", a.cabelo); put("corCabelo", a.corCabelo)
+            put("olho", a.olho); put("camisa", a.camisa); put("corCamisa", a.corCamisa); put("corCalca", a.corCalca); put("saia", a.saia)
         })
         p.carro?.let { c -> put("carro", JSONObject().apply { put("placa", c.placa); put("modelo", c.modelo); put("cor", c.cor) }) }
     }
@@ -167,9 +168,11 @@ class Repo(private val arquivo: File?) {
         val nome = o.optString("nome").trim()
         if (nome.isEmpty()) return null
         val a = o.optJSONObject("avatar")
-        val av = if (a == null) Avatar.doNome(nome, false) else Avatar(
-            fem = a.optBoolean("fem"), pele = a.optInt("pele", 1), cabelo = a.optString("cabelo", "cabelo_curto"),
-            corCabelo = a.optInt("corCabelo"), roupa = a.optInt("roupa"), saia = a.optBoolean("saia"),
+        // bonecos da versão antiga (v1) são refeitos a partir do nome
+        val av = if (a == null || a.optInt("v") < 2) Avatar.doNome(nome, a?.optBoolean("fem") ?: false) else Avatar(
+            fem = a.optBoolean("fem"), pele = a.optInt("pele", 2), cabelo = a.optString("cabelo", "parted"),
+            corCabelo = a.optInt("corCabelo"), olho = a.optInt("olho"), camisa = a.optString("camisa", "polo"),
+            corCamisa = a.optInt("corCamisa", 4), corCalca = a.optInt("corCalca", 5), saia = a.optBoolean("saia"),
         )
         val c = o.optJSONObject("carro")?.let { Carro(it.optString("placa"), it.optString("modelo"), it.optString("cor")) }
         return Pessoa(id = o.optString("id", UUID.randomUUID().toString()), nome = nome, tipo = o.optString("tipo", "funcionario"),

@@ -6,11 +6,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import br.app.portaria.nativo.dados.Repo
-import br.app.portaria.nativo.pixel.Cenas
-import br.app.portaria.nativo.pixel.Hora
+import br.app.portaria.nativo.pixel.Arte
+import br.app.portaria.nativo.pixel.Paletas
 import br.app.portaria.nativo.ui.App
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -30,8 +31,9 @@ class TelasTest {
     private lateinit var repo: Repo
 
     @Before fun prepara() {
-        Cenas.load(ApplicationProvider.getApplicationContext())
+        Arte.init(ApplicationProvider.getApplicationContext())
         repo = Repo(null)
+        repo.porteiro = "Daniel"
         repo.carregarTeste()
         val ps = repo.pessoas.toList()
         for (p in ps.take(5)) repo.entrar(p)
@@ -41,6 +43,14 @@ class TelasTest {
     private fun foto(nome: String) {
         rule.mainClock.advanceTimeBy(500)
         rule.onRoot().captureRoboImage("build/telas/$nome.png")
+    }
+
+    @Test fun arte() {
+        assertNotNull(Arte.img("cena/sala.png"))
+        assertNotNull(Arte.img("cena/fora.png"))
+        assertNotNull(Arte.img("lpc/body/bodies/male/walk.png"))
+        Paletas.carrega()
+        assertEquals(7, Paletas.pele.size)
     }
 
     @Test fun dados() {
@@ -57,26 +67,24 @@ class TelasTest {
 
     @Test fun telasDia() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { App(repo, horaFixa = Hora.DIA, animar = false) }
-        foto("1_inicio_dia")
-        rule.onNodeWithText("Entrada").performClick(); foto("2_entrada_dia")
-        rule.onNodeWithText("Saída").performClick(); foto("3_saida_dia")
-        rule.onNodeWithText("Início").performClick(); rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithText("+ CADASTRAR").performClick(); foto("4_cadastro")
-        rule.onNodeWithText("✏ MONTAR").performClick(); foto("5_cadastro_montar")
+        rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
+        foto("1_inicio")
+        rule.onNodeWithText("ENTRADA").performClick(); foto("2_entrada")
+        rule.onNodeWithText("SAÍDA").performClick(); foto("3_saida")
+        rule.onNodeWithText("CADASTRAR").performClick(); foto("4_cadastro")
+        rule.onNodeWithText("MONTAR").performClick(); foto("5_cadastro_montar")
     }
 
-    @Test fun telasNoite() {
+    @Test fun noite() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { App(repo, horaFixa = Hora.NOITE, animar = false) }
+        rule.setContent { App(repo, minutoFixo = 22 * 60, animar = false) }
         foto("6_inicio_noite")
-        rule.onNodeWithText("Entrada").performClick(); foto("7_entrada_tarde")
     }
 
     @Test fun vazio() {
         repo.apagarTeste()
         rule.mainClock.autoAdvance = false
-        rule.setContent { App(repo, horaFixa = Hora.TARDE, animar = false) }
-        foto("8_vazio")
+        rule.setContent { App(repo, minutoFixo = 9 * 60, animar = false) }
+        foto("7_vazio")
     }
 }
