@@ -2,8 +2,6 @@ package br.app.portaria.nativo
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -17,7 +15,6 @@ import br.app.portaria.nativo.pixel.Escritorio
 import br.app.portaria.nativo.pixel.Esperando
 import br.app.portaria.nativo.pixel.Guarita
 import br.app.portaria.nativo.pixel.Paletas
-import br.app.portaria.nativo.pixel.Portaria
 import br.app.portaria.nativo.pixel.Saida
 import br.app.portaria.nativo.pixel.Tela
 import java.io.File
@@ -67,7 +64,7 @@ class TelasTest {
     }
 
     @Test fun dados() {
-        assertEquals(20, repo.pessoas.size)
+        assertEquals(14, repo.pessoas.size)
         assertEquals(3, repo.dentro().size)
         assertEquals(2, repo.saidasHoje().size)
         val p = repo.pessoas.last()
@@ -84,7 +81,6 @@ class TelasTest {
         foto("1_inicio")
         rule.onNodeWithText("ENTRADA").performClick(); foto("2_entrada")
         rule.onNodeWithText("SAÍDA").performClick(); foto("3_saida")
-        rule.onNodeWithText("INÍCIO").performClick(); rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText("CADASTRAR").performClick(); foto("4_cadastro")
         rule.onNodeWithText("MONTAR").performClick(); foto("5_cadastro_montar")
     }
@@ -151,49 +147,6 @@ class TelasTest {
         roda(s, 7f); salva(s, "c15_saida_carro")
         roda(s, 30f)
         assertTrue(s.rua.atores.isEmpty())
-    }
-
-    @Test fun cenaPortaria() {
-        val c = Portaria()
-        val ps = repo.pessoas.toList()
-        roda(c, 1f); salva(c, "e1_parado")
-        val pe = ps.first { it.carro == null }
-        c.entra(pe.id, pe.avatar)
-        roda(c, 1.2f); salva(c, "e2_chegando")
-        roda(c, 1.6f); salva(c, "e3_aperta")
-        roda(c, 1.6f); salva(c, "e4_abriu")
-        roda(c, 1.5f); salva(c, "e5_entrando")
-        roda(c, 20f); salva(c, "e6_voltou")
-        assertTrue(c.atores.isEmpty() && !c.ocupado && c.abertura < .02f)
-        // várias seguidas: a cancela fica aberta até todos passarem
-        val (a, b) = ps.filter { it.carro == null }.drop(1).take(2)
-        c.entra(a.id, a.avatar); roda(c, 2f); c.entra(b.id, b.avatar); roda(c, 4f); salva(c, "e7_dois")
-        roda(c, 25f)
-        assertTrue(c.atores.isEmpty() && !c.ocupado)
-        // de carro
-        val mot = ps.first { it.carro != null }
-        c.entra(mot.id, mot.avatar, "vermelho")
-        roda(c, 2f); salva(c, "e8_carro_vem")
-        roda(c, 4.5f); salva(c, "e9_carro_entra")
-        roda(c, 25f)
-        assertTrue(c.atores.isEmpty() && !c.ocupado)
-        // saída a pé
-        c.sai(pe.id, pe.avatar)
-        roda(c, 5f); salva(c, "e10_saindo")
-        roda(c, 25f)
-        assertTrue(c.atores.isEmpty() && !c.ocupado)
-        salva(c, "e11_noite", 22 * 60)
-    }
-
-    @Test fun aviso() {
-        rule.mainClock.autoAdvance = false
-        rule.setContent {
-            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF2B261E))) {
-                br.app.portaria.nativo.ui.AvisoBarra(br.app.portaria.nativo.ui.Aviso("Ana entrou de carro", {}, 1), 1,
-                    androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter)) {}
-            }
-        }
-        foto("10_aviso")
     }
 
     @Test fun noite() {

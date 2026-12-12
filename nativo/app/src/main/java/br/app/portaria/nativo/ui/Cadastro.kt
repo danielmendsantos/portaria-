@@ -87,7 +87,6 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
     var placa by remember { mutableStateOf(velho?.carro?.placa ?: "") }
     var modelo by remember { mutableStateOf(velho?.carro?.modelo ?: "") }
     var corCarro by remember { mutableStateOf(velho?.carro?.cor ?: "") }
-    var moto by remember { mutableStateOf(velho?.carro?.moto ?: false) }
     var erro by remember { mutableStateOf<String?>(null) }
     var apagar by remember { mutableStateOf(false) }
     Paletas.carrega()
@@ -154,19 +153,12 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
             Campo(setor, { setor = it.take(40) }, if (tipo == "visitante") "Ex.: entrevista" else "Ex.: Oficina", Modifier.fillMaxWidth())
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("TEM VEÍCULO?", style = txt(14, bold = true), modifier = Modifier.weight(1f))
+                Text("TEM CARRO?", style = txt(14, bold = true), modifier = Modifier.weight(1f))
                 Chip("Não", !temCarro) { temCarro = false }
                 Spacer(Modifier.width(6.dp))
                 Chip("Sim", temCarro) { temCarro = true }
             }
             if (temCarro) {
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("TIPO", style = txt(12, bold = true), modifier = Modifier.weight(1f))
-                    Chip("Carro", !moto) { moto = false }
-                    Spacer(Modifier.width(6.dp))
-                    Chip("Moto", moto) { moto = true }
-                }
                 Spacer(Modifier.height(8.dp))
                 Campo(placa, { placa = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(7); erro = null }, "Placa ABC1D23", Modifier.fillMaxWidth(), maiusculas = true)
                 Spacer(Modifier.height(8.dp))
@@ -195,14 +187,14 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
             if (erro != null) return@Botao
             val p = Pessoa(
                 id = velho?.id ?: java.util.UUID.randomUUID().toString(), nome = n, tipo = tipo, setor = setor.trim(), avatar = av,
-                carro = if (temCarro) Carro(pl, modelo.trim(), corCarro.trim(), moto) else null, teste = velho?.teste ?: false,
+                carro = if (temCarro) Carro(pl, modelo.trim(), corCarro.trim()) else null, teste = velho?.teste ?: false,
             )
             repo.salvarPessoa(p)
             onFechar(if (velho == null) "${n.substringBefore(' ')} cadastrado" else "Cadastro atualizado")
         }
         if (velho != null) {
             Spacer(Modifier.height(10.dp))
-            BotaoVermelho(if (apagar) "TOQUE DE NOVO PARA APAGAR" else "APAGAR CADASTRO" + if (velho.carro != null) (if (velho.carro.moto) " E MOTO" else " E CARRO") else "",
+            BotaoVermelho(if (apagar) "TOQUE DE NOVO PARA APAGAR" else "APAGAR CADASTRO" + if (velho.carro != null) " E CARRO" else "",
                 Modifier.fillMaxWidth(), tamanho = 12) {
                 if (!apagar) { apagar = true; return@BotaoVermelho }
                 repo.apagarPessoa(velho.id); onFechar("Cadastro apagado")

@@ -48,19 +48,20 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
 import br.app.portaria.nativo.pixel.Arte
 import br.app.portaria.nativo.pixel.Carros
 import br.app.portaria.nativo.pixel.Cena
-import br.app.portaria.nativo.pixel.Portaria
+import br.app.portaria.nativo.pixel.Dentro
+import br.app.portaria.nativo.pixel.Escritorio
+import br.app.portaria.nativo.pixel.Esperando
+import br.app.portaria.nativo.pixel.Guarita
+import br.app.portaria.nativo.pixel.Saida
 import br.app.portaria.nativo.pixel.Tela
 import br.app.portaria.nativo.pixel.minutoAgora
 import kotlinx.coroutines.delay
@@ -76,58 +77,64 @@ private val hm = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
 fun hora(t: Long): String = hm.format(Date(t))
 fun dobra(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase()
 
-class Aviso(val texto: String, val desfazer: (() -> Unit)?, val tipo: Int = 0) // 0 info, 1 entrou, 2 saiu
+class Aviso(val texto: String, val desfazer: (() -> Unit)?)
 
 @Composable
 fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
-    val cena = remember { Portaria() }
+    val guarita = remember { Guarita() }
+    val escritorio = remember { Escritorio() }
+    val saida = remember { Saida() }
     var aba by remember { mutableStateOf(Aba.INICIO) }
     var editar by remember { mutableStateOf<String?>(null) } // id da pessoa ou "" para nova
     var config by remember { mutableStateOf(false) }
     var aviso by remember { mutableStateOf<Aviso?>(null) }
     var avisoN by remember { mutableIntStateOf(0) }
-    var perguntaVeiculo by remember { mutableStateOf<Pessoa?>(null) }
+    var perguntaCarro by remember { mutableStateOf<Pessoa?>(null) }
 
+    val dentroIds = repo.dentro().map { it.pid }.toSet()
+    val fora = repo.pessoas.filter { it.id !in dentroIds }.sortedBy { dobra(it.nome) }
     val dentro = repo.dentro().sortedByDescending { it.entrada }
-    val dentroIds = dentro.map { it.pid }.toSet()
     val saiu = repo.saidasHoje()
-    val saiuIds = saiu.map { it.pid }.toSet()
-    // quem já saiu hoje não volta para a lista de entrada (só no dia seguinte)
-    val fora = repo.pessoas.filter { it.id !in dentroIds && it.id !in saiuIds }.sortedBy { dobra(it.nome) }
 
     fun corDe(p: Pessoa?) = Carros.cor(p?.carro?.cor, p?.id ?: "")
+    val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) }
+    guarita.sync(fora.map { Esperando(it.id, it.avatar, it.carro?.let { _ -> corDe(it) }) }, deCarro)
+    escritorio.sync(dentro.mapNotNull { v -> repo.pessoa(v.pid)?.let { Dentro(it.id, it.avatar, it.tipo == "visitante") } })
+    saida.sync(deCarro)
 
+    // as três cenas andam juntas (mesmo a que não está na tela)
     var quadro by remember { mutableLongStateOf(0L) }
     if (animar) LaunchedEffect(Unit) {
         var ultimo = 0L
         while (true) withFrameNanos { n ->
             if (ultimo == 0L || n - ultimo > 45_000_000L) {   // ~20 quadros por segundo
-                if (ultimo != 0L) cena.passo(((n - ultimo) / 1e9f).coerceAtMost(0.12f))
+                if (ultimo != 0L) {
+                    val dt = ((n - ultimo) / 1e9f).coerceAtMost(0.12f)
+                    guarita.passo(dt); escritorio.passo(dt); saida.passo(dt)
+                }
                 ultimo = n; quadro = n
             }
         }
-    }
+    } else remember { repeat(40) { guarita.passo(0.1f); escritorio.passo(0.1f); saida.passo(0.1f) }; 0 }
 
-    fun avisa(t: String, tipo: Int, d: (() -> Unit)?) { aviso = Aviso(t, d, tipo); avisoN++ }
-    fun nome1(n: String) = n.substringBefore(' ')
-    fun veiculo(p: Pessoa) = if (p.carro?.moto == true) "moto" else "carro"
+    fun avisa(t: String, d: (() -> Unit)?) { aviso = Aviso(t, d); avisoN++ }
 
-    fun entrar(p: Pessoa, deVeiculo: Boolean) {
-        val v = repo.entrar(p, deVeiculo) ?: return
-        cena.entra(p.id, p.avatar, if (deVeiculo && p.carro?.moto != true) corDe(p) else null)
-        avisa("${nome1(p.nome)} entrou" + if (deVeiculo) " de ${veiculo(p)}" else "", 1) { repo.desfazer(v, true) }
+    fun entrar(p: Pessoa, deCarro: Boolean) {
+        val v = repo.entrar(p, deCarro) ?: return
+        guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null)
+        avisa("${p.nome.substringBefore(' ')} entrou" + if (deCarro) " de carro" else "") { repo.desfazer(v, true) }
     }
 
     fun sair(v: Visita) {
         val p = repo.pessoa(v.pid)
         val s = repo.sair(v.pid) ?: return
-        if (p != null) cena.sai(p.id, p.avatar, if (v.deCarro && p.carro?.moto != true) corDe(p) else null)
-        avisa("${nome1(v.nome)} saiu", 2) { repo.desfazer(s, false) }
+        if (p != null) saida.sai(p.id, p.avatar, if (v.deCarro) corDe(p) else null)
+        avisa("${v.nome.substringBefore(' ')} saiu") { repo.desfazer(s, false) }
     }
 
     if (editar != null) {
         BackHandler { editar = null }
-        Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, 0, null) })
+        Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) })
         return
     }
     if (aba != Aba.INICIO) BackHandler { aba = Aba.INICIO }
@@ -135,14 +142,20 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     Box(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding()) {
         Column(Modifier.fillMaxSize()) {
             Topo(repo, minutoFixo)
-            CenaView(cena, { quadro }, minutoFixo) {
-                Selo("GUARITA", Modifier.padding(6.dp).align(Alignment.TopStart))
-                Selo("PORTÃO · ${fora.size} LÁ FORA", Modifier.padding(6.dp).align(Alignment.TopEnd))
+            when (aba) {
+                Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo) {
+                    Row(Modifier.fillMaxWidth().padding(6.dp)) {
+                        Selo("GUARITA", Modifier.weight(Guarita.SALA.toFloat()))
+                        Box(Modifier.weight((Guarita.W - Guarita.SALA).toFloat()).padding(start = 8.dp)) { Selo("LÁ FORA · ${fora.size}") }
+                    }
+                }
+                Aba.ENTRADA -> CenaView(escritorio, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("NO QTH · ${dentro.size}") } }
+                Aba.SAIDA -> CenaView(saida, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("SAÍDA") } }
             }
             Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).painelFerro().padding(12.dp)) {
                 when (aba) {
-                    Aba.INICIO -> ListaFora(fora, vazio = repo.pessoas.isEmpty(), todosSairam = saiu.isNotEmpty() && dentro.isEmpty(),
-                        onEntrar = { p -> if (p.carro != null) perguntaVeiculo = p else entrar(p, false) },
+                    Aba.INICIO -> ListaFora(fora, vazio = repo.pessoas.isEmpty(),
+                        onEntrar = { p -> if (p.carro != null) perguntaCarro = p else entrar(p, false) },
                         onEditar = { editar = it.id }, onTeste = { repo.carregarTeste() })
                     Aba.ENTRADA -> ListaDentro(repo, dentro, onSair = { sair(it) }, onEditar = { editar = it })
                     Aba.SAIDA -> ListaSaida(repo, dentro, saiu, onSair = { sair(it) })
@@ -153,13 +166,13 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         AvisoBarra(aviso, avisoN, Modifier.align(Alignment.BottomCenter)) { aviso = null }
     }
 
-    perguntaVeiculo?.let { p ->
-        Dialogo(onFechar = { perguntaVeiculo = null }) {
-            Text("Como ${nome1(p.nome)} chegou?", style = txt(17, bold = true))
+    perguntaCarro?.let { p ->
+        Dialogo(onFechar = { perguntaCarro = null }) {
+            Text("Como ${p.nome.substringBefore(' ')} chegou?", style = txt(17, bold = true))
             Spacer(Modifier.height(16.dp))
-            BotaoCinza("A PÉ", Modifier.fillMaxWidth()) { perguntaVeiculo = null; entrar(p, false) }
+            BotaoCinza("A PÉ", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, false) }
             Spacer(Modifier.height(10.dp))
-            Botao("DE ${veiculo(p).uppercase()} · ${p.carro?.placa ?: ""}", Modifier.fillMaxWidth()) { perguntaVeiculo = null; entrar(p, true) }
+            Botao("DE CARRO · ${p.carro?.placa ?: ""}", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, true) }
         }
     }
     if (config) Config(repo, onFechar = { config = false })
@@ -255,7 +268,7 @@ private fun Busca(lista: Int, busca: String, onBusca: (String) -> Unit) {
 }
 
 @Composable
-private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, todosSairam: Boolean, onEntrar: (Pessoa) -> Unit, onEditar: (Pessoa) -> Unit, onTeste: () -> Unit) {
+private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, onEntrar: (Pessoa) -> Unit, onEditar: (Pessoa) -> Unit, onTeste: () -> Unit) {
     Titulo("QUEM ESTÁ LÁ FORA", "Toque em ENTRAR para abrir o portão")
     if (vazio) {
         Text("Ninguém cadastrado ainda.", style = txt(13, Cor.creme2))
@@ -263,7 +276,7 @@ private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, todosSairam: Boolean,
         BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 13, onClick = onTeste)
         return
     }
-    if (lista.isEmpty()) { Text(if (todosSairam) "Todo mundo já foi embora hoje." else "Todo mundo já entrou.", style = txt(13, Cor.creme2)); return }
+    if (lista.isEmpty()) { Text("Todo mundo já entrou.", style = txt(13, Cor.creme2)); return }
     var busca by remember { mutableStateOf("") }
     Busca(lista.size, busca) { busca = it }
     val q = dobra(busca.trim())
@@ -351,21 +364,17 @@ private fun Slots(aba: Aba, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit, onCa
 }
 
 @Composable
-fun AvisoBarra(a: Aviso?, n: Int, modifier: Modifier, onFim: () -> Unit) {
-    LaunchedEffect(n) { if (a != null) { delay(4500); onFim() } }
+private fun AvisoBarra(a: Aviso?, n: Int, modifier: Modifier, onFim: () -> Unit) {
+    LaunchedEffect(n) { if (a != null) { delay(4000); onFim() } }
     AnimatedVisibility(a != null, modifier, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val x = a ?: return@AnimatedVisibility
-        val marca = when (x.tipo) { 1 -> Color(0xFF6FBF5A); 2 -> Color(0xFFD9604A); else -> Color(0xFFC9A45A) }
         Row(
-            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 80.dp).fillMaxWidth()
-                .caixaPixel(Color(0xFF1E1A14), Color(0xFF4A4234), Oliva.borda).padding(start = 10.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 92.dp).fillMaxWidth().painelFerro(rebites = false, dentro = Cor.preto).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(width = 6.dp, height = 28.dp).background(marca))
-            Spacer(Modifier.width(12.dp))
-            Text(x.texto, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF4ECD8)), modifier = Modifier.weight(1f))
-            if (x.desfazer != null) Text("DESFAZER", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8C46A)),
-                modifier = Modifier.clickable { x.desfazer?.invoke(); onFim() }.padding(8.dp))
+            Text(x.texto, style = txt(14, Color.White, bold = true), modifier = Modifier.weight(1f))
+            if (x.desfazer != null) Text("DESFAZER", style = txt(13, Cor.amarelo, bold = true),
+                modifier = Modifier.clickable { x.desfazer?.invoke(); onFim() }.padding(6.dp))
         }
     }
 }
@@ -399,7 +408,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(6.dp))
         Campo(repo.porteiro, { repo.porteiro = it.take(40) }, "Seu nome", Modifier.fillMaxWidth())
         Spacer(Modifier.height(14.dp))
-        Spacer(Modifier.height(14.dp))
         BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.carregarTeste(); onFechar() }
         Spacer(Modifier.height(8.dp))
         BotaoVermelho("APAGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.apagarTeste(); onFechar() }
@@ -408,7 +416,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.5 · em construção", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3 · em construção", style = txt(9, Cor.cinza))
     }
 }
-
