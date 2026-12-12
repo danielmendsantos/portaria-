@@ -153,7 +153,7 @@ class TelasTest {
 
     /** Entra de carro com uma carona e depois sai: a carona já vem marcada na saída. */
     @Test fun carona() {
-        val agora = System.currentTimeMillis()
+        val agora = System.currentTimeMillis() + 60_000   // um minuto depois de quem já entrou
         repo.agora = { agora }
         val bruno = repo.pessoas.first { it.nome == "Bruno Lima" }
         val gabi = repo.pessoas.first { it.nome == "Gabi Torres" }
