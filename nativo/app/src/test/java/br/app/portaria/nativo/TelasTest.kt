@@ -14,7 +14,7 @@ import br.app.portaria.nativo.pixel.Arte
 import br.app.portaria.nativo.pixel.Avatar
 import br.app.portaria.nativo.pixel.Cena
 import br.app.portaria.nativo.pixel.Dentro
-import br.app.portaria.nativo.pixel.Escritorio
+import br.app.portaria.nativo.pixel.Predio
 import br.app.portaria.nativo.pixel.Esperando
 import br.app.portaria.nativo.pixel.Guarita
 import br.app.portaria.nativo.pixel.Paletas
@@ -127,17 +127,38 @@ class TelasTest {
         salva(g, "c8_noite", 22 * 60)
     }
 
-    @Test fun cenaEscritorio() {
-        val e = Escritorio()
-        val ps = repo.pessoas.toList()
-        e.sync(ps.take(9).map { Dentro(it.id, it.avatar, it.tipo == "visitante") })
-        roda(e, 2f); salva(e, "c9_escritorio")
-        roda(e, 40f); salva(e, "c10_escritorio_depois")
-        e.sync(ps.take(10).map { Dentro(it.id, it.avatar, false) })
-        roda(e, 2.5f); salva(e, "c11_escritorio_chegou")
-        e.sync(ps.drop(1).take(9).map { Dentro(it.id, it.avatar, false) })
-        roda(e, 200f)
-        salva(e, "c12_escritorio_noite", 21 * 60)
+    @Test fun cenaPredio() {
+        val e = Predio()
+        // 70 pessoas no QTH: ficam espalhadas pelos andares
+        val muitos = (0 until 70).map { i -> Dentro("p$i", Avatar.aleatorio(i % 3 == 0), i % 7 == 0) }
+        e.sync(muitos)
+        roda(e, 2f)
+        val total = (0 until e.andares.size).sumOf { e.quantos(it) }
+        assertEquals(70, total)
+        for (i in e.andares.indices) assertTrue("andar $i vazio", e.quantos(i) > 0)
+        roda(e, 60f)
+        // na oficina de geradores só tem homem
+        val ofi = e.andares.first { it.soHomens }
+        assertTrue(ofi.gente.none { it.av?.fem == true && !it.fim })
+        for (i in e.andares.indices) { e.vaiPara(i, animado = false); salva(e, "c9_andar_${i + 1}_${e.andares[i].id}") }
+        // alguém passando pela portinha
+        e.vaiPara(0, animado = false)
+        var achou = false
+        for (k in 0 until 4000) {
+            e.passo(0.05f)
+            val i = e.andares.indexOfFirst { it.abertura > .6f && it.gente.any { a -> a.papel == "porta" } }
+            if (i >= 0) { e.vaiPara(i, animado = false); salva(e, "c10_porta_abrindo"); achou = true; break }
+        }
+        assertTrue(achou)
+        // as portas grandes da troca de andar
+        e.vaiPara(e.atual + 1); roda(e, .5f); salva(e, "c11_troca_de_andar")
+        roda(e, 1f)
+        // de noite no pátio
+        e.vaiPara(4, animado = false); salva(e, "c12_patio_noite", 21 * 60)
+        // quem sai da empresa some de todos os andares
+        e.sync(muitos.drop(10))
+        roda(e, 120f)
+        for (i in 0 until 10) assertTrue(e.andares.all { an -> an.gente.none { it.id == "p$i" } })
     }
 
     @Test fun cenaSaida() {

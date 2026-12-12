@@ -66,7 +66,7 @@ import br.app.portaria.nativo.pixel.SalaAmpliada
 import br.app.portaria.nativo.pixel.Carros
 import br.app.portaria.nativo.pixel.Cena
 import br.app.portaria.nativo.pixel.Dentro
-import br.app.portaria.nativo.pixel.Escritorio
+import br.app.portaria.nativo.pixel.Predio
 import br.app.portaria.nativo.pixel.Esperando
 import br.app.portaria.nativo.pixel.Guarita
 import br.app.portaria.nativo.pixel.Saida
@@ -90,7 +90,8 @@ class Aviso(val texto: String, val desfazer: (() -> Unit)?)
 @Composable
 fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     val guarita = remember { Guarita() }
-    val escritorio = remember { Escritorio() }
+    val escritorio = remember { Predio() }
+    var andar by remember { mutableIntStateOf(0) }
     val saida = remember { Saida() }
     val sala = remember { SalaAmpliada(guarita) }
     val camera = remember { CameraCheia(guarita) }
@@ -199,7 +200,16 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                         }
                     }
                 }
-                Aba.ENTRADA -> CenaView(escritorio, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("NO QTH · ${dentro.size}") } }
+                Aba.ENTRADA -> CenaView(escritorio, { quadro }, minutoFixo) {
+                    Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("NO QTH · ${dentro.size}") }
+                    // troca de andar: as portas fecham e abrem no outro andar
+                    fun troca(d: Int) { andar = (andar + d).mod(escritorio.andares.size); escritorio.vaiPara(andar, animar) }
+                    Row(Modifier.padding(6.dp).align(Alignment.BottomEnd), verticalAlignment = Alignment.CenterVertically) {
+                        Seta("◀", Modifier.testTag("andar_ant")) { troca(-1) }
+                        Selo("${andar + 1}/${escritorio.andares.size} · ${escritorio.andares[andar].nome}", Modifier.padding(horizontal = 3.dp))
+                        Seta("▶", Modifier.testTag("andar_prox")) { troca(1) }
+                    }
+                }
                 Aba.SAIDA -> CenaView(saida, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("SAÍDA") } }
             }
             Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).painelFerro().padding(12.dp)) {
@@ -307,6 +317,13 @@ fun CenaView(
             drawImage(bmp.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.None)
         }
         sobre()
+    }
+}
+
+@Composable
+private fun Seta(t: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(modifier.size(36.dp, 30.dp).background(Color(0xE62B2D35)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(t, style = txt(13, Color.White, bold = true))
     }
 }
 
@@ -565,6 +582,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.2", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.3", style = txt(9, Cor.cinza))
     }
 }

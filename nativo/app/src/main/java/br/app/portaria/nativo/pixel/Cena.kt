@@ -110,6 +110,11 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
         when (pose) {
             Pose.ANDANDO -> Boneco.desenha(t, a, Anim.ANDA, dir, 1 + ((andou / 3.6f).toInt() % 8), px, py, alpha)
             Pose.SENTADO -> Boneco.desenha(t, a, Anim.SENTA, dir, 2, px, py + 6, alpha, sombra = false)
+            // trabalhando (consertando, mexendo na prateleira): mexe os braços com umas paradinhas
+            Pose.APERTANDO -> {
+                val k = ((this.t * 7f + (id.hashCode() and 7)).toInt()) % 14
+                Boneco.desenha(t, a, Anim.APERTA, dir, if (k < 8) k else 0, px, py, alpha)
+            }
             else -> Boneco.desenha(t, a, Anim.PARADO, dir, ((this.t * 1.4f + id.hashCode() % 7).toInt() % 2), px, py, alpha)
         }
     }
