@@ -988,12 +988,12 @@ const brandOf=c=>{if(!c)return null;if(c.brand)return brandByName(c.brand);retur
 const stripBrand=(s,br)=>{s=String(s||'').trim();const f=fold(s).replace(/[-_.\/&+]/g,' ');if(br){const bf=fold(br).replace(/[-_.\/&+]/g,' ');if(f.startsWith(bf+' ')||f===bf)return s.slice(bf.length).trim()}for(const b of BRANDS){const r=f.match(new RegExp('^'+b[2].source.replace(/^\\b/,'')+'[\\s-]*'));if(r)return s.slice(r[0].length).trim()}return s};
 const vname=c=>{const b=brandOf(c),m=stripBrand(c&&c.model,c&&c.brand).toUpperCase();return b?(m?b[0]+' - '+m:b[0]):(m||'VEÍCULO')};
 const colorDot=c=>c&&c.color?`<i class="cdot" style="background:${colorOf(c.color)}"></i>`:'';
-function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n<=4?20:n<=5?17:n<=7?14:n<=8?12.5:11;return`<span class="bm" style="font-size:${fs}px">${esc(t)}</span>`}
+function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n<=4?20:n<=5?17:n<=6?14:n<=7?13:n<=8?11.5:n<=10?10:9;return`<span class="bm" style="font-size:${fs}px${n>=7?';letter-spacing:0':''}">${esc(t)}</span>`}
   return`<span class="bm">${I(kindOf(c)==='moto'?'moto':'carro')}</span>`}
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.12';
+const APP_VER='10.13';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1044,7 +1044,7 @@ async function autoBackup(force){
   if(!CFG.cleaned&&AndroidApp.cleanBackups){try{AndroidApp.cleanBackups()}catch(e){}CFG.cleaned=1;saveCfg()}
   if(!force&&((CFG.lastAuto&&now-CFG.lastAuto<15*60e3)||(CFG.autoAt||0)>=(S.savedAt||0)))return;
   if(!S.people.length&&!S.visits.length)return;
-  if(!force&&CFG.freshAt&&now-CFG.freshAt<7*864e5&&S.visits.length<30)return;
+  if(!force&&CFG.freshAt&&now-CFG.freshAt<7*864e5&&S.visits.length<30&&!folderOk())return;
   try{const b64=btoa(unescape(encodeURIComponent(backupJson())));const res=String(AndroidApp.save(BK_NAME,'application/json',b64)||'');
     if(res.startsWith('ok:')){CFG.lastAuto=now;CFG.autoAt=S.savedAt||now;saveCfg();if(force)toast('Backup atualizado','Downloads/Portaria · '+BK_NAME)}
     else if(force)toast('Não foi possível salvar o backup','',0,1)}catch(e){if(force)toast('Não foi possível salvar o backup','',0,1)}
@@ -1657,7 +1657,7 @@ async function fzDraw(box){
   const fs=(o.files||[]).filter(f=>!/^\./.test(String(f[0]).split('/').pop())),isBk=f=>/^NAS-Portaria-backup.*\.json$/i.test(f[0]),isPdf=f=>/\.pdf$/i.test(f[0]);
   const bk=fs.filter(isBk),pdf=fs.filter(isPdf),oth=fs.filter(f=>!isBk(f)&&!isPdf(f)),sum=a=>a.reduce((m,f)=>m+(+f[1]||0),0);
   const old=Date.now()-90*864e5,oldPdf=pdf.filter(f=>(+f[2]||0)<old),dupBk=bk.filter(f=>f[0]!==BK_NAME);
-  let nImg=0,szImg=0;try{const ks=await IDB.keys();nImg=ks.length;for(const k of ks){const v=await IDB.get(k);if(typeof v==='string')szImg+=Math.round(v.length*.75)}}catch(e){}
+  let nImg=0,szImg=0;try{const ks=(await IDB.keys()).filter(k=>!String(k).startsWith('pdf:'));nImg=ks.length;for(const k of ks){const v=await IDB.get(k);if(typeof v==='string')szImg+=Math.round(v.length*.75)}}catch(e){}
   const tot=sum(fs);
   const row=(ic,t,sub,sz)=>`<div class="fz-r"><span class="ic">${I(ic)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="sz">${fmtB(sz)}</span></div>`;
   box.innerHTML=`${o.ok?'':`<div class="warnbox"><b>O app ainda não tem acesso à pasta</b><span>Sem o acesso, se o app for apagado e instalado de novo, ele não consegue achar os dados sozinho.</span></div><div class="acts" style="margin-top:0"><button type="button" class="btn pri rp full" id="fzAsk">Permitir acesso à pasta</button></div>`}
@@ -1979,7 +1979,7 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   else if(LK.st==='new'&&u){const pt=(LK.nk||(u.kind==='pat'&&!u.must?'pat':'pin'))==='pat';b=(LK.chg?`<button type="button" class="lk-back" data-lx aria-label="Cancelar">${I('x')}</button>`:'')+(LK.ob?step(3):who(u))+`<h2>Crie sua senha</h2><div class="lk-kind"><div class="opts"><button type="button" class="rp${pt?'':' on'}" data-nk="pin">Números</button><button type="button" class="rp${pt?' on':''}" data-nk="pat">Desenho</button></div></div>`+(pt?msg('Desenhe um padrão ligando pelo menos 4 pontos. Toda vez que entrar, você desenha o mesmo padrão.')+'<div id="lkPat"></div>':msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1))}
   else if(LK.st==='new2'&&u)b=who(u)+(isPat(LK.tmp)?`<h2>Repita o padrão</h2>`+msg('Desenhe o mesmo padrão de novo.')+'<div id="lkPat"></div>':`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0));
   else if(LK.st==='word'&&u)b=(LK.ob?step(4):who(u))+`<h2>Crie sua palavra de recuperação</h2>`+msg('Pode ser qualquer coisa simples que você vá lembrar, como o nome de um bicho de estimação ou do seu time. Se esquecer a senha, é com ela que você cria uma nova.')+`<div class="warnbox" style="margin:4px 0 12px"><b>Guarde bem</b><span>O app não envia código por SMS nem por e-mail. Se você esquecer a senha e a palavra, outro controlador de acesso vai ter que voltar sua senha para 2026 ou apagar seu usuário e criar de novo.</span></div>`+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
-  else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para quem estiver com o app aberto ir em Configurações › Controladores de acesso e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
+  else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para outro controlador de acesso entrar no perfil dele, ir em Configurações › Controladores de acesso e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':(a&&a.kind==='pat'?'Padrão de ':'Senha de ')+(a?a.name:'')+' para liberar '+(u?u.name:''))+(a&&a.kind==='pat'?(wait?'':'<div id="lkPat"></div>'):dots(a?a.len||4:4)+kp(0))}
   else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
   else{LK.st='pick';return lockDraw()}
@@ -2034,7 +2034,7 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
   if(d.la!==undefined){const tu=S.users.find(x=>x.id===LK.u);if(tu&&tu.dev)return;LK.for=d.la;LK.st='auth';LK.pin='';LK.err='';return lockDraw()}
   if(d.lr!==undefined){LK.st='rcode';LK.err='';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lok!==undefined)return finishLogin();
-  if(d.lrc!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkRc').value);if(u&&u.rw&&v&&pinHash(v,u.rw.salt)===u.rw.h){LK.auth='palavra de recuperação';LK.st='new';LK.pin='';LK.err='';return lockDraw()}LK.err='Palavra errada.';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
+  if(d.lrc!==undefined){if(Date.now()<LK.until){LK.err='Muitas tentativas. Espere 30 segundos.';return lockDraw()}const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkRc').value);if(u&&u.rw&&v&&pinHash(v,u.rw.salt)===u.rw.h){LK.fails=0;LK.auth='palavra de recuperação';LK.st='new';LK.pin='';LK.err='';return lockDraw()}LK.fails++;LK.err='Palavra errada.';if(LK.fails>=5){LK.fails=0;LK.until=Date.now()+30000;LK.err='Muitas tentativas. Espere 30 segundos.';setTimeout(()=>{LK.err='';lockDraw()},30100)}lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lw!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkW').value);if(!u)return;if(v.length<3){LK.err='Escreva pelo menos 3 letras.';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},50);return}setRw(u,v);audit('Criou a palavra de recuperação',u.name);saveLocal();if(LK.ob){LK.ob=false;audit('Concluiu o primeiro acesso',u.name);saveLocal();return finishLogin()}return finishLogin()}
   if(d.k!==undefined)lockKey(d.k)});
 document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.matches('input,textarea'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lockKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();lockKey('del')}else if(e.key==='Enter'){lockKey('ok')}});
@@ -2155,7 +2155,7 @@ function shrinkSrc(src,max){return new Promise(ok=>{const im=new Image();im.onlo
 async function viewImg(k){const s=await imgSrc(k);if(!s)return;const v=$('#imgv');v.innerHTML=`<img src="${s}" alt="Foto"><button type="button" class="imgx" aria-label="Fechar">${I('x')}</button>`;v.hidden=false}
 $('#imgv').addEventListener('click',()=>{$('#imgv').hidden=true;$('#imgv').innerHTML=''});
 async function gcImgs(){try{const ks=await IDB.keys();const used=new Set();for(const n of S.notes)for(const x of n.imgs||[])used.add(x.id);const old=Date.now()-864e5;
-  for(const k of ks){if(used.has(k))continue;const t=parseInt(String(k).slice(3,11),36);if(Number.isFinite(t)&&t>old)continue;IDB.del(k).catch(()=>{});IMC.delete(k)}}catch(e){}}
+  for(const k of ks){if(used.has(k))continue;if(String(k).startsWith('pdf:')){if(+String(k).slice(4)>=Date.now()-90*864e5)continue;IDB.del(k).catch(()=>{});continue}const t=parseInt(String(k).slice(3,11),36);if(Number.isFinite(t)&&t>old)continue;IDB.del(k).catch(()=>{});IMC.delete(k)}}catch(e){}}
 
 /* ---------- avisos ---------- */
 const CATS={recado:['Recado','#3b5bfd'],atencao:['Atenção','#d97706'],ocorrencia:['Ocorrência','#7c3aed'],bloqueio:['Férias e afastamento','#0d9488']};
@@ -2321,7 +2321,7 @@ function noteForm(id,pre={}){const o=id?byId('notes',id):null;if(id&&!o)return;
   <div id="nBlk">
    <div class="f"><span>Quem</span><div id="nPsel"></div><label class="search" style="margin:6px 0 0"><svg><use href="#i-search"/></svg><input id="nPq" placeholder="Buscar no cadastro" autocomplete="off"></label><div class="hits" id="nHits"></div></div>
    <div class="f" hidden><span>Motivo</span><div class="opts" id="nWhy">${Object.entries(WHY).map(([k,l])=>`<button type="button" data-nw="${k}" class="rp">${l}</button>`).join('')}</div></div>
-   <label class="f" id="nUnB"><span>Volta quando (opcional)</span><input type="date" id="nUn" value="${n.until?ymd(new Date(n.until)):''}" min="${ymd(new Date())}"></label>
+   <label class="f" id="nUnB"><span>Volta quando (opcional)</span><input type="date" id="nUn" value="${n.until?ymd(new Date(n.until)):''}" ${n.until&&n.until<Date.now()?'':`min="${ymd(new Date())}"`}></label>
   </div>
   <label class="f"><span id="nAtL">Quando aconteceu</span><input type="datetime-local" id="nAt" value="${toLocal(n.at)}"></label>
   <label class="f"><span id="nTxL">Recado</span><textarea id="nTx">${esc(n.text)}</textarea></label>
@@ -2349,7 +2349,7 @@ function noteForm(id,pre={}){const o=id?byId('notes',id):null;if(id&&!o)return;
       for(const f of fs){try{const im=await shrink(f);const k='im_'+uid();await IDB.put(k,im.src);IMC.set(k,im.src);added.push(k);n.imgs.push({id:k,w:im.w,h:im.h});imDraw()}catch(err){toast('Não foi possível usar essa foto','Tente outra',0,1)}}});
     q('#xC').onclick=()=>{added.forEach(k=>{IDB.del(k).catch(()=>{});IMC.delete(k)});close()};
     q('#nf').onsubmit=e=>{e.preventDefault();const tx=q('#nTx').value.trim(),at=new Date(q('#nAt').value).getTime();
-      let until=0;if(n.cat==='bloqueio'&&n.why!=='desligado'&&q('#nUn').value){until=new Date(q('#nUn').value+'T23:59:59').getTime();if(until<Date.now()){toast('Essa data já passou','Escolha uma data de hoje em diante',0,1);return}}
+      let until=0;if(n.cat==='bloqueio'&&n.why!=='desligado'&&q('#nUn').value){until=new Date(q('#nUn').value+'T23:59:59').getTime();if(until<Date.now()&&!(o&&o.until&&ymd(new Date(o.until))===ymd(new Date(until)))){toast('Essa data já passou','Escolha uma data de hoje em diante',0,1);return}}
       const u=me(),b=n.cat==='bloqueio';
       const obj={...(o||{id:uid(),created:Date.now(),by:u?u.name:'',byU:u?u.id:'',st:'open',seen:{}}),cat:n.cat,at,text:tx,imgs:n.imgs,pid:b?n.pid:'',pname:b?n.pname:'',why:b?n.why:'',until:b?until:0};
       if(o){obj.edited=true;obj.editedAt=Date.now()}
