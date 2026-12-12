@@ -117,8 +117,8 @@ class Portao(private val semente: Int = 7) : Cena {
     companion object {
         const val W = 97
         const val CURVA = 88          // meio-fio (começo da parte de fora)
-        const val CASA_X = 44f; const val CASA_Y = 70f     // onde o guarda fica
-        const val PAINEL_X = 48f; const val PAINEL_Y = 71f
+        const val CASA_X = 38f; const val CASA_Y = 70f     // onde o guarda fica
+        const val PAINEL_X = 50f; const val PAINEL_Y = 65f
         const val LONGE_X = 17f; const val LONGE_Y = 73f   // para onde ele se afasta
         const val VAO_X = 47f                               // por onde se passa
         const val ESPERA_Y = 84f
@@ -213,7 +213,7 @@ class Portao(private val semente: Int = 7) : Cena {
     }
 
     // ---- guarda ----
-    private fun guardaVaiAoPainel(verde: Boolean = true) { guarda.roteiro(Vai(PAINEL_X, if (verde) PAINEL_Y else PAINEL_Y + 6f), Vira(3)) }
+    private fun guardaVaiAoPainel(verde: Boolean = true) { guarda.roteiro(Vai(PAINEL_X, if (verde) PAINEL_Y else PAINEL_Y + 5f), Vira(3)) }
     private fun aperta(verde: Boolean) {
         // põe a arma para trás, aperta com a mão e pega a arma de novo
         etapa({ guarda.dados = 1 }) { true }
@@ -334,7 +334,7 @@ class Portao(private val semente: Int = 7) : Cena {
 
         val itens = mutableListOf<Item>()
         // painel dos botões
-        itens += Item(64f) { painel(t) }
+        itens += Item(66f) { painel(t) }
         itens += Item(guarda.y) { desenhaGuarda(t) }
         itens += Item(76f) { cancela(t) }
         for (a in gente.values) itens += Item(a.y) { pessoa(t, a) }
@@ -345,16 +345,16 @@ class Portao(private val semente: Int = 7) : Cena {
 
     private fun painel(t: Tela) {
         val k = 0xFF0E0A06.toInt(); val ca = 0xFF48494B.toInt()
-        t.ret(66, 52, 3, 23, k); t.ret(67, 53, 1, 21, ca)
-        t.ret(62, 38, 11, 17, k); t.ret(63, 39, 9, 15, ca); t.ret(63, 39, 9, 1, 0xFF787876.toInt())
+        t.ret(59, 58, 3, 17, k); t.ret(60, 59, 1, 15, ca)
+        t.ret(56, 46, 10, 14, k); t.ret(57, 47, 8, 12, ca); t.ret(57, 47, 8, 1, 0xFF787876.toInt())
         val verde = C.mix(0xFF469646.toInt(), 0xFFB4F0A0.toInt(), luzVerde)
         val verm = C.mix(0xFFB43C32.toInt(), 0xFFFFB0A0.toInt(), luzVermelha)
-        t.ret(64, 41, 5, 5, k); t.ret(65, 42, 3, 3, verde); t.ponto(65, 42, 0xFFB4E6AA.toInt())
-        t.ret(64, 47, 5, 5, k); t.ret(65, 48, 3, 3, verm); t.ponto(65, 48, 0xFFF0AA96.toInt())
-        t.ret(69, 42, 2, 3, 0xFF1E1E1C.toInt()); t.ret(69, 48, 2, 3, 0xFF1E1E1C.toInt())
-        if (luzVerde > .05f) t.luz(66, 43, 5, 5, luzVerde)
-        if (luzVermelha > .05f) t.luz(66, 49, 5, 5, luzVermelha)
-        t.sombra(67, 75, 3, 1, .3f)
+        t.ret(58, 48, 5, 5, k); t.ret(59, 49, 3, 3, verde); t.ponto(59, 49, 0xFFB4E6AA.toInt())
+        t.ret(58, 53, 5, 5, k); t.ret(59, 54, 3, 3, verm); t.ponto(59, 54, 0xFFF0AA96.toInt())
+        t.ret(63, 49, 1, 3, 0xFF1E1E1C.toInt()); t.ret(63, 54, 1, 3, 0xFF1E1E1C.toInt())
+        if (luzVerde > .05f) t.luz(60, 50, 4, 4, luzVerde)
+        if (luzVermelha > .05f) t.luz(60, 55, 4, 4, luzVermelha)
+        t.sombra(60, 75, 3, 1, .3f)
     }
 
     private fun desenhaGuarda(t: Tela) {
@@ -369,12 +369,12 @@ class Portao(private val semente: Int = 7) : Cena {
         val flip = g.dir == 1
         val bob = if (g.pose == Pose.EM_PE && ((this.t * 1.2f).toInt() % 2 == 1)) 1 else 0
         val ap = 0
-        t.sombra(g.x.toInt(), g.y.toInt(), 9, 2, .3f)
+        t.sombra(g.x.toInt(), g.y.toInt(), 6, 1, .3f)
         t.img(im, g.x.toInt() - im.w / 2 + (if (flip) ap else -ap), g.y.toInt() - im.h + 1, flip = flip)
         if (bob == 1) {
             // respirando: a parte de cima sobe 1 pixel
             val x0 = g.x.toInt() - im.w / 2; val y0 = g.y.toInt() - im.h + 1
-            t.img(im, x0, y0 - 1, 0, 0, im.w, 30, flip = flip)
+            t.img(im, x0, y0 - 1, 0, 0, im.w, 15, flip = flip)
         }
     }
 
