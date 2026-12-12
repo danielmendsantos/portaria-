@@ -120,7 +120,7 @@ class Portao(private val semente: Int = 7) : Cena {
         const val CASA_X = 44f; const val CASA_Y = 70f     // onde o guarda fica
         const val PAINEL_X = 50f; const val PAINEL_Y = 71f
         const val LONGE_X = 17f; const val LONGE_Y = 73f   // para onde ele se afasta
-        const val VAO_X = 40f                               // por onde se passa
+        const val VAO_X = 47f                               // por onde se passa
         const val ESPERA_Y = 84f
         const val PIVO_X = 85; const val PIVO_Y = 62
     }
@@ -160,18 +160,19 @@ class Portao(private val semente: Int = 7) : Cena {
 
     // ---- quem está esperando ----
     fun sync(lista: List<Fila>) {
+        val primeira = gente.isEmpty() && ordem.isEmpty()
         val ids = lista.map { it.id }.toSet()
         for (f in lista) {
             dados[f.id] = f
             val a = gente[f.id]
             if (a == null) {
                 val lado = if (rnd.nextBoolean()) -12f else W + 12f
-                gente[f.id] = Ator(f.id, f.av, lado, CURVA + 30f + rnd.nextInt(40)).apply { vel = 22f; dados = 1 }
+                gente[f.id] = Ator(f.id, f.av, lado, CURVA + 30f + rnd.nextInt(40)).apply { vel = 22f; dados = if (primeira) 0 else 1 }
             } else a.av = f.av
         }
         for (id in gente.keys.toList()) if (id !in ids && id !in reservados) { gente.remove(id); dados.remove(id) }
         val nova = lista.map { it.id }
-        if (nova != ordem) { ordem = nova; reposiciona(true) }
+        if (nova != ordem) { ordem = nova; reposiciona(!primeira) }
     }
 
     /** Onde cada um fica (fileiras intercaladas, sem ficar colado). */

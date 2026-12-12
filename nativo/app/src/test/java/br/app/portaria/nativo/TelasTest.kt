@@ -83,7 +83,7 @@ class TelasTest {
         foto("1_inicio")
         rule.onNodeWithText("Entrada (3)").performClick(); foto("2_entrada")
         rule.onNodeWithText("Saída").performClick(); foto("3_saida")
-        rule.onNodeWithText("Funcionários").performClick()
+        rule.onNodeWithText("Funcionários").performClick(); rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText("+").performClick(); foto("4_cadastro")
         rule.onNodeWithText("MONTAR").performClick(); foto("5_cadastro_montar")
     }
@@ -191,7 +191,7 @@ class TelasTest {
         val mot = repo.pessoas.first { it.carro != null && !it.carro!!.moto && !repo.estaDentro(it.id) }
         rule.setContent { br.app.portaria.nativo.ui.DialogoEntrada(mot, repo.pessoas.filter { !repo.estaDentro(it.id) && it.id != mot.id }, {}, {}, {}) }
         foto("8_entrada_dialogo")
-        rule.onNodeWithText("Entrar de carro").performClick()
+        rule.onNodeWithText("Entrar de carro").performClick(); rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText(repo.pessoas.filter { !repo.estaDentro(it.id) && it.id != mot.id }[0].nome).performClick()
         foto("9_carona")
     }
