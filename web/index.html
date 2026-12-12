@@ -993,7 +993,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.14';
+const APP_VER='10.15';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1107,7 +1107,7 @@ function start(){
   if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;if(d&&d.gbk)S.gbk=true;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal();FRESH=!d||!(d.visits||[]).length}
-  const fixed=repair();const nu=ensureUsers();setTimeout(autoPdf,2500);
+  const fixed=repair();const nu=ensureUsers();
   for(const u of S.users)for(const k of ['tut','tutPend','tutDone','tutSkip'])delete u[k];/* o tutorial foi retirado */
   if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
   if(fromG){GAT=fromG.savedAt||1;CFG.sess=null;saveCfg();audit('Dados recuperados do backup da conta Google');saveLocal();setTimeout(()=>toast('Dados recuperados da conta Google',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros')),900)}
@@ -1311,8 +1311,8 @@ function renderRel(){
   const today=day0(),sel=period()[0],days=[...new Set([today,...S.visits.map(v=>day0(new Date(v.inAt)))])].filter(d=>d<=today).sort((a,b)=>b-a);
   $('#fPer').innerHTML=days.map(d=>{const x=new Date(d);return`<button data-day="${d}" class="dchip${d===sel?' on':''}"><small>${d===today?'hoje':DIAS[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><small>${MESES[x.getMonth()].slice(0,3)}</small></button>`}).join('');
   $('#rangeBox').hidden=true;
-  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. O PDF deste dia sai sozinho na virada do dia e fica salvo em Downloads/Portaria. Aí é só enviar ao contato “RH NAS” no WhatsApp.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
-  {const g=(S.dpdf||{})[sel],pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act=g?'pdfwa':'pdf';pb.classList.toggle('wa',!!g);pb.innerHTML=g?I('wa-f')+'Enviar PDF':I('doc')+'Gerar PDF';pb.hidden=sel===today&&!g}
+  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp. Se ninguém gerar, ele sai sozinho às 00:50 e fica salvo em Downloads/Portaria. Cada dia só pode ter um PDF.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
+  {const g=(S.dpdf||{})[sel],pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act=g?'pdfwa':'pdf';pb.classList.toggle('wa',!!g);pb.innerHTML=g?I('wa-f')+'Enviar PDF':I('doc')+'Gerar PDF';pb.hidden=false}
    {let vb=$('[data-act=pdfview]');if(g&&!vb){$('.ra').insertAdjacentHTML('afterbegin',`<button class="btn rp" data-act="pdfview">${I('doc')}Ver PDF</button>`)}else if(!g&&vb)vb.remove()}
    if(g)$('#dayInfo').insertAdjacentHTML('beforeend',`<span class="pdfok">${I('check')}PDF gerado ${g.auto?'sozinho ':''}${fD(g.at)===fD(Date.now())?'hoje':'em '+fD(g.at)} às ${fHM(g.at)}${g.by?' por '+esc(g.by):''}${g.who?' · plantão '+esc(g.who):''}. Não dá para gerar outro deste dia.</span>`)}
   const r=relRows(),done=r.filter(v=>v.outAt);
@@ -1782,18 +1782,21 @@ function csv(){
 const notesIn=(a,b)=>CFG.pdfNotes===false?[]:S.notes.filter(n=>n.at>=a&&n.at<b).sort((x,y)=>x.at-y.at);
 function pdf(){
   const [pa,pb]=period(),day=U.rmode!=='m';
-  if(day&&pa>=day0()){toast('O PDF do dia sai sozinho','É gerado na virada do dia',0,1);return}
   if(day&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','Use “Enviar PDF”',0,1);renderRel();return}
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  if(busy('pdfgo',1500))return;makePdf('');
+  if(busy('pdfgo',1500))return;
+  const pend=Date.now()>=pa&&Date.now()<pb?open().length:0;if(!pend)return makePdf('');
+  sheet(`<h2>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no QTH</h2><p class="lead">No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. ${day?'Depois de gerado, não dá para gerar outro PDF deste dia.':''}</p>
+    <div class="mlist">${mi('gp','doc','Gerar mesmo assim','')}${mi('gpV','out','Ver quem está no QTH','Abre a lista de Saída','var(--out)')}</div>`,r=>{
+    r.querySelector('#gpV').onclick=()=>{close();location.hash='#saida'};r.querySelector('#gp').onclick=()=>{if(busy('pdfgo2',1500))return;close();makePdf('')}});
 }
-/* PDF do dia: sai sozinho na virada do dia (ou quando o app abre no dia seguinte) e fica salvo na pasta */
+/* PDF do dia: se ninguém gerou, sai sozinho às 00:50 do dia seguinte (ou quando alguém entra no app depois disso) e fica salvo na pasta */
 let APDF=0;const PDFASKED=new Set();
 const dayHas=d=>S.visits.some(v=>v.inAt>=d&&v.inAt<d+864e5)||S.notes.some(n=>n.at>=d&&n.at<d+864e5);
 async function autoPdf(){if(APDF||mode!=='local'||!me())return;/* espera alguém entrar: o plantão é quem está no app */APDF=1;
   const made=[];
   try{const t=day0();
-    for(let k=7;k>=1;k--){const d=day0(new Date(t-k*864e5+43200e3));if(d>=t||(S.dpdf||{})[d]||(S.resetAt&&d+864e5<=S.resetAt)||!dayHas(d))continue;
+    for(let k=7;k>=1;k--){const d=day0(new Date(t-k*864e5+43200e3));if(d>=t||(k===1&&Date.now()<t+50*60e3)||(S.dpdf||{})[d]||(S.resetAt&&d+864e5<=S.resetAt)||!dayHas(d))continue;
       try{if(await makePdf('',{auto:true,day:d}))made.push(d)}catch(e){}}
   }finally{APDF=0}
   if(made.length){saveLocal();render()}
@@ -2447,12 +2450,13 @@ addEventListener('hashchange',()=>{SC.scrollTop=0;render()});
 document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h='#'+a.dataset.v;if(location.hash===h){SC.scrollTo({top:0,behavior:'smooth'});return}SC.scrollTop=0;location.hash=h}));
 SC.addEventListener('scroll',()=>{$('#appbar').classList.toggle('sc',SC.scrollTop>4);syncStatus()},{passive:true});
 
-let lastDay=day0();
+let lastDay=day0(),apDay=0;
 function tick(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>:'+pad(d.getSeconds())+'</small>';
 
   if(d.getSeconds()===0){pltDraw()}
   if(d.getSeconds()===0)document.querySelectorAll('[data-since]').forEach(el=>el.textContent=dur(Date.now()-Number(el.dataset.since)));
-  if(day0()!==lastDay){lastDay=day0();render();setTimeout(autoPdf,1500)}}
+  if(day0()!==lastDay){lastDay=day0();render()}
+  if(apDay!==day0()&&Date.now()>=day0()+50*60e3&&me()&&$('#lock').hidden){apDay=day0();setTimeout(autoPdf,1500)}}
 tick();setInterval(tick,1000);
 start();
 if(!window.AndroidApp&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
