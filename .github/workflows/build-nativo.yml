@@ -32,7 +32,12 @@ jobs:
       - name: Testes e prints das telas
         id: telas
         continue-on-error: true
-        run: gradle -p nativo :app:testDebugUnitTest -Proborazzi.test.record=true --no-daemon --stacktrace
+        run: |
+          gradle -p nativo :app:testDebugUnitTest -Proborazzi.test.record=true --no-daemon --stacktrace || {
+            # mostra o erro completo de cada teste que falhou
+            grep -h -A40 "<failure" nativo/app/build/test-results/testDebugUnitTest/*.xml | head -120
+            exit 1
+          }
 
       - name: Juntar arquivos
         run: |
