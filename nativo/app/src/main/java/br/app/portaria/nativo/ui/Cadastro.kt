@@ -124,6 +124,7 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
     var av by remember { mutableStateOf(velho?.avatar ?: Avatar.aleatorio(false)) }
     var manual by remember { mutableStateOf(false) }
     var temCarro by remember { mutableStateOf(velho?.carro != null) }
+    var ehMoto by remember { mutableStateOf(velho?.carro?.moto == true) }
     var placa by remember { mutableStateOf(velho?.carro?.placa ?: "") }
     var modelo by remember { mutableStateOf(velho?.carro?.modelo ?: "") }
     var corCarro by remember { mutableStateOf(velho?.carro?.cor ?: "") }
@@ -173,17 +174,19 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
             Campo(setor, { setor = it.take(40) }, if (tipo == "visitante") "Ex.: entrevista" else "Ex.: Oficina", Modifier.fillMaxWidth())
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("TEM CARRO?", style = txt(14, bold = true), modifier = Modifier.weight(1f))
-                Chip("Não", !temCarro) { temCarro = false }
+                Text("VEÍCULO", style = txt(14, bold = true), modifier = Modifier.weight(1f))
+                Chip("Não tem", !temCarro) { temCarro = false }
                 Spacer(Modifier.width(6.dp))
-                Chip("Sim", temCarro) { temCarro = true }
+                Chip("Carro", temCarro && !ehMoto) { temCarro = true; ehMoto = false }
+                Spacer(Modifier.width(6.dp))
+                Chip("Moto", temCarro && ehMoto) { temCarro = true; ehMoto = true }
             }
             if (temCarro) {
                 Spacer(Modifier.height(8.dp))
                 Campo(placa, { placa = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(7); erro = null }, "Placa (opcional)", Modifier.fillMaxWidth(), maiusculas = true)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Campo(modelo, { modelo = it.take(30) }, "Modelo", Modifier.weight(1f))
+                    Campo(modelo, { modelo = it.take(30) }, if (ehMoto) "Modelo (ex.: CG 160)" else "Modelo", Modifier.weight(1f))
                     Campo(corCarro, { corCarro = it.take(20) }, "Cor", Modifier.weight(1f))
                 }
             }
@@ -207,14 +210,14 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
             if (erro != null) return@Botao
             val p = Pessoa(
                 id = velho?.id ?: java.util.UUID.randomUUID().toString(), nome = n, tipo = tipo, setor = setor.trim(), avatar = av,
-                carro = if (temCarro) Carro(pl, modelo.trim(), corCarro.trim()) else null, teste = velho?.teste ?: false,
+                carro = if (temCarro) Carro(pl, modelo.trim(), corCarro.trim(), if (ehMoto) "moto" else "carro") else null, teste = velho?.teste ?: false,
             )
             repo.salvarPessoa(p)
             onFechar(if (velho == null) "${n.substringBefore(' ')} cadastrado" else "Cadastro atualizado")
         }
         if (velho != null) {
             Spacer(Modifier.height(10.dp))
-            BotaoVermelho(if (apagar) "TOQUE DE NOVO PARA APAGAR" else "APAGAR CADASTRO" + if (velho.carro != null) " E CARRO" else "",
+            BotaoVermelho(if (apagar) "TOQUE DE NOVO PARA APAGAR" else "APAGAR CADASTRO" + if (velho.carro != null) " E " + velho.carro.nome.uppercase() else "",
                 Modifier.fillMaxWidth(), tamanho = 12) {
                 if (!apagar) { apagar = true; return@BotaoVermelho }
                 repo.apagarPessoa(velho.id); onFechar("Cadastro apagado")

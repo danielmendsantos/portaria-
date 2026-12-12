@@ -112,7 +112,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     val dentro = repo.dentro().sortedByDescending { it.entrada }
     val saiu = repo.saidasHoje()
 
-    fun corDe(p: Pessoa?) = Carros.cor(p?.carro?.cor, p?.id ?: "")
+    fun corDe(p: Pessoa?) = Carros.cor(p?.carro?.cor, p?.id ?: "").let { if (p?.carro?.moto == true) "moto:$it" else it }
+    fun deQue(p: Pessoa?) = if (p?.carro?.moto == true) "de moto" else "de carro"
     val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) }
     guarita.visual = repo.controlador
     guarita.sync(fora.map { Esperando(it.id, it.avatar, it.carro?.let { _ -> corDe(it) }) }, deCarro)
@@ -141,9 +142,10 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     fun entrar(p: Pessoa, deCarro: Boolean, caronas: List<Pessoa> = emptyList()) {
         val v = repo.entrar(p, deCarro) ?: return
-        guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null)
-        val vs = caronas.mapNotNull { c -> repo.entrar(c, false, motorista = p.id)?.also { guarita.entra(c.id, c.avatar, null) } }
-        avisa("${primeiro(p.nome)} entrou" + (if (deCarro) " de carro" else "") + comQuem(vs.size)) {
+        val vs = caronas.mapNotNull { c -> repo.entrar(c, false, motorista = p.id) }
+        // quem veio de carona entra junto, dentro do carro (ou na garupa da moto)
+        guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null, vs.map { it.pid })
+        avisa("${primeiro(p.nome)} entrou" + (if (deCarro) " " + deQue(p) else "") + comQuem(vs.size)) {
             repo.desfazer(v, true); vs.forEach { repo.desfazer(it, true) }
         }
     }
@@ -153,9 +155,9 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         val s = repo.sair(v.pid) ?: return
         if (p != null) saida.sai(p.id, p.avatar, if (v.deCarro) corDe(p) else null)
         val ss = caronas.mapNotNull { c ->
-            repo.sair(c.pid, saiuCom = v.pid)?.also { repo.pessoa(c.pid)?.let { cp -> saida.sai(cp.id, cp.avatar, null) } }
+            repo.sair(c.pid, saiuCom = v.pid)   // vai junto, dentro do veículo
         }
-        avisa("${primeiro(v.nome)} saiu" + (if (v.deCarro) " de carro" else "") + comQuem(ss.size)) {
+        avisa("${primeiro(v.nome)} saiu" + (if (v.deCarro) " " + deQue(p) else "") + comQuem(ss.size)) {
             repo.desfazer(s, false); ss.forEach { repo.desfazer(it, false) }
         }
     }
@@ -234,14 +236,16 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             BotaoCinza("A PÉ", Modifier.fillMaxWidth()) { perguntaCarro = null; entrar(p, false) }
             Spacer(Modifier.height(10.dp))
             val placa = p.carro?.placa.orEmpty()
-            Botao(if (placa.isEmpty()) "DE CARRO" else "DE CARRO · $placa", Modifier.fillMaxWidth()) { perguntaCarro = null; caronaEntrada = p }
+            val de = deQue(p).uppercase()
+            Botao(if (placa.isEmpty()) de else "$de · $placa", Modifier.fillMaxWidth()) { perguntaCarro = null; caronaEntrada = p }
         }
     }
     caronaEntrada?.let { p ->
         val opcoes = fora.filter { it.id != p.id }
         EscolheCaronas(
             titulo = "Quem veio com ${primeiro(p.nome)}?",
-            dica = "Marque quem estava no carro. Pode deixar sem ninguém.",
+            dica = if (p.carro?.moto == true) "Marque quem veio na garupa (só cabe 1). Pode deixar sem ninguém." else "Marque quem estava no carro. Pode deixar sem ninguém.",
+            max = if (p.carro?.moto == true) 1 else 99,
             opcoes = opcoes.map { Opcao(it.id, it.nome, subPessoa(it), it) },
             marcados = emptySet(),
             botao = "ENTRAR",
@@ -255,7 +259,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             titulo = "Quem vai sair com ${primeiro(v.nome)}?",
             dica = "Já vem marcado quem entrou junto. Desmarque ou marque outras pessoas que estão lá dentro.",
             opcoes = opcoes.map { o -> Opcao(o.pid, o.nome, if (o.motorista == v.pid) "Entrou junto às ${hora(o.entrada)}" else "Entrou às ${hora(o.entrada)}", repo.pessoa(o.pid)) },
-            marcados = repo.caronasDe(v.pid).map { it.pid }.toSet(),
+            marcados = repo.caronasDe(v.pid).map { it.pid }.toSet().let { m -> if (repo.pessoa(v.pid)?.carro?.moto == true) m.take(1).toSet() else m },
+            max = if (repo.pessoa(v.pid)?.carro?.moto == true) 1 else 99,
             botao = "SAIR",
             vermelho = true,
             onFechar = { caronaSaida = null },
@@ -363,7 +368,7 @@ private fun Linha(i: Int, p: Pessoa?, nome: String, sub: String, extra: String?,
 private fun extraVisita(repo: Repo, v: Visita): String? {
     fun nome(id: String) = (repo.pessoa(id)?.nome ?: "").substringBefore(' ')
     return when {
-        v.deCarro -> "De carro ${v.placa}".trim()
+        v.deCarro -> ((if (repo.pessoa(v.pid)?.carro?.moto == true) "De moto " else "De carro ") + v.placa).trim()
         v.saida != null && v.saiuCom.isNotEmpty() -> "Saiu de carona com ${nome(v.saiuCom)}"
         v.motorista.isNotEmpty() -> "Veio de carona com ${nome(v.motorista)}"
         else -> null
@@ -394,7 +399,7 @@ private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, onEntrar: (Pessoa) ->
     val q = dobra(busca.trim())
     LazyColumn(contentPadding = PadLista) {
         itemsIndexed(lista.filter { q.isEmpty() || dobra(it.nome + " " + it.setor).contains(q) }, key = { _, p -> p.id }) { i, p ->
-            Linha(i, p, p.nome, subPessoa(p), p.carro?.let { "Carro: ${it.modelo} ${it.placa}".trim() },
+            Linha(i, p, p.nome, subPessoa(p), p.carro?.let { "${if (it.moto) "Moto" else "Carro"}: ${it.modelo} ${it.placa}".trim() },
                 botao = { Botao("ENTRAR", tamanho = 13) { onEntrar(p) } }, onSegurar = { onEditar(p) }, onToque = null)
         }
     }
@@ -496,7 +501,7 @@ class Opcao(val id: String, val nome: String, val sub: String, val pessoa: Pesso
 /** Lista com caixinhas para marcar quem veio (ou vai) de carona. */
 @Composable
 private fun EscolheCaronas(
-    titulo: String, dica: String, opcoes: List<Opcao>, marcados: Set<String>, botao: String, vermelho: Boolean = false,
+    titulo: String, dica: String, opcoes: List<Opcao>, marcados: Set<String>, botao: String, vermelho: Boolean = false, max: Int = 99,
     onFechar: () -> Unit, onConfirmar: (Set<String>) -> Unit,
 ) {
     var sel by remember { mutableStateOf(marcados) }
@@ -509,7 +514,7 @@ private fun EscolheCaronas(
                 val on = o.id in sel
                 Row(
                     Modifier.testTag("carona_${o.id}").fillMaxWidth().padding(vertical = 2.dp).background(if (on) Cor.selecao else if (i % 2 == 0) Cor.linha1 else Cor.linha2)
-                        .clickable { sel = if (on) sel - o.id else sel + o.id }.padding(horizontal = 8.dp, vertical = 6.dp),
+                        .clickable { sel = if (on) sel - o.id else if (max == 1) setOf(o.id) else if (sel.size < max) sel + o.id else sel }.padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (o.pessoa != null) Rosto(o.pessoa.avatar, Modifier.size(44.dp)) else Box(Modifier.size(44.dp).slot())
@@ -582,6 +587,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.4", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.5", style = txt(9, Cor.cinza))
     }
 }

@@ -151,12 +151,12 @@ class Rua(private val auto: Boolean) {
     }
 
     /** Carro sai da vaga (ou da garagem), passa pelo portão e vai embora pela rua. */
-    fun saiDeCarro(id: String, cor: String, esquerda: Boolean) {
+    fun saiDeCarro(id: String, cor: String, esquerda: Boolean, av: Avatar? = null) {
         atores.removeAll { it.id == id }
         val v = vagaDe(id)
         val sx = if (v >= 0) VAGAS[v].toFloat() else 210f
         desocupa(id)
-        val a = Ator(id, null, sx, VAGA_Y).apply { carro = cor; dir = 2; vel = 40f; papel = "saindo"; if (v < 0) alpha = 0f }
+        val a = Ator(id, av, sx, VAGA_Y).apply { carro = cor; dir = 2; vel = 40f; papel = "saindo"; if (v < 0) alpha = 0f }
         val fy = if (esquerda) FAIXA_ESQ else FAIXA_DIR
         a.roteiro(
             Fade(1f, 3f), Vai(sx, 104f, 22f), Vai(GX, 104f, 30f), Vira(2), Faz { pede(it.id) }, Ate { aberto },

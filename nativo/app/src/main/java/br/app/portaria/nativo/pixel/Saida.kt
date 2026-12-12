@@ -11,7 +11,7 @@ class Saida : Cena {
 
     fun sai(id: String, av: Avatar, carro: String?) {
         lado = !lado
-        if (carro != null) rua.saiDeCarro(id, carro, lado) else rua.saiAPe(id, av, lado)
+        if (carro != null) rua.saiDeCarro(id, carro, lado, av) else rua.saiAPe(id, av, lado)
     }
 
     override fun passo(dt: Float) = rua.passo(dt)

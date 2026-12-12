@@ -105,7 +105,7 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
         if (alpha <= 0.01f) return
         val px = x.toInt() + dx; val py = y.toInt() + dy
         val c = carro
-        if (c != null) { Carros.desenha(t, c, dir, px, py, alpha); return }
+        if (c != null) { Carros.desenha(t, c, dir, px, py, alpha, piloto = av); return }
         val a = av ?: return
         when (pose) {
             Pose.ANDANDO -> Boneco.desenha(t, a, Anim.ANDA, dir, 1 + ((andou / 3.6f).toInt() % 8), px, py, alpha)
@@ -135,11 +135,30 @@ object Carros {
         }
     }
 
-    fun desenha(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float = 1f) {
+    /** Cor de moto vem como "moto:vermelho". */
+    fun moto(cor: String) = cor.startsWith("moto:")
+
+    /** Desenha o carro (ou a moto, com o [piloto] sentado nela). */
+    fun desenha(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float = 1f, piloto: Avatar? = null) {
+        if (moto(cor)) { desenhaMoto(t, cor.removePrefix("moto:"), dir, x, y, alpha, piloto); return }
         when (dir) {
             0 -> Arte.img("cena/carros/${cor}_costas.png")?.let { t.img(it, x - it.w / 2, y - it.h + 2, alpha = alpha) }
             2 -> Arte.img("cena/carros/${cor}_frente.png")?.let { t.img(it, x - it.w / 2, y - it.h + 2, alpha = alpha) }
             else -> Arte.img("cena/carros/${cor}_lado.png")?.let { t.img(it, x - it.w / 2, y - it.h + 3, flip = dir == 1, alpha = alpha) }
+        }
+    }
+
+    private fun desenhaMoto(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float, piloto: Avatar?) {
+        val vista = when (dir) { 0 -> "costas"; 2 -> "frente"; else -> "lado" }
+        val im = Arte.img("cena/motos/${cor}_$vista.png") ?: return
+        val ix = x - im.w / 2; val iy = y - im.h + 2
+        t.sombra(x, y + 1, im.w / 2, 2)
+        t.img(im, ix, iy, flip = dir == 1, alpha = alpha)
+        if (piloto != null) {
+            val (dx, dy) = when (dir) { 0 -> 0 to -12; 2 -> 0 to -14; 1 -> 17 to -12; else -> -17 to -12 }
+            Boneco.desenha(t, piloto, Anim.SENTA, dir, 2, x + dx, y + 2 + dy, alpha, sombra = false)
+            // de frente, o guidão fica na frente das mãos
+            if (dir == 2) t.img(im, ix, iy + 8, 0, 8, im.w, 5, alpha = alpha)
         }
     }
 }

@@ -12,7 +12,11 @@ import java.io.File
 import java.util.Calendar
 import java.util.UUID
 
-data class Carro(val placa: String, val modelo: String, val cor: String)
+/** Veículo da pessoa: carro ou moto. */
+data class Carro(val placa: String, val modelo: String, val cor: String, val tipo: String = "carro") {
+    val moto get() = tipo == "moto"
+    val nome get() = if (moto) "moto" else "carro"
+}
 
 data class Pessoa(
     val id: String = UUID.randomUUID().toString(),
@@ -121,7 +125,8 @@ class Repo(private val arquivo: File?) {
         for ((i, par) in nomes.withIndex()) {
             val (n, fem) = par
             if (nomeExiste(n)) continue
-            val carro = if (i % 4 == 1) Carro(placa = "TST${i}A${10 + i}", modelo = listOf("Gol", "Onix", "HB20", "Strada")[i % 4], cor = "Prata") else null
+            val carro = if (i % 4 == 1) Carro(placa = "TST${i}A${10 + i}", modelo = listOf("Gol", "Onix", "HB20", "Strada")[i % 4], cor = "Prata")
+                else if (i == 3 || i == 11) Carro(placa = "MTO${i}B${20 + i}", modelo = "CG 160", cor = "Vermelha", tipo = "moto") else null
             pessoas.add(Pessoa(nome = n, tipo = if (i % 6 == 5) "visitante" else "funcionario", setor = setores[i % setores.size],
                 avatar = Avatar.aleatorio(fem, r), carro = carro, teste = true))
         }
@@ -169,7 +174,7 @@ class Repo(private val arquivo: File?) {
     private fun pjson(p: Pessoa) = JSONObject().apply {
         put("id", p.id); put("nome", p.nome); put("tipo", p.tipo); put("setor", p.setor); put("teste", p.teste)
         put("avatar", avJson(p.avatar))
-        p.carro?.let { c -> put("carro", JSONObject().apply { put("placa", c.placa); put("modelo", c.modelo); put("cor", c.cor) }) }
+        p.carro?.let { c -> put("carro", JSONObject().apply { put("placa", c.placa); put("modelo", c.modelo); put("cor", c.cor); put("tipo", c.tipo) }) }
     }
 
     private fun pessoa(o: JSONObject): Pessoa? {
@@ -178,7 +183,7 @@ class Repo(private val arquivo: File?) {
         val a = o.optJSONObject("avatar")
         // bonecos da versão antiga (v1) são refeitos a partir do nome
         val av = if (a == null || a.optInt("v") < 2) Avatar.doNome(nome, a?.optBoolean("fem") ?: false) else avDe(a)
-        val c = o.optJSONObject("carro")?.let { Carro(it.optString("placa"), it.optString("modelo"), it.optString("cor")) }
+        val c = o.optJSONObject("carro")?.let { Carro(it.optString("placa"), it.optString("modelo"), it.optString("cor"), it.optString("tipo", "carro")) }
         return Pessoa(id = o.optString("id", UUID.randomUUID().toString()), nome = nome, tipo = o.optString("tipo", "funcionario"),
             setor = o.optString("setor"), avatar = av, carro = c, teste = o.optBoolean("teste"))
     }

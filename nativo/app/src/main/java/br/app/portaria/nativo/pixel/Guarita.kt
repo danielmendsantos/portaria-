@@ -19,7 +19,6 @@ class Guarita : Cena {
         private val BOTAO_EM = 127f to 106f
         // lugares de espera na calçada (coordenadas da rua)
         private val VAGAS_PE = listOf(100f to 140f, 248f to 138f, 122f to 154f, 268f to 154f, 96f to 162f, 240f to 160f)
-        private val FILA_CARRO = listOf(Rua.GX to 214f, Rua.GX to 252f)
 
         class Camera(val nome: String, val area: IntArray)
         /** O que cada câmera mostra (x, y, largura, altura na cena), na ordem dos quadrinhos da TV. */
@@ -57,21 +56,16 @@ class Guarita : Cena {
     private val info by lazy { Arte.json("cena/sala.json") }
     private fun pt(k: String): IntArray = info.optJSONArray(k)?.let { a -> IntArray(a.length()) { a.getInt(it) } } ?: IntArray(4)
 
-    /** Atualiza quem está lá fora e quem está dentro de carro (carros no pátio). */
+    /**
+     * Atualiza quem está lá fora e quem está dentro de carro (carros no pátio).
+     * Na calçada só fica quem está a pé: quem tem carro ou moto está do outro lado, com o veículo,
+     * e só aparece quando entra (vindo pela rua, da direita).
+     */
     fun sync(fora: List<Esperando>, dentroDeCarro: List<Pair<String, String>>) {
         rua.syncVagas(dentroDeCarro)
-        val carros = fora.filter { it.carro != null }.take(FILA_CARRO.size)
-        val ape = fora.filter { it !in carros }.take(VAGAS_PE.size)
-        val mostrar = (carros + ape).map { it.id }.toSet()
+        val ape = fora.filter { it.carro == null }.take(VAGAS_PE.size)
+        val mostrar = ape.map { it.id }.toSet()
         rua.atores.removeAll { it.papel == "espera" && it.id !in mostrar }
-        for (e in carros) {
-            if (rua.ator(e.id) != null) continue
-            val livre = FILA_CARRO.indices.firstOrNull { i -> rua.atores.none { it.papel == "espera" && it.carro != null && it.spot == i } } ?: continue
-            val (fx, fy) = FILA_CARRO[livre]
-            val a = Ator(e.id, e.av, fx, fy).apply { carro = e.carro; papel = "espera"; spot = livre; dir = 0; vel = 40f }
-            if (iniciado) { a.x = Rua.W + 60f; a.y = Rua.FAIXA_ESQ; a.dir = 1; a.roteiro(Vai(fx + 30f, Rua.FAIXA_ESQ), Vai(fx, fy), Vira(0)) }
-            rua.atores.add(a)
-        }
         for (e in ape) {
             if (rua.ator(e.id) != null) continue
             val livre = VAGAS_PE.indices.firstOrNull { i -> rua.atores.none { it.papel == "espera" && it.carro == null && it.spot == i } } ?: continue
@@ -83,16 +77,25 @@ class Guarita : Cena {
         iniciado = true
     }
 
-    /** ENTRAR: a pessoa (a pé ou de carro) vai até o portão; o controlador abre. */
-    fun entra(id: String, av: Avatar, carro: String?) {
+    /**
+     * ENTRAR: a pessoa vai até o portão e o controlador abre.
+     * De carro ou moto: quem vai de carona sai andando para a direita (vai até o carro, fora da tela),
+     * depois o veículo vem pela rua, da direita, já com eles dentro, e entra.
+     */
+    fun entra(id: String, av: Avatar, carro: String?, caronas: List<String> = emptyList()) {
         val ant = rua.ator(id)
         if (carro != null) {
-            val a = if (ant?.carro != null) ant else {
-                ant?.let { rua.atores.remove(it) }
-                Ator(id, av, Rua.W + 60f, Rua.FAIXA_ESQ).apply { this.carro = carro; dir = 1; rua.atores.add(this); roteiro(Vai(Rua.GX + 20f, Rua.FAIXA_ESQ), Vai(Rua.GX, 214f)) }
+            val vao = caronas.mapNotNull { rua.ator(it) }.filter { it.carro == null && it.papel == "espera" }
+            for (c in vao) {
+                c.fila.clear(); c.papel = "carona"; c.spot = -1; c.pose = Pose.EM_PE; c.vel = 40f
+                c.roteiro(Vai(c.x + 6f, 150f), Vai(Rua.W + 34f, 150f), Faz { it.fim = true })
             }
-            a.papel = "entrando"; a.spot = -1; a.carro = carro
+            ant?.let { rua.atores.remove(it) }
+            val a = Ator(id, av, Rua.W + 60f, Rua.FAIXA_ESQ).apply { this.carro = carro; dir = 1; papel = "entrando" }
+            if (vao.isNotEmpty()) a.roteiro(Ate { rua.atores.none { it.papel == "carona" && !it.fim } }, Pausa(1.2f))
+            a.roteiro(Vai(Rua.GX + 20f, Rua.FAIXA_ESQ), Vai(Rua.GX, 214f))
             rua.roteiroEntraDeCarro(a)
+            rua.atores.add(a)
         } else {
             val a = if (ant != null && ant.carro == null) ant else {
                 ant?.let { rua.atores.remove(it) }
@@ -118,12 +121,6 @@ class Guarita : Cena {
                     else -> a.dir = listOf(0, 0, 0, 1, 2, 3)[r.nextInt(6)]
                 }
             }
-        }
-        // carro da fila de trás anda para a frente quando a da frente vaga
-        val frente = rua.atores.any { it.papel == "espera" && it.carro != null && it.spot == 0 } ||
-            rua.atores.any { it.papel == "entrando" && it.carro != null && it.y > 180f }
-        if (!frente) rua.atores.firstOrNull { it.papel == "espera" && it.carro != null && it.spot == 1 && it.livre }?.let {
-            it.spot = 0; it.roteiro(Vai(FILA_CARRO[0].first, FILA_CARRO[0].second, 26f), Vira(0))
         }
         controlador(dt)
         guarda.passo(dt)

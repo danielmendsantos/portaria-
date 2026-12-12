@@ -124,6 +124,16 @@ class TelasTest {
         roda(g, 20f)
         assertTrue(g.rua.atores.none { it.id == car.id })
         assertTrue(g.rua.vagas.any { it?.first == car.id })
+        // quem tem carro não fica esperando a pé na calçada
+        assertTrue(g.rua.atores.none { a -> a.papel == "espera" && fora.any { it.id == a.id && it.carro != null } })
+        // de moto, com uma carona que estava esperando a pé: a carona vai para a direita e volta na garupa
+        val garupa = g.rua.atores.first { it.papel == "espera" }
+        g.entra("moto1", Avatar.aleatorio(false), "moto:vermelho", listOf(garupa.id))
+        roda(g, 1.5f); salva(g, "c7b_carona_indo")
+        roda(g, 9f); salva(g, "c7c_moto_chegando")
+        roda(g, 25f)
+        assertTrue(g.rua.atores.none { it.id == garupa.id })
+        assertTrue(g.rua.vagas.any { it?.first == "moto1" })
         salva(g, "c8_noite", 22 * 60)
     }
 
@@ -171,6 +181,10 @@ class TelasTest {
         roda(s, 3f); salva(s, "c14_saida_portao")
         s.sai(ps[0].id, Avatar(), "preto")
         roda(s, 7f); salva(s, "c15_saida_carro")
+        s.sync(listOf(ps[1].id to "branco", "m1" to "moto:azul"))
+        roda(s, .2f)
+        s.sai("m1", Avatar.aleatorio(true), "moto:azul")
+        roda(s, 6.5f); salva(s, "c16_saida_moto")
         roda(s, 30f)
         assertTrue(s.rua.atores.isEmpty())
     }
