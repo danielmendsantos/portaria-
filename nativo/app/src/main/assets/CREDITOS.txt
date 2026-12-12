@@ -90,7 +90,7 @@ feitas pelos artistas do Liberated Pixel Cup. As cores foram trocadas pelo app.
 
 CENÁRIOS
 
-Guarita e portão: baseados na arte enviada pelo dono do app.
+Guarita, rua, portão, escritório e carros: desenhados para este app.
 
 FONTE
 

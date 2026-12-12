@@ -43,28 +43,29 @@ import br.app.portaria.nativo.pixel.Avatar
 import br.app.portaria.nativo.pixel.Boneco
 import br.app.portaria.nativo.pixel.Img
 
-/** Cores tiradas da arte da guarita (metal, ferrugem, papel velho). */
+/** Cores claras, de empresa arrumada (madeira, creme, verde e laranja da marca). */
 object Cor {
-    val fundo = Color(0xFF25242C)
-    val preto = Color(0xFF1B1A20)
-    val linha1 = Color(0xFF2C2B33)
-    val linha2 = Color(0xFF29282F)
-    val creme = Color(0xFFD8CF9A)
-    val creme2 = Color(0xFFB3AC80)
-    val cinza = Color(0xFF8D8C73)
-    val fer0 = Color(0xFF3A2E2D)
-    val fer1 = Color(0xFF533F39)
-    val fer3 = Color(0xFF786451)
-    val fer4 = Color(0xFF837863)
-    val met1 = Color(0xFF323738)
-    val met2 = Color(0xFF3E4445)
-    val met3 = Color(0xFF535951)
-    val met4 = Color(0xFF646862)
-    val verde = Color(0xFF4A6A3A); val verdeLuz = Color(0xFF7AA060); val verdeSombra = Color(0xFF2E4426); val verdeTexto = Color(0xFFE8F0C0)
-    val vermelho = Color(0xFF7A3A2E); val vermelhoLuz = Color(0xFFA85A48); val vermelhoSombra = Color(0xFF4A2018)
-    val amarelo = Color(0xFFE8C860)
-    val laranja = Color(0xFFE8A040)
-    val erro = Color(0xFFE07050)
+    val fundo = Color(0xFFF4EFE6)
+    val preto = Color(0xFF2B2D35)
+    val linha1 = Color(0xFFFFFDF8)
+    val linha2 = Color(0xFFF6F1E7)
+    val creme = Color(0xFF2B2D35)      // texto principal
+    val creme2 = Color(0xFF5A5E6A)     // texto secundário
+    val cinza = Color(0xFF8A8E98)
+    val fer0 = Color(0xFF6B4A30)
+    val fer1 = Color(0xFF9A7048)
+    val fer3 = Color(0xFFC99A6A)
+    val fer4 = Color(0xFFE6C496)
+    val met1 = Color(0xFFE8E2D6)
+    val met2 = Color(0xFFF1ECE2)
+    val met3 = Color(0xFFFAF7F1)
+    val met4 = Color(0xFFFFFFFF)
+    val verde = Color(0xFF3E9A5A); val verdeLuz = Color(0xFF6CC07A); val verdeSombra = Color(0xFF2A6A3E); val verdeTexto = Color(0xFFFFFFFF)
+    val vermelho = Color(0xFFD0503A); val vermelhoLuz = Color(0xFFF07A60); val vermelhoSombra = Color(0xFF8E3424)
+    val amarelo = Color(0xFFF0A030)
+    val laranja = Color(0xFFF08A30)
+    val erro = Color(0xFFD04030)
+    val ouro = Color(0xFFB0702A)
 }
 
 val Pixel = FontFamily(Font(R.font.silk, FontWeight.Normal), Font(R.font.silk_negrito, FontWeight.Bold))
@@ -74,7 +75,7 @@ fun txt(size: Int = 14, cor: Color = Cor.creme, bold: Boolean = false) =
 
 private fun DrawScope.r(x: Float, y: Float, w: Float, h: Float, c: Color) = drawRect(c, Offset(x, y), Size(w, h))
 
-/** Painel de chapa enferrujada com rebites nos cantos. */
+/** Painel com moldura de madeira e parafusos nos cantos. */
 fun Modifier.painelFerro(rebites: Boolean = true, dentro: Color = Cor.fundo, px: Dp = 3.dp) = this.drawBehind {
     val p = px.toPx(); val w = size.width; val h = size.height
     r(0f, 0f, w, h, Cor.fer0)
@@ -88,7 +89,7 @@ fun Modifier.painelFerro(rebites: Boolean = true, dentro: Color = Cor.fundo, px:
     }
 }
 
-/** Slot escuro (como os do inventário). */
+/** Slot (como os do inventário de um jogo). */
 fun Modifier.slot(sel: Boolean = false, px: Dp = 3.dp) = this.drawBehind {
     val p = px.toPx(); val w = size.width; val h = size.height
     if (sel) r(-p, -p, w + 2 * p, h + 2 * p, Cor.creme)
@@ -131,7 +132,7 @@ fun Botao(
 
 @Composable
 fun BotaoVermelho(texto: String, modifier: Modifier = Modifier, tamanho: Int = 15, onClick: () -> Unit) =
-    Botao(texto, modifier, Cor.vermelho, Cor.vermelhoLuz, Cor.vermelhoSombra, Color(0xFFF8E0D0), tamanho, onClick = onClick)
+    Botao(texto, modifier, Cor.vermelho, Cor.vermelhoLuz, Cor.vermelhoSombra, Color(0xFFFFFFFF), tamanho, onClick = onClick)
 
 @Composable
 fun BotaoCinza(texto: String, modifier: Modifier = Modifier, tamanho: Int = 15, onClick: () -> Unit) =

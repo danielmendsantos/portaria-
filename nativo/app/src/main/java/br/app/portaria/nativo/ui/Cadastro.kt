@@ -53,9 +53,9 @@ fun BonecoGrande(av: Avatar, modifier: Modifier, animar: Boolean = true) {
     if (animar) LaunchedEffect(av) { while (true) { delay(110); q++ } }
     val dir = listOf(2, 3, 0, 1)[(q / 36) % 4]
     val img = remember(av, q) { Boneco.quadro(av, Anim.ANDA, dir, 1 + q % 8).bitmap() }
-    Box(modifier.background(Color(0xFF3A3A33)), contentAlignment = Alignment.BottomCenter) {
+    Box(modifier.background(Color(0xFFE9E3D6)), contentAlignment = Alignment.BottomCenter) {
         Canvas(Modifier.fillMaxWidth().height(26.dp)) {
-            drawRect(Color(0xFF6D6C59)); drawRect(Color(0xFF8D8C73), Offset(0f, 0f), Size(size.width, 3.dp.toPx()))
+            drawRect(Color(0xFFD8CFBC)); drawRect(Color(0xFFC2B59C), Offset(0f, 0f), Size(size.width, 3.dp.toPx()))
         }
         PixelImg(img, Modifier.fillMaxSize().padding(bottom = 4.dp))
     }

@@ -55,8 +55,15 @@ import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
 import br.app.portaria.nativo.pixel.Arte
-import br.app.portaria.nativo.pixel.Portaria
+import br.app.portaria.nativo.pixel.Carros
+import br.app.portaria.nativo.pixel.Cena
+import br.app.portaria.nativo.pixel.Dentro
+import br.app.portaria.nativo.pixel.Escritorio
+import br.app.portaria.nativo.pixel.Esperando
+import br.app.portaria.nativo.pixel.Guarita
+import br.app.portaria.nativo.pixel.Saida
 import br.app.portaria.nativo.pixel.Tela
+import br.app.portaria.nativo.pixel.minutoAgora
 import kotlinx.coroutines.delay
 import java.text.Normalizer
 import java.text.SimpleDateFormat
@@ -74,7 +81,9 @@ class Aviso(val texto: String, val desfazer: (() -> Unit)?)
 
 @Composable
 fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
-    val cena = remember { Portaria() }
+    val guarita = remember { Guarita() }
+    val escritorio = remember { Escritorio() }
+    val saida = remember { Saida() }
     var aba by remember { mutableStateOf(Aba.INICIO) }
     var editar by remember { mutableStateOf<String?>(null) } // id da pessoa ou "" para nova
     var config by remember { mutableStateOf(false) }
@@ -87,20 +96,39 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     val dentro = repo.dentro().sortedByDescending { it.entrada }
     val saiu = repo.saidasHoje()
 
-    cena.sync(fora.map { it.id to it.avatar })
+    fun corDe(p: Pessoa?) = Carros.cor(p?.carro?.cor, p?.id ?: "")
+    val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) }
+    guarita.sync(fora.map { Esperando(it.id, it.avatar, it.carro?.let { _ -> corDe(it) }) }, deCarro)
+    escritorio.sync(dentro.mapNotNull { v -> repo.pessoa(v.pid)?.let { Dentro(it.id, it.avatar, it.tipo == "visitante") } })
+    saida.sync(deCarro)
+
+    // as três cenas andam juntas (mesmo a que não está na tela)
+    var quadro by remember { mutableLongStateOf(0L) }
+    if (animar) LaunchedEffect(Unit) {
+        var ultimo = 0L
+        while (true) withFrameNanos { n ->
+            if (ultimo == 0L || n - ultimo > 45_000_000L) {   // ~20 quadros por segundo
+                if (ultimo != 0L) {
+                    val dt = ((n - ultimo) / 1e9f).coerceAtMost(0.12f)
+                    guarita.passo(dt); escritorio.passo(dt); saida.passo(dt)
+                }
+                ultimo = n; quadro = n
+            }
+        }
+    } else remember { repeat(40) { guarita.passo(0.1f); escritorio.passo(0.1f); saida.passo(0.1f) }; 0 }
 
     fun avisa(t: String, d: (() -> Unit)?) { aviso = Aviso(t, d); avisoN++ }
 
     fun entrar(p: Pessoa, deCarro: Boolean) {
         val v = repo.entrar(p, deCarro) ?: return
-        cena.entra(p.id, p.avatar)
+        guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null)
         avisa("${p.nome.substringBefore(' ')} entrou" + if (deCarro) " de carro" else "") { repo.desfazer(v, true) }
     }
 
     fun sair(v: Visita) {
         val p = repo.pessoa(v.pid)
         val s = repo.sair(v.pid) ?: return
-        if (p != null) cena.sai(p.id, p.avatar)
+        if (p != null) saida.sai(p.id, p.avatar, if (v.deCarro) corDe(p) else null)
         avisa("${v.nome.substringBefore(' ')} saiu") { repo.desfazer(s, false) }
     }
 
@@ -114,14 +142,23 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     Box(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding()) {
         Column(Modifier.fillMaxSize()) {
             Topo(repo, minutoFixo)
-            CenaView(cena, animar, minutoFixo, fora.size)
+            when (aba) {
+                Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo) {
+                    Row(Modifier.fillMaxWidth().padding(6.dp)) {
+                        Selo("GUARITA", Modifier.weight(Guarita.SALA.toFloat()))
+                        Box(Modifier.weight((Guarita.W - Guarita.SALA).toFloat()).padding(start = 8.dp)) { Selo("LÁ FORA · ${fora.size}") }
+                    }
+                }
+                Aba.ENTRADA -> CenaView(escritorio, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("NO QTH · ${dentro.size}") } }
+                Aba.SAIDA -> CenaView(saida, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("SAÍDA") } }
+            }
             Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).painelFerro().padding(12.dp)) {
                 when (aba) {
                     Aba.INICIO -> ListaFora(fora, vazio = repo.pessoas.isEmpty(),
                         onEntrar = { p -> if (p.carro != null) perguntaCarro = p else entrar(p, false) },
                         onEditar = { editar = it.id }, onTeste = { repo.carregarTeste() })
                     Aba.ENTRADA -> ListaDentro(repo, dentro, onSair = { sair(it) }, onEditar = { editar = it })
-                    Aba.SAIDA -> ListaSaida(repo, saiu)
+                    Aba.SAIDA -> ListaSaida(repo, dentro, saiu, onSair = { sair(it) })
                 }
             }
             Slots(aba, dentro.size, saiu.size, onAba = { aba = it }, onCadastrar = { editar = "" }, onAjustes = { config = true })
@@ -174,36 +211,25 @@ private fun Topo(repo: Repo, minutoFixo: Int?) {
 }
 
 @Composable
-fun CenaView(cena: Portaria, animar: Boolean, minutoFixo: Int?, nFora: Int) {
-    var t by remember { mutableLongStateOf(0L) }
-    if (animar) LaunchedEffect(cena) {
-        var ultimo = 0L
-        while (true) withFrameNanos { n ->
-            if (ultimo == 0L || n - ultimo > 45_000_000L) {   // ~20 quadros por segundo
-                if (ultimo != 0L) cena.passo(((n - ultimo) / 1e9f).coerceAtMost(0.12f))
-                ultimo = n; t = n
-            }
-        }
-    } else remember(cena) { repeat(20) { cena.passo(0.1f) }; 0 }
-    val tela = remember { Tela(Portaria.W, Portaria.H) }
-    val bmp = remember { Bitmap.createBitmap(Portaria.W, Portaria.H, Bitmap.Config.ARGB_8888) }
-    Box(Modifier.fillMaxWidth().aspectRatio(Portaria.W / Portaria.H.toFloat())) {
+fun CenaView(cena: Cena, quadro: () -> Long, minutoFixo: Int?, sobre: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+    val tela = remember(cena) { Tela(cena.w, cena.h) }
+    val bmp = remember(cena) { Bitmap.createBitmap(cena.w, cena.h, Bitmap.Config.ARGB_8888) }
+    Box(Modifier.fillMaxWidth().aspectRatio(cena.w / cena.h.toFloat())) {
         Canvas(Modifier.fillMaxSize()) {
-            t.let { }
-            if (minutoFixo != null) cena.desenha(tela, minutoFixo) else cena.desenha(tela)
+            quadro()
+            cena.desenha(tela, minutoFixo ?: minutoAgora())
             bmp.setPixels(tela.px, 0, tela.w, 0, 0, tela.w, tela.h)
             drawImage(bmp.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.None)
         }
-        Row(Modifier.fillMaxWidth().padding(6.dp)) {
-            Box(Modifier.weight(1f)) { Selo("GUARITA") }
-            Box(Modifier.weight(1f).padding(start = 12.dp)) { Selo("LÁ FORA · $nFora") }
-        }
+        sobre()
     }
 }
 
 @Composable
 private fun Selo(texto: String, modifier: Modifier = Modifier) {
-    Box(modifier.slot().padding(horizontal = 8.dp, vertical = 4.dp)) { Text(texto, style = txt(10, Cor.creme, bold = true)) }
+    Box(modifier) {
+        Box(Modifier.background(Color(0xE62B2D35)).padding(horizontal = 8.dp, vertical = 4.dp)) { Text(texto, style = txt(10, Color.White, bold = true)) }
+    }
 }
 
 @Composable
@@ -225,7 +251,7 @@ private fun Linha(i: Int, p: Pessoa?, nome: String, sub: String, extra: String?,
         Column(Modifier.weight(1f)) {
             Text(nome, style = txt(15, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (sub.isNotEmpty()) Text(sub, style = txt(10, Cor.cinza), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!extra.isNullOrEmpty()) Text(extra, style = txt(10, Color(0xFFC8A060)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!extra.isNullOrEmpty()) Text(extra, style = txt(10, Cor.ouro), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
         botao()
@@ -234,7 +260,7 @@ private fun Linha(i: Int, p: Pessoa?, nome: String, sub: String, extra: String?,
 
 private fun subPessoa(p: Pessoa) =
     if (p.tipo == "visitante") "Visitante" + (if (p.setor.isNotEmpty()) " · ${p.setor}" else "")
-    else "Funcionário" + (if (p.setor.isNotEmpty()) " · ${p.setor}" else "")
+    else (if (p.avatar.fem) "Funcionária" else "Funcionário") + (if (p.setor.isNotEmpty()) " · ${p.setor}" else "")
 
 @Composable
 private fun Busca(lista: Int, busca: String, onBusca: (String) -> Unit) {
@@ -275,11 +301,18 @@ private fun ListaDentro(repo: Repo, lista: List<Visita>, onSair: (Visita) -> Uni
 }
 
 @Composable
-private fun ListaSaida(repo: Repo, lista: List<Visita>) {
-    Titulo("QUEM JÁ SAIU HOJE", "Entrada e saída de cada um")
-    if (lista.isEmpty()) { Text("Ninguém saiu hoje.", style = txt(13, Cor.creme2)); return }
+private fun ListaSaida(repo: Repo, dentro: List<Visita>, saiu: List<Visita>, onSair: (Visita) -> Unit) {
+    Titulo("SAÍDA", "Toque em SAIR e veja a pessoa saindo pelo portão")
+    if (dentro.isEmpty() && saiu.isEmpty()) { Text("Ninguém no QTH agora.", style = txt(13, Cor.creme2)); return }
     LazyColumn(contentPadding = PadLista) {
-        itemsIndexed(lista, key = { _, v -> v.id }) { i, v ->
+        itemsIndexed(dentro, key = { _, v -> "d" + v.id }) { i, v ->
+            Linha(i, repo.pessoa(v.pid), v.nome, "Entrou às ${hora(v.entrada)}", if (v.deCarro) "De carro ${v.placa}" else null,
+                botao = { BotaoVermelho("SAIR", tamanho = 13) { onSair(v) } }, onSegurar = null, onToque = null)
+        }
+        if (saiu.isNotEmpty()) item(key = "titulo_saiu") {
+            Text("JÁ SAÍRAM HOJE", style = txt(12, Cor.creme2, bold = true), modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+        }
+        itemsIndexed(saiu, key = { _, v -> "s" + v.id }) { i, v ->
             Linha(i, repo.pessoa(v.pid), v.nome, "${hora(v.entrada)} até ${hora(v.saida ?: 0)}", if (v.deCarro) "De carro ${v.placa}" else null,
                 botao = {}, onSegurar = null, onToque = null)
         }
@@ -339,7 +372,7 @@ private fun AvisoBarra(a: Aviso?, n: Int, modifier: Modifier, onFim: () -> Unit)
             Modifier.padding(start = 10.dp, end = 10.dp, bottom = 92.dp).fillMaxWidth().painelFerro(rebites = false, dentro = Cor.preto).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(x.texto, style = txt(14, bold = true), modifier = Modifier.weight(1f))
+            Text(x.texto, style = txt(14, Color.White, bold = true), modifier = Modifier.weight(1f))
             if (x.desfazer != null) Text("DESFAZER", style = txt(13, Cor.amarelo, bold = true),
                 modifier = Modifier.clickable { x.desfazer?.invoke(); onFim() }.padding(6.dp))
         }
@@ -383,6 +416,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.2 · em construção", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3 · em construção", style = txt(9, Cor.cinza))
     }
 }

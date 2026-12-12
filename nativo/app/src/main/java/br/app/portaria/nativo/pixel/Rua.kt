@@ -1,0 +1,168 @@
+package br.app.portaria.nativo.pixel
+
+import org.json.JSONArray
+
+/**
+ * O lado de fora da empresa: prédio, pátio com vagas, muro com grade, portão de correr,
+ * calçada e rua. Usado na tela inicial (um pedaço) e na tela de saída (inteiro).
+ *
+ * auto = o portão abre sozinho quando alguém pede (na tela de saída não aparece o controlador).
+ */
+class Rua(private val auto: Boolean) {
+    companion object {
+        const val W = 360
+        const val H = 252
+        const val FY = 120f          // linha do muro/portão
+        const val GX = 180f          // meio do portão
+        const val G0 = 136
+        const val G1 = 224
+        const val PORTA_X = 157f
+        const val PORTA_Y = 52f
+        const val VAGA_Y = 88f
+        const val FAIXA_DIR = 238f   // faixa da rua de quem vai para a direita
+        const val FAIXA_ESQ = 206f
+        val VAGAS = listOf(19, 49, 79, 109, 259, 289, 319, 349)
+    }
+
+    val atores = ArrayList<Ator>()
+    private val querem = LinkedHashSet<String>()
+    var liberado = false; private set
+    var abertura = 0f; private set
+    private var fechaEm = 0f
+    private var autoT = 0f
+    private var tempo = 0f
+    /** vaga -> (id, cor) dos carros estacionados no pátio */
+    val vagas = arrayOfNulls<Pair<String, String>>(VAGAS.size)
+    private val reservadas = HashSet<Int>()
+
+    private val info by lazy { Arte.json("cena/fora.json") }
+    private val janelas: List<IntArray> by lazy { lista(info.optJSONArray("janelas")) }
+    private val postes: List<IntArray> by lazy { lista(info.optJSONArray("postes")) }
+    private val luzes: List<IntArray> by lazy { lista(info.optJSONArray("luzes")) }
+
+    private fun lista(a: JSONArray?): List<IntArray> =
+        if (a == null) emptyList() else (0 until a.length()).map { i -> val r = a.getJSONArray(i); IntArray(r.length()) { r.getInt(it) } }
+
+    val querAbrir get() = querem.isNotEmpty()
+    val aberto get() = abertura >= .98f
+
+    fun pede(id: String) { querem.add(id) }
+    fun solta(id: String) { querem.remove(id) }
+    /** O controlador apertou o botão. */
+    fun abrir() { if (querem.isNotEmpty()) liberado = true }
+
+    fun ator(id: String) = atores.firstOrNull { it.id == id && !it.fim }
+
+    // ---------- estacionamento ----------
+    fun vagaDe(id: String) = vagas.indexOfFirst { it?.first == id }
+    fun vagaLivre(id: String): Int {
+        vagaDe(id).let { if (it >= 0) return it }
+        val ordem = listOf(3, 4, 2, 5, 1, 6, 0, 7)
+        return ordem.firstOrNull { vagas[it] == null && it !in reservadas } ?: -1
+    }
+    fun estaciona(v: Int, id: String, cor: String) { if (v in vagas.indices) vagas[v] = id to cor }
+    fun desocupa(id: String) { for (i in vagas.indices) if (vagas[i]?.first == id) vagas[i] = null }
+
+    /** Quem está dentro de carro: os carros ficam no pátio (sem contar quem está se mexendo agora). */
+    fun syncVagas(dentroDeCarro: List<Pair<String, String>>) {
+        val ids = dentroDeCarro.map { it.first }.toSet()
+        for (i in vagas.indices) { val v = vagas[i]; if (v != null && v.first !in ids && ator(v.first) == null) vagas[i] = null }
+        for ((id, cor) in dentroDeCarro) {
+            if (vagaDe(id) >= 0 || ator(id) != null) continue
+            val v = vagaLivre(id); if (v >= 0) vagas[v] = id to cor
+        }
+    }
+
+    fun passo(dt: Float) {
+        tempo += dt
+        for (a in atores) a.passo(dt)
+        atores.removeAll { it.fim }
+        querem.retainAll(atores.map { it.id }.toSet())
+        if (auto && querem.isNotEmpty()) { autoT += dt; if (autoT > .5f) liberado = true } else autoT = 0f
+        if (querem.isEmpty()) liberado = false
+        if (liberado && querem.isNotEmpty()) { abertura = (abertura + dt * .6f).coerceAtMost(1f); fechaEm = 1.4f }
+        else { fechaEm -= dt; if (fechaEm <= 0f) abertura = (abertura - dt * .45f).coerceAtLeast(0f) }
+    }
+
+    /**
+     * Desenha com o canto do mundo em (dx, 0). Só dentro de [cx0, cx1) da tela.
+     */
+    fun desenha(t: Tela, dx: Int, cx0: Int, cx1: Int, minuto: Int, extra: MutableList<Item> = ArrayList()) {
+        t.recorta(cx0, 0, cx1, H)
+        Arte.img("cena/fora.png")?.let { t.img(it, dx, 0) }
+        val l = extra
+        for ((i, v) in vagas.withIndex()) if (v != null) {
+            val vx = VAGAS[i]; l.add(Item(VAGA_Y) { Carros.desenha(t, v.second, 0, vx + dx, VAGA_Y.toInt()) })
+        }
+        for (a in atores) l.add(Item(a.y) { a.desenha(t, dx) })
+        Arte.img("cena/grade.png")?.let { g -> l.add(Item(FY) { t.img(g, dx, FY.toInt() - 40) }) }
+        Arte.img("cena/portao.png")?.let { p ->
+            val ox = (abertura * (G1 - G0 - 6)).toInt()
+            l.add(Item(FY + .5f) { t.img(p, dx + G0 - 1 + ox, FY.toInt() - 36) })
+        }
+        Arte.img("cena/poste.png")?.let { p -> for (q in postes) l.add(Item(q[1].toFloat()) { t.img(p, dx + q[0] - 7, q[1] - 63) }) }
+        desenhaOrdenado(l)
+        // noite: escurece e acende as luzes
+        val n = noiteDe(minuto)
+        if (n > 0f) {
+            t.noite(cx0, 0, cx1, H, n)
+            for (j in janelas) t.ret(dx + j[0] + 1, j[1] + 1, j[2] - 2, j[3] - 2, 0xFFFFD98A.toInt(), .55f * n)
+            for (q in postes) t.luz(dx + q[0] + 1, q[1] - 2, 26, 12, n)
+            for (q in luzes) t.luz(dx + q[0], q[1] + 10, 14, 16, n * .8f)
+        }
+        t.semRecorte()
+    }
+
+    // ---------- roteiros prontos ----------
+
+    /** Pedestre vai do ponto onde está até a porta do prédio, passando pelo portão. */
+    fun roteiroEntraAPe(a: Ator) {
+        a.vel = 34f
+        a.roteiro(
+            Vai(GX + 6f, 136f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
+            Vai(GX + 4f, 104f), Faz { solta(it.id) }, Vai(PORTA_X, 64f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Fade(0f, 3f),
+            Faz { it.fim = true },
+        )
+    }
+
+    /** Carro sobe a rampa, espera o portão, entra e estaciona numa vaga do pátio. */
+    fun roteiroEntraDeCarro(a: Ator) {
+        a.vel = 42f
+        val v = vagaLivre(a.id)
+        if (v >= 0) reservadas.add(v)
+        val vx = if (v >= 0) VAGAS[v].toFloat() else 210f
+        a.roteiro(
+            Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
+            Vai(GX, 104f, 30f), Faz { solta(it.id) }, Vai(vx, 104f, 30f), Vai(vx, VAGA_Y, 20f), Vira(0),
+            Faz { if (v >= 0) { reservadas.remove(v); estaciona(v, it.id, it.carro ?: "prata") }; it.fim = true },
+        )
+    }
+
+    /** Pessoa sai do prédio, passa pelo portão e vai embora pela calçada. */
+    fun saiAPe(id: String, av: Avatar, esquerda: Boolean) {
+        atores.removeAll { it.id == id }
+        val a = Ator(id, av, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 32f; papel = "saindo" }
+        a.roteiro(
+            Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(GX - 4f, 102f), Faz { pede(it.id) }, Ate { aberto },
+            Vai(GX - 4f, 140f), Faz { solta(it.id) }, Vai(GX + (if (esquerda) -20f else 20f), 150f),
+            Vai(if (esquerda) -30f else W + 30f, 152f), Faz { it.fim = true },
+        )
+        atores.add(a)
+    }
+
+    /** Carro sai da vaga (ou da garagem), passa pelo portão e vai embora pela rua. */
+    fun saiDeCarro(id: String, cor: String, esquerda: Boolean) {
+        atores.removeAll { it.id == id }
+        val v = vagaDe(id)
+        val sx = if (v >= 0) VAGAS[v].toFloat() else 210f
+        desocupa(id)
+        val a = Ator(id, null, sx, VAGA_Y).apply { carro = cor; dir = 2; vel = 40f; papel = "saindo"; if (v < 0) alpha = 0f }
+        val fy = if (esquerda) FAIXA_ESQ else FAIXA_DIR
+        a.roteiro(
+            Fade(1f, 3f), Vai(sx, 104f, 22f), Vai(GX, 104f, 30f), Vira(2), Faz { pede(it.id) }, Ate { aberto },
+            Vai(GX, 150f, 30f), Faz { solta(it.id) }, Vai(GX, fy - 4f, 30f),
+            Vai(if (esquerda) -60f else W + 60f, fy, 60f), Faz { it.fim = true },
+        )
+        atores.add(a)
+    }
+}

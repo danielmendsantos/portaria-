@@ -70,11 +70,16 @@ object C {
 /** A tela do cenário: tudo é desenhado aqui e depois ampliado sem borrar. */
 class Tela(val w: Int, val h: Int) {
     val px = IntArray(w * h)
+    // área onde se pode desenhar (recorte)
+    var x0 = 0; var y0 = 0; var x1 = w; var y1 = h
+
+    fun recorta(ax: Int, ay: Int, bx: Int, by: Int) { x0 = max(0, ax); y0 = max(0, ay); x1 = min(w, bx); y1 = min(h, by) }
+    fun semRecorte() { x0 = 0; y0 = 0; x1 = w; y1 = h }
 
     fun limpa(c: Int) = px.fill(c)
 
     fun ponto(x: Int, y: Int, c: Int, alpha: Float = 1f) {
-        if (x < 0 || y < 0 || x >= w || y >= h) return
+        if (x < x0 || y < y0 || x >= x1 || y >= y1) return
         val a = (C.a(c) * alpha).toInt()
         if (a <= 0) return
         val i = y * w + x
@@ -86,18 +91,37 @@ class Tela(val w: Int, val h: Int) {
     }
 
     fun ret(x: Int, y: Int, rw: Int, rh: Int, c: Int, alpha: Float = 1f) {
-        for (j in max(0, y) until min(h, y + rh)) for (i in max(0, x) until min(w, x + rw)) ponto(i, j, c, alpha)
+        for (j in max(y0, y) until min(y1, y + rh)) for (i in max(x0, x) until min(x1, x + rw)) ponto(i, j, c, alpha)
+    }
+
+    /** Escurece/azula uma área (noite). n de 0 a 1. */
+    fun noite(ax: Int, ay: Int, bx: Int, by: Int, n: Float) {
+        if (n <= 0f) return
+        val f = 1f - .45f * n
+        for (yy in max(0, ay) until min(h, by)) for (xx in max(0, ax) until min(w, bx)) {
+            val i = yy * w + xx; val c = px[i]
+            px[i] = C.rgb((C.r(c) * f * (1 - .12f * n)).toInt(), (C.g(c) * f * (1 - .02f * n)).toInt(), (C.b(c) * f * (1 + .22f * n)).toInt())
+        }
+    }
+
+    /** Luz amarelada suave em volta de um ponto (postes à noite). */
+    fun luz(cx: Int, cy: Int, rx: Int, ry: Int, forca: Float) {
+        if (forca <= 0f) return
+        for (j in -ry..ry) for (i in -rx..rx) {
+            val d = (i * i).toFloat() / (rx * rx) + (j * j).toFloat() / (ry * ry)
+            if (d < 1f) ponto(cx + i, cy + j, 0xFFFFE6A0.toInt(), forca * (1f - d) * .55f)
+        }
     }
 
     /** Copia um pedaço da imagem. flip espelha na horizontal. */
     fun img(im: Img, dx: Int, dy: Int, sx: Int = 0, sy: Int = 0, sw: Int = im.w, sh: Int = im.h, flip: Boolean = false, alpha: Float = 1f) {
         for (j in 0 until sh) {
             val ty = dy + j
-            if (ty < 0 || ty >= h) continue
+            if (ty < y0 || ty >= y1) continue
             val row = (sy + j) * im.w
             for (i in 0 until sw) {
                 val tx = dx + i
-                if (tx < 0 || tx >= w) continue
+                if (tx < x0 || tx >= x1) continue
                 val c = im.px[row + sx + (if (flip) sw - 1 - i else i)]
                 val a = c ushr 24
                 if (a == 0) continue
@@ -116,10 +140,10 @@ class Tela(val w: Int, val h: Int) {
                 val bx = dx + i * esc; val by = dy + j * esc
                 for (b in 0 until esc) {
                     val ty = by + b
-                    if (ty < 0 || ty >= h) continue
+                    if (ty < y0 || ty >= y1) continue
                     for (a in 0 until esc) {
                         val tx = bx + a
-                        if (tx < 0 || tx >= w) continue
+                        if (tx < x0 || tx >= x1) continue
                         if (c ushr 24 == 255 && alpha >= 1f) px[ty * w + tx] = c else ponto(tx, ty, c, alpha)
                     }
                 }

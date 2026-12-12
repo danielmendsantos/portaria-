@@ -1,0 +1,145 @@
+package br.app.portaria.nativo.pixel
+
+import java.util.Calendar
+import kotlin.math.abs
+import kotlin.math.hypot
+
+/** Uma cena animada desenhada em pixels. */
+interface Cena {
+    val w: Int
+    val h: Int
+    fun passo(dt: Float)
+    fun desenha(t: Tela, minuto: Int)
+}
+
+fun minutoAgora(): Int = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+
+/** 0 de dia, 1 de noite, com entardecer e amanhecer. */
+fun noiteDe(minuto: Int): Float = when (minuto) {
+    in 0 until 330 -> 1f
+    in 330 until 420 -> 1f - (minuto - 330) / 90f
+    in 1080 until 1170 -> (minuto - 1080) / 90f
+    in 1170..1440 -> 1f
+    else -> 0f
+}
+
+/** Ponteiros de um relógio de parede. */
+fun Tela.relogio(cx: Int, cy: Int, r: Int, minuto: Int) {
+    val h = (minuto / 60) % 12; val m = minuto % 60
+    val ah = Math.toRadians((h * 30 + m * .5) - 90.0); val am = Math.toRadians(m * 6.0 - 90.0)
+    linha(cx, cy, cx + (Math.cos(ah) * (r - 2)).toInt(), cy + (Math.sin(ah) * (r - 2)).toInt(), 0xFF2B2D35.toInt())
+    linha(cx, cy, cx + (Math.cos(am) * r).toInt(), cy + (Math.sin(am) * r).toInt(), 0xFFC83030.toInt())
+}
+
+enum class Pose { EM_PE, ANDANDO, SENTADO, APERTANDO }
+
+/** Um passo do roteiro de um personagem. */
+sealed class Passo
+class Vai(val x: Float, val y: Float, val vel: Float = 0f) : Passo()
+class Pausa(var s: Float) : Passo()
+class Ate(val ok: () -> Boolean) : Passo()
+class Faz(val f: (Ator) -> Unit) : Passo()
+class Fade(val para: Float, val vel: Float = 2.5f) : Passo()
+class Vira(val dir: Int) : Passo()
+
+/**
+ * Pessoa ou carro em cena. Segue um roteiro (fila de passos); quando a fila acaba,
+ * a cena decide o que ele faz a seguir.
+ */
+class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
+    var carro: String? = null      // cor do carro, quando é um carro
+    var papel = ""
+    var dir = 2                    // 0 cima, 1 esquerda, 2 baixo, 3 direita
+    var pose = Pose.EM_PE
+    var t = 0f
+    var andou = 0f
+    var alpha = 1f
+    var vel = 30f
+    var fim = false
+    var timer = 0f
+    var spot = -1
+    var dados = 0
+    val fila = ArrayDeque<Passo>()
+    val livre get() = fila.isEmpty()
+
+    fun roteiro(vararg p: Passo) { fila.addAll(p) }
+
+    private fun anda(tx: Float, ty: Float, v: Float, dt: Float): Boolean {
+        val dx = tx - x; val dy = ty - y
+        val d = hypot(dx, dy)
+        if (d < 0.6f) { x = tx; y = ty; return true }
+        val s = minOf(d, v * dt)
+        x += dx / d * s; y += dy / d * s; andou += s
+        if (abs(dx) > .3f || abs(dy) > .3f) dir = if (abs(dx) > abs(dy) * (if (carro != null) .6f else 1f)) (if (dx > 0) 3 else 1) else (if (dy > 0) 2 else 0)
+        return d - s < 0.6f
+    }
+
+    fun passo(dt: Float) {
+        t += dt
+        var n = 0
+        while (fila.isNotEmpty() && n++ < 10) {
+            when (val p = fila.first()) {
+                is Vai -> {
+                    pose = Pose.ANDANDO
+                    if (anda(p.x, p.y, if (p.vel > 0f) p.vel else vel, dt)) { fila.removeFirst(); pose = Pose.EM_PE; continue }
+                    return
+                }
+                is Pausa -> { p.s -= dt; if (p.s <= 0f) { fila.removeFirst(); continue }; return }
+                is Ate -> { if (p.ok()) { fila.removeFirst(); continue }; return }
+                is Faz -> { fila.removeFirst(); p.f(this); continue }
+                is Fade -> {
+                    alpha += if (p.para > alpha) p.vel * dt else -p.vel * dt
+                    if ((p.para >= 1f && alpha >= 1f) || (p.para <= 0f && alpha <= 0f) || abs(alpha - p.para) < .02f) {
+                        alpha = p.para.coerceIn(0f, 1f); fila.removeFirst(); continue
+                    }
+                    alpha = alpha.coerceIn(0f, 1f)
+                    return
+                }
+                is Vira -> { dir = p.dir; fila.removeFirst(); continue }
+            }
+        }
+    }
+
+    /** Desenha a pessoa (ou o carro) com os pés em (x, y) + deslocamento. */
+    fun desenha(t: Tela, dx: Int = 0, dy: Int = 0) {
+        if (alpha <= 0.01f) return
+        val px = x.toInt() + dx; val py = y.toInt() + dy
+        val c = carro
+        if (c != null) { Carros.desenha(t, c, dir, px, py, alpha); return }
+        val a = av ?: return
+        when (pose) {
+            Pose.ANDANDO -> Boneco.desenha(t, a, Anim.ANDA, dir, 1 + ((andou / 3.6f).toInt() % 8), px, py, alpha)
+            Pose.SENTADO -> Boneco.desenha(t, a, Anim.SENTA, dir, 2, px, py + 6, alpha, sombra = false)
+            else -> Boneco.desenha(t, a, Anim.PARADO, dir, ((this.t * 1.4f + id.hashCode() % 7).toInt() % 2), px, py, alpha)
+        }
+    }
+}
+
+/** Carros em pixel art (de trás, de frente e de lado), em várias cores. */
+object Carros {
+    val CORES = listOf("prata", "branco", "preto", "vermelho", "azul", "verde", "amarelo")
+
+    /** Converte a cor escrita no cadastro ("Prata", "branco"...) numa das cores desenhadas. */
+    fun cor(texto: String?, id: String = ""): String {
+        val s = (texto ?: "").lowercase()
+        return when {
+            "pret" in s -> "preto"; "bran" in s -> "branco"; "prat" in s || "cinz" in s || "chumb" in s || "grafi" in s -> "prata"
+            "verm" in s || "vinho" in s || "bord" in s -> "vermelho"; "azul" in s -> "azul"; "verd" in s -> "verde"
+            "amar" in s || "dourad" in s || "laranj" in s -> "amarelo"
+            else -> CORES[Math.floorMod(id.hashCode(), CORES.size)]
+        }
+    }
+
+    fun desenha(t: Tela, cor: String, dir: Int, x: Int, y: Int, alpha: Float = 1f) {
+        when (dir) {
+            0 -> Arte.img("cena/carros/${cor}_costas.png")?.let { t.img(it, x - it.w / 2, y - it.h + 2, alpha = alpha) }
+            2 -> Arte.img("cena/carros/${cor}_frente.png")?.let { t.img(it, x - it.w / 2, y - it.h + 2, alpha = alpha) }
+            else -> Arte.img("cena/carros/${cor}_lado.png")?.let { t.img(it, x - it.w / 2, y - it.h + 3, flip = dir == 1, alpha = alpha) }
+        }
+    }
+}
+
+/** Algo para desenhar em ordem de profundidade (quem está mais embaixo fica na frente). */
+class Item(val y: Float, val f: () -> Unit)
+
+fun desenhaOrdenado(l: MutableList<Item>) { l.sortBy { it.y }; for (i in l) i.f() }
