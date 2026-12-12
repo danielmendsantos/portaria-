@@ -118,7 +118,7 @@ class Portao(private val semente: Int = 7) : Cena {
         const val W = 97
         const val CURVA = 88          // meio-fio (começo da parte de fora)
         const val CASA_X = 44f; const val CASA_Y = 70f     // onde o guarda fica
-        const val PAINEL_X = 50f; const val PAINEL_Y = 71f
+        const val PAINEL_X = 46f; const val PAINEL_Y = 71f
         const val LONGE_X = 17f; const val LONGE_Y = 73f   // para onde ele se afasta
         const val VAO_X = 47f                               // por onde se passa
         const val ESPERA_Y = 84f
@@ -126,7 +126,7 @@ class Portao(private val semente: Int = 7) : Cena {
     }
 
     private val rnd = Random(semente)
-    val guarda = Ator("guarda", null, CASA_X, CASA_Y).apply { dir = 1; vel = 26f }
+    val guarda = Ator("guarda", null, CASA_X, CASA_Y).apply { dir = 3; vel = 26f }
     val gente = LinkedHashMap<String, Ator>()
     private val dados = HashMap<String, Fila>()
     private val reservados = HashSet<String>()
@@ -213,11 +213,16 @@ class Portao(private val semente: Int = 7) : Cena {
     }
 
     // ---- guarda ----
-    private fun guardaVaiAoPainel() { guarda.roteiro(Vai(PAINEL_X, PAINEL_Y), Vira(3)) }
+    private fun guardaVaiAoPainel(verde: Boolean = true) { guarda.roteiro(Vai(PAINEL_X, if (verde) PAINEL_Y else PAINEL_Y + 6f), Vira(3)) }
     private fun aperta(verde: Boolean) {
+        // põe a arma para trás, aperta com a mão e pega a arma de novo
+        etapa({ guarda.dados = 1 }) { true }
+        espera(.35f)
         etapa({ guarda.pose = Pose.APERTANDO; if (verde) { luzVerde = 1f; cancelaAlvo = 1f } else { luzVermelha = 1f; cancelaAlvo = 0f } }) { true }
-        espera(.45f)
+        espera(.5f)
         etapa({ guarda.pose = Pose.EM_PE }) { true }
+        espera(.35f)
+        etapa({ guarda.dados = 0 }) { true }
     }
 
     // ---- cutscene: entrada a pé ----
@@ -233,9 +238,9 @@ class Portao(private val semente: Int = 7) : Cena {
             aperta(true)
             etapa({ guarda.roteiro(Vai(LONGE_X, LONGE_Y), Vira(3)) }) { cancela >= .98f }
             etapa({ p.roteiro(Vai(VAO_X, 66f), Vai(VAO_X + 2f, 54f), Fade(0f, 3f)) }) { p.alpha <= .01f }
-            etapa({ gente.remove(id); reservados -= id; guardaVaiAoPainel() }) { guarda.livre }
+            etapa({ gente.remove(id); reservados -= id; guardaVaiAoPainel(false) }) { guarda.livre }
             aperta(false)
-            etapa({ guarda.roteiro(Vai(CASA_X, CASA_Y), Vira(1)); reposiciona(true) }) { cancela <= .02f && guarda.livre }
+            etapa({ guarda.roteiro(Vai(CASA_X, CASA_Y), Vira(3)); reposiciona(true) }) { cancela <= .02f && guarda.livre }
         }
     }
 
@@ -266,10 +271,10 @@ class Portao(private val semente: Int = 7) : Cena {
                 veiculo = null
                 for (i in todos) gente.remove(i)
                 reservados -= todos.toSet()
-                guardaVaiAoPainel()
+                guardaVaiAoPainel(false)
             }) { guarda.livre }
             aperta(false)
-            etapa({ guarda.roteiro(Vai(CASA_X, CASA_Y), Vira(1)); voltaTodos() }) {
+            etapa({ guarda.roteiro(Vai(CASA_X, CASA_Y), Vira(3)); voltaTodos() }) {
                 cancela <= .02f && guarda.livre && gente.values.all { it.livre }
             }
         }
@@ -355,13 +360,15 @@ class Portao(private val semente: Int = 7) : Cena {
     private fun desenhaGuarda(t: Tela) {
         val g = guarda
         val nome = when {
+            g.pose == Pose.APERTANDO -> "portao/guarda_aperta.png"
             g.pose == Pose.ANDANDO -> if (((g.andou / 4f).toInt() % 2) == 0) "portao/guarda_a1.png" else "portao/guarda_a2.png"
+            g.dados == 1 -> "portao/guarda_arma_atras.png"
             else -> "portao/guarda.png"
         }
         val im = Arte.img(nome) ?: return
-        val flip = g.dir == 3
+        val flip = g.dir == 1
         val bob = if (g.pose == Pose.EM_PE && ((this.t * 1.2f).toInt() % 2 == 1)) 1 else 0
-        val ap = if (g.pose == Pose.APERTANDO) 2 else 0
+        val ap = 0
         t.sombra(g.x.toInt(), g.y.toInt(), 9, 2, .3f)
         t.img(im, g.x.toInt() - im.w / 2 + (if (flip) ap else -ap), g.y.toInt() - im.h + 1, flip = flip)
         if (bob == 1) {
