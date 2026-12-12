@@ -94,7 +94,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     var andar by remember { mutableIntStateOf(0) }
     val saida = remember { Saida() }
     val sala = remember { SalaAmpliada(guarita) }
-    val camera = remember { CameraCheia(guarita) }
+    val camera = remember { CameraCheia(guarita, escritorio) }
     var salaAberta by remember { mutableStateOf(false) }
     var cameraAberta by remember { mutableStateOf<Int?>(null) }
     var personagem by remember { mutableStateOf(false) }
@@ -182,7 +182,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             if (aba == Aba.INICIO && cam != null) {
                 camera.qual = cam
                 TelaCamera(camera, cam, { quadro }, minutoFixo, Modifier.weight(1f),
-                    onTroca = { cameraAberta = (cam + it).mod(Guarita.CAMERAS.size) }, onVoltar = { cameraAberta = null })
+                    onTroca = { cameraAberta = (cam + it).mod(camera.total) }, onVoltar = { cameraAberta = null })
             } else if (aba == Aba.INICIO && salaAberta) {
                 TelaSala(sala, guarita, { quadro }, minutoFixo, Modifier.weight(1f),
                     onCamera = { cameraAberta = it }, onPersonagem = { personagem = true }, onVoltar = { salaAberta = false })
@@ -582,6 +582,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.3", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.4", style = txt(9, Cor.cinza))
     }
 }

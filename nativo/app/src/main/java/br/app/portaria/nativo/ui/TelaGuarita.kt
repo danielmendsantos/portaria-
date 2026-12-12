@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -91,12 +93,11 @@ fun TelaCamera(
 ) {
     var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(500); agora = System.currentTimeMillis() } }
-    val cam = Guarita.CAMERAS[i]
     Column(modifier.fillMaxWidth().background(Color(0xFF151815))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("CÂMERAS", style = txt(15, Color.White, bold = true))
-                Text("Câmera ${i + 1} de ${Guarita.CAMERAS.size}", style = txt(10, TextoClaro))
+                Text("Câmera ${i + 1} de ${c.total}", style = txt(10, TextoClaro))
             }
             BotaoCinza("VOLTAR", tamanho = 12, onClick = onVoltar)
         }
@@ -104,18 +105,23 @@ fun TelaCamera(
             val hora = if (minutoFixo != null) "%02d:%02d:00".format(minutoFixo / 60, minutoFixo % 60) else dataHora.format(Date(agora))
             if ((agora / 600) % 2 == 0L || minutoFixo != null)
                 Text("● REC", style = txt(12, Color(0xFFFF4A3A), bold = true), modifier = Modifier.align(Alignment.TopStart).padding(10.dp))
-            Text("CAM %02d · %s".format(i + 1, cam.nome), style = txt(12, Color.White, bold = true),
+            Text("CAM %02d · %s".format(i + 1, c.nome(i)), style = txt(12, Color.White, bold = true),
                 modifier = Modifier.align(Alignment.TopEnd).padding(10.dp))
             Text(hora, style = txt(12, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
         }
-        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BotaoCinza("◀ ANTERIOR", Modifier.weight(1f), tamanho = 12) { onTroca(-1) }
                 BotaoCinza("PRÓXIMA ▶", Modifier.weight(1f), tamanho = 12) { onTroca(1) }
             }
             Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for ((k, outra) in Guarita.CAMERAS.withIndex()) Chip("${k + 1} · ${outra.nome}", k == i) { onTroca(k - i) }
+            for ((titulo, faixa) in listOf("PORTARIA" to (0 until c.total).filter { !c.doPredio(it) }, "PRÉDIO" to (0 until c.total).filter { c.doPredio(it) })) {
+                if (faixa.isEmpty()) continue
+                Text(titulo, style = txt(10, TextoClaro, bold = true), modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (k in faixa) Chip("${k + 1} · ${c.nome(k)}", k == i, Modifier.testTag("cam_chip_$k")) { onTroca(k - i) }
+                }
+                Spacer(Modifier.height(6.dp))
             }
         }
     }

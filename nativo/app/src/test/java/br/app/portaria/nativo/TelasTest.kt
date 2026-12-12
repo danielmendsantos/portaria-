@@ -214,6 +214,12 @@ class TelasTest {
         foto("12_camera")
         rule.onNodeWithText("PRÓXIMA ▶").performClick()
         foto("13_camera_2")
+        // voltando da primeira câmera cai nas câmeras do prédio (pátio, geradores...)
+        rule.onNodeWithText("◀ ANTERIOR").performClick()
+        rule.onNodeWithText("◀ ANTERIOR").performClick()
+        foto("13b_camera_patio")
+        rule.onNodeWithText("◀ ANTERIOR").performClick()
+        foto("13c_camera_geradores")
         rule.onNodeWithText("VOLTAR").performClick()
         rule.mainClock.advanceTimeBy(200)
         // visual salvo com acessórios: aparece marcado na tela do personagem e na guarita
