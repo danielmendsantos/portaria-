@@ -75,7 +75,7 @@ class Rua(private val auto: Boolean) {
 
     fun passo(dt: Float) {
         tempo += dt
-        for (a in atores) a.passo(dt)
+        for (a in atores.toList()) a.passo(dt)   // cópia: um passo pode pôr gente nova na cena
         atores.removeAll { it.fim }
         querem.retainAll(atores.map { it.id }.toSet())
         if (auto && querem.isNotEmpty()) { autoT += dt; if (autoT > .5f) liberado = true } else autoT = 0f
