@@ -84,6 +84,8 @@ class TelasTest {
         rule.mainClock.autoAdvance = false
         rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
         foto("1_inicio")
+        rule.onNodeWithTag("letra_B").performClick(); foto("1b_inicio_letra_b")
+        rule.onNodeWithTag("letra_todos").performClick()
         rule.onNodeWithText("ENTRADA").performClick(); foto("2_entrada")
         rule.onNodeWithText("SAÍDA").performClick(); foto("3_saida")
         rule.onNodeWithText("CADASTRAR").performClick(); foto("4_cadastro")
@@ -134,6 +136,21 @@ class TelasTest {
         roda(g, 25f)
         assertTrue(g.rua.atores.none { it.id == garupa.id })
         assertTrue(g.rua.vagas.any { it?.first == "moto1" })
+        // DESFAZER: a moto sai do pátio pelo portão e a garupa volta a pé para a calçada
+        g.volta("moto1", Avatar.aleatorio(false), "moto:vermelho", false, listOf(garupa.id to garupa.av!!))
+        roda(g, 5f); salva(g, "c8a_desfazer_moto")
+        roda(g, 30f)
+        assertTrue(g.rua.vagas.none { it?.first == "moto1" })
+        assertTrue(g.rua.atores.any { it.id == garupa.id && it.papel == "espera" })
+        // DESFAZER de quem entrou a pé e já está lá dentro: sai pela porta, o portão abre e volta para a calçada
+        val pe3 = g.rua.atores.first { it.papel == "espera" }
+        g.entra(pe3.id, pe3.av!!, null)
+        roda(g, 25f)
+        assertTrue(g.rua.atores.none { it.id == pe3.id })
+        g.volta(pe3.id, pe3.av!!, null, true)
+        roda(g, 3.5f); salva(g, "c8b_desfazer_voltando")
+        roda(g, 25f)
+        assertTrue(g.rua.atores.any { it.id == pe3.id && it.papel == "espera" })
         salva(g, "c8_noite", 22 * 60)
     }
 

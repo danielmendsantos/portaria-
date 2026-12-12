@@ -68,7 +68,7 @@ class Guarita : Cena {
         rua.atores.removeAll { it.papel == "espera" && it.id !in mostrar }
         for (e in ape) {
             if (rua.ator(e.id) != null) continue
-            val livre = VAGAS_PE.indices.firstOrNull { i -> rua.atores.none { it.papel == "espera" && it.carro == null && it.spot == i } } ?: continue
+            val livre = lugarPe().takeIf { it >= 0 } ?: continue
             val (vx, vy) = VAGAS_PE[livre]
             val a = Ator(e.id, e.av, vx, vy).apply { papel = "espera"; spot = livre; dir = listOf(0, 0, 1, 3)[r.nextInt(4)]; timer = r.nextFloat() * 5f; vel = 30f }
             if (iniciado) { a.x = Rua.W + 30f; a.y = 150f; a.roteiro(Vai(vx, vy), Vira(0)) }
@@ -106,6 +106,69 @@ class Guarita : Cena {
             }
             a.papel = "entrando"; a.spot = -1; a.pose = Pose.EM_PE
             rua.roteiroEntraAPe(a)
+        }
+    }
+
+    /** Lugar vago na calçada para quem volta a esperar (ou -1). */
+    private fun lugarPe(): Int = VAGAS_PE.indices.firstOrNull { i -> rua.atores.none { it.papel in setOf("espera", "voltando") && it.carro == null && it.spot == i } } ?: -1
+
+    /** Termina de voltar: fica esperando no lugar da calçada (ou some pela direita se não tem lugar ou não fica a pé). */
+    private fun voltaPraCalcada(a: Ator, fica: Boolean) {
+        val v = if (fica) lugarPe() else -1
+        if (v < 0) { a.roteiro(Vai(Rua.GX + 30f, 152f), Vai(Rua.W + 34f, 152f), Faz { it.fim = true }); return }
+        a.spot = v
+        val (vx, vy) = VAGAS_PE[v]
+        a.roteiro(Vai(vx, vy), Vira(0), Faz { it.papel = "espera"; it.timer = 3f })
+    }
+
+    /**
+     * DESFAZER uma entrada: a pessoa volta para fora. Se já passou do portão, o portão abre de novo
+     * (o controlador vai lá apertar o botão) e ela sai. De carro/moto, o veículo sai do pátio e vai
+     * embora pela rua, para a direita; quem veio de carona desce lá e volta a pé para a calçada.
+     * [fica] = a pessoa não tem veículo, então volta a esperar na calçada.
+     */
+    fun volta(id: String, av: Avatar, carro: String?, fica: Boolean, caronas: List<Pair<String, Avatar>> = emptyList()) {
+        val a = rua.ator(id)
+        // quem estava indo para o carro (carona) volta para a calçada
+        val soltos = ArrayList<Pair<String, Avatar>>()
+        for ((cid, cav) in caronas) {
+            val c = rua.ator(cid)
+            if (c != null && c.papel == "carona") { c.fila.clear(); c.papel = "voltando"; voltaPraCalcada(c, true) } else soltos.add(cid to cav)
+        }
+        fun desceCaronas() = Faz {
+            for ((cid, cav) in soltos) {
+                if (rua.ator(cid) != null) continue
+                val n = Ator(cid, cav, Rua.W + 30f, 152f).apply { papel = "voltando"; vel = 30f }
+                rua.atores.add(n); voltaPraCalcada(n, true)
+            }
+        }
+        if (carro != null) {
+            if (a != null && a.papel == "entrando") {
+                // ainda estava chegando: dá meia-volta
+                a.fila.clear(); rua.solta(id); a.papel = "saindo"; a.vel = 42f
+                if (a.y < Rua.FY + 6f) a.roteiro(Vai(Rua.GX, 104f, 26f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto }, Vai(Rua.GX, 150f, 30f), Faz { rua.solta(it.id) })
+                a.roteiro(Vai(Rua.GX, Rua.FAIXA_DIR - 4f, 30f), Vai(Rua.W + 60f, Rua.FAIXA_DIR, 60f), desceCaronas(), Faz { it.fim = true })
+            } else {
+                rua.saiDeCarro(id, carro, false, av, if (Carros.moto(carro)) caronas.firstOrNull()?.second else null)
+                rua.ator(id)?.let { n -> n.fila.removeLast(); n.roteiro(desceCaronas(), Faz { it.fim = true }) }
+            }
+            return
+        }
+        if (a != null && a.papel == "entrando") {
+            a.fila.clear(); a.papel = "voltando"; a.pose = Pose.EM_PE; a.alpha = 1f
+            if (a.y < Rua.FY + 6f) {
+                if (a.y < 100f) a.roteiro(Vai(Rua.PORTA_X, 66f))
+                a.roteiro(Vai(Rua.GX - 4f, 102f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto }, Vai(Rua.GX - 4f, 140f), Faz { rua.solta(it.id) })
+            } else rua.solta(id)
+            voltaPraCalcada(a, fica)
+        } else {
+            // já estava lá dentro: sai pela porta do prédio e passa pelo portão de novo
+            rua.atores.removeAll { it.id == id }
+            val n = Ator(id, av, Rua.PORTA_X, Rua.PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 32f; papel = "voltando" }
+            n.roteiro(Fade(1f, 3f), Vai(Rua.PORTA_X, 66f), Vai(Rua.GX - 4f, 102f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto },
+                Vai(Rua.GX - 4f, 140f), Faz { rua.solta(it.id) })
+            rua.atores.add(n)
+            voltaPraCalcada(n, fica)
         }
     }
 

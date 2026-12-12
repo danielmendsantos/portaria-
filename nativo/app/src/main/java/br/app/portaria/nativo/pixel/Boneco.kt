@@ -206,6 +206,12 @@ object Boneco {
         else t.imgEsc(f, x - 32 * esc, y - 62 * esc, q * 64, dir.coerceIn(0, 3) * 64, 64, 64, esc, alpha = alpha)
     }
 
+    /** Só as [linhas] de cima do quadro (cabeça, tronco e braços), descidas [dy] pixels. */
+    fun desenhaParte(t: Tela, a: Avatar, an: Anim, dir: Int, quadro: Int, x: Int, y: Int, linhas: Int, dy: Int, alpha: Float = 1f) {
+        val f = folha(a, an)
+        t.img(f, x - 32, y - 62 + dy, quadro.mod(an.quadros) * 64, dir.coerceIn(0, 3) * 64, 64, linhas, alpha = alpha)
+    }
+
     /** Só o rosto, para a lista de nomes. */
     fun cabeca(a: Avatar): Img = synchronized(cabecas) {
         cabecas.getOrPut(a) { folha(a, Anim.ANDA).recorte(16, 128 + 6, 32, 32) }

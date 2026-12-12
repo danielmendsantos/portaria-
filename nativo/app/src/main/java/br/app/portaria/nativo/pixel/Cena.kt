@@ -161,6 +161,8 @@ object Carros {
         if (piloto != null) {
             val (dx, dy) = when (dir) { 0 -> 0 to -12; 2 -> 0 to -14; 1 -> 17 to -12; else -> -17 to -12 }
             Boneco.desenha(t, piloto, Anim.SENTA, dir, 2, x + dx, y + 2 + dy, alpha, sombra = false)
+            // de lado: braço esticado segurando o guidão
+            if (dir == 1 || dir == 3) Boneco.desenhaParte(t, piloto, Anim.APERTA, dir, 5, x + dx, y + 2 + dy, 44, 2, alpha)
             if (garupa != null && dir == 0) Boneco.desenha(t, garupa, Anim.SENTA, dir, 2, x + gx, y + 2 + gy, alpha, sombra = false)
             // de frente, o guidão fica na frente das mãos
             if (dir == 2) t.img(im, ix, iy + 8, 0, 8, im.w, 5, alpha = alpha)

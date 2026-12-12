@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -147,6 +150,9 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null, caronas.filter { c -> vs.any { it.pid == c.id } }.map { it.id to it.avatar })
         avisa("${primeiro(p.nome)} entrou" + (if (deCarro) " " + deQue(p) else "") + comQuem(vs.size)) {
             repo.desfazer(v, true); vs.forEach { repo.desfazer(it, true) }
+            // a pessoa volta para fora pelo portão (o controlador abre de novo)
+            val voltam = caronas.filter { c -> vs.any { it.pid == c.id } }.map { it.id to it.avatar }
+            guarita.volta(p.id, p.avatar, if (deCarro) corDe(p) else null, fica = p.carro == null, caronas = voltam)
         }
     }
 
@@ -381,10 +387,14 @@ private fun subPessoa(p: Pessoa) =
     else (if (p.avatar.fem) "Funcionária" else "Funcionário") + (if (p.setor.isNotEmpty()) " · ${p.setor}" else "")
 
 @Composable
-private fun Busca(lista: Int, busca: String, onBusca: (String) -> Unit) {
-    if (lista > 6 || busca.isNotEmpty()) Campo(busca, onBusca, "Buscar nome", Modifier.fillMaxWidth().padding(bottom = 6.dp))
+private fun Letra(t: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.heightIn(min = 40.dp).widthIn(min = 40.dp).slot(on).clickable(onClick = onClick).padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(t, style = txt(if (t.length == 1) 16 else 12, if (on) Cor.creme else Cor.cinza, bold = true)) }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, onEntrar: (Pessoa) -> Unit, onEditar: (Pessoa) -> Unit, onTeste: () -> Unit) {
     Titulo("QUEM ESTÁ LÁ FORA", "Toque em ENTRAR para abrir o portão")
@@ -395,11 +405,17 @@ private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, onEntrar: (Pessoa) ->
         return
     }
     if (lista.isEmpty()) { Text("Todo mundo já entrou.", style = txt(13, Cor.creme2)); return }
-    var busca by remember { mutableStateOf("") }
-    Busca(lista.size, busca) { busca = it }
-    val q = dobra(busca.trim())
+    // em vez de digitar: as iniciais dos nomes que estão lá fora; tocando numa letra, só aparecem esses nomes
+    fun inicial(p: Pessoa) = dobra(p.nome.trim()).firstOrNull()?.uppercaseChar() ?: '#'
+    val letras = lista.map { inicial(it) }.distinct().sorted()
+    var letra by remember { mutableStateOf<Char?>(null) }
+    if (letra != null && letra !in letras) letra = null
+    FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Letra("TODOS", letra == null, Modifier.testTag("letra_todos")) { letra = null }
+        for (c in letras) Letra(c.toString(), letra == c, Modifier.testTag("letra_$c")) { letra = if (letra == c) null else c }
+    }
     LazyColumn(contentPadding = PadLista) {
-        itemsIndexed(lista.filter { q.isEmpty() || dobra(it.nome + " " + it.setor).contains(q) }, key = { _, p -> p.id }) { i, p ->
+        itemsIndexed(lista.filter { letra == null || inicial(it) == letra }, key = { _, p -> p.id }) { i, p ->
             Linha(i, p, p.nome, subPessoa(p), p.carro?.let { "${if (it.moto) "Moto" else "Carro"}: ${it.modelo} ${it.placa}".trim() },
                 botao = { Botao("ENTRAR", tamanho = 13) { onEntrar(p) } }, onSegurar = { onEditar(p) }, onToque = null)
         }
@@ -588,6 +604,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.5", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.6", style = txt(9, Cor.cinza))
     }
 }
