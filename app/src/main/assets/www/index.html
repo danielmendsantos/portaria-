@@ -993,7 +993,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.13';
+const APP_VER='10.14';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1022,7 +1022,7 @@ function syncStatus(){
 applyTheme();
 window.__sysTheme=applyTheme;
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-const PREFK=['theme','showWith','pdfNotes','pdfImgs'];
+const PREFK=['theme','showWith','pdfNotes','pdfImgs','pdfShift'];
 const saveCfg=()=>{try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(e){}try{const u=typeof me==='function'&&me();if(u){const p={};for(const k of PREFK)if(CFG[k]!==undefined)p[k]=CFG[k];if(JSON.stringify(p)!==JSON.stringify(u.prefs||{})){u.prefs=p;saveLocal()}}}catch(e){}};
 const NATIVE=!!(window.AndroidApp&&AndroidApp.store);
 const saveLocal=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);let ok=false;try{localStorage.setItem(LS,j);ok=true}catch(e){}
@@ -1085,7 +1085,8 @@ function repair(){
   const uniq=(a,k)=>{const seen=new Set();return(a||[]).filter(x=>x&&typeof x==='object'&&x[k]&&!seen.has(x[k])&&seen.add(x[k]))};
   S.people=uniq(S.people,'id').filter(p=>cleanName(p.name));S.people.forEach(p=>p.name=cleanName(p.name));
   S.cars=uniq(S.cars,'id');{const seen=new Set();S.cars=S.cars.filter(c=>{if(!c.plate)return!!c.model;if(seen.has(c.plate))return false;seen.add(c.plate);return true})}
-  S.cars.forEach(c=>{if(c.owner&&!byId('people',c.owner))c.owner='';c.pass=[...new Set((c.pass||[]).filter(x=>byId('people',x)))]});
+  S.cars=S.cars.filter(c=>c.owner&&byId('people',c.owner));/* todo veículo tem dono: sem dono, o veículo sai */
+  S.cars.forEach(c=>{c.pass=[...new Set((c.pass||[]).filter(x=>byId('people',x)))]});
   S.visits=uniq(S.visits,'id').filter(v=>Number.isFinite(v.inAt)&&v.name);
   S.notes=(Array.isArray(S.notes)?S.notes:[]).filter(n=>n&&typeof n==='object'&&n.id&&CATS[n.cat]&&Number.isFinite(n.at));S.notes.forEach(n=>{if(!Array.isArray(n.imgs))n.imgs=[];if(!n.seen||typeof n.seen!=='object')n.seen={}});
   if(!Array.isArray(S.audit))S.audit=[];if(!Array.isArray(S.users))S.users=[];if(!Array.isArray(S.rmq))S.rmq=[];S.rmq=S.rmq.filter(q=>q&&q.id&&q.target&&q.by);S.rmq.forEach(q=>{if(!q.votes||typeof q.votes!=='object')q.votes={};if(!q.told||typeof q.told!=='object')q.told={}});if(!Array.isArray(S.gone))S.gone=[];if(!S.dpdf||typeof S.dpdf!=='object'||Array.isArray(S.dpdf))S.dpdf={};S.users=S.users.filter(u=>u&&u.id&&u.name&&u.salt&&u.h);
@@ -1106,7 +1107,7 @@ function start(){
   if(d&&d.resetAt)S.resetAt=d.resetAt;if(d&&Array.isArray(d.users))S.users=d.users;if(d&&Array.isArray(d.rmq))S.rmq=d.rmq;if(d&&Array.isArray(d.gone))S.gone=d.gone;if(d&&d.dpdf&&typeof d.dpdf==='object')S.dpdf=d.dpdf;if(d&&Array.isArray(d.audit))S.audit=d.audit;if(d&&d.rec)S.rec=d.rec;if(d&&Array.isArray(d.notes))S.notes=d.notes;if(d&&d.gbk)S.gbk=true;
   if(d&&d.people&&!onlySamples){S.savedAt=d.savedAt||0;S.people=d.people;S.cars=d.cars||[];S.visits=d.visits||[];for(const p of S.people)p.type=ptp(p.type);for(const v of S.visits)v.type=tp(v.type)}
   else{seedLocal();if(!d||!(d.visits||[]).length){CFG.freshAt=Date.now();saveCfg()}saveLocal();FRESH=!d||!(d.visits||[]).length}
-  const fixed=repair();const nu=ensureUsers();
+  const fixed=repair();const nu=ensureUsers();setTimeout(autoPdf,2500);
   for(const u of S.users)for(const k of ['tut','tutPend','tutDone','tutSkip'])delete u[k];/* o tutorial foi retirado */
   if(fixed||nu||NATIVE)saveLocal();setTimeout(autoBackup,3000);setTimeout(gcImgs,8000);
   if(fromG){GAT=fromG.savedAt||1;CFG.sess=null;saveCfg();audit('Dados recuperados do backup da conta Google');saveLocal();setTimeout(()=>toast('Dados recuperados da conta Google',plural(S.people.length,'pessoa','pessoas')+' · '+plural(S.visits.length,'registro','registros')),900)}
@@ -1139,7 +1140,7 @@ const TITLES={entrada:'Início',saida:'Entrada',saidos:'Saída',cadastros:'Cadas
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
 const vsub=v=>esc(v.type==='funcionario'?(v.unit||'Funcionário'):[tlab(v),v.unit].filter(Boolean).join(' · '));
 const subOf=p=>esc(p.type==='funcionario'?(p.unit||'Funcionário'):[tlab(p),p.unit].filter(Boolean).join(' · '));
-const carOwner=c=>{const ow=byId('people',c.owner);return ow?esc(ow.name):'Sem responsável'};
+const carOwner=c=>{const ow=byId('people',c.owner);return ow?esc(ow.name):''};
 const av=()=>'';
 const empty=(ic,t,s)=>`<div class="empty"><i>${I(ic)}</i><b>${t}</b>${s||''}</div>`;
 const letter=n=>{const c=fold(n).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
@@ -1194,7 +1195,6 @@ function renderIn(){
   const list=list0.filter(p=>!U.abc||ini1(dname(p))===U.abc),cars=items.filter(x=>!U.abc||ini1(x.name)===U.abc);
   const bar=abcBar(pool);
   $('#nP').textContent=list0.length;
-  const loose=items.filter(x=>x.car&&!(x.car.owner&&byId('people',x.car.owner)));
   if(U.segIn==='v'){
     const t0=day0(),vt=S.visits.filter(v=>v.inAt>=t0&&(v.temp||(byId('people',v.pid)&&isT(byId('people',v.pid))))).sort((a,b)=>b.inAt-a.inAt);
     const carOf=p=>S.cars.find(c=>c.owner===p.id);
@@ -1218,7 +1218,7 @@ function renderIn(){
     $('#vSw').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;$('#vColor').value=b.dataset.col;vPrev()});return;
   }
   if(U.segIn==='p'){
-    $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>{const cs=carsBy[p.id]||[],hasC=cs.some(c=>!isMoto(c)),hasM=cs.some(isMoto);return`<button class="row" ${cs.length?`data-own="${esc(p.id)}"`:`data-in="${esc(p.id)}"`}><span class="tx"><span class="nm">${esc(dname(p))}${hasC?`<i class="vic">${I('carro')}</i>`:''}${hasM?`<i class="vic">${I('moto')}</i>`:''}</span><span class="sub">${(b=>b?`<span class="blk">${esc(blockTxt(b))}</span> · `:'')(blockOf(p.id))}${subOf(p)}</span></span></button>`}).join('')+(loose.length&&!U.abc?`<div class="hint" style="margin-top:14px"><span>Veículos sem dono cadastrado</span><span>${loose.length}</span></div>`+loose.map(x=>vrow(x.car,`data-car="${esc(x.car.id)}"`)).join(''):'')
+    $('#inBox').innerHTML=bar+(list.length?`<div class="hint"><span>Toque no nome para registrar a <b>entrada</b></span><span>${list.length}</span></div>`+list.map(p=>{const cs=carsBy[p.id]||[],hasC=cs.some(c=>!isMoto(c)),hasM=cs.some(isMoto);return`<button class="row" ${cs.length?`data-own="${esc(p.id)}"`:`data-in="${esc(p.id)}"`}><span class="tx"><span class="nm">${esc(dname(p))}${hasC?`<i class="vic">${I('carro')}</i>`:''}${hasM?`<i class="vic">${I('moto')}</i>`:''}</span><span class="sub">${(b=>b?`<span class="blk">${esc(blockTxt(b))}</span> · `:'')(blockOf(p.id))}${subOf(p)}</span></span></button>`}).join('')
       :S.people.length?(q?empty('search','Ninguém encontrado','Confira o nome digitado.'):empty('check','Todos já entraram hoje','Veja a aba Entrada.')):empty('person','Nenhuma pessoa cadastrada','Cadastre o pessoal em Cadastros.'));
   }else{
     const ownRow=x=>`<div class="row ownr" role="button" tabindex="0" data-own="${esc(x.own)}"><span class="bm">${I(x.cars.every(isMoto)?'moto':'carro')}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="sub">${x.cars.length} veículos</span></span><button type="button" class="nocar" data-nocar="${esc(x.cars[0].id)}">Sem carro</button></div>`;
@@ -1311,10 +1311,10 @@ function renderRel(){
   const today=day0(),sel=period()[0],days=[...new Set([today,...S.visits.map(v=>day0(new Date(v.inAt)))])].filter(d=>d<=today).sort((a,b)=>b-a);
   $('#fPer').innerHTML=days.map(d=>{const x=new Date(d);return`<button data-day="${d}" class="dchip${d===sel?' on':''}"><small>${d===today?'hoje':DIAS[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><small>${MESES[x.getMonth()].slice(0,3)}</small></button>`}).join('');
   $('#rangeBox').hidden=true;
-  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. Ao final do expediente, gere o PDF e envie ao contato “RH NAS” no WhatsApp. Cada dia só pode ter um PDF.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
-  {const g=(S.dpdf||{})[sel],pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act=g?'pdfwa':'pdf';pb.classList.toggle('wa',!!g);pb.innerHTML=g?I('wa-f')+'Enviar PDF':I('doc')+'Gerar PDF'}
+  $('#dayInfo').innerHTML=sel===today?`<b>${longDay(sel)}</b><span>Dia em andamento. O PDF deste dia sai sozinho na virada do dia e fica salvo em Downloads/Portaria. Aí é só enviar ao contato “RH NAS” no WhatsApp.</span>`:`<b>${longDay(sel)} de ${new Date(sel).getFullYear()}</b><span>Dia finalizado. Os registros não podem mais ser alterados.</span>`;
+  {const g=(S.dpdf||{})[sel],pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act=g?'pdfwa':'pdf';pb.classList.toggle('wa',!!g);pb.innerHTML=g?I('wa-f')+'Enviar PDF':I('doc')+'Gerar PDF';pb.hidden=sel===today&&!g}
    {let vb=$('[data-act=pdfview]');if(g&&!vb){$('.ra').insertAdjacentHTML('afterbegin',`<button class="btn rp" data-act="pdfview">${I('doc')}Ver PDF</button>`)}else if(!g&&vb)vb.remove()}
-   if(g)$('#dayInfo').insertAdjacentHTML('beforeend',`<span class="pdfok">${I('check')}PDF gerado ${fD(g.at)===fD(Date.now())?'hoje':'em '+fD(g.at)} às ${fHM(g.at)}${g.by?' por '+esc(g.by):''}${g.who?' · plantão '+esc(g.who):''}. Não dá para gerar outro deste dia.</span>`)}
+   if(g)$('#dayInfo').insertAdjacentHTML('beforeend',`<span class="pdfok">${I('check')}PDF gerado ${g.auto?'sozinho ':''}${fD(g.at)===fD(Date.now())?'hoje':'em '+fD(g.at)} às ${fHM(g.at)}${g.by?' por '+esc(g.by):''}${g.who?' · plantão '+esc(g.who):''}. Não dá para gerar outro deste dia.</span>`)}
   const r=relRows(),done=r.filter(v=>v.outAt);
   const avg=done.length?done.reduce((s,v)=>s+(v.outAt-v.inAt),0)/done.length:0;
   $('#kpis').innerHTML=`<div><b>${r.length}</b><span>Entradas</span></div><div><b>${done.length}</b><span>Saídas</span></div>${sel===today?`<div><b class="${r.length-done.length?'pend':''}">${r.length-done.length}</b><span>Sem saída</span></div>`:`<div><b>${new Set(r.map(v=>v.pid||v.name)).size}</b><span>Pessoas</span></div>`}<div><b>${done.length?dur(avg):'–'}</b><span>Tempo médio</span></div>`;
@@ -1326,7 +1326,7 @@ function renderRel(){
 
 function renderRelMonth(){
   {const vb=$('[data-act=pdfview]');if(vb)vb.remove()}
-  {const pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act='pdf';pb.classList.remove('wa');pb.innerHTML=I('doc')+'Gerar PDF'}}
+  {const pb=$('[data-act=pdf],[data-act=pdfwa]');if(pb){pb.dataset.act='pdf';pb.classList.remove('wa');pb.innerHTML=I('doc')+'Gerar PDF';pb.hidden=false}}
   const cur=m0(Date.now()),[a,b]=period();
   const months=[...new Set([cur,...S.visits.map(v=>m0(v.inAt))])].filter(x=>x<=cur).sort((x,y)=>y-x);
   $('#fPer').innerHTML=months.map(m=>{const x=new Date(m);return`<button data-month="${m}" class="dchip${m===a?' on':''}"><small>${x.getFullYear()}</small><b style="font-size:17px">${MESES[x.getMonth()].slice(0,3)}</b><small>${m===cur?'atual':''}</small></button>`}).join('');
@@ -1400,7 +1400,7 @@ const close=()=>{if(!ov.classList.contains('on')||ov.classList.contains('closing
  sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
-window.__back=()=>{if(!$('#fdC').hidden)return true;if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
+window.__back=()=>{if(!$('#fdC').hidden)return true;if(!$('#imgv').hidden){$('#imgv').hidden=true;$('#imgv').innerHTML='';return true}if(!$('#lock').hidden){const bk={pin:'pick',forgot:'pin',auth:'forgot',rcode:byWord(S.users.find(x=>x.id===LK.u))?'pick':'forgot'}[LK.st];if(bk){LK.st=bk;LK.pin='';LK.err='';lockDraw();return true}return false}if(ov.classList.contains('on')){close();return true}if(view()!=='entrada'){location.hash='#entrada';return true}return false};
 const confirmBtn=(b,fn)=>{b.onclick=()=>{if(b.dataset.c)fn();else{b.dataset.c=1;b.textContent='Toque de novo para confirmar'}}};
 
 function personSheet(id,opts={}){
@@ -1427,7 +1427,7 @@ function personSheet(id,opts={}){
   ${hist.length?`<div class="sec">Últimas entradas</div><div class="hist">${hist.map(v=>fDT(v.inAt)+(v.outAt?' → '+fT(v.outAt):' · no QTH')).join('<br>')}</div>`:''}
   <div class="acts"><button class="btn pri rp" type="submit">Salvar</button><button class="btn rp" type="button" id="xC">Cancelar</button></div>
   ${id&&p.type==='teste'?`<div class="acts" style="margin-top:8px"><button class="btn tin full" type="button" id="xF">Efetivar como funcionário</button></div>`:''}
-  ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">Apagar cadastro</button></div>`:''}</form>`,r=>{
+  ${id?`<div class="acts" style="margin-top:8px"><button class="btn warn full rp" type="button" id="xD">${(n=>n?'Apagar cadastro e '+(n>1?n+' veículos':'veículo'):'Apagar cadastro')(S.cars.filter(c=>c.owner===id).length)}</button></div>`:''}</form>`,r=>{
     const pcs=r.querySelector('#pCars');if(pcs)pcs.addEventListener('click',e=>{const ed=e.target.closest('[data-pcar]'),x=e.target.closest('[data-pcx]');
       if(x){if(!x.dataset.c){x.dataset.c=1;x.textContent='Apagar?';x.classList.add('warnx');return}const c=byId('cars',x.dataset.pcx);del('cars',x.dataset.pcx);x.closest('.pcar').remove();toast('Veículo removido',c?vnice(c):'',c?()=>put('cars',c):0);return}
       if(ed){close();setTimeout(()=>carSheet(ed.dataset.pcar),300)}});
@@ -1445,7 +1445,7 @@ function personSheet(id,opts={}){
     r.querySelector('#pNick').addEventListener('input',nkDraw);r.querySelector('#pName').addEventListener('input',nkDraw);
     r.querySelector('#pName').addEventListener('input',()=>{delete r.dataset.dupOk;r.querySelector('#pDup').hidden=true;r.querySelector('[type=submit]').textContent='Salvar'});
     r.querySelector('#xC').onclick=close;
-    const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{del('people',id);for(const c of S.cars){if(c.owner===id||(c.pass||[]).includes(id))put('cars',{...c,owner:c.owner===id?'':c.owner,pass:(c.pass||[]).filter(x=>x!==id)})}close();toast('Cadastro apagado','O histórico continua no relatório')});
+    const xd=r.querySelector('#xD');if(xd)confirmBtn(xd,()=>{const nc=S.cars.filter(c=>c.owner===id).length;del('people',id);for(const c of S.cars.filter(c=>c.owner===id))del('cars',c.id);for(const c of S.cars){if((c.pass||[]).includes(id))put('cars',{...c,pass:(c.pass||[]).filter(x=>x!==id)})}close();toast(nc?'Cadastro e '+plural(nc,'veículo apagado','veículos apagados'):'Cadastro apagado','O histórico continua no relatório')});
     r.querySelector('#pf').onsubmit=e=>{e.preventDefault();const name=r.querySelector('#pName').value.trim();if(!name)return;
       const ty=r.querySelector('[data-ty].on')?.dataset.ty||'funcionario';
       let nick=cleanName(r.querySelector('#pNick').value);if(fold(nick)===fold(cleanName(name)))nick='';
@@ -1577,7 +1577,7 @@ function carEntry(id){
   const row=(p,lbl,chk,hl)=>`<label class="${hl?'hl':''}" data-n="${esc(fold(p.name+' '+(p.nick||'')))}"><span class="tx"><span class="nm" style="font-size:16px">${esc(dname(p))}</span><span class="sub">${esc(lbl)}</span></span><input class="ck" type="checkbox" value="${esc(p.id)}" ${chk?'checked':''}></label>`;
   sheet(`<h2>Entrada de veículo</h2><div class="vsel">${vrow(c)}</div>
   <div class="sec">Motorista</div>
-  ${free(owner)?`<div class="pick">${row(owner,'Responsável pelo veículo',1)}</div>`:`<p class="note">${owner?esc(owner.name)+' já entrou hoje.':'Veículo sem responsável cadastrado.'} Marque quem está dirigindo abaixo.</p>`}
+  ${free(owner)?`<div class="pick">${row(owner,'Responsável pelo veículo',1)}</div>`:`<p class="note">${owner?esc(owner.name)+' já entrou hoje.':''} Marque quem está dirigindo abaixo.</p>`}
   ${usual.length?`<div class="sec">Costumam vir juntos</div><div class="pick">${usual.map(p=>row(p,'Já veio de carona neste veículo',0,1)).join('')}</div>`:''}
   <div class="sec">Outras pessoas que ainda não entraram</div>
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
@@ -1687,13 +1687,15 @@ function settings(){
   <p class="note" style="margin-top:-4px">Aparecem no fim do PDF, depois da lista de entradas e saídas.</p>
   <label class="sw2" style="margin-top:4px" id="sImgsB" ${CFG.pdfNotes!==false?'':'hidden'}>Incluir as fotos dos avisos<input type="checkbox" id="sImgs" ${CFG.pdfImgs!==false?'checked':''}></label>
   <p class="note" style="margin-top:-4px" id="sImgsN" ${CFG.pdfNotes!==false?'':'hidden'}>Com fotos o PDF fica maior para mandar no WhatsApp.</p>
+  <label class="sw2" style="margin-top:4px">Mostrar o nome do plantão<input type="checkbox" id="sPlt" ${CFG.pdfShift===true?'checked':''}></label>
+  <p class="note" style="margin-top:-4px">Sai no PDF o nome de quem está no app quando o PDF é gerado.</p>
   <div class="sec">Meu perfil${me()?' · '+esc(me().name):''}</div>
   <p class="note" style="margin-top:0">O tema e as opções do PDF ficam salvos no seu perfil.</p>
   <div class="mlist" style="margin-top:0">${mi('sShift','swap','Trocar de perfil','Outro controlador de acesso entra com a senha dele')}${mi('sPin','key','Trocar minha senha','')}</div>
   <div class="sec">Controladores de acesso</div>
   <div id="ptList"></div>
   <div class="shrow" style="margin-top:10px"><input class="fi" id="ptAdd" placeholder="Nome do novo controlador de acesso" autocomplete="off"><button type="button" class="ibt pri rp" id="ptAddB" aria-label="Adicionar controlador de acesso">${I('plus')}</button></div>
-  <p class="note">Quem é novo entra com a senha 2026 e cria a dele no primeiro acesso. Se alguém esquecer a senha, toque na chave para voltar para 2026.</p>
+  <p class="note">Quem é novo entra com a senha 2026 e cria a dele no primeiro acesso. Se alguém esquecer a senha, toque na chave ao lado do nome: a pessoa entra com a palavra de recuperação dela e cria uma senha nova.</p>
   ${isDev()?`<div class="sec">Sistema</div><div class="mlist" style="margin-top:0">${mi('audB','hist','Histórico do sistema','Quem fez o quê')}</div>`:''}
   <div class="sec">Pasta Portaria e espaço</div>
   <div id="fzBox"><p class="note" style="margin-top:0">Calculando…</p></div>
@@ -1708,17 +1710,18 @@ function settings(){
   <div class="acts"><button class="btn rp full" type="button" id="bkDrive">Enviar cópia agora para o Google Drive</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn rp" type="button" id="bkOut">Atualizar agora</button><label class="btn rp" for="bkIn">Restaurar</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
   ${ns?`<div class="acts"><button class="btn warn full rp" type="button" id="clr">Apagar dados de exemplo (${ns})</button></div>`:''}
-  <div class="sec">Redefinir aplicativo</div><p class="note" style="margin-top:0">Apaga todos os cadastros, registros, avisos, fotos e PDFs, e as senhas de todos voltam para 2026. Só acontece se todos os controladores de acesso aceitarem.</p><div class="acts"><button class="btn warn full rp" type="button" id="rstB">${rmAll().some(isRs)?'Ver o pedido para redefinir':'Pedir para redefinir o aplicativo'}</button></div>
+  <div class="sec">Redefinir aplicativo</div><p class="note" style="margin-top:0">Apaga todos os cadastros, registros, avisos, fotos e PDFs, e as senhas de todos são apagadas (cada um entra com a palavra de recuperação). Só acontece se todos os controladores de acesso aceitarem.</p><div class="acts"><button class="btn warn full rp" type="button" id="rstB">${rmAll().some(isRs)?'Ver o pedido para redefinir':'Pedir para redefinir o aplicativo'}</button></div>
   <p class="about">NAS Portaria · versão ${APP_VER}<br>Desenvolvido por <b>Daniel Mendonça</b></p>
   </form>`,r=>{
     r.querySelector('#sNotes').onchange=e=>{CFG.pdfNotes=e.target.checked;r.querySelector('#sImgsB').hidden=r.querySelector('#sImgsN').hidden=!e.target.checked;saveCfg()};
     r.querySelector('#sImgs').onchange=e=>{CFG.pdfImgs=e.target.checked;saveCfg()};
-    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${u&&x.id===u.id?'':`${x.must?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="Voltar a senha de ${esc(x.name)} para 2026">${I('key')}</button>`}${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Pedir para remover ${esc(x.name)}">${I('trash')}</button>`}`}</div>`).join('')};
+    r.querySelector('#sPlt').onchange=e=>{CFG.pdfShift=e.target.checked;saveCfg()};
+    const ptDraw=()=>{const u=me();r.querySelector('#ptList').innerHTML=usersSorted().map(x=>`<div class="ptrow">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}${u&&x.id===u.id?' <small>(você)</small>':''}</span><span class="sub">${byWord(x)?'Entra com a palavra de recuperação':x.must?'Ainda não criou a senha':'Senha criada'}</span></span>${u&&x.id===u.id?'':`${x.must&&!byWord(x)?'':`<button type="button" class="ibt rp" data-ptr="${esc(x.id)}" aria-label="${byWord(x)?'Apagar a palavra de recuperação de '+esc(x.name)+' e voltar para 2026':'Apagar a senha de '+esc(x.name)}">${I('key')}</button>`}${x.dev?'':`<button type="button" class="ibt dng rp" data-ptx="${esc(x.id)}" aria-label="Pedir para remover ${esc(x.name)}">${I('trash')}</button>`}`}</div>`).join('')};
     ptDraw();
     r.querySelector('#ptList').addEventListener('click',e=>{const b=e.target.closest('[data-ptr],[data-ptx]');if(!b)return;const x=S.users.find(y=>y.id===(b.dataset.ptr||b.dataset.ptx));if(!x||(x.dev&&b.dataset.ptx))return;
       if(b.dataset.ptx){close();setTimeout(()=>rmAsk(x.id),300);return}
-      if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?'Toque de novo para voltar a senha de '+x.name+' para 2026':'Toque de novo para remover '+x.name,'',0,1);return}
-      if(b.dataset.ptr){resetUser(x);audit('Senha de '+x.name+' voltou para 2026');saveLocal();ptDraw();toast('Senha de '+x.name+' voltou para 2026','No próximo acesso ele cria uma nova')}
+      if(!b.dataset.c){b.dataset.c=1;b.classList.add('cf');b.innerHTML=I('check');toast(b.dataset.ptr?(byWord(x)?'Esqueceu também a palavra? Toque de novo para '+x.name+' entrar com 2026':x.rw&&x.rw.h?'Toque de novo para apagar a senha de '+x.name:'Toque de novo para voltar a senha de '+x.name+' para 2026'):'Toque de novo para remover '+x.name,'',0,1);return}
+      if(b.dataset.ptr){const full=byWord(x);resetUser(x,full);const kw=byWord(x);audit(kw?'Senha de '+x.name+' apagada (entra com a palavra de recuperação)':'Senha de '+x.name+' voltou para 2026'+(full?' (palavra de recuperação apagada)':''));saveLocal();ptDraw();toast(kw?'Senha de '+x.name+' apagada':'Senha de '+x.name+' voltou para 2026',kw?'Ele entra com a palavra de recuperação e cria uma nova':'No próximo acesso ele cria uma nova')}
 });
     const ptAdd=()=>{const el=r.querySelector('#ptAdd'),n=cleanName(el.value);if(!n)return el.focus();if(S.users.some(x=>fold(x.name)===fold(n))){toast(n+' já é controlador de acesso','',0,1);return}const x=mkUser(n,false);S.users.push(x);audit('Controlador de acesso adicionado: '+n);saveLocal();el.value='';ptDraw();toast(n+' adicionado','Primeiro acesso com a senha 2026')};
     r.querySelector('#ptAddB').onclick=ptAdd;r.querySelector('#ptAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ptAdd()}});
@@ -1769,7 +1772,7 @@ async function save(filename,data){
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast('Arquivo salvo',filename);
 }
-const fileWhen=a=>{const d=new Date(a);return U.rmode==='m'?'Folha do mês - '+MESES[d.getMonth()]+' de '+d.getFullYear():'Folha do dia - '+fD(a).replace(/\//g,'-')};
+const fileWhen=(a,m=U.rmode==='m')=>{const d=new Date(a);return m?'Folha do mês - '+MESES[d.getMonth()]+' de '+d.getFullYear():'Folha do dia - '+fD(a).replace(/\//g,'-')};
 function csv(){
   const r=relRows().slice().reverse(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   if(!r.length){toast('Nada para exportar','Não há registros neste período',0,1);return}
@@ -1778,27 +1781,34 @@ function csv(){
 }
 const notesIn=(a,b)=>CFG.pdfNotes===false?[]:S.notes.filter(n=>n.at>=a&&n.at<b).sort((x,y)=>x.at-y.at);
 function pdf(){
-  const [pa,pb]=period();
-  if(U.rmode!=='m'&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','Use “Enviar PDF”',0,1);renderRel();return}
+  const [pa,pb]=period(),day=U.rmode!=='m';
+  if(day&&pa>=day0()){toast('O PDF do dia sai sozinho','É gerado na virada do dia',0,1);return}
+  if(day&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','Use “Enviar PDF”',0,1);renderRel();return}
   if(!relRows().length&&!notesIn(pa,pb).length){toast('Nada para exportar','Não há registros neste período',0,1);return}
-  const pend=Date.now()>=pa&&Date.now()<pb?open().length:0,u=me();
-  const go=who=>{if(!pend)return makePdf(who);
-    sheet(`<h2>${plural(pend,'pessoa ainda está','pessoas ainda estão')} no QTH</h2><p class="lead">No PDF ${pend===1?'ela aparece':'elas aparecem'} com a saída em branco. Amanhã ${pend===1?'ela volta':'elas voltam'} normalmente para o Início.</p>
-    <div class="mlist">${mi('gp','doc','Gerar mesmo assim','Plantão: '+esc(who))}${mi('gpV','out','Ver quem está no QTH','Abre a lista de Saída','var(--out)')}</div>`,r=>{
-      r.querySelector('#gpV').onclick=()=>{close();location.hash='#saida'};r.querySelector('#gp').onclick=()=>{if(busy('pdfgo',1500))return;close();makePdf(who)}})};
-  const rec=(Array.isArray(CFG.plantao)?CFG.plantao:[]).filter(Boolean).slice(0,6);
-  sheet(`<form id="shF"><h2>Quem está de plantão?</h2><p class="lead">O nome sai no PDF.</p>
-  <label class="f"><span>Nome</span><input id="shN" value="${esc(u?u.name:'')}" placeholder="Digite o nome" maxlength="40" autocomplete="off" autocapitalize="words"></label>
-  ${rec.length?`<div class="opts" style="margin-top:4px">${rec.map(n=>`<button type="button" class="rp" data-shn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
-  <div class="acts"><button class="btn pri full rp" type="submit">${I('doc')}Gerar PDF</button></div></form>`,r=>{
-    const done=who=>{who=cleanName(who).split(' ').map((w,i)=>i&&/^(da|de|do|das|dos|e)$/i.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');if(!who){toast('Digite o nome de quem está de plantão','',0,1);r.querySelector('#shN').focus();return}if(busy('shn',800))return;
-      CFG.plantao=[who,...rec.filter(x=>fold(x)!==fold(who))].slice(0,6);saveCfg();close();setTimeout(()=>go(who),pend?300:0)};
-    r.addEventListener('click',e=>{const b=e.target.closest('[data-shn]');if(b)done(b.dataset.shn)});
-    r.querySelector('#shF').onsubmit=e=>{e.preventDefault();done(r.querySelector('#shN').value)};
-    setTimeout(()=>{const i=r.querySelector('#shN');if(i&&!rec.length&&!i.value)i.focus()},350)});
+  if(busy('pdfgo',1500))return;makePdf('');
 }
-function pdfLabel(a,b){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
-  if(U.rmode==='m')return'Entradas e saídas do mês de '+MESES[x.getMonth()]+' de '+x.getFullYear();
+/* PDF do dia: sai sozinho na virada do dia (ou quando o app abre no dia seguinte) e fica salvo na pasta */
+let APDF=0;const PDFASKED=new Set();
+const dayHas=d=>S.visits.some(v=>v.inAt>=d&&v.inAt<d+864e5)||S.notes.some(n=>n.at>=d&&n.at<d+864e5);
+async function autoPdf(){if(APDF||mode!=='local'||!me())return;/* espera alguém entrar: o plantão é quem está no app */APDF=1;
+  const made=[];
+  try{const t=day0();
+    for(let k=7;k>=1;k--){const d=day0(new Date(t-k*864e5+43200e3));if(d>=t||(S.dpdf||{})[d]||(S.resetAt&&d+864e5<=S.resetAt)||!dayHas(d))continue;
+      try{if(await makePdf('',{auto:true,day:d}))made.push(d)}catch(e){}}
+  }finally{APDF=0}
+  if(made.length){saveLocal();render()}
+  pdfAsk()}
+function pdfAsk(){if(!$('#lock').hidden||!me()||ov.classList.contains('on'))return;
+  const t=day0(),ds=Object.keys(S.dpdf||{}).map(Number).filter(d=>{const g=S.dpdf[d];return g&&g.auto&&!g.sent&&d<t&&d>=t-7*864e5&&!PDFASKED.has(d)}).sort((a,b)=>a-b);if(!ds.length)return;
+  ds.forEach(d=>PDFASKED.add(d));
+  const nm=d=>{const x=new Date(d);return longDay(d)+(x.getFullYear()!==new Date().getFullYear()?' de '+x.getFullYear():'')};
+  sheet(`<h2>${ds.length>1?'PDFs dos dias prontos':'PDF do dia pronto'}</h2><p class="lead">${ds.length>1?'Os PDFs foram gerados sozinhos':'O PDF foi gerado sozinho'} e ${ds.length>1?'estão salvos':'está salvo'} em Downloads/Portaria. Envie para o contato “RH NAS” no WhatsApp.</p>
+  <div class="mlist">${ds.map(d=>mi('pa'+d,'wa-f','Enviar no WhatsApp',esc(nm(d))+' · '+plural(S.dpdf[d].n||0,'registro','registros'),'var(--wa,#25d366)')).join('')}</div>
+  <div class="acts"><button class="btn full rp" type="button" id="paL">Depois</button></div>`,r=>{
+    r.querySelector('#paL').onclick=close;
+    for(const d of ds)r.querySelector('#pa'+d).onclick=()=>{if(busy('pdfwa',1500))return;if(ds.length===1)close();pdfShare(d)}})}
+function pdfLabel(a,b,m=U.rmode==='m'){const x=new Date(a),y=new Date(b-1),dm=d=>d.getDate()+' de '+MESES[d.getMonth()];
+  if(m)return'Entradas e saídas do mês de '+MESES[x.getMonth()]+' de '+x.getFullYear();
   if(fD(a)===fD(b-1))return'Entradas e saídas do dia '+dm(x)+' de '+x.getFullYear();
   if(x.getFullYear()===y.getFullYear())return x.getMonth()===y.getMonth()?`Entradas e saídas de ${x.getDate()} a ${dm(y)} de ${y.getFullYear()}`:`Entradas e saídas de ${dm(x)} a ${dm(y)} de ${y.getFullYear()}`;
   return`Entradas e saídas de ${dm(x)} de ${x.getFullYear()} a ${dm(y)} de ${y.getFullYear()}`}
@@ -1810,10 +1820,12 @@ const pOutW=v=>{if(!v.outAt)return'';if(v.outDrv!==undefined&&v.outDrv!==''){con
 const pIn=v=>{const w=CFG.showWith?pInW(v):'';return fT(v.inAt)+(w?'\n'+w:'')};
 const pOut=v=>{if(!v.outAt)return'';const w=CFG.showWith?pOutW(v):'';return fT(v.outAt)+(w?'\n'+w:'')};
 async function makePdf(shift,opt={}){
-  const r=relRows().slice().reverse(),[pa,pb]=period(),lbl=pdfLabel(pa,pb),dayM=U.rmode!=='m';
-  if(dayM&&!opt.again&&(S.dpdf||{})[pa]){toast('O PDF deste dia já foi gerado','',0,1);return}
-  toast('Gerando PDF…');
-  try{if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await loadScript('lib/jspdf.plugin.autotable.min.js')}catch(e){toast('Não foi possível gerar o PDF','Feche e abra o app de novo',0,1);return}
+  /* opt.day: PDF de um dia certo, sem mexer no que está na tela */
+  const fx=opt.day!=null,mM=fx?false:U.rmode==='m',[pa,pb]=fx?[opt.day,opt.day+864e5]:period(),r=(fx?S.visits.filter(v=>v.inAt>=pa&&v.inAt<pb).sort((x,y)=>y.inAt-x.inAt):relRows()).slice().reverse(),lbl=pdfLabel(pa,pb,mM),dayM=!mM;
+  if(!opt.again)shift=CFG.pdfShift===true&&me()?me().name:'';
+  if(dayM&&!opt.again&&(S.dpdf||{})[pa]){if(!opt.auto)toast('O PDF deste dia já foi gerado','',0,1);return}
+  if(!opt.auto)toast('Gerando PDF…');
+  try{if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await loadScript('lib/jspdf.plugin.autotable.min.js')}catch(e){if(!opt.auto)toast('Não foi possível gerar o PDF','Feche e abra o app de novo',0,1);return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),now=opt.at||Date.now();
   let logo=null;try{const b=await (await fetch('img/logo.png')).blob();logo=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){}
   const done=r.filter(v=>v.outAt),M=40;
@@ -1826,7 +1838,7 @@ async function makePdf(shift,opt={}){
   doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,104,W-M,104);
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('Ao final de todo expediente, envie esta folha para o contato “RH NAS” no WhatsApp do celular da empresa.',M,122);doc.setFont('helvetica','normal');
   if(r.length)doc.autoTable({startY:134,margin:{left:M,right:M,bottom:44},theme:'plain',head:[['#','Nome','Tipo','Veículo','Entrada','Saída']],
-    body:U.rmode==='m'?(()=>{const out=[];let ld=0,n=0;for(const v of r){const d=day0(new Date(v.inAt));if(d!==ld){ld=d;n=0;const c=r.filter(x=>day0(new Date(x.inAt))===d).length;out.push([{content:longDay(d)+' de '+new Date(d).getFullYear()+'  ·  '+plural(c,'registro','registros'),colSpan:6,styles:{fontStyle:'bold',fillColor:[232,232,232],cellPadding:{top:7,bottom:7,left:6,right:4}}}])}out.push([++n,v.name,tlab(v),pVeh(v),pIn(v),pOut(v)])}return out})():r.map((v,i)=>[i+1,v.name,tlab(v),pVeh(v),pIn(v),pOut(v)]),
+    body:mM?(()=>{const out=[];let ld=0,n=0;for(const v of r){const d=day0(new Date(v.inAt));if(d!==ld){ld=d;n=0;const c=r.filter(x=>day0(new Date(x.inAt))===d).length;out.push([{content:longDay(d)+' de '+new Date(d).getFullYear()+'  ·  '+plural(c,'registro','registros'),colSpan:6,styles:{fontStyle:'bold',fillColor:[232,232,232],cellPadding:{top:7,bottom:7,left:6,right:4}}}])}out.push([++n,v.name,tlab(v),pVeh(v),pIn(v),pOut(v)])}return out})():r.map((v,i)=>[i+1,v.name,tlab(v),pVeh(v),pIn(v),pOut(v)]),
     styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:6,bottom:6,left:4,right:4},textColor:[0,0,0],lineColor:[0,0,0]},
     headStyles:{fontStyle:'bold',lineWidth:{bottom:.8},lineColor:[0,0,0]},
     bodyStyles:{lineWidth:{bottom:.25},lineColor:[150,150,150]},
@@ -1839,7 +1851,7 @@ async function makePdf(shift,opt={}){
   if(ns.length){const H=doc.internal.pageSize.getHeight(),CW=W-2*M;
     const foot=()=>{doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(0,0,0);doc.text('Controle de acesso · '+lbl,M,H-22);doc.text('Página '+doc.internal.getNumberOfPages(),W-M,H-22,{align:'right'})};
     const need=h=>{if(y+h>H-52){doc.addPage();foot();y=50}};
-    need(70);y+=12;doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,y,W-M,y);y+=22;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(U.rmode==='m'?'Avisos e ocorrências do mês':'Avisos e ocorrências',M,y);y+=4;
+    need(70);y+=12;doc.setDrawColor(0,0,0);doc.setLineWidth(.8);doc.line(M,y,W-M,y);y+=22;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(mM?'Avisos e ocorrências do mês':'Avisos e ocorrências',M,y);y+=4;
     for(const n of ns){const c=tipo(n),head=c[0]+'  ·  '+fD(n.at)+' às '+fHM(n.at)+(n.by?'  ·  '+n.by:'')+(n.st==='done'?(n.cat==='bloqueio'?'  ·  voltou':'  ·  resolvido'):'');
       doc.setFont('helvetica','normal');doc.setFontSize(10);
       const lines=[];if(n.cat==='bloqueio')lines.push(...doc.splitTextToSize((n.pname||'')+' — '+blockTxt(n)+(n.until?'':(n.why==='desligado'?'':' (sem data para terminar)')),CW));if(n.text)lines.push(...doc.splitTextToSize(String(n.text),CW));
@@ -1849,30 +1861,31 @@ async function makePdf(shift,opt={}){
         for(const im of n.imgs){const src=await imgSrc(im.id);if(!src)continue;const sm=await shrinkSrc(src,420);if(!sm)continue;const k=Math.min(sz/sm.w,sz/sm.h);try{doc.addImage(sm.src,'JPEG',x,y,sm.w*k,sm.h*k)}catch(e){}x+=sz+10}
         y+=sz}
       y+=9;doc.setDrawColor(160,160,160);doc.setLineWidth(.25);doc.line(M,y,W-M,y)}}
-  const blob=doc.output('blob'),fname=fileWhen(pa)+'.pdf';
-  if(!dayM){await save(fname,blob);audit('PDF gerado: '+lbl);saveLocal();return}
+  const blob=doc.output('blob'),fname=fileWhen(pa,mM)+'.pdf';
+  if(!dayM){await save(fname,blob);audit('PDF gerado: '+lbl+(shift?' · plantão '+shift:''));saveLocal();return}
   try{await IDB.put('pdf:'+pa,blob)}catch(e){}
   if(opt.again)return blob;
-  const u=me();S.dpdf[pa]={at:now,by:u?u.name:'',who:shift||'',n:r.length};audit('PDF gerado: '+lbl+(shift?' · plantão '+shift:''));saveLocal();render();
+  const u=me();S.dpdf[pa]=opt.auto?{at:now,by:'',who:shift||'',n:r.length,auto:1}:{at:now,by:u?u.name:'',who:shift||'',n:r.length};audit((opt.auto?'PDF gerado sozinho: ':'PDF gerado: ')+lbl+(shift?' · plantão '+shift:''));if(opt.auto)saveLocal();else{saveLocal();render()}
   if(window.AndroidApp&&AndroidApp.save){try{AndroidApp.save(fname,'application/pdf',await b64of(blob))}catch(e){}}
+  if(opt.auto)return blob;
   toast('PDF do dia gerado','Agora escolha o contato no WhatsApp');
   setTimeout(()=>pdfShare(pa,blob),500);
 }
 function pdfViewer(blob,fname){const url=URL.createObjectURL(blob);
   sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Fechar">${I('x')}</button><h2>${esc(fname.replace(/\.pdf$/,''))}</h2></div><iframe src="${url}" title="PDF" style="width:100%;height:70vh;border:0;border-radius:16px;background:#fff"></iframe>`,r=>{r.querySelector('#xC').onclick=()=>{close();setTimeout(()=>URL.revokeObjectURL(url),1000)}})}
 const b64of=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
-async function pdfShare(pa,blob,opt={}){const g=(S.dpdf||{})[pa];if(!g)return;const sv=U.rmode,sd=U.day;
+async function pdfShare(pa,blob,opt={}){const g=(S.dpdf||{})[pa];if(!g)return;
   if(!blob){try{blob=await IDB.get('pdf:'+pa)}catch(e){}}
-  if(!blob){U.rmode='d';U.day=pa;try{blob=await makePdf(g.who,{again:true,at:g.at})}finally{U.rmode=sv;U.day=sd}}
+  if(!blob)blob=await makePdf(g.who,{again:true,at:g.at,day:pa});
   if(!blob){toast('Não foi possível abrir o PDF','',0,1);return}
-  const fname=(()=>{U.rmode='d';const n=fileWhen(pa)+'.pdf';U.rmode=sv;return n})();
+  const fname=fileWhen(pa,false)+'.pdf';
   if(opt.view){if(window.AndroidApp&&AndroidApp.view){AndroidApp.view(fname,'application/pdf',await b64of(blob));return}pdfViewer(blob,fname);return}
-  if(window.AndroidApp){const b=await b64of(blob);if(AndroidApp.shareWa)AndroidApp.shareWa(fname,'application/pdf',b);else AndroidApp.share(fname,'application/pdf',b);audit('PDF enviado no WhatsApp: '+fname);saveLocal();return}
+  if(window.AndroidApp){const b=await b64of(blob);if(AndroidApp.shareWa)AndroidApp.shareWa(fname,'application/pdf',b);else AndroidApp.share(fname,'application/pdf',b);g.sent=Date.now();audit('PDF enviado no WhatsApp: '+fname);saveLocal();return}
   const file=new File([blob],fname,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});audit('PDF compartilhado: '+fname);saveLocal();return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});g.sent=Date.now();audit('PDF compartilhado: '+fname);saveLocal();return}catch(e){if(e&&e.name==='AbortError')return}}
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF baixado',fname)}
 
-/* ---------- senha, plantão e histórico ---------- */
+/* ---------- senha e histórico ---------- */
 const SHA_K=[],SHA_H=[];{let pc=0;const comp={},mp=Math.pow,mw=mp(2,32);for(let c=2;pc<64;c++){if(!comp[c]){for(let i=0;i<313;i+=c)comp[i]=c;SHA_H[pc]=(mp(c,.5)*mw)|0;SHA_K[pc++]=(mp(c,1/3)*mw)|0}}}
 const sha256=function(a){const rr=(v,n)=>(v>>>n)|(v<<(32-n)),mw=Math.pow(2,32),k=SHA_K;let i,j,res='';const w=[],bl=a.length*8;let h=SHA_H.slice(0,8);
   a+='\x80';while(a.length%64-56)a+='\x00';
@@ -1890,7 +1903,8 @@ const rndHex=n=>{const a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e
 const pinHash=(pin,salt)=>{let h=sha256(salt+':'+String(pin));for(let i=0;i<800;i++)h=sha256(h+salt);return h};
 const pinOk=(u,pin)=>!!u&&pinHash(pin,u.salt)===u.h;
 const mkUser=(name,dev)=>{const salt=rndHex(8);return{id:uid(),name:cleanName(name),salt,h:pinHash('2026',salt),len:4,must:true,dev:!!dev,created:Date.now()}};
-const resetUser=u=>{const salt=rndHex(8);Object.assign(u,{salt,h:pinHash('2026',salt),len:4,must:true,kind:'pin'});delete u.rw};
+const resetUser=(u,full)=>{const salt=rndHex(8),kw=!full&&u.rw&&u.rw.h;Object.assign(u,{salt,h:pinHash(kw?rndHex(16):'2026',salt),len:4,must:true,kind:'pin'});if(!kw)delete u.rw};
+const byWord=u=>!!(u&&u.must&&u.rw&&u.rw.h);
 const isPat=x=>String(x||'').startsWith('pat:');
 const setPin=(u,pin)=>{const salt=rndHex(8),pt=isPat(pin);Object.assign(u,{salt,h:pinHash(pin,salt),len:pt?0:String(pin).length,kind:pt?'pat':'pin',must:false})};
 /* senha por desenho: 3x3 pontos, liga pelo menos 4 */
@@ -1958,17 +1972,17 @@ const lav=(x,cls='')=>`<span class="lav${x&&(x.photo||Number.isInteger(x.avp))?'
 function cropSq(file,sz=256){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,sz,sz);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 /* ---------- tela de entrada (login) ---------- */
 const LK={st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',fails:0,until:0,code:''};
-function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,nk:'',chg:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
+function showLock(){if(ov.classList.contains('on')){ov.classList.remove('on','closing');sh.innerHTML=''}Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,kw:0,nk:'',chg:0});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()}
 function hideLock(){$('#lock').hidden=true;document.body.classList.remove('locked');syncStatus()}
 function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u=S.users.find(x=>x.id===LK.u),wait=now<LK.until;
   const dots=n=>`<div class="pdots${LK.err&&!wait?' shake':''}">${Array.from({length:n},(_,i)=>`<i class="${i<LK.pin.length?'on':''}"></i>`).join('')}</div>`;
   const kp=ok=>`<div class="kpad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button type="button" class="rp" data-k="${k}"${wait?' disabled':''}>${k}</button>`).join('')}${ok?`<button type="button" class="rp kx" data-k="ok"${LK.pin.length<4?' disabled':''}>OK</button>`:'<span></span>'}<button type="button" class="rp" data-k="0"${wait?' disabled':''}>0</button><button type="button" class="rp kx" data-k="del" aria-label="Apagar">${I('bksp')}</button></div>`;
   const who=x=>`<div class="lk-who">${lav(x)}<b>${esc(x.name)}</b></div>`;
   const msg=(t)=>`<p class="lead${LK.err?' err':''}">${esc(LK.err||t)}</p>`;
-  const step=n=>`<div class="ob-step"><span>Passo ${n} de 4</span><i style="--w:${n*25}%"></i></div>`;
+  const step=n=>{const t=LK.kw?3:4;return`<div class="ob-step"><span>Passo ${n} de ${t}</span><i style="--w:${Math.round(n*100/t)}%"></i></div>`};
   const back=(to,t)=>`<button type="button" class="lk-back" data-lb="${to}" aria-label="${t||'Voltar'}">${I('back')}</button>`;
   let b='';
-  if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada controlador de acesso tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}</span>${x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
+  if(LK.st==='pick')b=`<h2>Quem está usando o app?</h2><p class="lead">Cada controlador de acesso tem o seu perfil, com o tema e as opções que preferir.</p><div class="lk-list">${usersSorted().map(x=>`<button type="button" class="row rp" data-lu="${esc(x.id)}">${lav(x)}<span class="tx"><span class="nm">${esc(x.name)}</span>${byWord(x)?'<span class="sub">Entre com sua palavra de recuperação</span>':x.must?'<span class="sub">Primeiro acesso · senha 2026</span>':''}</span>${I('chev')}</button>`).join('')}</div>`;
   else if(LK.st==='pin'&&u)b=back('pick')+who(u)+(u.kind==='pat'&&!u.must?msg(wait?'Muitas tentativas. Espere 30 segundos.':'Desenhe seu padrão')+(wait?'':'<div id="lkPat"></div>'):msg(wait?'Muitas tentativas. Espere 30 segundos.':'Digite sua senha')+dots(u.len||4)+kp(0))+`<div class="lk-foot"><button type="button" class="btn text" data-lf>Esqueci a senha</button></div>`;
   else if(LK.st==='cur'&&u)b=`<button type="button" class="lk-back" data-lx aria-label="Cancelar">${I('x')}</button>`+who(u)+`<h2>Trocar minha senha</h2>`+(u.kind==='pat'?msg(wait?'Muitas tentativas. Espere 30 segundos.':'Primeiro, desenhe seu padrão atual')+(wait?'':'<div id="lkPat"></div>'):msg(wait?'Muitas tentativas. Espere 30 segundos.':'Primeiro, digite sua senha atual')+dots(u.len||4)+kp(0));
   else if(LK.st==='obName'&&u)b=step(1)+`<h2>Como você quer ser chamado?</h2>`+msg('Confira o seu nome. Pode deixar como está, completar com o sobrenome ou usar um apelido. É assim que você aparece no app.')+`<label class="f"><input id="lkNm" autocomplete="off" maxlength="40" value="${esc(u.name)}" placeholder="Seu nome"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-obn aria-label="Próximo">${I('arrow')}</button></div>`;
@@ -1979,9 +1993,9 @@ function lockDraw(){const L=$('#lock');if(L.hidden)return;const now=Date.now(),u
   else if(LK.st==='new'&&u){const pt=(LK.nk||(u.kind==='pat'&&!u.must?'pat':'pin'))==='pat';b=(LK.chg?`<button type="button" class="lk-back" data-lx aria-label="Cancelar">${I('x')}</button>`:'')+(LK.ob?step(3):who(u))+`<h2>Crie sua senha</h2><div class="lk-kind"><div class="opts"><button type="button" class="rp${pt?'':' on'}" data-nk="pin">Números</button><button type="button" class="rp${pt?' on':''}" data-nk="pat">Desenho</button></div></div>`+(pt?msg('Desenhe um padrão ligando pelo menos 4 pontos. Toda vez que entrar, você desenha o mesmo padrão.')+'<div id="lkPat"></div>':msg('De 4 a 6 números. Não pode ser 2026.')+dots(6)+kp(1))}
   else if(LK.st==='new2'&&u)b=who(u)+(isPat(LK.tmp)?`<h2>Repita o padrão</h2>`+msg('Desenhe o mesmo padrão de novo.')+'<div id="lkPat"></div>':`<h2>Repita a senha</h2>`+msg('Digite a mesma senha de novo.')+dots(LK.tmp.length)+kp(0));
   else if(LK.st==='word'&&u)b=(LK.ob?step(4):who(u))+`<h2>Crie sua palavra de recuperação</h2>`+msg('Pode ser qualquer coisa simples que você vá lembrar, como o nome de um bicho de estimação ou do seu time. Se esquecer a senha, é com ela que você cria uma nova.')+`<div class="warnbox" style="margin:4px 0 12px"><b>Guarde bem</b><span>O app não envia código por SMS nem por e-mail. Se você esquecer a senha e a palavra, outro controlador de acesso vai ter que voltar sua senha para 2026 ou apagar seu usuário e criar de novo.</span></div>`+`<label class="f"><input id="lkW" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lw aria-label="Salvar e entrar">${I('arrow')}</button></div>`;
-  else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para outro controlador de acesso entrar no perfil dele, ir em Configurações › Controladores de acesso e tocar na chave ao lado do seu nome. Sua senha volta para <b>2026</b> e você cria uma nova.</p>`;
+  else if(LK.st==='forgot'&&u)b=back('pin')+who(u)+`<h2>Esqueci a senha</h2>${u.rw?`<div class="mlist"><button type="button" class="mi rp" data-lr><span class="mic">${I('shield')}</span><span class="tx"><b>Usar minha palavra de recuperação</b><small>A palavra que você criou junto com a senha</small></span>${I('chev')}</button></div>`:''}<p class="note" style="margin-top:14px">${u.rw?'Ou peça':'Peça'} para outro controlador de acesso entrar no perfil dele, ir em Configurações › Controladores de acesso e tocar na chave ao lado do seu nome. ${u.rw?'Aí você entra com a sua palavra de recuperação':'Sua senha volta para <b>2026</b>'} e cria uma senha nova.</p>`;
   else if(LK.st==='auth'){const a=S.users.find(x=>x.id===LK.for);b=back('forgot')+(a?who(a):'')+msg(wait?'Muitas tentativas. Espere 30 segundos.':(a&&a.kind==='pat'?'Padrão de ':'Senha de ')+(a?a.name:'')+' para liberar '+(u?u.name:''))+(a&&a.kind==='pat'?(wait?'':'<div id="lkPat"></div>'):dots(a?a.len||4:4)+kp(0))}
-  else if(LK.st==='rcode'&&u)b=back('forgot')+who(u)+`<h2>Palavra de recuperação</h2>`+msg('Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`;
+  else if(LK.st==='rcode'&&u)b=back(byWord(u)?'pick':'forgot')+who(u)+`<h2>${byWord(u)?'Entre com sua palavra de recuperação':'Palavra de recuperação'}</h2>`+msg(byWord(u)?'Sua senha foi apagada. Digite a palavra de recuperação que você criou e depois crie uma senha nova.':'Digite a palavra que você criou junto com a senha.')+`<label class="f"><input id="lkRc" autocomplete="off" maxlength="60" placeholder="Sua palavra de recuperação"></label><div class="lk-go"><button type="button" class="ibt pri big rp" data-lrc aria-label="Confirmar">${I('arrow')}</button></div>`+(byWord(u)?`<p class="note" style="margin-top:14px">Esqueceu a palavra? Peça para outro controlador de acesso ir em Configurações › Controladores de acesso e tocar duas vezes na chave ao lado do seu nome. Aí você entra com <b>2026</b>.</p>`:'');
   else{LK.st='pick';return lockDraw()}
   L.innerHTML=`<div class="lk-top${['pin','cur','new','new2','auth','obName','obPhoto','word'].includes(LK.st)?' sm':''}"><div class="lk-brand">${esc(CFG.place&&CFG.place!=='Portaria'?CFG.place:'NAS Portaria')}</div>${['pin','cur','new','new2','auth'].includes(LK.st)?`<svg class="lk-art lk-pin" viewBox="0 0 320 96" aria-hidden="true"><rect x="18" y="30" width="148" height="44" rx="22" fill="rgba(255,255,255,.16)"/><circle cx="46" cy="52" r="8" fill="#fff"/><circle cx="76" cy="52" r="8" fill="#fff"/><circle cx="106" cy="52" r="8" fill="#fff"/><circle cx="136" cy="52" r="8" fill="#fff" opacity=".4"/><g transform="translate(196 2)"><path d="M26 40V28a26 26 0 0 1 52 0v12" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="10" y="38" width="84" height="52" rx="14" fill="#fff"/><circle cx="52" cy="60" r="8" fill="#3b5bfd"/><rect x="48" y="62" width="8" height="16" rx="4" fill="#3b5bfd"/></g><g transform="translate(286 54) rotate(-35)"><circle cx="0" cy="0" r="11" fill="none" stroke="#ffd36b" stroke-width="6"/><path d="M11 0H34M26 0V8M32 0V6" stroke="#ffd36b" stroke-width="6" stroke-linecap="round"/></g><circle cx="180" cy="20" r="2.5" fill="#fff" opacity=".45"/><circle cx="306" cy="18" r="3" fill="#fff" opacity=".5"/><circle cx="20" cy="14" r="2" fill="#fff" opacity=".4"/></svg>`:`<svg class="lk-art" viewBox="0 0 320 130" aria-hidden="true"><path d="M0 118H320" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M14 124H70M110 124H190M230 124H300" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/><rect x="22" y="44" width="66" height="74" rx="8" fill="rgba(255,255,255,.16)"/><path d="M16 46L55 22L94 46Z" fill="#fff" opacity=".95"/><rect x="32" y="56" width="46" height="26" rx="5" fill="#cfe0ff"/><path d="M36 78L50 60M52 78L66 60" stroke="#fff" stroke-width="4" opacity=".6"/><rect x="34" y="90" width="18" height="28" rx="3" fill="rgba(255,255,255,.35)"/><rect x="60" y="92" width="18" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="104" y="80" width="14" height="38" rx="4" fill="#fff"/><circle cx="111" cy="80" r="9" fill="#fff"/><circle cx="111" cy="80" r="4" fill="#3b5bfd"/><g transform="rotate(-24 111 80)"><rect x="111" y="75" width="150" height="10" rx="5" fill="#fff"/><rect x="132" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="164" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="196" y="75" width="14" height="10" fill="#ff5a6e"/><rect x="228" y="75" width="14" height="10" fill="#ff5a6e"/></g><g transform="translate(196 70)"><path d="M8 36C8 30 12 27 18 26L30 12C33 8 37 6 42 6H74C80 6 84 9 87 14L96 26C104 27 110 31 110 38V44C110 47 108 48 105 48H11C9 48 8 47 8 45Z" fill="#fff"/><path d="M36 12H54V26H24ZM60 12H76C79 12 81 14 83 17L88 26H60Z" fill="#cfe0ff"/><rect x="100" y="32" width="8" height="5" rx="2" fill="#ffd36b"/><circle cx="32" cy="48" r="11" fill="#1d2a8a"/><circle cx="32" cy="48" r="4.5" fill="#fff"/><circle cx="88" cy="48" r="11" fill="#1d2a8a"/><circle cx="88" cy="48" r="4.5" fill="#fff"/></g><circle cx="276" cy="26" r="3" fill="#fff" opacity=".5"/><circle cx="296" cy="44" r="2" fill="#fff" opacity=".4"/><circle cx="160" cy="18" r="2.5" fill="#fff" opacity=".45"/></svg>`}</div><div class="lk-body">${b}</div>`;
   const pb=$('#lkPat');if(pb)patPad(pb,(q,api)=>{if(Date.now()<LK.until)return;
@@ -2006,16 +2020,16 @@ function lockSubmit(){const u=S.users.find(x=>x.id===LK.u);
   else if(LK.st==='new2'){if(LK.pin!==LK.tmp){const pt=isPat(LK.tmp);LK.st='new';LK.nk=pt?'pat':'pin';LK.pin='';LK.tmp='';LK.err=pt?'Os padrões não são iguais. Desenhe de novo.':'As senhas não são iguais. Crie de novo.';return lockDraw()}
     const first=u.must;setPin(u,LK.pin);audit((LK.chg?'Trocou a própria senha':LK.auth?'Senha nova criada (liberada por '+LK.auth+')':first?'Criou a senha no primeiro acesso':'Senha criada')+(u.kind==='pat'?' (desenho)':' (números)'),u.name);LK.pin='';LK.tmp='';
     if(LK.chg){LK.chg=0;saveLocal();LK.st='pick';LK.u='';hideLock();toast('Senha trocada',u.kind==='pat'?'No próximo acesso, desenhe o novo padrão':'Use a nova senha no próximo acesso');return}
-    if(!u.rw||LK.ob){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
+    if(!u.rw||(LK.ob&&!LK.kw)){saveLocal();LK.st='word';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},60);return}saveLocal();return finishLogin()}
   lockDraw()}
 function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const now=Date.now();
-  CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k]}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
-  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,nk:'',chg:0});
+  CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k];if(pf.pdfShift===undefined)CFG.pdfShift=false}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
+  hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,kw:0,nk:'',chg:0});
   /* cada perfil começa do zero: Início, aba Funcionários, sem busca nem filtros */
   for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
   for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
-  setTimeout(()=>{if(!$('#lock').hidden)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)briefSheet(un)},400)}
+  setTimeout(()=>{if(!$('#lock').hidden)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)return briefSheet(un);pdfAsk()},400);setTimeout(autoPdf,1200)}
 $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-lu],[data-lb],[data-lf],[data-la],[data-lr],[data-lok],[data-lrc],[data-lw],[data-obn],[data-obp],[data-avp],#obCam,#obIni,[data-tr-n],[data-tr-b],[data-tr-s],[data-tp],[data-nk],[data-lx]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.nk!==undefined){LK.nk=d.nk;LK.pin='';LK.err='';buzz();return lockDraw()}
   if(d.lx!==undefined){Object.assign(LK,{st:'pick',u:'',pin:'',tmp:'',err:'',chg:0,nk:''});return hideLock()}
@@ -2028,13 +2042,13 @@ $('#lock').addEventListener('click',e=>{const b=e.target.closest('[data-k],[data
    if(b.id==='obCam'){const f=$('#obF');if(f){f.onchange=async ev=>{const fl=ev.target.files[0];if(!fl||!u)return;try{u.photo=await cropSq(fl);delete u.avp;saveLocal();lockDraw()}catch(err){toast('Não foi possível usar essa foto','',0,1)}};f.click()}return}
    if(d.obp!==undefined&&u){if(u.photo||Number.isInteger(u.avp))audit('Escolheu a foto do perfil',u.name);LK.st='new';LK.pin='';LK.err='';buzz();return lockDraw()}
 }
-  if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.nk='';LK.st='pin';buzz();return lockDraw()}
+  if(d.lu!==undefined){LK.u=d.lu;LK.pin='';LK.err='';LK.nk='';LK.kw=0;LK.st=byWord(S.users.find(x=>x.id===d.lu))?'rcode':'pin';buzz();lockDraw();if(LK.st==='rcode')setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lb!==undefined){LK.st=d.lb||'pick';LK.pin='';LK.err='';return lockDraw()}
   if(d.lf!==undefined){LK.st='forgot';LK.pin='';LK.err='';return lockDraw()}
   if(d.la!==undefined){const tu=S.users.find(x=>x.id===LK.u);if(tu&&tu.dev)return;LK.for=d.la;LK.st='auth';LK.pin='';LK.err='';return lockDraw()}
   if(d.lr!==undefined){LK.st='rcode';LK.err='';lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lok!==undefined)return finishLogin();
-  if(d.lrc!==undefined){if(Date.now()<LK.until){LK.err='Muitas tentativas. Espere 30 segundos.';return lockDraw()}const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkRc').value);if(u&&u.rw&&v&&pinHash(v,u.rw.salt)===u.rw.h){LK.fails=0;LK.auth='palavra de recuperação';LK.st='new';LK.pin='';LK.err='';return lockDraw()}LK.fails++;LK.err='Palavra errada.';if(LK.fails>=5){LK.fails=0;LK.until=Date.now()+30000;LK.err='Muitas tentativas. Espere 30 segundos.';setTimeout(()=>{LK.err='';lockDraw()},30100)}lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
+  if(d.lrc!==undefined){if(Date.now()<LK.until){LK.err='Muitas tentativas. Espere 30 segundos.';return lockDraw()}const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkRc').value);if(u&&u.rw&&v&&pinHash(v,u.rw.salt)===u.rw.h){LK.fails=0;LK.auth='palavra de recuperação';LK.pin='';LK.err='';if(byWord(u)&&!u.photo&&!Number.isInteger(u.avp)){LK.ob=true;LK.kw=1;LK.st='obName';lockDraw();setTimeout(()=>{const x=$('#lkNm');if(x){x.focus();x.select()}},80);return}LK.st='new';return lockDraw()}LK.fails++;LK.err='Palavra errada.';if(LK.fails>=5){LK.fails=0;LK.until=Date.now()+30000;LK.err='Muitas tentativas. Espere 30 segundos.';setTimeout(()=>{LK.err='';lockDraw()},30100)}lockDraw();setTimeout(()=>{const x=$('#lkRc');x&&x.focus()},50);return}
   if(d.lw!==undefined){const u=S.users.find(x=>x.id===LK.u),v=rwNorm($('#lkW').value);if(!u)return;if(v.length<3){LK.err='Escreva pelo menos 3 letras.';lockDraw();setTimeout(()=>{const x=$('#lkW');x&&x.focus()},50);return}setRw(u,v);audit('Criou a palavra de recuperação',u.name);saveLocal();if(LK.ob){LK.ob=false;audit('Concluiu o primeiro acesso',u.name);saveLocal();return finishLogin()}return finishLogin()}
   if(d.k!==undefined)lockKey(d.k)});
 document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.matches('input,textarea'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lockKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();lockKey('del')}else if(e.key==='Enter'){lockKey('ok')}});
@@ -2057,8 +2071,8 @@ async function factoryReset(who,keep,why){
   const now=Date.now();
   Object.assign(S,{people:[],cars:[],visits:[],notes:[],rmq:[],gone:[],dpdf:{},audit:[],users:[],rec:null,resetAt:now,gbk:false});
   for(const k of Object.keys(CFG))delete CFG[k];Object.assign(CFG,{op:'',place:'Portaria'});
-  if(Array.isArray(keep)&&keep.length)S.users=keep.map(x=>mkUser(x.name,x.dev));
-  ensureUsers();S.audit=[{t:now,u:who,a:'App redefinido com o aceite de todos'+(why?' (motivo: '+why+')':'')+': tudo apagado, senhas de volta para 2026'}];
+  if(Array.isArray(keep)&&keep.length)S.users=keep.map(x=>{const n=mkUser(x.name,x.dev);if(x.rw&&x.rw.h){n.rw=x.rw;resetUser(n)}return n});
+  ensureUsers();S.audit=[{t:now,u:who,a:'App redefinido com o aceite de todos'+(why?' (motivo: '+why+')':'')+': tudo apagado, senhas apagadas (cada um entra com a palavra de recuperação, ou 2026 se não tiver)'}];
   saveLocal();try{localStorage.removeItem(LSC)}catch(e){}
   setTimeout(()=>{history.replaceState(null,'',location.pathname+'#entrada');location.reload()},300)}
 /* ---------- cadastro em lote pela foto de uma lista ---------- */
@@ -2125,7 +2139,7 @@ function changeRw(){const u=me();if(!u)return;
       setRw(u,v);audit('Trocou a palavra de recuperação');saveLocal();close();toast('Palavra de recuperação trocada')};
   })}
 function changePin(){const u=me();if(!u)return;close();
-  setTimeout(()=>{Object.assign(LK,{st:'cur',u:u.id,pin:'',tmp:'',for:'',auth:'',err:'',ob:false,nk:'',chg:1});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()},300)}
+  setTimeout(()=>{Object.assign(LK,{st:'cur',u:u.id,pin:'',tmp:'',for:'',auth:'',err:'',ob:false,kw:0,nk:'',chg:1});$('#lock').hidden=false;document.body.classList.add('locked');syncStatus();lockDraw()},300)}
 function auditSheet(){if(!isDev())return;let q='',lim=300;
   const draw=r=>{const all=(S.audit||[]).slice().reverse().filter(x=>!q||fold(x.u+' '+x.a).includes(fold(q)));let h='',ld='';
     for(const x of all.slice(0,lim)){const d=fD(x.t);if(d!==ld){ld=d;h+=`<div class="sec">${longDay(x.t)} de ${new Date(x.t).getFullYear()}</div>`}h+=`<div class="aud"><b>${fHM(x.t)}</b><span><em>${esc(x.u)}</em> ${esc(x.a)}</span></div>`}
@@ -2242,7 +2256,7 @@ function rmSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u
 function rsAsk(){const u=me();if(!u)return;const ex=rmAll().find(isRs);if(ex)return rsSheet(ex.id);
   const n=S.users.length,cnt=`${plural(S.people.length,'pessoa','pessoas')}, ${plural(S.cars.length,'veículo','veículos')}, ${plural(S.visits.length,'registro','registros')} e ${plural(S.notes.length,'aviso','avisos')}`;
   sheet(`<form id="rsf"><div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Cancelar">${I('x')}</button><h2>Redefinir o aplicativo</h2></div>
-  <div class="warnbox"><b>Se todos aceitarem, apaga tudo e não tem volta</b><span>Vai apagar ${cnt}, as fotos, os PDFs, o histórico e o backup em Downloads/Portaria. As senhas de todos os controladores de acesso voltam para 2026.</span></div>
+  <div class="warnbox"><b>Se todos aceitarem, apaga tudo e não tem volta</b><span>Vai apagar ${cnt}, as fotos, os PDFs, o histórico e o backup em Downloads/Portaria. As senhas são apagadas: cada controlador de acesso entra com a palavra de recuperação dele e cria uma senha nova (quem não tem palavra entra com 2026).</span></div>
   <p class="note">${n>1?`O pedido aparece em Avisos para os ${n} controladores de acesso. A redefinição só acontece quando <b>todos</b> aceitarem. Se alguém recusar, nada é apagado. O seu pedido já conta como aceite.`:'Você é o único controlador de acesso, então a redefinição acontece assim que você confirmar.'}</p>
   <label class="f"><span>Motivo</span><textarea id="rsW" rows="3" maxlength="300" placeholder="Explique por que o app deve ser redefinido. Todos vão ler."></textarea></label>
   ${secretField(u,'rsP','Sua senha, para confirmar')}
@@ -2257,7 +2271,7 @@ function rsAsk(){const u=me();if(!u)return;const ex=rmAll().find(isRs);if(ex)ret
       toast('Pedido enviado','Aparece em Avisos para todos responderem')};
   })}
 function rsDo(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q||!isRs(q)||rmState(q)!=='approved'||busy('reset',5000))return;
-  const keep=S.users.map(x=>({name:x.name,dev:!!x.dev}));close();toast('Todos aceitaram','Apagando tudo…');setTimeout(()=>factoryReset(q.byName,keep,q.why),600)}
+  const keep=S.users.map(x=>({name:x.name,dev:!!x.dev,rw:x.rw&&x.rw.h?{...x.rw}:null}));close();toast('Todos aceitaram','Apagando tudo…');setTimeout(()=>factoryReset(q.byName,keep,q.why),600)}
 function rsSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u=me();if(!u)return;
   if(q.by===u.id){const nw=rmNews(q);if(nw.length){q.told={...(q.told||{})};for(const x of nw)q.told[x.id]=Date.now();saveLocal();render()}}
   const st=rmState(q),c=rmCount(q),isBy=q.by===u.id,my=(q.votes||{})[u.id];
@@ -2266,7 +2280,7 @@ function rsSheet(id){const q=(S.rmq||[]).find(x=>x.id===id);if(!q)return;const u
   <h2 style="margin-top:10px">Redefinir o aplicativo</h2>
   <p class="lead">Pedido de ${esc(q.byName)} · ${longDay(q.at)} às ${fHM(q.at)}</p>
   <p class="ntext"><b>Motivo:</b> ${esc(q.why)}</p>
-  <div class="warnbox"><b>O que acontece se todos aceitarem</b><span>Apaga todos os cadastros, veículos, registros, avisos, fotos, PDFs e o histórico. As senhas de todos voltam para 2026, e cada um cria a sua de novo.</span></div>
+  <div class="warnbox"><b>O que acontece se todos aceitarem</b><span>Apaga todos os cadastros, veículos, registros, avisos, fotos, PDFs e o histórico. As senhas são apagadas: cada um entra com a palavra de recuperação dele e cria uma senha nova (quem não tem palavra entra com 2026).</span></div>
   <p class="note">${st==='rejected'?'Alguém recusou. Nada foi apagado.':st==='approved'?'Todos aceitaram.':`Precisa que todos aceitem: ${c.ok} de ${c.total} até agora.`}</p>
   <div class="pick">${vl}</div>
   ${st==='open'&&!my?`<div class="qa"><button type="button" class="pri rp" id="rmOk" style="--c:#16a34a"><span class="qi">${I('check')}</span>Aceitar</button><button type="button" class="rp" id="rmNo" style="--c:#e5384f"><span class="qi">${I('x')}</span>Recusar</button></div>`:''}
@@ -2438,7 +2452,7 @@ function tick(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+p
 
   if(d.getSeconds()===0){pltDraw()}
   if(d.getSeconds()===0)document.querySelectorAll('[data-since]').forEach(el=>el.textContent=dur(Date.now()-Number(el.dataset.since)));
-  if(day0()!==lastDay){lastDay=day0();render()}}
+  if(day0()!==lastDay){lastDay=day0();render();setTimeout(autoPdf,1500)}}
 tick();setInterval(tick,1000);
 start();
 if(!window.AndroidApp&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
