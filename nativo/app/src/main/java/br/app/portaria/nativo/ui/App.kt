@@ -119,7 +119,6 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     var pdfAberto by remember { mutableStateOf<java.io.File?>(null) }
     var relatorio by remember { mutableStateOf(false) }
-    var fotoNomes by remember { mutableStateOf(false) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // som: só a cena que está na tela faz barulho
     if (animar) remember { SomAndroid(ctx).also { Som.tocador = it } }
@@ -229,21 +228,15 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     androidx.compose.runtime.SideEffect {
         Som.ouvindo = when {
-            fotoNomes || editar != null || relatorio || personagem -> null
+            editar != null || relatorio || personagem -> null
             aba == Aba.INICIO -> guarita
             aba == Aba.ENTRADA -> escritorio
             else -> saida
         }
     }
-    if (fotoNomes) {
-        BackHandler { fotoNomes = false }
-        FotoNomes(repo, onFechar = { msg -> fotoNomes = false; if (msg != null) avisa(msg, null) })
-        return
-    }
     if (editar != null) {
         BackHandler { editar = null }
-        Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) },
-            onFoto = { editar = null; fotoNomes = true })
+        Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) })
         return
     }
     if (relatorio) {
@@ -679,7 +672,7 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         }
         return
     }
-    Dialogo(onFechar) { Column(Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState())) {
+    Dialogo(onFechar) {
         Text("AJUSTES", style = txt(18, bold = true))
         Spacer(Modifier.height(12.dp))
         Text("Nome do controlador de acesso", style = txt(10, Cor.cinza))
@@ -704,6 +697,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.17", style = txt(9, Cor.cinza))
-    } }
+        Text("Versão nativa 0.3.18", style = txt(9, Cor.cinza))
+    }
 }
