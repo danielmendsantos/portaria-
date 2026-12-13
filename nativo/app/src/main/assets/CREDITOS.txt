@@ -127,3 +127,14 @@ Guarita, rua, portão, escritório e carros: desenhados para este app.
 FONTE
 
 Inter, de Rasmus Andersson e The Inter Project Authors (SIL Open Font License 1.1).
+
+SONS
+
+Todos CC0 (domínio público), do OpenGameArt.org, misturados e ajustados para este app:
+• Carro (chegada, motor, partida, desligar, portas, buzina; a moto usa os mesmos, mais agudos): "Car Sound Effects Pack" de ggbotnet
+• Gerador: "Generator (loop)" de ycbcr
+• Chuva: "AMB Rain Loop 1" de kresiek-the-furry
+• Trovão, interruptor, portinha e depósito: "100 CC0 SFX #2" de rubberduck
+• Portão (trilho e batida) e porta abrindo: "100 CC0 metal and wood SFX" e "30 CC0 SFX loops" de rubberduck
+• Porta fechando: "4 Door Closes" de starninjas
+O motor do portão e o bip do botão foram gerados por computador para este app.

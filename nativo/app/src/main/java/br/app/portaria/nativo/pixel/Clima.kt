@@ -23,6 +23,7 @@ object Clima {
     private var proximo = 4f
     private var flash = 0f
     private val r = Random(3)
+    private var trovao = 0f
 
     /** Clarão do relâmpago agora (0..1). */
     val clarao get() = flash
@@ -30,10 +31,13 @@ object Clima {
     fun passo(dt: Float) {
         t += dt
         flash = max(0f, flash - dt * 4.5f)
+        // o trovão chega um pouquinho depois do clarão (dentro do prédio, mais baixo)
+        if (trovao > 0f) { trovao -= dt; if (trovao <= 0f) Som.toca("trovao", volume = if (Som.laFora) 1f else .4f) }
         if (!tempestade) return
         proximo -= dt
         if (proximo <= 0f) {
             flash = 1f
+            if (trovao <= 0f) trovao = .5f + r.nextFloat() * 1.5f
             // às vezes vem um segundo clarão logo depois
             proximo = if (r.nextInt(3) == 0) .25f else 5f + r.nextFloat() * 9f
         }

@@ -156,6 +156,11 @@ class Andar(val id: String, private val predio: Predio) {
     private val r get() = predio.r
     val gente = ArrayList<Ator>()
     var abertura = 0f; private set
+    private var tSom = -9f
+    private var tAgora = 0f
+    /** Só faz barulho o andar que está na tela. */
+    private fun som(nome: String) { if (predio.andares.getOrNull(predio.atual) === this) Som.toca(nome, predio) }
+    private fun somPorta() { if (tAgora - tSom > 1.6f) { tSom = tAgora; som("porta") } }
 
     private val fundo = if (id == "escritorio") "cena/escritorio.png" else "cena/andares/$id.png"
     private val info: JSONObject by lazy { Arte.json(if (id == "escritorio") "cena/escritorio.json" else "cena/andares/$id.json") }
@@ -395,7 +400,7 @@ class Andar(val id: String, private val predio: Predio) {
     fun chegaPelaEntrada(d: Dentro) {
         val e = entrada ?: intArrayOf(porta?.ax?.toInt() ?: 180, porta?.ay?.toInt() ?: 200)
         val a = Ator(d.id, d.av, e[0].toFloat(), e[1].toFloat()).apply { vel = 24f + r.nextFloat() * 8f; alpha = 0f; dir = 2; papel = "chegando" }
-        a.roteiro(Fade(1f, 2.5f), Vai(e[0].toFloat(), e[1] + 16f), Faz { it.papel = "" })
+        a.roteiro(Faz { somPorta() }, Fade(1f, 2.5f), Vai(e[0].toFloat(), e[1] + 16f), Faz { it.papel = "" })
         gente.add(a)
     }
 
@@ -424,7 +429,7 @@ class Andar(val id: String, private val predio: Predio) {
         val escritorio = predio.andares[0]
         if (e != null) {
             for ((x, y) in caminho(sx, sy, e[0].toFloat(), e[1] + 10f)) a.roteiro(Vai(x, y))
-            a.roteiro(Vai(e[0].toFloat(), e[1].toFloat()), Vira(0), Fade(0f, 2.5f), Faz { it.fim = true; predio.saiu(it.id) })
+            a.roteiro(Vai(e[0].toFloat(), e[1].toFloat()), Vira(0), Faz { somPorta() }, Fade(0f, 2.5f), Faz { it.fim = true; predio.saiu(it.id) })
         } else if (p != null && escritorio !== this) {
             for ((x, y) in caminho(sx, sy, p.ax, p.ay)) a.roteiro(Vai(x, y))
             a.roteiro(Vai(p.ax, p.ay), Faz { it.dados = 1 }, Ate { abertura > .9f }, Vai(p.ex, p.ey, 18f), Fade(0f, 5f),
@@ -451,6 +456,8 @@ class Andar(val id: String, private val predio: Predio) {
         }
         gente.removeAll { it.fim }
         val quer = gente.any { (it.papel == "porta") || (it.papel == "saindo" && it.dados == 1) }
+        tAgora += dt
+        if (quer && abertura == 0f) som("portinha")
         abertura = if (quer) minOf(1f, abertura + dt * 3f) else maxOf(0f, abertura - dt * 2f)
     }
 

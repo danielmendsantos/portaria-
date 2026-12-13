@@ -1,5 +1,6 @@
 package br.app.portaria.nativo
 
+import br.app.portaria.nativo.pixel.Som
 import br.app.portaria.nativo.ui.Alertas
 import br.app.portaria.nativo.ui.FotoNomes
 import br.app.portaria.nativo.dados.Alerta
@@ -416,5 +417,26 @@ class TelasTest {
         val a = Alerta("INMET", "Tempestade", "Exemplo de desenho da caixa (teste).", "Perigo Potencial", 0xFFFFFF00, "2026-12-13 10:00", "2026-12-14 10:00")
         rule.setContent { Alertas(listOf(a)) {} }
         foto("f2_alertas")
+    }
+
+    /** Os sons tocam na hora certa, e só a cena que está na tela faz barulho. */
+    @Test fun sons() {
+        val g = Guarita(); val s = Saida()
+        g.sync(emptyList(), emptyList()); s.sync(emptyList(), g.rua)
+        Som.historico.clear(); Som.ouvindo = g
+        g.entra("m1", Avatar.aleatorio(false), "azul")
+        g.entra("p1", Avatar.aleatorio(true), "moto:preto")
+        roda(g, 25f)
+        val h = Som.historico.toList()
+        for (n in listOf("carro_chega", "moto_chega", "botao", "portao_abre", "portao_fecha", "carro_estaciona", "moto_estaciona", "porta"))
+            assertTrue("faltou $n em $h", n in h)
+        assertTrue(h.indexOf("botao") < h.indexOf("portao_abre"))
+        Som.historico.clear()
+        g.sai("m1", Avatar.aleatorio(false), "azul"); s.sai("m1", Avatar.aleatorio(false), "azul")
+        roda(g, 30f); roda(s, 30f)
+        val h2 = Som.historico.toList()
+        assertTrue("$h2", h2.count { it == "carro_liga" } == 1 && h2.count { it == "carro_sai" } == 1)
+        assertTrue(h2.indexOf("carro_liga") < h2.indexOf("carro_sai"))
+        Som.ouvindo = null
     }
 }

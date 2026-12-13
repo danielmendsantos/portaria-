@@ -4,7 +4,7 @@ package br.app.portaria.nativo.pixel
 class Saida : Cena {
     override val w = Rua.W
     override val h = Rua.H
-    val rua = Rua(auto = true)
+    val rua = Rua(auto = true).also { it.dono = this }
     private var lado = false
 
     private var lista: List<Pair<String, String>> = emptyList()

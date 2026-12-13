@@ -40,7 +40,7 @@ class Guarita : Cena {
 
     override val w = W
     override val h = H
-    val rua = Rua(auto = false)
+    val rua = Rua(auto = false).also { it.dono = this }
     /** Avisa quando quem entrou chegou na porta do prédio. */
     var chegou: (String) -> Unit
         get() = rua.chegou
@@ -104,7 +104,7 @@ class Guarita : Cena {
                 if (Carros.moto(carro)) garupa = caronas.firstOrNull()?.second
             }
             if (vao.isNotEmpty()) a.roteiro(Ate { rua.atores.none { it.papel == "carona" && !it.fim } }, Pausa(1.2f))
-            a.roteiro(Vai(Rua.GX + 20f, Rua.FAIXA_ESQ, 80f), Vai(Rua.GX, 214f))
+            a.roteiro(Faz { rua.som(Som.veiculo(carro) + "_chega") }, Vai(Rua.GX + 20f, Rua.FAIXA_ESQ, 80f), Vai(Rua.GX, 214f))
             rua.caronas[id] = caronas
             rua.roteiroEntraDeCarro(a)
             rua.atores.add(a)
@@ -162,7 +162,7 @@ class Guarita : Cena {
                 // ainda estava chegando: dá meia-volta
                 a.fila.clear(); rua.solta(id); a.papel = "saindo"; a.vel = 42f
                 if (a.y < Rua.FY + 6f) a.roteiro(Vai(Rua.GX, 104f, 26f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto }, Vai(Rua.GX, 150f, 30f), Faz { rua.solta(it.id) })
-                a.roteiro(Vai(Rua.GX, Rua.FAIXA_DIR - 4f, 30f), Vai(Rua.W + 60f, Rua.FAIXA_DIR, 60f), desceCaronas(), Faz { it.fim = true })
+                a.roteiro(Faz { rua.som(Som.veiculo(carro) + "_sai") }, Vai(Rua.GX, Rua.FAIXA_DIR - 4f, 30f), Vai(Rua.W + 60f, Rua.FAIXA_DIR, 60f), desceCaronas(), Faz { it.fim = true })
             } else {
                 // quem desceu do carro e ia a pé para o prédio volta junto
                 for ((cid, _) in caronas) rua.atores.removeAll { it.id == cid && it.papel == "andando" }
@@ -212,7 +212,7 @@ class Guarita : Cena {
     /** Vai até o interruptor e aperta: a luz troca (acende ou apaga). */
     private fun roteiroLuz(acende: Boolean) = arrayOf(
         Vai(INTERRUPTOR_EM.first, INTERRUPTOR_EM.second), Vira(3), Faz { it.pose = Pose.APERTANDO; tAperta = 0f }, Pausa(.45f),
-        Faz { luzAcesa = acende }, Pausa(.3f), Faz { it.pose = Pose.EM_PE }, Pausa(.3f),
+        Faz { luzAcesa = acende; Som.toca("interruptor", this@Guarita) }, Pausa(.3f), Faz { it.pose = Pose.EM_PE }, Pausa(.3f),
     )
 
     private fun controlador(dt: Float) {
@@ -227,7 +227,7 @@ class Guarita : Cena {
             if (!luzAcesa) guarda.roteiro(*roteiroLuz(true))
             guarda.roteiro(
                 Vai(BOTAO_EM.first, BOTAO_EM.second), Vira(3), Faz { it.pose = Pose.APERTANDO; tAperta = 0f }, Pausa(.5f),
-                Faz { rua.abrir(); botaoAceso = 1.5f }, Pausa(.4f), Faz { it.pose = Pose.EM_PE; it.dados = 2 }, Pausa(.6f),
+                Faz { Som.toca("botao", this@Guarita); rua.abrir(); botaoAceso = 1.5f }, Pausa(.4f), Faz { it.pose = Pose.EM_PE; it.dados = 2 }, Pausa(.6f),
             )
             return
         }

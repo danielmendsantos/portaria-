@@ -66,6 +66,7 @@ import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
 import br.app.portaria.nativo.pixel.Arte
 import br.app.portaria.nativo.pixel.Clima
+import br.app.portaria.nativo.pixel.Som
 import br.app.portaria.nativo.dados.Tempo
 import br.app.portaria.nativo.pixel.Avatar
 import br.app.portaria.nativo.pixel.Boneco
@@ -126,6 +127,18 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     // o tempo de verdade: pede a localização uma vez e atualiza a cada 10 minutos (chuva agora + alertas oficiais)
     val pedeLocal = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { }
+    // som: só a cena que está na tela faz barulho
+    if (animar) remember { SomAndroid(ctx).also { Som.tocador = it } }
+    val vida = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    if (animar) androidx.compose.runtime.DisposableEffect(vida) {
+        val o = androidx.lifecycle.LifecycleEventObserver { _, ev ->
+            val t = Som.tocador as? SomAndroid
+            if (ev == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { t?.fundos(emptyMap()); t?.pausa() }
+            if (ev == androidx.lifecycle.Lifecycle.Event.ON_RESUME) t?.volta()
+        }
+        vida.lifecycle.addObserver(o)
+        onDispose { vida.lifecycle.removeObserver(o); (Som.tocador as? SomAndroid)?.fundos(emptyMap()) }
+    }
     if (animar) LaunchedEffect(Unit) {
         if (!Tempo.temLocal(ctx)) try {
             pedeLocal.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
@@ -177,6 +190,15 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                 if (ultimo != 0L) {
                     val dt = ((n - ultimo) / 1e9f).coerceAtMost(0.12f)
                     Clima.passo(dt); guarita.passo(dt); escritorio.passo(dt); saida.passo(dt)
+                    // sons de fundo: chuva lá fora, gerador e depósito nos andares
+                    val ouv = Som.ouvindo
+                    val andarVisto = if (ouv === escritorio) escritorio.andares[escritorio.atual] else null
+                    Som.laFora = ouv != null && (ouv !== escritorio || andarVisto?.fora == true)
+                    Som.fundos(if (ouv == null) emptyMap() else buildMap {
+                        if (Clima.chuva > 0f) put("chuva", if (Som.laFora) .3f + .55f * Clima.chuva else .12f * Clima.chuva)
+                        if (andarVisto?.id == "geradores") put("gerador", .75f)
+                        if (andarVisto?.id == "deposito") put("deposito", .3f)
+                    })
                 }
                 ultimo = n; quadro = n
             }
@@ -224,6 +246,14 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     }
     fun pedeSair(v: Visita) { if (v.deCarro) caronaSaida = v else sair(v) }
 
+    androidx.compose.runtime.SideEffect {
+        Som.ouvindo = when {
+            fotoNomes || editar != null || relatorio || personagem -> null
+            aba == Aba.INICIO -> guarita
+            aba == Aba.ENTRADA -> escritorio
+            else -> saida
+        }
+    }
     if (fotoNomes) {
         BackHandler { fotoNomes = false }
         FotoNomes(repo, onFechar = { msg -> fotoNomes = false; if (msg != null) avisa(msg, null) })
@@ -679,6 +709,14 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         Botao("GERAR PDF", Modifier.fillMaxWidth().testTag("ajustes_pdf"), tamanho = 14) { repo.salvar(); onPdf() }
         Spacer(Modifier.height(14.dp))
+        var mudo by remember { mutableStateOf(Som.mudo) }
+        Text("SOM DO APLICATIVO", style = txt(12, bold = true))
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip("🔊 LIGADO", !mudo, Modifier.weight(1f).testTag("som_ligado")) { mudo = false; Som.mudo = false; (Som.tocador as? SomAndroid)?.salvaMudo(); Som.toca("botao") }
+            Chip("🔇 MUDO", mudo, Modifier.weight(1f).testTag("som_mudo")) { mudo = true; Som.mudo = true; (Som.tocador as? SomAndroid)?.salvaMudo() }
+        }
+        Spacer(Modifier.height(14.dp))
         AjusteTempo()
         Spacer(Modifier.height(8.dp))
         BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.carregarTeste(); onFechar() }
@@ -689,6 +727,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.13", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.14", style = txt(9, Cor.cinza))
     } }
 }

@@ -27,6 +27,13 @@ class Rua(private val auto: Boolean) {
     val atores = ArrayList<Ator>()
     /** Avisa quando alguém que entrou chegou na porta do prédio (aí aparece lá dentro). */
     var chegou: (String) -> Unit = {}
+    /** A cena dona desta rua (o som só toca se ela estiver na tela). */
+    var dono: Any? = null
+    private var tempoPorta = -9f
+    private var movendo = 0      // portão: 1 abrindo, -1 fechando
+    fun som(nome: String) { Som.toca(nome, dono) }
+    /** Porta do prédio (várias pessoas juntas fazem um barulho só). */
+    private fun somPorta() { if (tempo - tempoPorta > 1.6f) { tempoPorta = tempo; som("porta") } }
     /** Quem veio junto em cada carro/moto: desce depois que estaciona e vai até a porta. */
     val caronas = HashMap<String, List<Pair<String, Avatar>>>()
     private val querem = LinkedHashSet<String>()
@@ -89,6 +96,7 @@ class Rua(private val auto: Boolean) {
 
     fun passo(dt: Float) {
         tempo += dt
+        val antes = abertura
         for (a in atores.toList()) a.passo(dt)   // cópia: um passo pode pôr gente nova na cena
         atores.removeAll { it.fim }
         querem.retainAll(atores.map { it.id }.toSet())
@@ -96,6 +104,10 @@ class Rua(private val auto: Boolean) {
         if (querem.isEmpty()) liberado = false
         if (liberado && querem.isNotEmpty()) { abertura = (abertura + dt * .6f).coerceAtMost(1f); fechaEm = 1.4f }
         else { fechaEm -= dt; if (fechaEm <= 0f) abertura = (abertura - dt * .45f).coerceAtLeast(0f) }
+        // barulho do motor do portão quando começa a abrir ou a fechar
+        val m = if (abertura > antes) 1 else if (abertura < antes) -1 else 0
+        if (m != 0 && m != movendo) som(if (m > 0) "portao_abre" else "portao_fecha")
+        movendo = m
     }
 
     /**
@@ -137,7 +149,7 @@ class Rua(private val auto: Boolean) {
         a.vel = 34f
         a.roteiro(
             Vai(GX + 6f, 136f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
-            Vai(GX + 4f, 104f), Faz { solta(it.id) }, Vai(PORTA_X, 64f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Fade(0f, 3f),
+            Vai(GX + 4f, 104f), Faz { solta(it.id) }, Vai(PORTA_X, 64f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
             Faz { it.fim = true; chegou(it.id) },
         )
     }
@@ -151,6 +163,7 @@ class Rua(private val auto: Boolean) {
         a.roteiro(
             Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
             Vai(GX, 104f, 30f), Faz { solta(it.id) }, Vai(vx, 104f, 30f), Vai(vx, VAGA_Y, 20f), Vira(0),
+            Faz { som(Som.veiculo(it.carro) + "_estaciona") },
             Faz { if (v >= 0) { reservadas.remove(v); reservaPor.remove(it.id); estaciona(v, it.id, it.carro ?: "prata") }; it.fim = true; desce(it, vx) },
         )
     }
@@ -161,7 +174,7 @@ class Rua(private val auto: Boolean) {
         quem.forEachIndexed { i, (pid, pav) ->
             if (pav == null) { chegou(pid); return@forEachIndexed }
             val w = Ator(pid, pav, vx + (i % 3 - 1) * 7f, VAGA_Y + 8f).apply { alpha = 0f; dir = 2; vel = 36f; papel = "andando" }
-            w.roteiro(Pausa(i * .35f), Fade(1f, 4f), Vai(w.x, 104f), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Fade(0f, 3f),
+            w.roteiro(Pausa(i * .35f + 1.2f), Fade(1f, 4f), Vai(w.x, 104f), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
                 Faz { it.fim = true; chegou(it.id) })
             atores.add(w)
         }
@@ -172,7 +185,7 @@ class Rua(private val auto: Boolean) {
         atores.removeAll { it.id == id }
         val a = Ator(id, av, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 32f; papel = "saindo" }
         a.roteiro(
-            Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(GX - 4f, 102f), Faz { pede(it.id) }, Ate { aberto },
+            Faz { somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(GX - 4f, 102f), Faz { pede(it.id) }, Ate { aberto },
             Vai(GX - 4f, 140f), Faz { solta(it.id) }, Vai(GX + (if (esquerda) -20f else 20f), 150f),
             Vai(if (esquerda) -30f else W + 30f, 152f), Faz { it.fim = true },
         )
@@ -194,11 +207,13 @@ class Rua(private val auto: Boolean) {
         val vy = if (v >= 0) VAGA_Y else 104f
         fun parte(): Ator {
             val a = Ator(id, av, vx, vy).apply { carro = cor; this.garupa = garupa; dir = 0; vel = 40f; papel = "saindo" }
+            // entra, fecha a porta e liga o motor
+            a.roteiro(Faz { som(Som.veiculo(cor) + "_liga") }, Pausa(if (Som.veiculo(cor) == "moto") .9f else 1.8f))
             if (v < 0) { a.alpha = 0f; a.roteiro(Fade(1f, 3f)) }
-            else a.roteiro(Pausa(.5f), Vai(vx, 110f, 16f, re = true), Pausa(.3f))   // dá ré para sair da vaga
+            else a.roteiro(Pausa(.2f), Vai(vx, 110f, 16f, re = true), Pausa(.3f))   // dá ré para sair da vaga
             a.roteiro(
                 Vai(GX, 110f, 26f), Vira(2), Faz { pede(it.id) }, Ate { aberto },
-                Vai(GX, 150f, 30f), Faz { solta(it.id) }, Vai(GX, fy - 4f, 30f),
+                Vai(GX, 150f, 30f), Faz { solta(it.id); som(Som.veiculo(cor) + "_sai") }, Vai(GX, fy - 4f, 30f),
                 Vai(if (esquerda) -60f else W + 60f, fy, 60f),
             )
             depois?.let { a.roteiro(it) }
@@ -212,7 +227,7 @@ class Rua(private val auto: Boolean) {
         for ((i, pav) in quem.withIndex()) {
             val lado = if (i == 0) 0f else if (i % 2 == 1) -8f else 8f
             val p = Ator(ids[i], pav, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 34f; papel = "indoProCarro" }
-            p.roteiro(Pausa(i * .7f), Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(vx + lado, 100f), Vai(vx + lado, vy + 8f), Vira(0), Fade(0f, 4f))
+            p.roteiro(Pausa(i * .7f), Faz { if (i == 0) somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(vx + lado, 100f), Vai(vx + lado, vy + 8f), Vira(0), Fade(0f, 4f))
             if (i == 0) p.roteiro(
                 Ate { atores.none { o -> o.id in ids && o !== p && !o.fim } },
                 Faz { it.fim = true; desocupa(id); atores.add(parte()) },
