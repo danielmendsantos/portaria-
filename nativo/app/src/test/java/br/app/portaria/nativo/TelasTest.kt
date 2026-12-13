@@ -1,5 +1,7 @@
 package br.app.portaria.nativo
 
+import br.app.portaria.nativo.dados.Nomes
+import br.app.portaria.nativo.ui.FotoNomes
 import br.app.portaria.nativo.pixel.Som
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -417,5 +419,27 @@ class TelasTest {
         for (k in 0 until 400) { s.passo(.05f); if (s.rua.social > .9f) { if (!abriu) salva(s, "c23_saida_social"); abriu = true }; if (s.rua.abertura > 0f) abriuCarro = true }
         assertTrue(abriu && !abriuCarro)
         Som.ouvindo = null
+    }
+
+    /** A parte de fora muda com a hora: madrugada, amanhecer, dia, entardecer e noite. */
+    @Test fun horariosDoDia() {
+        val g = Guarita()
+        g.sync(emptyList(), listOf("c1" to "azul", "c2" to "vermelho"))
+        roda(g, 1f)
+        salva(g, "t1_madrugada_0300", 3 * 60); salva(g, "t2_amanhecer_0600", 6 * 60)
+        salva(g, "t3_dia_1200", 12 * 60); salva(g, "t4_entardecer_1730", 17 * 60 + 30); salva(g, "t5_noite_2100", 21 * 60)
+    }
+
+    /** Lê os nomes de uma lista fotografada (o texto que o OCR devolve). */
+    @Test fun nomesDaFoto() {
+        val lido = "LISTA DE PRESENÇA\n1. JOÃO DA SILVA\n2 - maria aparecida souza\nAssinatura\n3) Pedro Henrique  ____\n12/05/2026\nMaria Aparecida Souza\n"
+        val n = Nomes.extrai(lido)
+        assertEquals(listOf("João da Silva", "Maria Aparecida Souza", "Pedro Henrique"), n)
+        assertTrue(Nomes.mulher("Maria Aparecida Souza")); assertTrue(!Nomes.mulher("João da Silva"))
+    }
+
+    @Test fun telaFotoNomes() {
+        rule.setContent { FotoNomes(repo, onFechar = {}, iniciais = listOf("Carla Mendes", "Rafael Lima", "Daniel")) }
+        foto("f1_cadastro_por_foto")
     }
 }

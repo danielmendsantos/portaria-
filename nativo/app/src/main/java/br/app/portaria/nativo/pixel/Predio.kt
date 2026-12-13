@@ -507,12 +507,12 @@ class Andar(val id: String, private val predio: Predio) {
             if (bg != null) t.img(bg, 0, p.y, 0, p.y, Predio.W, Predio.H - p.y)
             folhas(t, p)
         }
-        if (n > 0f) {
-            if (fora) {
-                t.noite(0, 0, Predio.W, Predio.H, n * .8f)
-                for (q in luzes) t.luz(q[0] + 1, q[1] - 2, 26, 12, n)
-                for (j in janelas) t.luz(j[0] + j[2] / 2, j[1] + j[3] + 6, 14, 6, n * .5f)
-            } else t.noite(0, 0, Predio.W, Predio.H, n * .25f)
-        }
+        if (fora) {
+            // pátio: muda com a hora do dia
+            val ceu = luzDe(minuto)
+            t.ceu(0, 0, Predio.W, Predio.H, ceu)
+            if (ceu.postes > 0f) for (q in luzes) t.luz(q[0] + 1, q[1] - 2, 26, 12, ceu.postes * (.8f + .4f * ceu.escuro))
+            if (ceu.escuro > 0f) for (j in janelas) t.luz(j[0] + j[2] / 2, j[1] + j[3] + 6, 14, 6, ceu.escuro * .5f)
+        } else if (n > 0f) t.noite(0, 0, Predio.W, Predio.H, n * .25f)
     }
 }

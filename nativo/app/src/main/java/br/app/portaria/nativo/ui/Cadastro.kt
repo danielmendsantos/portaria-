@@ -108,7 +108,7 @@ fun PecasBoneco(av: Avatar, onAv: (Avatar) -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boolean = true) {
+fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boolean = true, onFoto: (() -> Unit)? = null) {
     val velho = id?.let { repo.pessoa(it) }
     var nome by remember { mutableStateOf(velho?.nome ?: "") }
     var tipo by remember { mutableStateOf(velho?.tipo ?: "funcionario") }
@@ -130,6 +130,12 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
         }
         Text("Funcionário, visitante, entrevista ou teste", style = txt(10, Cor.cinza))
         Spacer(Modifier.height(10.dp))
+        if (velho == null && onFoto != null) {
+            // tira foto de uma lista de nomes e cadastra todo mundo de uma vez
+            Botao("📷 CADASTRAR POR FOTO DA LISTA", Modifier.fillMaxWidth().testTag("cadastrar_foto"), tamanho = 13) { onFoto() }
+            Text("Lê todos os nomes da foto e cria cada um com um boneco aleatório (dá para editar depois)", style = txt(9, Cor.cinza))
+            Spacer(Modifier.height(10.dp))
+        }
 
         // ---- boneco ----
         Row(Modifier.fillMaxWidth().painelFerro().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
