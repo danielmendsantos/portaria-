@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
@@ -515,7 +516,7 @@ private fun Slots(aba: Aba, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit, onCa
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icone(ic, if (sel) Cor.creme else Cor.cinza, Modifier.size(36.dp, 28.dp))
                     Spacer(Modifier.height(4.dp))
-                    Text(t, style = txt(9, if (sel) Cor.creme else Cor.cinza, bold = sel), maxLines = 1)
+                    Text(t, style = txt(9, if (sel) Cor.creme else Cor.cinza, bold = sel).copy(fontSize = 8.sp, letterSpacing = 0.sp), maxLines = 1, softWrap = false)
                 }
                 if (n != null && n > 0) Box(Modifier.align(Alignment.TopEnd).padding(3.dp).background(Cor.laranja).padding(horizontal = 4.dp)) {
                     Text("$n", style = txt(9, Cor.preto, bold = true))
@@ -638,6 +639,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.8", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.9", style = txt(9, Cor.cinza))
     }
 }
