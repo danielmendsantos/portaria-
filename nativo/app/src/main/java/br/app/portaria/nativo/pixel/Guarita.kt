@@ -15,6 +15,8 @@ class Guarita : Cena {
         const val H = 252
         const val SALA = 156                 // largura da sala + parede
         const val RUA_X = 78                 // pedaço da rua que aparece
+        /** Onde termina, à direita, o pedaço da rua que aparece (coordenadas da rua). */
+        const val BEIRADA = (W - SALA + RUA_X).toFloat()
         private val CADEIRA = 74f to 100f
         private val BOTAO_EM = 127f to 106f
         // lugares de espera na calçada (coordenadas da rua)
@@ -35,6 +37,10 @@ class Guarita : Cena {
     override val w = W
     override val h = H
     val rua = Rua(auto = false)
+    /** Avisa quando quem entrou chegou na porta do prédio. */
+    var chegou: (String) -> Unit
+        get() = rua.chegou
+        set(v) { rua.chegou = v }
     private val r = Random(11)
     private var iniciado = false
     private var tempo = 0f
@@ -82,22 +88,30 @@ class Guarita : Cena {
                 c.roteiro(Vai(c.x + 6f, 150f), Vai(Rua.W + 34f, 150f), Faz { it.fim = true })
             }
             ant?.let { rua.atores.remove(it) }
-            val a = Ator(id, av, Rua.W + 60f, Rua.FAIXA_ESQ).apply {
+            // aparece logo na beirada da tela e vem rápido
+            val a = Ator(id, av, BEIRADA + 30f, Rua.FAIXA_ESQ).apply {
                 this.carro = carro; dir = 1; papel = "entrando"
                 if (Carros.moto(carro)) garupa = caronas.firstOrNull()?.second
             }
             if (vao.isNotEmpty()) a.roteiro(Ate { rua.atores.none { it.papel == "carona" && !it.fim } }, Pausa(1.2f))
-            a.roteiro(Vai(Rua.GX + 20f, Rua.FAIXA_ESQ), Vai(Rua.GX, 214f))
+            a.roteiro(Vai(Rua.GX + 20f, Rua.FAIXA_ESQ, 80f), Vai(Rua.GX, 214f))
+            rua.caronas[id] = caronas
             rua.roteiroEntraDeCarro(a)
             rua.atores.add(a)
         } else {
             val a = if (ant != null && ant.carro == null) ant else {
                 ant?.let { rua.atores.remove(it) }
-                Ator(id, av, Rua.W + 30f, 150f).apply { rua.atores.add(this) }
+                Ator(id, av, BEIRADA + 10f, 150f).apply { rua.atores.add(this) }
             }
             a.papel = "entrando"; a.spot = -1; a.pose = Pose.EM_PE
+            a.roteiro(Vai(Rua.GX + 24f, 146f, 70f))
             rua.roteiroEntraAPe(a)
         }
+    }
+
+    /** Saiu do prédio: passa pelo portão (o controlador abre) e vai embora. */
+    fun sai(id: String, av: Avatar, carro: String?, garupa: Avatar? = null) {
+        if (carro != null) rua.saiDeCarro(id, carro, false, av, garupa) else rua.saiAPe(id, av, false)
     }
 
     /** Lugar vago na calçada para quem volta a esperar (ou -1). */
@@ -140,6 +154,9 @@ class Guarita : Cena {
                 if (a.y < Rua.FY + 6f) a.roteiro(Vai(Rua.GX, 104f, 26f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto }, Vai(Rua.GX, 150f, 30f), Faz { rua.solta(it.id) })
                 a.roteiro(Vai(Rua.GX, Rua.FAIXA_DIR - 4f, 30f), Vai(Rua.W + 60f, Rua.FAIXA_DIR, 60f), desceCaronas(), Faz { it.fim = true })
             } else {
+                // quem desceu do carro e ia a pé para o prédio volta junto
+                for ((cid, _) in caronas) rua.atores.removeAll { it.id == cid && it.papel == "andando" }
+                rua.caronas.remove(id)
                 rua.saiDeCarro(id, carro, false, av, if (Carros.moto(carro)) caronas.firstOrNull()?.second else null)
                 rua.ator(id)?.let { n -> n.fila.removeLast(); n.roteiro(desceCaronas(), Faz { it.fim = true }) }
             }

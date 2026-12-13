@@ -25,6 +25,10 @@ class Rua(private val auto: Boolean) {
     }
 
     val atores = ArrayList<Ator>()
+    /** Avisa quando alguém que entrou chegou na porta do prédio (aí aparece lá dentro). */
+    var chegou: (String) -> Unit = {}
+    /** Quem veio junto em cada carro/moto: desce depois que estaciona e vai até a porta. */
+    val caronas = HashMap<String, List<Pair<String, Avatar>>>()
     private val querem = LinkedHashSet<String>()
     var liberado = false; private set
     var abertura = 0f; private set
@@ -121,7 +125,7 @@ class Rua(private val auto: Boolean) {
         a.roteiro(
             Vai(GX + 6f, 136f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
             Vai(GX + 4f, 104f), Faz { solta(it.id) }, Vai(PORTA_X, 64f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Fade(0f, 3f),
-            Faz { it.fim = true },
+            Faz { it.fim = true; chegou(it.id) },
         )
     }
 
@@ -134,8 +138,20 @@ class Rua(private val auto: Boolean) {
         a.roteiro(
             Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
             Vai(GX, 104f, 30f), Faz { solta(it.id) }, Vai(vx, 104f, 30f), Vai(vx, VAGA_Y, 20f), Vira(0),
-            Faz { if (v >= 0) { reservadas.remove(v); estaciona(v, it.id, it.carro ?: "prata") }; it.fim = true },
+            Faz { if (v >= 0) { reservadas.remove(v); estaciona(v, it.id, it.carro ?: "prata") }; it.fim = true; desce(it, vx) },
         )
+    }
+
+    /** Estacionou: o motorista e quem veio junto descem e vão a pé até a porta do prédio. */
+    private fun desce(carro: Ator, vx: Float) {
+        val quem = listOf(carro.id to carro.av) + (caronas.remove(carro.id) ?: emptyList())
+        quem.forEachIndexed { i, (pid, pav) ->
+            if (pav == null) { chegou(pid); return@forEachIndexed }
+            val w = Ator(pid, pav, vx + (i % 3 - 1) * 7f, VAGA_Y + 8f).apply { alpha = 0f; dir = 2; vel = 36f; papel = "andando" }
+            w.roteiro(Pausa(i * .35f), Fade(1f, 4f), Vai(w.x, 104f), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Fade(0f, 3f),
+                Faz { it.fim = true; chegou(it.id) })
+            atores.add(w)
+        }
     }
 
     /** Pessoa sai do prédio, passa pelo portão e vai embora pela calçada. */

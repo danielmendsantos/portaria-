@@ -182,10 +182,23 @@ class TelasTest {
         roda(e, 1f)
         // de noite no pátio
         e.vaiPara(4, animado = false); salva(e, "c12_patio_noite", 21 * 60)
-        // quem sai da empresa some de todos os andares
+        // quem sai da empresa atravessa até a porta da frente (de qualquer andar) e só então avisa que saiu
+        val saidos = HashSet<String>()
+        e.saiu = { saidos.add(it) }
+        val longe = muitos.take(10).first { d -> e.andares.indexOfFirst { an -> an.gente.any { it.id == d.id } } > 0 }.id
         e.sync(muitos.drop(10))
-        roda(e, 120f)
+        assertTrue(saidos.isEmpty())
+        var passou = false
+        for (k in 0 until 2400) { e.passo(0.05f); if (e.andares[0].gente.any { it.id == longe }) passou = true }
+        assertTrue("$longe não passou pelo escritório", passou)
         for (i in 0 until 10) assertTrue(e.andares.all { an -> an.gente.none { it.id == "p$i" } })
+        assertTrue(saidos.containsAll((0 until 10).map { "p$it" }))
+        // quem entra só aparece lá dentro quando chega na porta do prédio
+        val novo = Dentro("novo", Avatar.aleatorio(false), false)
+        e.aCaminho.add("novo"); e.sync(muitos.drop(10) + novo)
+        assertTrue(!e.temGente("novo"))
+        e.chegou("novo")
+        assertTrue(e.andares[0].gente.any { it.id == "novo" })
     }
 
     @Test fun cenaSaida() {

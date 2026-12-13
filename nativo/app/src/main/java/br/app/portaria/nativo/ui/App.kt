@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -63,6 +64,7 @@ import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
 import br.app.portaria.nativo.pixel.Arte
+import br.app.portaria.nativo.pixel.Avatar
 import br.app.portaria.nativo.pixel.Boneco
 import br.app.portaria.nativo.pixel.CameraCheia
 import br.app.portaria.nativo.pixel.SalaAmpliada
@@ -109,6 +111,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     var perguntaCarro by remember { mutableStateOf<Pessoa?>(null) }
     var caronaEntrada by remember { mutableStateOf<Pessoa?>(null) }   // motorista escolhendo quem veio junto
     var caronaSaida by remember { mutableStateOf<Visita?>(null) }     // motorista escolhendo quem sai junto
+    val saindo = remember { mutableStateMapOf<String, Saindo>() }      // indo embora, ainda dentro do prédio
 
     val dentroIds = repo.dentro().map { it.pid }.toSet()
     val fora = repo.pessoas.filter { it.id !in dentroIds }.sortedBy { dobra(it.nome) }
@@ -117,7 +120,13 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     fun corDe(p: Pessoa?) = Carros.cor(p?.carro?.cor, p?.id ?: "").let { if (p?.carro?.moto == true) "moto:$it" else it }
     fun deQue(p: Pessoa?) = if (p?.carro?.moto == true) "de moto" else "de carro"
-    val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) }
+    // quem saiu no sistema mas ainda está atravessando o prédio: o carro continua no pátio até ela sair pela porta
+    val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) } +
+        saindo.filter { it.value.carro != null }.map { it.key to it.value.carro!! }
+    guarita.chegou = { escritorio.chegou(it) }
+    escritorio.saiu = { id ->
+        saindo.remove(id)?.let { s -> saida.sai(id, s.av, s.carro, s.garupa); guarita.sai(id, s.av, s.carro, s.garupa) }
+    }
     guarita.visual = repo.controlador
     guarita.sync(fora.map { Esperando(it.id, it.avatar, it.carro?.let { _ -> corDe(it) }) }, deCarro)
     escritorio.sync(dentro.mapNotNull { v -> repo.pessoa(v.pid)?.let { Dentro(it.id, it.avatar, it.tipo == "visitante") } })
@@ -146,6 +155,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     fun entrar(p: Pessoa, deCarro: Boolean, caronas: List<Pessoa> = emptyList()) {
         val v = repo.entrar(p, deCarro) ?: return
         val vs = caronas.mapNotNull { c -> repo.entrar(c, false, motorista = p.id) }
+        // só aparecem lá dentro depois que passarem pelo portão e chegarem na porta do prédio
+        escritorio.aCaminho.add(p.id); vs.forEach { escritorio.aCaminho.add(it.pid) }
         // quem veio de carona entra junto, dentro do carro (ou na garupa da moto)
         guarita.entra(p.id, p.avatar, if (deCarro) corDe(p) else null, caronas.filter { c -> vs.any { it.pid == c.id } }.map { it.id to it.avatar })
         avisa("${primeiro(p.nome)} entrou" + (if (deCarro) " " + deQue(p) else "") + comQuem(vs.size)) {
@@ -163,9 +174,15 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             repo.sair(c.pid, saiuCom = v.pid)   // vai junto, dentro do veículo
         }
         val garupa = if (p?.carro?.moto == true) ss.firstOrNull()?.let { repo.pessoa(it.pid)?.avatar } else null
-        if (p != null) saida.sai(p.id, p.avatar, if (v.deCarro) corDe(p) else null, garupa)
+        if (p != null) {
+            // primeiro atravessa o prédio até a porta da frente; depois aparece saindo pelo portão
+            val sd = Saindo(p.avatar, if (v.deCarro) corDe(p) else null, garupa)
+            if (escritorio.temGente(p.id)) saindo[p.id] = sd
+            else { saida.sai(p.id, sd.av, sd.carro, sd.garupa); guarita.sai(p.id, sd.av, sd.carro, sd.garupa) }
+        }
         avisa("${primeiro(v.nome)} saiu" + (if (v.deCarro) " " + deQue(p) else "") + comQuem(ss.size)) {
             repo.desfazer(s, false); ss.forEach { repo.desfazer(it, false) }
+            saindo.remove(v.pid)
         }
     }
     fun pedeSair(v: Visita) { if (v.deCarro) caronaSaida = v else sair(v) }
@@ -276,6 +293,9 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     }
     if (config) Config(repo, onFechar = { config = false })
 }
+
+/** Quem está indo embora: como vai (a pé, de carro ou de moto com garupa). */
+private class Saindo(val av: Avatar, val carro: String?, val garupa: Avatar?)
 
 private val DIAS = listOf("DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB")
 

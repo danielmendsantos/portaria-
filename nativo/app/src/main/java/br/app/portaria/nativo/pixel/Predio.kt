@@ -35,6 +35,11 @@ class Predio : Cena {
     var atual = 0; private set
     internal var minuto = minutoAgora()
     private var iniciado = false
+    /** Quem entrou mas ainda está lá fora, indo do portão até a porta do prédio. */
+    val aCaminho = HashSet<String>()
+    /** Avisa quando alguém sai pela porta da frente (aí aparece saindo pelo portão). */
+    var saiu: (String) -> Unit = {}
+    private var ultima: List<Dentro> = emptyList()
 
     // portas grandes da troca de andar (só de quem está olhando)
     private var destino = -1
@@ -81,9 +86,12 @@ class Predio : Cena {
     /** Atualiza quem está dentro: quem chegou entra pela porta da frente, quem saiu vai embora. */
     fun sync(lista: List<Dentro>) {
         val ids = lista.map { it.id }.toSet()
+        ultima = lista
+        aCaminho.retainAll(ids)
         for (an in andares) for (a in an.gente) if (a.id !in ids && a.papel != "saindo") an.vaiEmbora(a)
         for (d in lista) {
             info[d.id] = d
+            if (d.id in aCaminho) continue
             val onde = andarDe(d.id)
             if (onde != null) { onde.gente.first { it.id == d.id && it.papel != "saindo" }.av = d.av; continue }
             for (an in andares) an.gente.removeAll { it.id == d.id }
@@ -95,6 +103,17 @@ class Predio : Cena {
         }
         iniciado = true
     }
+
+    /** Chegou na porta do prédio: entra pela porta da frente do escritório. */
+    fun chegou(id: String) {
+        if (!aCaminho.remove(id)) return
+        val d = ultima.firstOrNull { it.id == id } ?: return
+        for (an in andares) an.gente.removeAll { it.id == id }
+        andares[0].chegaPelaEntrada(d)
+    }
+
+    /** Se a pessoa aparece em algum andar (andando, sentada ou passando de um andar para outro). */
+    fun temGente(id: String) = andares.any { a -> a.gente.any { it.id == id && !it.fim } }
 
     override fun passo(dt: Float) {
         for (a in andares) a.passo(dt)
@@ -388,16 +407,38 @@ class Andar(val id: String, private val predio: Predio) {
         if (a.pose == Pose.APERTANDO) a.pose = Pose.EM_PE
         if (a.alpha < 1f && a.papel == "porta") a.roteiro(Fade(1f, 5f))
         a.spot = -1; a.papel = "saindo"; a.vel = 34f
+        rotaSaida(a)
+    }
+
+    /**
+     * Caminho de quem está indo embora: no escritório, até a porta da frente; nos outros andares,
+     * até a portinha, e de lá passa pelo escritório até a porta da frente.
+     */
+    private fun rotaSaida(a: Ator) {
         val (sx, sy) = a.fila.lastOrNull()?.let { (it as? Vai)?.let { v -> v.x to v.y } } ?: (a.x to a.y)
         val e = entrada
         val p = porta
+        val escritorio = predio.andares[0]
         if (e != null) {
             for ((x, y) in caminho(sx, sy, e[0].toFloat(), e[1] + 10f)) a.roteiro(Vai(x, y))
-            a.roteiro(Vai(e[0].toFloat(), e[1].toFloat()), Vira(0), Fade(0f, 2.5f), Faz { it.fim = true })
-        } else if (p != null) {
+            a.roteiro(Vai(e[0].toFloat(), e[1].toFloat()), Vira(0), Fade(0f, 2.5f), Faz { it.fim = true; predio.saiu(it.id) })
+        } else if (p != null && escritorio !== this) {
             for ((x, y) in caminho(sx, sy, p.ax, p.ay)) a.roteiro(Vai(x, y))
-            a.roteiro(Vai(p.ax, p.ay), Faz { it.dados = 1 }, Ate { abertura > .9f }, Vai(p.ex, p.ey, 18f), Fade(0f, 5f), Faz { it.fim = true })
-        } else a.roteiro(Fade(0f, 2.5f), Faz { it.fim = true })
+            a.roteiro(Vai(p.ax, p.ay), Faz { it.dados = 1 }, Ate { abertura > .9f }, Vai(p.ex, p.ey, 18f), Fade(0f, 5f),
+                Faz { it.fim = true; escritorio.recebeSaindo(it) })
+        } else a.roteiro(Fade(0f, 2.5f), Faz { it.fim = true; predio.saiu(it.id) })
+    }
+
+    /** Vem de outro andar indo embora: passa pela portinha e atravessa até a porta da frente. */
+    fun recebeSaindo(de: Ator) {
+        val p = porta
+        val e = entrada
+        val a = Ator(de.id, de.av, p?.ex ?: e?.get(0)?.toFloat() ?: 180f, p?.ey ?: e?.get(1)?.toFloat() ?: 200f)
+            .apply { vel = 34f; alpha = 0f; dir = if (p?.cima == true) 2 else 0; papel = "saindo" }
+        if (p != null) { a.dados = 1; a.roteiro(Ate { abertura > .9f }, Fade(1f, 5f), Vai(p.ax, p.ay, 18f), Faz { it.dados = 0 }) }
+        else a.roteiro(Fade(1f, 4f))
+        gente.add(a)
+        rotaSaida(a)
     }
 
     fun passo(dt: Float) {
