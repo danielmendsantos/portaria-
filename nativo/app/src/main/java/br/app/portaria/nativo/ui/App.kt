@@ -65,6 +65,8 @@ import br.app.portaria.nativo.dados.Pessoa
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.dados.Visita
 import br.app.portaria.nativo.pixel.Arte
+import br.app.portaria.nativo.pixel.Clima
+import br.app.portaria.nativo.dados.Tempo
 import br.app.portaria.nativo.pixel.Avatar
 import br.app.portaria.nativo.pixel.Boneco
 import br.app.portaria.nativo.pixel.CameraCheia
@@ -118,6 +120,23 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 
     var pdfAberto by remember { mutableStateOf<java.io.File?>(null) }
     var relatorio by remember { mutableStateOf(false) }
+    var fotoNomes by remember { mutableStateOf(false) }
+    var verAlertas by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // o tempo de verdade: pede a localização uma vez e atualiza a cada 10 minutos (chuva agora + alertas oficiais)
+    val pedeLocal = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { }
+    if (animar) LaunchedEffect(Unit) {
+        if (!Tempo.temLocal(ctx)) try {
+            pedeLocal.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+        } catch (e: Exception) {}
+        while (true) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { try { Tempo.atualiza(ctx) } catch (e: Exception) {} }
+            var n = 0
+            while (n < 600 && !Tempo.pedido) { delay(1000); n++ }   // 10 min, ou já se o controlador pediu
+            Tempo.pedido = false
+        }
+    }
     // virou o dia: todo mundo volta para o início (quem não marcou a saída fica sem saída no relatório)
     var dia by remember { mutableLongStateOf(inicioDoDia(repo.agora())) }
     LaunchedEffect(Unit) { while (true) { delay(20_000); dia = inicioDoDia(repo.agora()) } }
@@ -157,12 +176,12 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             if (ultimo == 0L || n - ultimo > 45_000_000L) {   // ~20 quadros por segundo
                 if (ultimo != 0L) {
                     val dt = ((n - ultimo) / 1e9f).coerceAtMost(0.12f)
-                    guarita.passo(dt); escritorio.passo(dt); saida.passo(dt)
+                    Clima.passo(dt); guarita.passo(dt); escritorio.passo(dt); saida.passo(dt)
                 }
                 ultimo = n; quadro = n
             }
         }
-    } else remember { repeat(40) { guarita.passo(0.1f); escritorio.passo(0.1f); saida.passo(0.1f) }; 0 }
+    } else remember { repeat(40) { Clima.passo(0.1f); guarita.passo(0.1f); escritorio.passo(0.1f); saida.passo(0.1f) }; 0 }
 
     fun avisa(t: String, d: (() -> Unit)?) { aviso = Aviso(t, d); avisoN++ }
 
@@ -205,9 +224,15 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     }
     fun pedeSair(v: Visita) { if (v.deCarro) caronaSaida = v else sair(v) }
 
+    if (fotoNomes) {
+        BackHandler { fotoNomes = false }
+        FotoNomes(repo, onFechar = { msg -> fotoNomes = false; if (msg != null) avisa(msg, null) })
+        return
+    }
     if (editar != null) {
         BackHandler { editar = null }
-        Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) })
+        Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) },
+            onFoto = { editar = null; fotoNomes = true })
         return
     }
     if (relatorio) {
@@ -237,6 +262,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     Box(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding()) {
         Column(Modifier.fillMaxSize()) {
             Topo(repo, minutoFixo)
+            FaixaTempo(onAlertas = { verAlertas = true })
             val cam = cameraAberta
             if (aba == Aba.INICIO && cam != null) {
                 camera.qual = cam
@@ -325,6 +351,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         )
     }
     if (config) Config(repo, onFechar = { config = false }, onPdf = { config = false; relatorio = true })
+    if (verAlertas) Alertas { verAlertas = false }
 }
 
 /** Quem está indo embora: como vai (a pé, de carro ou de moto com garupa). */
@@ -643,7 +670,7 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         }
         return
     }
-    Dialogo(onFechar) {
+    Dialogo(onFechar) { Column(Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState())) {
         Text("AJUSTES", style = txt(18, bold = true))
         Spacer(Modifier.height(12.dp))
         Text("Nome do controlador de acesso", style = txt(10, Cor.cinza))
@@ -651,6 +678,8 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Campo(repo.porteiro, { repo.porteiro = it.take(40) }, "Seu nome", Modifier.fillMaxWidth())
         Spacer(Modifier.height(14.dp))
         Botao("GERAR PDF", Modifier.fillMaxWidth().testTag("ajustes_pdf"), tamanho = 14) { repo.salvar(); onPdf() }
+        Spacer(Modifier.height(14.dp))
+        AjusteTempo()
         Spacer(Modifier.height(8.dp))
         BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.carregarTeste(); onFechar() }
         Spacer(Modifier.height(8.dp))
@@ -660,6 +689,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.12", style = txt(9, Cor.cinza))
-    }
+        Text("Versão nativa 0.3.13", style = txt(9, Cor.cinza))
+    } }
 }
