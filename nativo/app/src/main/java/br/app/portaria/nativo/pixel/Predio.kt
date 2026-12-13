@@ -43,6 +43,13 @@ class Predio : Cena {
     /** Cores dos carros e motos de quem está dentro da empresa (só eles aparecem estacionados no pátio). */
     var carros: List<String> = emptyList()
 
+    /** Luzes de dentro: 1 acesas, 0 apagadas (apagam quando não tem mais ninguém na empresa). */
+    var luz = 1f; private set
+    private var vazioHa = 0f
+    private var luzIniciada = false
+    /** Ninguém dentro da empresa (nem chegando pela porta). */
+    val vazio get() = aCaminho.isEmpty() && andares.all { a -> a.gente.none { !it.fim } }
+
     // portas grandes da troca de andar (só de quem está olhando)
     private var destino = -1
     private var trans = -1f
@@ -119,6 +126,11 @@ class Predio : Cena {
 
     override fun passo(dt: Float) {
         for (a in andares) a.passo(dt)
+        // o último saiu: uns segundos depois as luzes apagam; alguém chegou: acendem
+        if (vazio) vazioHa += dt else vazioHa = 0f
+        val alvo = if (vazioHa > 2.5f) 0f else 1f
+        if (!luzIniciada && iniciado) { luzIniciada = true; luz = if (vazio) 0f else 1f }
+        luz = if (alvo > luz) minOf(alvo, luz + dt * 3f) else maxOf(alvo, luz - dt * 1.5f)
         if (trans >= 0f) {
             val antes = trans
             trans += dt
@@ -512,7 +524,27 @@ class Andar(val id: String, private val predio: Predio) {
             val ceu = luzDe(minuto)
             t.ceu(0, 0, Predio.W, Predio.H, ceu)
             if (ceu.postes > 0f) for (q in luzes) t.luz(q[0] + 1, q[1] - 2, 26, 12, ceu.postes * (.8f + .4f * ceu.escuro))
-            if (ceu.escuro > 0f) for (j in janelas) t.luz(j[0] + j[2] / 2, j[1] + j[3] + 6, 14, 6, ceu.escuro * .5f)
-        } else if (n > 0f) t.noite(0, 0, Predio.W, Predio.H, n * .25f)
+            // janelas do prédio acesas só se tiver gente dentro
+            if (ceu.escuro > 0f) for (j in janelas) t.luz(j[0] + j[2] / 2, j[1] + j[3] + 6, 14, 6, ceu.escuro * .5f * predio.luz)
+        } else {
+            if (n > 0f) t.noite(0, 0, Predio.W, Predio.H, n * .25f)
+            if (predio.luz < 1f) apagado(t, 1f - predio.luz, n)
+        }
+    }
+
+    /**
+     * Luzes apagadas (ninguém na empresa): de dia fica meio escuro (a claridade entra pelas janelas);
+     * de noite fica bem escuro.
+     */
+    private fun apagado(t: Tela, k: Float, noite: Float) {
+        val forca = k * (.42f + .46f * noite)
+        val px = t.px; val w = t.w
+        for (yy in 0 until Predio.H) for (xx in 0 until Predio.W) {
+            // de dia, a janela continua clara
+            val naJanela = noite < .5f && janelas.any { j -> xx >= j[0] && xx < j[0] + j[2] && yy >= j[1] && yy < j[1] + j[3] }
+            val f = 1f - forca * (if (naJanela) .25f else 1f)
+            val i = yy * w + xx; val c = px[i]
+            px[i] = C.rgb((C.r(c) * f * (1 - .2f * forca)).toInt(), (C.g(c) * f * (1 - .08f * forca)).toInt(), (C.b(c) * f * (1 + .12f * forca)).toInt().coerceAtMost(255))
+        }
     }
 }

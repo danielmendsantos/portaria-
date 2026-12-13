@@ -101,6 +101,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     val escritorio = remember { Predio() }
     var andar by remember { mutableIntStateOf(0) }
     val saida = remember { Saida() }
+    remember { guarita.rua.predio = escritorio; saida.rua.predio = escritorio; 0 }
     val sala = remember { SalaAmpliada(guarita) }
     val camera = remember { CameraCheia(guarita, escritorio) }
     var salaAberta by remember { mutableStateOf(false) }
@@ -704,6 +705,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão 10.16", style = txt(9, Cor.cinza))
+        Text("Versão 10.17", style = txt(9, Cor.cinza))
     }
 }

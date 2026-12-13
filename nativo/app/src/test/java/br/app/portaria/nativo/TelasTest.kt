@@ -523,4 +523,20 @@ class TelasTest {
         }
         assertTrue("ele andou", n > 200)
     }
+
+    /** Ninguém na empresa: as luzes de dentro apagam (de dia meio escuro, de noite bem escuro); alguém chega e acendem. */
+    @Test fun luzesDoPredio() {
+        val e = Predio(); val g = Guarita(); g.rua.predio = e
+        e.sync(listOf(Dentro("a", Avatar.aleatorio(false), false)))
+        roda(e, 4f); assertEquals(1f, e.luz)
+        e.vaiPara(0, animado = false); salva(e, "l1_escritorio_aceso_dia", 14 * 60)
+        e.sync(emptyList())
+        roda(e, 150f); assertTrue(e.vazio); assertEquals(0f, e.luz)
+        salva(e, "l2_escritorio_apagado_dia", 14 * 60); salva(e, "l3_escritorio_apagado_noite", 22 * 60)
+        e.vaiPara(1, animado = false); salva(e, "l4_refeitorio_apagado_noite", 22 * 60)
+        e.vaiPara(4, animado = false); salva(e, "l5_patio_predio_apagado_noite", 22 * 60)
+        salva(g, "l6_guarita_predio_apagado_noite", 22 * 60)
+        e.aCaminho.add("b"); e.sync(listOf(Dentro("b", Avatar.aleatorio(true), false))); e.chegou("b")
+        roda(e, 1f); assertEquals(1f, e.luz)
+    }
 }

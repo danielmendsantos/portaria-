@@ -58,6 +58,8 @@ class Rua(private val auto: Boolean) {
     var chegou: (String) -> Unit = {}
     /** A cena dona desta rua (o som só toca se ela estiver na tela). */
     var dono: Any? = null
+    /** O prédio (as janelas só ficam acesas à noite se tiver gente lá dentro). */
+    var predio: Predio? = null
     private var tempoPorta = -9f
     private var movendo = 0      // portão: 1 abrindo, -1 fechando
     fun som(nome: String) { Som.toca(nome, dono) }
@@ -264,7 +266,8 @@ class Rua(private val auto: Boolean) {
         val ceu = luzDe(minuto)
         t.ceu(cx0, 0, cx1, H, ceu)
         val n = ceu.escuro
-        if (n > 0f) for (j in janelas) t.ret(dx + j[0] + 1, j[1] + 1, j[2] - 2, j[3] - 2, 0xFFFFD98A.toInt(), .55f * n)
+        val acesas = predio?.luz ?: 1f
+        if (n > 0f && acesas > 0f) for (j in janelas) t.ret(dx + j[0] + 1, j[1] + 1, j[2] - 2, j[3] - 2, 0xFFFFD98A.toInt(), .55f * n * acesas)
         if (ceu.postes > 0f) {
             for (q in postes) t.luz(dx + q[0] + 1, q[1] - 2, 26, 12, ceu.postes * (.8f + .4f * n))
             for (q in luzes) t.luz(dx + q[0], q[1] + 10, 14, 16, ceu.postes * .8f)
