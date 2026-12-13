@@ -388,4 +388,34 @@ class TelasTest {
         assertTrue(h2.indexOf("carro_liga") < h2.indexOf("carro_sai"))
         Som.ouvindo = null
     }
+
+    /** Quem vai a pé entra e sai pelo portãozinho social (o controlador libera pelo botão da mesa, sentado). */
+    @Test fun portaoSocial() {
+        val g = Guarita(); val s = Saida()
+        g.sync(emptyList(), listOf("c1" to "azul")); s.sync(listOf("c1" to "azul"), g.rua)
+        Som.historico.clear(); Som.ouvindo = g
+        g.entra("pe1", Avatar.aleatorio(true), null)
+        var abriuCarro = false; var passouX = -1f; var foto1 = false; var foto2 = false
+        for (k in 0 until 500) {
+            g.passo(.05f)
+            if (g.rua.abertura > 0f) abriuCarro = true
+            val a = g.rua.ator("pe1")
+            if (a != null && a.y in 118f..122f && passouX < 0f) passouX = a.x
+            if (!foto1 && g.rua.querSocial && g.rua.socialLiberado) { foto1 = true; salva(g, "c21_social_liberando") }
+            if (!foto2 && g.rua.social > .9f) { foto2 = true; salva(g, "c22_social_aberto") }
+        }
+        assertTrue("o portão dos carros não abre para quem está a pé", !abriuCarro)
+        assertTrue("passou em $passouX", passouX in Rua.S0.toFloat()..Rua.S1.toFloat())
+        assertTrue(g.rua.social == 0f)   // a pessoa fechou
+        val h = Som.historico.toList()
+        for (n in listOf("botao_mesa", "trava", "social_abre", "social_fecha")) assertTrue("faltou $n em $h", n in h)
+        assertTrue("botao" !in h && "portao_abre" !in h)
+        // saindo a pé pela tela de saída: a trava solta sozinha
+        Som.ouvindo = s
+        s.sai("pe2", Avatar.aleatorio(false), null, esquerda = true)
+        var abriu = false
+        for (k in 0 until 400) { s.passo(.05f); if (s.rua.social > .9f) { if (!abriu) salva(s, "c23_saida_social"); abriu = true }; if (s.rua.abertura > 0f) abriuCarro = true }
+        assertTrue(abriu && !abriuCarro)
+        Som.ouvindo = null
+    }
 }

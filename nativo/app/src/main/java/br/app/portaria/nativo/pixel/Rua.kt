@@ -22,6 +22,10 @@ class Rua(private val auto: Boolean) {
         const val FAIXA_DIR = 238f   // faixa da rua de quem vai para a direita
         const val FAIXA_ESQ = 206f
         val VAGAS = listOf(19, 49, 79, 109, 259, 289, 319, 349)
+        // portãozinho social (de quem vai a pé), à esquerda do portão dos carros
+        const val S0 = 93
+        const val S1 = 117
+        const val SX = 105f
     }
 
     val atores = ArrayList<Ator>()
@@ -59,6 +63,36 @@ class Rua(private val auto: Boolean) {
 
     val querAbrir get() = querem.isNotEmpty()
     val aberto get() = abertura >= .98f
+
+    // ---------- portão social ----------
+    private val queremSocial = LinkedHashSet<String>()
+    /** A trava do portão social foi liberada (o controlador apertou o botãozinho da mesa). */
+    var socialLiberado = false; private set
+    /** 0 fechado, 1 aberto. */
+    var social = 0f; private set
+    private var empurrando = false
+    private var socialT = 0f
+    val querSocial get() = queremSocial.isNotEmpty()
+    fun pedeSocial(id: String) { queremSocial.add(id) }
+    /** O controlador apertou o botãozinho da mesa: a trava solta (zumbido). */
+    fun abrirSocial() { if (queremSocial.isNotEmpty() && !socialLiberado) { socialLiberado = true; som("trava") } }
+    /** A pessoa empurra o portão. */
+    private fun empurra() { if (!empurrando && social <= .05f) som("social_abre"); empurrando = true }
+    /** Passou: a própria pessoa fecha o portão (se ninguém mais estiver esperando). */
+    fun fechaSocial(id: String) {
+        queremSocial.remove(id)
+        if (queremSocial.isEmpty()) { empurrando = false; socialLiberado = false }
+    }
+    /** Os passos para atravessar o portão social (de fora para dentro ou de dentro para fora). */
+    fun pelaSocial(saindo: Boolean): Array<Passo> {
+        val antes = if (saindo) 106f else 136f
+        val depois = if (saindo) 134f else 108f
+        return arrayOf(
+            Vai(SX, antes), Vira(if (saindo) 2 else 0), Faz { pedeSocial(it.id) }, Ate { socialLiberado },
+            Pausa(.2f), Faz { empurra() }, Ate { social > .85f }, Vai(SX, depois, 26f),
+            Vira(if (saindo) 0 else 2), Pausa(.3f), Faz { fechaSocial(it.id) }, Pausa(.35f),
+        )
+    }
 
     fun pede(id: String) { querem.add(id) }
     fun solta(id: String) { querem.remove(id) }
@@ -102,6 +136,13 @@ class Rua(private val auto: Boolean) {
         querem.retainAll(atores.map { it.id }.toSet())
         if (auto && querem.isNotEmpty()) { autoT += dt; if (autoT > .5f) liberado = true } else autoT = 0f
         if (querem.isEmpty()) liberado = false
+        // portão social: na tela de saída a trava solta sozinha
+        queremSocial.retainAll(atores.map { it.id }.toSet())
+        if (queremSocial.isEmpty()) { socialLiberado = false; empurrando = false }
+        if (auto && queremSocial.isNotEmpty() && !socialLiberado) { socialT += dt; if (socialT > .5f) { socialT = 0f; abrirSocial() } } else socialT = 0f
+        val sAntes = social
+        social = if (empurrando) (social + dt * 2.2f).coerceAtMost(1f) else (social - dt * 2.6f).coerceAtLeast(0f)
+        if (sAntes > 0f && social == 0f) som("social_fecha")
         if (liberado && querem.isNotEmpty()) { abertura = (abertura + dt * .6f).coerceAtMost(1f); fechaEm = 1.4f }
         else { fechaEm -= dt; if (fechaEm <= 0f) abertura = (abertura - dt * .45f).coerceAtLeast(0f) }
         // barulho do motor do portão quando começa a abrir ou a fechar
@@ -122,6 +163,7 @@ class Rua(private val auto: Boolean) {
         }
         for (a in atores) l.add(Item(a.y) { a.desenha(t, dx) })
         Arte.img("cena/grade.png")?.let { g -> l.add(Item(FY) { t.img(g, dx, FY.toInt() - 40) }) }
+        l.add(Item(FY + .4f) { desenhaSocial(t, dx) })
         Arte.img("cena/portao.png")?.let { p ->
             val ox = (abertura * (G1 - G0 - 6)).toInt()
             l.add(Item(FY + .5f) { t.img(p, dx + G0 - 1 + ox, FY.toInt() - 36) })
@@ -139,14 +181,37 @@ class Rua(private val auto: Boolean) {
         t.semRecorte()
     }
 
+    /** O portãozinho social: grade com moldura, abre para dentro girando na dobradiça da esquerda. */
+    private fun desenhaSocial(t: Tela, dx: Int) {
+        val escuro = 0xFF4E5664.toInt(); val claro = 0xFF7A8494.toInt(); val luz = 0xFF9AA4B4.toInt()
+        val topo = FY.toInt() - 36; val base = FY.toInt() - 1
+        // soleira
+        t.ret(dx + S0, base - 1, S1 - S0, 2, 0xFFB8B2A6.toInt())
+        // batentes
+        t.ret(dx + S0 - 1, topo - 2, 2, base - topo + 3, escuro); t.ret(dx + S1 - 1, topo - 2, 2, base - topo + 3, escuro)
+        t.ret(dx + S0 - 1, topo - 2, 1, base - topo + 3, claro)
+        val larg = ((S1 - S0 - 1) * (1f - .82f * social)).toInt().coerceAtLeast(2)
+        val x0 = dx + S0 + 1
+        val cima = topo + (social * 3f).toInt()   // girando para dentro, a folha "sobe" um pouco
+        // folha
+        t.ret(x0, cima, larg, 2, escuro); t.ret(x0, base - 3, larg, 2, escuro); t.ret(x0, (cima + base) / 2, larg, 2, escuro)
+        t.ret(x0, cima, 1, base - cima - 1, escuro); t.ret(x0 + larg - 1, cima, 1, base - cima - 1, escuro)
+        val passo = (3f * (1f - .82f * social)).coerceAtLeast(1f)
+        var bx = x0 + passo
+        while (bx < x0 + larg - 1) { t.ret(bx.toInt(), cima + 2, 1, base - cima - 5, claro); bx += passo }
+        t.ret(x0, cima, larg, 1, luz)
+        // fechadura
+        if (larg > 6) t.ret(x0 + larg - 4, (cima + base) / 2 - 3, 2, 3, if (socialLiberado) 0xFF7CFF8A.toInt() else 0xFF2A2E36.toInt())
+    }
+
     // ---------- roteiros prontos ----------
 
     /** Pedestre vai do ponto onde está até a porta do prédio, passando pelo portão. */
     fun roteiroEntraAPe(a: Ator) {
         a.vel = 34f
+        a.roteiro(*pelaSocial(false))
         a.roteiro(
-            Vai(GX + 6f, 136f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
-            Vai(GX + 4f, 104f), Faz { solta(it.id) }, Vai(PORTA_X, 64f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
+            Vai(SX, 104f), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
             Faz { it.fim = true; chegou(it.id) },
         )
     }
@@ -182,8 +247,8 @@ class Rua(private val auto: Boolean) {
         atores.removeAll { it.id == id }
         val a = Ator(id, av, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 32f; papel = "saindo" }
         a.roteiro(
-            Faz { somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(GX - 4f, 102f), Faz { pede(it.id) }, Ate { aberto },
-            Vai(GX - 4f, 140f), Faz { solta(it.id) }, Vai(GX + (if (esquerda) -20f else 20f), 150f),
+            Faz { somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(PORTA_X, 104f), Vai(SX, 104f), *pelaSocial(true),
+            Vai(SX + (if (esquerda) -12f else 12f), 148f),
             Vai(if (esquerda) -30f else W + 30f, 152f), Faz { it.fim = true },
         )
         atores.add(a)

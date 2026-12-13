@@ -136,4 +136,5 @@ Todos CC0 (domínio público), do OpenGameArt.org, misturados e ajustados para e
 • Interruptor, portinha e depósito: "100 CC0 SFX #2" de rubberduck
 • Portão (trilho e batida) e porta abrindo: "100 CC0 metal and wood SFX" e "30 CC0 SFX loops" de rubberduck
 • Porta fechando: "4 Door Closes" de starninjas
+• Clique do botão da mesa: "UI Sound Effects" de robin-lamb
 O motor do portão e o bip do botão foram gerados por computador para este app.

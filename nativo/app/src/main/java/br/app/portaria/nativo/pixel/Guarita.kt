@@ -19,6 +19,7 @@ class Guarita : Cena {
         const val BEIRADA = (W - SALA + RUA_X).toFloat()
         private val CADEIRA = 74f to 100f
         private val BOTAO_EM = 127f to 106f
+        private val BOTAO_MESA = 94 to 66
         // interruptor da luz da guarita, na parede embaixo do botão do portão
         private const val INT_X = 141
         private const val INT_Y = 109
@@ -49,6 +50,10 @@ class Guarita : Cena {
     private var iniciado = false
     private var tempo = 0f
     private var botaoAceso = 0f
+    // botãozinho do portão social, em cima da mesa: o controlador estica o braço sentado e aperta
+    private var mesaAceso = 0f
+    private var esticando = false
+    private var braco = 0f
 
     // o controlador de acesso
     private val guarda = Ator("guarda", null, CADEIRA.first, CADEIRA.second).apply { pose = Pose.SENTADO; dir = 0; vel = 34f }
@@ -174,16 +179,15 @@ class Guarita : Cena {
         if (a != null && a.papel == "entrando") {
             a.fila.clear(); a.papel = "voltando"; a.pose = Pose.EM_PE; a.alpha = 1f
             if (a.y < Rua.FY + 6f) {
-                if (a.y < 100f) a.roteiro(Vai(Rua.PORTA_X, 66f))
-                a.roteiro(Vai(Rua.GX - 4f, 102f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto }, Vai(Rua.GX - 4f, 140f), Faz { rua.solta(it.id) })
-            } else rua.solta(id)
+                if (a.y < 100f) a.roteiro(Vai(Rua.PORTA_X, 66f), Vai(Rua.PORTA_X, 104f))
+                a.roteiro(Vai(Rua.SX, 104f), *rua.pelaSocial(true))
+            } else { rua.solta(id); rua.fechaSocial(id) }
             voltaPraCalcada(a, fica)
         } else {
             // já estava lá dentro: sai pela porta do prédio e passa pelo portão de novo
             rua.atores.removeAll { it.id == id }
             val n = Ator(id, av, Rua.PORTA_X, Rua.PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 32f; papel = "voltando" }
-            n.roteiro(Fade(1f, 3f), Vai(Rua.PORTA_X, 66f), Vai(Rua.GX - 4f, 102f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto },
-                Vai(Rua.GX - 4f, 140f), Faz { rua.solta(it.id) })
+            n.roteiro(Fade(1f, 3f), Vai(Rua.PORTA_X, 66f), Vai(Rua.PORTA_X, 104f), Vai(Rua.SX, 104f), *rua.pelaSocial(true))
             rua.atores.add(n)
             voltaPraCalcada(n, fica)
         }
@@ -192,6 +196,8 @@ class Guarita : Cena {
     override fun passo(dt: Float) {
         tempo += dt
         botaoAceso = (botaoAceso - dt).coerceAtLeast(0f)
+        mesaAceso = (mesaAceso - dt).coerceAtLeast(0f)
+        braco = if (esticando) minOf(1f, braco + dt * 4f) else maxOf(0f, braco - dt * 4f)
         rua.passo(dt)
         // quem espera fica se mexendo um pouquinho
         for (a in rua.atores) if (a.papel == "espera" && a.livre && a.carro == null) {
@@ -231,6 +237,21 @@ class Guarita : Cena {
             )
             return
         }
+        // alguém a pé no portão social: o controlador libera pelo botãozinho da mesa, sem levantar
+        if (rua.querSocial && !rua.socialLiberado && !esticando && guarda.dados == 0) {
+            val aperta = arrayOf(Faz { esticando = true }, Pausa(.35f),
+                Faz { Som.toca("botao_mesa", this@Guarita); mesaAceso = 1.2f; rua.abrirSocial() }, Pausa(.3f), Faz { esticando = false }, Pausa(.25f))
+            if (guarda.pose == Pose.SENTADO && guarda.livre) { guarda.roteiro(*aperta); return }
+            if (guarda.pose != Pose.SENTADO) {
+                // estava andando pela guarita: volta para a cadeira (acende a luz antes, se estiver apagada)
+                guarda.fila.clear()
+                if (guarda.y > 114f && guarda.x < 100f) guarda.roteiro(Vai(40f, 120f))
+                if (!luzAcesa) guarda.roteiro(*roteiroLuz(true))
+                guarda.roteiro(Vai(CADEIRA.first, CADEIRA.second + 6f), Vira(0), Faz { it.y = CADEIRA.second; it.pose = Pose.SENTADO; it.dir = 0 }, Pausa(.2f), *aperta)
+                passeio = 30f + r.nextFloat() * 50f
+                return
+            }
+        }
         if (!guarda.livre) return
         if (guarda.dados == 2) {
             // fica de pé olhando enquanto a pessoa passa; depois volta a sentar
@@ -243,7 +264,7 @@ class Guarita : Cena {
         if (guarda.dados == 1) { guarda.dados = 2; return }
         if (guarda.pose != Pose.SENTADO) return
         // a última pessoa do dia foi embora: uns 5 segundos depois ele levanta e apaga a luz
-        val calmo = todosSairam && rua.atores.isEmpty() && !rua.querAbrir && rua.abertura <= 0f
+        val calmo = todosSairam && rua.atores.isEmpty() && !rua.querAbrir && rua.abertura <= 0f && !rua.querSocial
         if (luzAcesa && calmo) {
             esperaApagar += dt
             if (esperaApagar >= 5f) {
@@ -288,6 +309,11 @@ class Guarita : Cena {
         val aceso = botaoAceso > 0f
         t.ret(b[0], b[1], 4, 4, if (aceso) 0xFF7CFF8A.toInt() else 0xFF2E8A40.toInt())
         if (aceso) t.ret(b[0] - 1, b[1] - 1, 6, 6, 0xFF7CFF8A.toInt(), .35f)
+        // botãozinho do portão social na mesa
+        val (mx, my) = BOTAO_MESA
+        t.ret(mx - 2, my - 1, 5, 4, 0xFF2A2C33.toInt())
+        t.ret(mx - 1, my - 1, 3, 2, if (mesaAceso > 0f) 0xFF7CFF8A.toInt() else 0xFFD84A3A.toInt())
+        if (mesaAceso > 0f) t.ret(mx - 3, my - 3, 7, 7, 0xFF7CFF8A.toInt(), .3f)
         val l = ArrayList<Item>()
         val (cx, cy) = CADEIRA
         if (guarda.pose == Pose.SENTADO) {
@@ -341,11 +367,35 @@ class Guarita : Cena {
         val g = guarda
         val x = g.x.toInt(); val y = g.y.toInt()
         when (g.pose) {
-            Pose.SENTADO -> Boneco.desenha(t, visual, Anim.SENTA, g.dir, 2, x, y + 4, sombra = false)
+            Pose.SENTADO -> {
+                Boneco.desenha(t, visual, Anim.SENTA, g.dir, 2, x, y + 4, sombra = false)
+                if (braco > 0f) bracoEsticado(t, x, y)
+            }
             Pose.ANDANDO -> Boneco.desenha(t, visual, Anim.ANDA, g.dir, 1 + (g.andou / 3.6f).toInt() % 8, x, y)
             Pose.APERTANDO -> Boneco.desenha(t, visual, Anim.APERTA, g.dir, (tAperta * 12f).toInt().coerceIn(0, 6), x, y)
             Pose.EM_PE -> Boneco.desenha(t, visual, Anim.PARADO, g.dir, (tempo * 1.4f).toInt() % 2, x, y)
         }
+    }
+
+    /** Sentado de costas, estica o braço direito por cima da mesa até o botãozinho. */
+    private fun bracoEsticado(t: Tela, x: Int, y: Int) {
+        val ox = x + 7f; val oy = y - 15f                       // ombro direito
+        val (mx, my) = BOTAO_MESA
+        val hx = ox + (mx - ox) * braco; val hy = oy + (my + 1 - oy) * braco
+        val manga = t.px.getOrNull((oy.toInt() + 2) * t.w + (x + 5)) ?: 0xFF3A4A6A.toInt()
+        val pele = Avatar.PELES.getOrNull(visual.pele)?.second?.let { 0xFF000000.toInt() or it } ?: 0xFFD8A070.toInt()
+        val passos = 14
+        for (i in 0..passos) {
+            val k = i / passos.toFloat()
+            val px = (ox + (hx - ox) * k).toInt(); val py = (oy + (hy - oy) * k).toInt()
+            t.ret(px - 1, py - 1, 4, 4, 0xFF1E1A1A.toInt())   // contorno
+        }
+        for (i in 0..passos) {
+            val k = i / passos.toFloat()
+            val px = (ox + (hx - ox) * k).toInt(); val py = (oy + (hy - oy) * k).toInt()
+            t.ret(px, py, 2, 2, if (k < .4f) manga else pele)
+        }
+        t.ret(hx.toInt() - 1, hy.toInt() - 1, 3, 3, pele)        // mão
     }
 
     /** TV com 6 câmeras: cada quadrinho mostra um pedaço da cena ao vivo. */
