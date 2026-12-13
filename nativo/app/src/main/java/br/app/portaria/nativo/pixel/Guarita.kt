@@ -24,6 +24,18 @@ class Guarita : Cena {
         private const val INT_X = 141
         private const val INT_Y = 109
         private val INTERRUPTOR_EM = 127f to 119f
+        // bebedouro: ele fica de frente para ele (a cabeça não passa por cima da TV nem da mesa)
+        private val AGUA = 14f to 92f
+        private val AGUA_VOLTA = 24f to 106f
+        /**
+         * O que ocupa o chão da sala (x0, y0, x1, y1): ninguém anda por dentro disso.
+         * Bebedouro, mesa, armário, quadro de força, mesinha do café, caminha e pote do cachorro, sofá, planta, cadeira.
+         */
+        val MOVEIS = listOf(
+            intArrayOf(5, 30, 22, 78), intArrayOf(20, 40, 129, 82), intArrayOf(129, 30, 145, 66), intArrayOf(140, 78, 149, 103),
+            intArrayOf(59, 128, 84, 161), intArrayOf(10, 204, 44, 223), intArrayOf(47, 222, 59, 229), intArrayOf(90, 203, 140, 228),
+            intArrayOf(0, 212, 21, 247), intArrayOf(64, 84, 85, 102),
+        )
         // lugares de espera na calçada (coordenadas da rua)
         private val VAGAS_PE = listOf(100f to 140f, 248f to 138f, 122f to 154f, 268f to 154f, 96f to 162f, 240f to 160f)
 
@@ -71,6 +83,7 @@ class Guarita : Cena {
     /** Onde estão os pés do controlador (coordenadas da sala). */
     val guardaX get() = guarda.x
     val guardaY get() = guarda.y
+    val guardaSentado get() = guarda.pose == Pose.SENTADO
     /** Retângulo da TV das câmeras na sala: x, y, largura, altura. */
     fun tv(): IntArray = pt("tv")
 
@@ -109,7 +122,9 @@ class Guarita : Cena {
                 if (Carros.moto(carro)) garupa = caronas.firstOrNull()?.second
             }
             if (vao.isNotEmpty()) a.roteiro(Ate { rua.atores.none { it.papel == "carona" && !it.fim } }, Pausa(1.2f))
-            a.roteiro(Faz { rua.som(Som.veiculo(carro) + "_chega") }, Vai(Rua.GX + 20f, Rua.FAIXA_ESQ, 80f), Vai(Rua.GX, 214f))
+            // espera a vez na rua (se tiver outro veículo manobrando ou gente atravessando) antes de virar para o portão
+            a.roteiro(rua.esperaLugar(), Faz { rua.som(Som.veiculo(carro) + "_chega") }, Vai(Rua.GX + 72f, Rua.FAIXA_ESQ, 80f), rua.esperaVez(),
+                Vai(Rua.GX + 20f, Rua.FAIXA_ESQ, 60f), Vai(Rua.GX, 214f))
             rua.caronas[id] = caronas
             rua.roteiroEntraDeCarro(a)
             rua.atores.add(a)
@@ -119,7 +134,7 @@ class Guarita : Cena {
                 Ator(id, av, BEIRADA + 10f, 150f).apply { rua.atores.add(this) }
             }
             a.papel = "entrando"; a.spot = -1; a.pose = Pose.EM_PE
-            a.roteiro(Vai(Rua.GX + 24f, 146f, 70f))
+            a.roteiro(Vai(Rua.GX + 40f, 146f, 70f))
             rua.roteiroEntraAPe(a)
         }
     }
@@ -167,7 +182,8 @@ class Guarita : Cena {
                 // ainda estava chegando: dá meia-volta
                 a.fila.clear(); rua.solta(id); a.papel = "saindo"; a.vel = 42f
                 if (a.y < Rua.FY + 6f) a.roteiro(Vai(Rua.GX, 104f, 26f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto }, Vai(Rua.GX, 150f, 30f), Faz { rua.solta(it.id) })
-                a.roteiro(Faz { rua.som(Som.veiculo(carro) + "_sai") }, Vai(Rua.GX, Rua.FAIXA_DIR - 4f, 30f), Vai(Rua.W + 60f, Rua.FAIXA_DIR, 60f), desceCaronas(), Faz { it.fim = true })
+                a.roteiro(Faz { rua.som(Som.veiculo(carro) + "_sai") }, Vai(Rua.GX, Rua.FAIXA_DIR - 4f, 30f), Faz { rua.soltaPista(it.id) },
+                    Vai(Rua.W + 60f, Rua.FAIXA_DIR, 60f), desceCaronas(), Faz { it.fim = true })
             } else {
                 // quem desceu do carro e ia a pé para o prédio volta junto
                 for ((cid, _) in caronas) rua.atores.removeAll { it.id == cid && it.papel == "andando" }
@@ -179,15 +195,15 @@ class Guarita : Cena {
         if (a != null && a.papel == "entrando") {
             a.fila.clear(); a.papel = "voltando"; a.pose = Pose.EM_PE; a.alpha = 1f
             if (a.y < Rua.FY + 6f) {
-                if (a.y < 100f) a.roteiro(Vai(Rua.PORTA_X, 66f), Vai(Rua.PORTA_X, 104f))
-                a.roteiro(Vai(Rua.SX, 104f), *rua.pelaSocial(true))
+                if (a.y < 100f) a.roteiro(Vai(Rua.PORTA_X, 66f))
+                a.roteiro(Vai(Rua.CRUZA_X, Rua.SOCIAL_DENTRO), *rua.pelaSocial(true))
             } else { rua.solta(id); rua.fechaSocial(id) }
             voltaPraCalcada(a, fica)
         } else {
             // já estava lá dentro: sai pela porta do prédio e passa pelo portão de novo
             rua.atores.removeAll { it.id == id }
             val n = Ator(id, av, Rua.PORTA_X, Rua.PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 32f; papel = "voltando" }
-            n.roteiro(Fade(1f, 3f), Vai(Rua.PORTA_X, 66f), Vai(Rua.PORTA_X, 104f), Vai(Rua.SX, 104f), *rua.pelaSocial(true))
+            n.roteiro(Fade(1f, 3f), Vai(Rua.PORTA_X, 66f), Vai(Rua.CRUZA_X, Rua.SOCIAL_DENTRO), *rua.pelaSocial(true))
             rua.atores.add(n)
             voltaPraCalcada(n, fica)
         }
@@ -221,6 +237,16 @@ class Guarita : Cena {
         Faz { luzAcesa = acende; Som.toca("interruptor", this@Guarita) }, Pausa(.3f), Faz { it.pose = Pose.EM_PE }, Pausa(.3f),
     )
 
+    /**
+     * De onde ele estiver andando, o primeiro passo para voltar ao meio da sala sem atravessar
+     * os móveis (mesinha do café, caminha do cachorro, bebedouro, mesa).
+     */
+    private fun saiDoCanto(): Array<Passo> = when {
+        guarda.y > 114f && guarda.x < 100f -> arrayOf<Passo>(Vai(40f, 120f))
+        guarda.y < 102f && guarda.x < 40f -> arrayOf<Passo>(Vai(AGUA_VOLTA.first, AGUA_VOLTA.second))
+        else -> arrayOf<Passo>()
+    }
+
     private fun controlador(dt: Float) {
         if (guarda.pose == Pose.APERTANDO) tAperta += dt
         luz = if (luzAcesa) minOf(1f, luz + dt * 4f) else maxOf(0f, luz - dt * 4f)
@@ -229,7 +255,7 @@ class Guarita : Cena {
             // larga o que estiver fazendo e vai apertar o botão (se a luz estava apagada, acende antes)
             guarda.fila.clear(); guarda.dados = 1
             if (guarda.pose == Pose.SENTADO) guarda.roteiro(Faz { it.pose = Pose.EM_PE; it.y = CADEIRA.second + 6f }, Pausa(.3f))
-            else if (guarda.y > 114f && guarda.x < 100f) guarda.roteiro(Vai(40f, 120f), Vai(74f, 110f))
+            else saiDoCanto().let { c -> if (c.isNotEmpty()) guarda.roteiro(*c, Vai(74f, 110f)) }
             if (!luzAcesa) guarda.roteiro(*roteiroLuz(true))
             guarda.roteiro(
                 Vai(BOTAO_EM.first, BOTAO_EM.second), Vira(3), Faz { it.pose = Pose.APERTANDO; tAperta = 0f }, Pausa(.5f),
@@ -245,7 +271,7 @@ class Guarita : Cena {
             if (guarda.pose != Pose.SENTADO) {
                 // estava andando pela guarita: volta para a cadeira (acende a luz antes, se estiver apagada)
                 guarda.fila.clear()
-                if (guarda.y > 114f && guarda.x < 100f) guarda.roteiro(Vai(40f, 120f))
+                guarda.roteiro(*saiDoCanto())
                 if (!luzAcesa) guarda.roteiro(*roteiroLuz(true))
                 guarda.roteiro(Vai(CADEIRA.first, CADEIRA.second + 6f), Vira(0), Faz { it.y = CADEIRA.second; it.pose = Pose.SENTADO; it.dir = 0 }, Pausa(.2f), *aperta)
                 passeio = 30f + r.nextFloat() * 50f
@@ -288,7 +314,8 @@ class Guarita : Cena {
         val volta = arrayOf(Vai(CADEIRA.first, CADEIRA.second + 6f), Vira(0), Faz { it.y = CADEIRA.second; it.pose = Pose.SENTADO; it.dir = 0 })
         guarda.roteiro(Faz { it.pose = Pose.EM_PE; it.y = CADEIRA.second + 6f }, Pausa(.3f))
         when (r.nextInt(3)) {
-            0 -> guarda.roteiro(Vai(36f, 88f), Vira(1), Pausa(3.5f), Vai(60f, 104f))                            // água
+            // água: fica na frente do bebedouro (longe da mesa e da TV)
+            0 -> guarda.roteiro(Vai(AGUA_VOLTA.first, AGUA_VOLTA.second), Vai(AGUA.first, AGUA.second), Vira(0), Pausa(3.5f), Vai(AGUA_VOLTA.first, AGUA_VOLTA.second))
             1 -> guarda.roteiro(Vai(40f, 120f), Vai(48f, 146f), Vira(3), Pausa(4f), Vai(40f, 120f))              // café
             else -> guarda.roteiro(Vai(40f, 120f), Vai(50f, 214f), Vira(1), Pausa(4f), Vai(40f, 120f))          // cachorro
         }

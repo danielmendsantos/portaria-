@@ -377,7 +377,7 @@ class TelasTest {
         Som.historico.clear(); Som.ouvindo = g
         g.entra("m1", Avatar.aleatorio(false), "azul")
         g.entra("p1", Avatar.aleatorio(true), "moto:preto")
-        roda(g, 25f)
+        roda(g, 50f)   // um de cada vez pelo portão
         val h = Som.historico.toList()
         for (n in listOf("carro_chega", "moto_chega", "botao", "portao_abre", "portao_fecha", "carro_estaciona", "moto_estaciona", "porta"))
             assertTrue("faltou $n em $h", n in h)
@@ -441,5 +441,86 @@ class TelasTest {
     @Test fun telaFotoNomes() {
         rule.setContent { FotoNomes(repo, onFechar = {}, iniciais = listOf("Carla Mendes", "Rafael Lima", "Daniel")) }
         foto("f1_cadastro_por_foto")
+    }
+
+    /** Ninguém passa por dentro de ninguém: carro, moto e quem está a pé (devolve a primeira batida, ou null). */
+    private fun batida(r: Rua): String? {
+        val vis = r.atores.filter { !it.fim && it.alpha >= .5f }
+        for (i in vis.indices) for (j in i + 1 until vis.size) {
+            val a = vis[i]; val b = vis[j]
+            if (a.carro == null && b.carro == null) continue
+            if (a.id.substringBefore('#') == b.id.substringBefore('#')) continue
+            val ca = Rua.caixa(a, a.x, a.y); val cb = Rua.caixa(b, b.x, b.y)
+            // 1 pixel de folga
+            val ia = floatArrayOf(ca[0] + 1, ca[1] + 1, ca[2] - 1, ca[3] - 1)
+            if (Rua.bate(ia, cb)) return "${a.id}(${a.x.toInt()},${a.y.toInt()}) x ${b.id}(${b.x.toInt()},${b.y.toInt()})"
+        }
+        return null
+    }
+
+    /** Carro, moto e gente a pé entrando e saindo ao mesmo tempo: ninguém atravessa ninguém e todo mundo chega. */
+    @Test fun colisoesNaRua() {
+        val g = Guarita(); val s = Saida()
+        g.sync(emptyList(), listOf("c1" to "azul", "c2" to "vermelho")); s.sync(listOf("c1" to "azul", "c2" to "vermelho"), g.rua)
+        // vagas: carro nunca fica encostado em outro carro/moto
+        for (r in listOf(g.rua, s.rua)) for (v in 0 until 7) {
+            val a = r.vagas[v]; val b = r.vagas[v + 1]
+            if (a != null && b != null && v / 4 == (v + 1) / 4) assertTrue("vagas $v e ${v + 1}", !Rua.bate(Rua.caixaVaga(v, a.second), Rua.caixaVaga(v + 1, b.second)))
+        }
+        val chegaram = HashSet<String>(); g.chegou = { chegaram.add(it) }
+        // todos juntos: um carro, uma pessoa a pé e uma moto entrando; um carro saindo
+        g.entra("car", Avatar.aleatorio(false), "prata")
+        g.entra("pe", Avatar.aleatorio(true), null)
+        g.entra("mot", Avatar.aleatorio(false), "moto:preto")
+        g.sai("c1", Avatar.aleatorio(false), "azul", esquerda = true)
+        var esperou = false; var foto = false
+        for (k in 0 until 2400) {
+            g.passo(.05f)
+            batida(g.rua)?.let { throw AssertionError("bateu no quadro $k: $it") }
+            val p = g.rua.ator("pe")
+            if (p != null && p.esperandoPor != null) { esperou = true; if (!foto && g.rua.ator("car")?.let { it.y < 200f } == true) { foto = true; salva(g, "c24_pedestre_espera_o_carro") } }
+        }
+        assertTrue("a pessoa a pé esperou o veículo passar", esperou)
+        assertTrue("chegaram: $chegaram", chegaram.containsAll(listOf("car", "pe", "mot")))
+        assertTrue(g.rua.atores.none { it.id == "c1" })
+        assertTrue(g.rua.vagaDe("car") >= 0 && g.rua.vagaDe("mot") >= 0)
+        // vagas continuam sem carro encostado em carro
+        for (v in 0 until 7) {
+            val a = g.rua.vagas[v]; val b = g.rua.vagas[v + 1]
+            if (a != null && b != null && v / 4 == (v + 1) / 4) assertTrue("vagas $v e ${v + 1}", !Rua.bate(Rua.caixaVaga(v, a.second), Rua.caixaVaga(v + 1, b.second)))
+        }
+        // tela de saída: carro e moto saindo juntos com gente a pé saindo
+        s.sync(listOf("c2" to "vermelho", "m9" to "moto:azul"), g.rua)
+        s.sai("c2", Avatar.aleatorio(false), "vermelho")
+        s.sai("m9", Avatar.aleatorio(true), "moto:azul", esquerda = true)
+        s.sai("pe9", Avatar.aleatorio(false), null)
+        var foto2 = false
+        for (k in 0 until 2400) {
+            s.passo(.05f)
+            batida(s.rua)?.let { throw AssertionError("saída: bateu no quadro $k: $it") }
+            if (!foto2 && s.rua.atores.count { it.carro != null && it.alpha > .5f } >= 2) { foto2 = true; salva(s, "c25_saida_carro_e_moto") }
+        }
+        assertTrue(s.rua.atores.isEmpty())
+    }
+
+    /** O controlador anda pela guarita sem atravessar os móveis e sem a cabeça passar por cima da TV. */
+    @Test fun colisoesNaGuarita() {
+        val g = Guarita()
+        g.sync(emptyList(), emptyList())
+        val tv = g.tv()
+        var n = 0
+        for (k in 0 until 12000) {
+            g.passo(.05f)
+            // de vez em quando chega alguém (ele larga o que estiver fazendo para abrir)
+            if (k % 1700 == 900) g.entra("p$k", Avatar.aleatorio(k % 2 == 0), if (k % 3 == 0) "azul" else null)
+            if (g.guardaSentado) continue
+            n++
+            val x = g.guardaX; val y = g.guardaY
+            val pe = floatArrayOf(x - 4f, y - 3f, x + 4f, y + 1f)
+            for (m in Guarita.MOVEIS) assertTrue("pés em ($x,$y) dentro de ${m.toList()}", !Rua.bate(pe, floatArrayOf(m[0].toFloat(), m[1].toFloat(), m[2].toFloat(), m[3].toFloat())))
+            val cabeca = floatArrayOf(x - 8f, y - 50f, x + 8f, y - 36f)
+            assertTrue("cabeça em ($x,$y) na TV", !Rua.bate(cabeca, floatArrayOf(tv[0].toFloat(), tv[1].toFloat(), (tv[0] + tv[2]).toFloat(), (tv[1] + tv[3]).toFloat())))
+        }
+        assertTrue("ele andou", n > 200)
     }
 }

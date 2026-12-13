@@ -38,7 +38,7 @@ sealed class Passo
 /** Anda até (x, y). Com [re], vai de ré: continua virado para o mesmo lado. */
 class Vai(val x: Float, val y: Float, val vel: Float = 0f, val re: Boolean = false) : Passo()
 class Pausa(var s: Float) : Passo()
-class Ate(val ok: () -> Boolean) : Passo()
+class Ate(val ok: (Ator) -> Boolean) : Passo()
 class Faz(val f: (Ator) -> Unit) : Passo()
 class Fade(val para: Float, val vel: Float = 2.5f) : Passo()
 class Vira(val dir: Int) : Passo()
@@ -63,6 +63,12 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
     var dados = 0
     val fila = ArrayDeque<Passo>()
     val livre get() = fila.isEmpty()
+    /** Diz se o próximo passo (para nx, ny) bateria em alguém; aí o ator espera parado. */
+    var bloqueio: ((Ator, Float, Float) -> Any?)? = null
+    /** Com quem está esperando (para não bater), ou null. */
+    var esperandoPor: Any? = null
+    var tempoEsperando = 0f
+    private var ultimoBloqueio: Any? = null
 
     fun roteiro(vararg p: Passo) { fila.addAll(p) }
 
@@ -71,6 +77,14 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
         val d = hypot(dx, dy)
         if (d < 0.6f) { x = tx; y = ty; return true }
         val s = minOf(d, v * dt)
+        val b = bloqueio?.invoke(this, x + dx / d * s, y + dy / d * s)
+        if (b != null) {
+            if (b !== ultimoBloqueio) tempoEsperando = 0f
+            esperandoPor = b; tempoEsperando += dt
+            if (!re && carro == null) dir = if (abs(dx) > abs(dy)) (if (dx > 0) 3 else 1) else (if (dy > 0) 2 else 0)
+            return false
+        }
+        tempoEsperando = 0f
         x += dx / d * s; y += dy / d * s; andou += s
         if (!re && (abs(dx) > .3f || abs(dy) > .3f)) dir = if (abs(dx) > abs(dy) * (if (carro != null) .6f else 1f)) (if (dx > 0) 3 else 1) else (if (dy > 0) 2 else 0)
         return d - s < 0.6f
@@ -78,16 +92,18 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
 
     fun passo(dt: Float) {
         t += dt
+        ultimoBloqueio = esperandoPor; esperandoPor = null
         var n = 0
         while (fila.isNotEmpty() && n++ < 10) {
             when (val p = fila.first()) {
                 is Vai -> {
                     pose = Pose.ANDANDO
                     if (anda(p.x, p.y, if (p.vel > 0f) p.vel else vel, dt, p.re)) { fila.removeFirst(); pose = Pose.EM_PE; continue }
+                    if (esperandoPor != null) pose = Pose.EM_PE
                     return
                 }
                 is Pausa -> { p.s -= dt; if (p.s <= 0f) { fila.removeFirst(); continue }; return }
-                is Ate -> { if (p.ok()) { fila.removeFirst(); continue }; return }
+                is Ate -> { if (p.ok(this)) { fila.removeFirst(); continue }; return }
                 is Faz -> { fila.removeFirst(); p.f(this); continue }
                 is Fade -> {
                     alpha += if (p.para > alpha) p.vel * dt else -p.vel * dt

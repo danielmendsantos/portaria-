@@ -1,6 +1,7 @@
 package br.app.portaria.nativo.pixel
 
 import org.json.JSONArray
+import kotlin.math.abs
 
 /**
  * O lado de fora da empresa: prédio, pátio com vagas, muro com grade, portão de correr,
@@ -26,6 +27,30 @@ class Rua(private val auto: Boolean) {
         const val S0 = 93
         const val S1 = 117
         const val SX = 105f
+        /** Onde quem anda a pé espera do lado de dentro do portão social (fora da faixa dos carros). */
+        const val SOCIAL_DENTRO = 117f
+        /** Esquina do pátio por onde quem anda a pé atravessa a faixa dos carros até a porta. */
+        const val CRUZA_X = 146f
+        // a faixa por onde os carros andam no pátio e a boca do portão (calçada), onde quem está a pé
+        // não entra enquanto tem veículo manobrando
+        private val FAIXA = floatArrayOf(0f, 84f, W.toFloat(), 112f)
+        private val BOCA = floatArrayOf(GX - 30f, FY + 2f, GX + 30f, 226f)
+        private val ZONA = Any()
+
+        /** O espaço que o ator ocupa no chão (x0, y0, x1, y1) com os pés em (x, y). */
+        fun caixa(a: Ator, x: Float, y: Float): FloatArray {
+            val c = a.carro ?: return floatArrayOf(x - 4f, y - 3f, x + 4f, y + 1f)
+            val lado = a.dir == 1 || a.dir == 3
+            // o chão que o veículo ocupa (a imagem é mais alta: a parte de cima fica "atrás", na perspectiva)
+            return if (Carros.moto(c)) { if (lado) floatArrayOf(x - 26f, y - 8f, x + 26f, y) else floatArrayOf(x - 8f, y - 20f, x + 8f, y) }
+            else { if (lado) floatArrayOf(x - 40f, y - 12f, x + 40f, y) else floatArrayOf(x - 20f, y - 24f, x + 20f, y) }
+        }
+        fun bate(a: FloatArray, b: FloatArray, m: Float = 0f) = a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m
+        /** Carro ou moto parado numa vaga (para conferir se encosta no vizinho). */
+        fun caixaVaga(v: Int, cor: String): FloatArray {
+            val x = VAGAS[v].toFloat()
+            return if (Carros.moto(cor)) floatArrayOf(x - 9f, VAGA_Y - 22f, x + 9f, VAGA_Y + 1f) else floatArrayOf(x - 21f, VAGA_Y - 30f, x + 21f, VAGA_Y + 1f)
+        }
     }
 
     val atores = ArrayList<Ator>()
@@ -61,6 +86,51 @@ class Rua(private val auto: Boolean) {
     private fun lista(a: JSONArray?): List<IntArray> =
         if (a == null) emptyList() else (0 until a.length()).map { i -> val r = a.getJSONArray(i); IntArray(r.length()) { r.getInt(it) } }
 
+    // ---------- colisões ----------
+    /** Só um veículo manobra de cada vez pelo portão e pelo pátio (quem está com a vez). */
+    var pista: String? = null; private set
+    private fun dentro(a: Ator, z: FloatArray) = bate(caixa(a, a.x, a.y), z)
+    private fun mesmo(a: Ator, b: Ator) = a.id.substringBefore('#') == b.id.substringBefore('#')
+    /** O veículo pega a vez de manobrar: só quando ninguém a pé está na faixa ou na boca do portão. */
+    fun pegaPista(id: String): Boolean {
+        if (pista == id) return true
+        if (pista != null) return false
+        // gente a pé atravessando (ou esperando para atravessar) passa primeiro
+        if (atores.any { it.carro == null && !it.fim && (it.esperandoPor === ZONA || dentro(it, FAIXA) || (it.alpha > .5f && dentro(it, BOCA))) }) return false
+        pista = id; return true
+    }
+    fun soltaPista(id: String) { if (pista == id) pista = null }
+
+    private val bloq: (Ator, Float, Float) -> Any? = { a, x, y -> bloqueia(a, x, y) }
+    /** Quem vai andar para (nx, ny) bateria em alguém? Devolve em quem (ou na zona) para ele esperar. */
+    private fun bloqueia(a: Ator, nx: Float, ny: Float): Any? {
+        if (a.alpha < .5f) return null
+        val nova = caixa(a, nx, ny)
+        if (a.carro == null) {
+            // a pé: não entra na faixa do pátio nem na boca do portão enquanto um veículo manobra
+            if (pista != null) for (z in arrayOf(FAIXA, BOCA)) if (bate(nova, z) && !dentro(a, z)) return ZONA
+        }
+        for (o in atores) {
+            if (o === a || o.fim || o.alpha < .5f || mesmo(a, o)) continue
+            if (a.carro == null && o.carro == null) continue      // gente a pé desvia uma da outra
+            // quem está a pé esperando a vez fora da faixa não está no caminho do veículo
+            if (o.carro == null && o.esperandoPor === ZONA) continue
+            val oc = caixa(o, o.x, o.y)
+            val m = if (a.carro == null || o.carro == null) 2f else 4f
+            if (!bate(nova, oc, m)) continue
+            // já encostado: pode se afastar
+            if (bate(caixa(a, a.x, a.y), oc, m) && longe(nx, ny, o) > longe(a.x, a.y, o)) continue
+            // esperou demais: segue (nunca trava a cena para sempre)
+            if (a.tempoEsperando > 8f) continue
+            return o
+        }
+        return null
+    }
+    private fun longe(x: Float, y: Float, o: Ator) = (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y)
+
+    /** Espera o lugar onde o veículo aparece ficar livre (para não nascer em cima de outro). */
+    fun esperaLugar() = Ate { a -> atores.none { o -> o !== a && o.carro != null && !o.fim && abs(o.x - a.x) < 92f && abs(o.y - a.y) < 34f } }
+
     val querAbrir get() = querem.isNotEmpty()
     val aberto get() = abertura >= .98f
 
@@ -85,8 +155,8 @@ class Rua(private val auto: Boolean) {
     }
     /** Os passos para atravessar o portão social (de fora para dentro ou de dentro para fora). */
     fun pelaSocial(saindo: Boolean): Array<Passo> {
-        val antes = if (saindo) 106f else 136f
-        val depois = if (saindo) 134f else 108f
+        val antes = if (saindo) SOCIAL_DENTRO else 136f
+        val depois = if (saindo) 134f else SOCIAL_DENTRO
         return arrayOf(
             Vai(SX, antes), Vira(if (saindo) 2 else 0), Faz { pedeSocial(it.id) }, Ate { socialLiberado },
             Pausa(.2f), Faz { empurra() }, Ate { social > .85f }, Vai(SX, depois, 26f),
@@ -103,10 +173,21 @@ class Rua(private val auto: Boolean) {
 
     // ---------- estacionamento ----------
     fun vagaDe(id: String) = vagas.indexOfFirst { it?.first == id }
-    fun vagaLivre(id: String): Int {
+    private val tipoReserva = HashMap<Int, String>()
+    /** Cabe nesta vaga sem encostar no carro/moto das vagas do lado? */
+    fun cabe(v: Int, cor: String): Boolean {
+        val c = caixaVaga(v, cor)
+        for (j in listOf(v - 1, v + 1)) {
+            if (j !in vagas.indices || j / 4 != v / 4) continue
+            val outro = vagas[j]?.second ?: tipoReserva[j] ?: continue
+            if (bate(c, caixaVaga(j, outro), 1f)) return false
+        }
+        return true
+    }
+    fun vagaLivre(id: String, cor: String = "prata"): Int {
         vagaDe(id).let { if (it >= 0) return it }
         val ordem = listOf(3, 4, 2, 5, 1, 6, 0, 7)
-        return ordem.firstOrNull { vagas[it] == null && it !in reservadas } ?: -1
+        return ordem.firstOrNull { vagas[it] == null && it !in reservadas && cabe(it, cor) } ?: -1
     }
     fun estaciona(v: Int, id: String, cor: String) { if (v in vagas.indices) vagas[v] = id to cor }
     fun desocupa(id: String) { for (i in vagas.indices) if (vagas[i]?.first == id) vagas[i] = null }
@@ -122,15 +203,20 @@ class Rua(private val auto: Boolean) {
             if (modelo != null && modelo.vagaDe(id) < 0 && modelo.ator(id) != null) continue
             val m = modelo?.vagaDe(id) ?: -1
             val atual = vagaDe(id)
-            if (m >= 0 && atual != m && vagas[m] == null) { if (atual >= 0) vagas[atual] = null; vagas[m] = id to cor; continue }
+            if (m >= 0 && atual != m && vagas[m] == null && cabe(m, cor)) { if (atual >= 0) vagas[atual] = null; vagas[m] = id to cor; continue }
             if (atual >= 0) continue
-            val v = vagaLivre(id); if (v >= 0) vagas[v] = id to cor
+            val v = vagaLivre(id, cor); if (v >= 0) vagas[v] = id to cor
         }
     }
 
     fun passo(dt: Float) {
         tempo += dt
         val antes = abertura
+        for (a in atores) a.bloqueio = bloq
+        pista?.let { p -> if (atores.none { it.id == p && !it.fim }) pista = null }
+        // reserva de vaga de quem desistiu no caminho
+        val ri = reservaPor.entries.iterator()
+        while (ri.hasNext()) { val (id, v) = ri.next(); if (ator(id) == null) { reservadas.remove(v); tipoReserva.remove(v); ri.remove() } }
         for (a in atores.toList()) a.passo(dt)   // cópia: um passo pode pôr gente nova na cena
         atores.removeAll { it.fim }
         querem.retainAll(atores.map { it.id }.toSet())
@@ -212,22 +298,29 @@ class Rua(private val auto: Boolean) {
         a.vel = 34f
         a.roteiro(*pelaSocial(false))
         a.roteiro(
-            Vai(SX, 104f), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
+            Vai(CRUZA_X, SOCIAL_DENTRO), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
             Faz { it.fim = true; chegou(it.id) },
         )
     }
 
+    /** Pedaço do caminho de quem chega pela rua: espera a vez na faixa antes de virar para o portão. */
+    fun esperaVez() = Ate { pegaPista(it.id) }
+
     /** Carro sobe a rampa, espera o portão, entra e estaciona numa vaga do pátio. */
     fun roteiroEntraDeCarro(a: Ator) {
         a.vel = 42f
-        val v = vagaLivre(a.id)
-        if (v >= 0) { reservadas.add(v); reservaPor[a.id] = v }
+        val cor = a.carro ?: "prata"
+        val v = vagaLivre(a.id, cor)
+        if (v >= 0) { reservadas.add(v); reservaPor[a.id] = v; tipoReserva[v] = cor }
         val vx = if (v >= 0) VAGAS[v].toFloat() else 210f
         a.roteiro(
-            Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
+            esperaVez(), Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
             Vai(GX, 104f, 30f), Faz { solta(it.id) }, Vai(vx, 104f, 30f), Vai(vx, VAGA_Y, 20f), Vira(0),
             Faz { som(Som.veiculo(it.carro) + "_estaciona") },
-            Faz { if (v >= 0) { reservadas.remove(v); reservaPor.remove(it.id); estaciona(v, it.id, it.carro ?: "prata") }; it.fim = true; desce(it, vx) },
+            Faz {
+                if (v >= 0) { reservadas.remove(v); reservaPor.remove(it.id); tipoReserva.remove(v); estaciona(v, it.id, cor) }
+                it.fim = true; soltaPista(it.id); desce(it, vx)
+            },
         )
     }
 
@@ -237,7 +330,8 @@ class Rua(private val auto: Boolean) {
         quem.forEachIndexed { i, (pid, pav) ->
             if (pav == null) { chegou(pid); return@forEachIndexed }
             val w = Ator(pid, pav, vx + (i % 3 - 1) * 7f, VAGA_Y + 8f).apply { alpha = 0f; dir = 2; vel = 36f; papel = "andando" }
-            w.roteiro(Pausa(i * .35f + 1.2f), Fade(1f, 4f), Vai(w.x, 104f), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
+            // anda pela frente dos carros estacionados (sem passar por dentro deles) até a porta
+            w.roteiro(Pausa(i * .35f + 1.2f), Fade(1f, 4f), Vai(w.x, 100f), Vai(w.x.coerceIn(CRUZA_X, GX + 24f), 100f), Vai(PORTA_X, 66f), Vai(PORTA_X, PORTA_Y + 2f), Vira(0), Faz { somPorta() }, Fade(0f, 3f),
                 Faz { it.fim = true; chegou(it.id) })
             atores.add(w)
         }
@@ -248,7 +342,7 @@ class Rua(private val auto: Boolean) {
         atores.removeAll { it.id == id }
         val a = Ator(id, av, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 32f; papel = "saindo" }
         a.roteiro(
-            Faz { somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(PORTA_X, 104f), Vai(SX, 104f), *pelaSocial(true),
+            Faz { somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(CRUZA_X, SOCIAL_DENTRO), *pelaSocial(true),
             Vai(SX + (if (esquerda) -12f else 12f), 148f),
             Vai(if (esquerda) -30f else W + 30f, 152f), Faz { it.fim = true },
         )
@@ -264,19 +358,19 @@ class Rua(private val auto: Boolean) {
         atores.removeAll { it.id == id || it.id.startsWith("$id#") }
         // se o veículo não estava numa vaga, ele fica numa agora (para a pessoa ir até ele)
         var v = vagaDe(id)
-        if (v < 0) { v = vagaLivre(id); if (v >= 0) estaciona(v, id, cor) }
+        if (v < 0) { v = vagaLivre(id, cor); if (v >= 0) estaciona(v, id, cor) }
         val fy = if (esquerda) FAIXA_ESQ else FAIXA_DIR
         val vx = if (v >= 0) VAGAS[v].toFloat() else 210f
         val vy = if (v >= 0) VAGA_Y else 104f
         fun parte(): Ator {
             val a = Ator(id, av, vx, vy).apply { carro = cor; this.garupa = garupa; dir = 0; vel = 40f; papel = "saindo" }
             // entra, fecha a porta e liga o motor
-            a.roteiro(Faz { som(Som.veiculo(cor) + "_liga") }, Pausa(if (Som.veiculo(cor) == "moto") .9f else 1.8f))
+            a.roteiro(Faz { som(Som.veiculo(cor) + "_liga") }, Pausa(if (Som.veiculo(cor) == "moto") .9f else 1.8f), esperaVez())
             if (v < 0) { a.alpha = 0f; a.roteiro(Fade(1f, 3f)) }
             else a.roteiro(Pausa(.2f), Vai(vx, 110f, 16f, re = true), Pausa(.3f))   // dá ré para sair da vaga
             a.roteiro(
                 Vai(GX, 110f, 26f), Vira(2), Faz { pede(it.id) }, Ate { aberto },
-                Vai(GX, 150f, 30f), Faz { solta(it.id); som(Som.veiculo(cor) + "_sai") }, Vai(GX, fy - 4f, 30f),
+                Vai(GX, 150f, 30f), Faz { solta(it.id); som(Som.veiculo(cor) + "_sai") }, Vai(GX, fy - 4f, 30f), Faz { soltaPista(it.id) },
                 Vai(if (esquerda) -60f else W + 60f, fy, 60f),
             )
             depois?.let { a.roteiro(it) }
@@ -290,7 +384,8 @@ class Rua(private val auto: Boolean) {
         for ((i, pav) in quem.withIndex()) {
             val lado = if (i == 0) 0f else if (i % 2 == 1) -8f else 8f
             val p = Ator(ids[i], pav, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 34f; papel = "indoProCarro" }
-            p.roteiro(Pausa(i * .7f), Faz { if (i == 0) somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(vx + lado, 100f), Vai(vx + lado, vy + 8f), Vira(0), Fade(0f, 4f))
+            p.roteiro(Pausa(i * .7f), Faz { if (i == 0) somPorta() }, Fade(1f, 3f), Vai(PORTA_X, 66f), Vai((vx + lado).coerceIn(CRUZA_X, GX + 24f), 100f),
+                Vai(vx + lado, 100f), Vai(vx + lado, vy + 8f), Vira(0), Fade(0f, 4f))
             if (i == 0) p.roteiro(
                 Ate { atores.none { o -> o.id in ids && o !== p && !o.fim } },
                 Faz { it.fim = true; desocupa(id); atores.add(parte()) },
