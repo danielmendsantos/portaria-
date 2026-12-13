@@ -78,7 +78,7 @@ fun FotoNomes(repo: Repo, onFechar: (String?) -> Unit, iniciais: List<String>? =
                     else "Achei ${achados.size} ${if (achados.size == 1) "nome" else "nomes"}. Confira antes de cadastrar."
                     lendo = false
                 }
-                .addOnFailureListener { msg = "Não consegui ler a foto."; lendo = false }
+                .addOnFailureListener { msg = "Não consegui ler a foto. Se for a primeira vez, o leitor de texto do Google ainda está baixando: tente de novo daqui a pouco (com internet)."; lendo = false }
         } catch (e: Exception) { msg = "Não consegui abrir a foto."; lendo = false }
     }
 

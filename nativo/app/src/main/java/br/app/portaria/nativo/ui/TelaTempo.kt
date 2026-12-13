@@ -139,7 +139,9 @@ fun AjusteTempo() {
         }
         Spacer(Modifier.height(6.dp))
     }
-    if (AlertaCelular.temAcesso(ctx)) {
+    if (!AlertaCelular.disponivel(ctx)) {
+        Text("Alertas que chegam no celular: só na versão \"com alertas\" do app (o Play Protect pode bloquear a instalação dela).", style = txt(9, Cor.cinza))
+    } else if (AlertaCelular.temAcesso(ctx)) {
         Text("✓ Lendo os alertas de emergência que chegam neste celular", style = txt(10, Cor.creme2))
     } else {
         BotaoCinza("LER ALERTAS DA DEFESA CIVIL QUE CHEGAM NO CELULAR", Modifier.fillMaxWidth().testTag("ajuste_alerta_celular"), tamanho = 11) {

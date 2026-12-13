@@ -50,6 +50,9 @@ class AlertaCelular : NotificationListenerService() {
                 p == "com.android.emergency" || p == "com.samsung.android.emergency"
         }
 
+        /** Esta versão do app tem o leitor de alertas? (só a versão "com alertas") */
+        fun disponivel(ctx: Context) = try { ctx.packageManager.getServiceInfo(componente(ctx), 0); true } catch (e: Exception) { false }
+
         fun temAcesso(ctx: Context) = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
 
         fun componente(ctx: Context) = ComponentName(ctx, AlertaCelular::class.java)
