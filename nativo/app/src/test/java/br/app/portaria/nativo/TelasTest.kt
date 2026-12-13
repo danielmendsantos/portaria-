@@ -95,10 +95,15 @@ class TelasTest {
         val ls = br.app.portaria.nativo.dados.Relatorio.linhas(repo, d0, d0 + 86_400_000L)
         assertEquals(5, ls.size)
         assertEquals(2, ls.count { it.saida.isNotEmpty() })
-        // gera um PDF de exemplo (se o Robolectric conseguir) para conferir o desenho
-        try {
-            br.app.portaria.nativo.dados.Relatorio.gera(ctx, repo, d0, d0 + 86_400_000L, false, File("build/telas/relatorio_exemplo.pdf"))
-        } catch (e: Throwable) { println("PDF no teste: $e") }
+        // desenha a folha numa imagem (o Robolectric não gera PDF de verdade) para conferir
+        val R = br.app.portaria.nativo.dados.Relatorio
+        val bm = Bitmap.createBitmap(R.PW * 2, R.PH * 2, Bitmap.Config.ARGB_8888)
+        bm.eraseColor(android.graphics.Color.WHITE)
+        R.desenha(ctx, repo, d0, d0 + 86_400_000L, false, repo.agora(), { n ->
+            android.graphics.Canvas(bm).apply { if (n > 1) drawColor(android.graphics.Color.WHITE); scale(2f, 2f) }
+        })
+        File("build/telas").mkdirs()
+        File("build/telas/relatorio_folha_do_dia.png").outputStream().use { bm.compress(Bitmap.CompressFormat.PNG, 100, it) }
         rule.mainClock.autoAdvance = false
         rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
         rule.onNodeWithText("RELATÓRIO").performClick(); foto("16_relatorio")
@@ -110,7 +115,7 @@ class TelasTest {
         rule.mainClock.autoAdvance = false
         rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
         foto("1_inicio")
-        rule.onNodeWithTag("letra_B").performClick(); foto("1b_inicio_letra_b")
+        rule.onNodeWithTag("letra_G").performClick(); foto("1b_inicio_letra_g")
         rule.onNodeWithTag("letra_todos").performClick()
         rule.onNodeWithText("ENTRADA").performClick(); foto("2_entrada")
         rule.onNodeWithText("SAÍDA").performClick(); foto("3_saida")
@@ -252,11 +257,11 @@ class TelasTest {
     @Test fun carona() {
         val agora = System.currentTimeMillis() + 60_000   // um minuto depois de quem já entrou
         repo.agora = { agora }
-        val bruno = repo.pessoas.first { it.nome == "Bruno Lima" }
+        val bruno = repo.pessoas.first { it.nome == "Fábio Nunes" }   // tem carro e ainda não entrou hoje
         val gabi = repo.pessoas.first { it.nome == "Gabi Torres" }
         rule.mainClock.autoAdvance = false
         rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
-        rule.onAllNodesWithText("ENTRAR")[1].performClick()          // Bruno (tem carro)
+        rule.onAllNodesWithText("ENTRAR")[0].performClick()          // Fábio (tem carro)
         foto("8_como_chegou")
         rule.onNodeWithText("DE CARRO", substring = true).performClick()
         rule.mainClock.advanceTimeBy(100)

@@ -78,8 +78,8 @@ object Relatorio {
     }
 
     // ---------- desenho do PDF (A4 em pontos, como o jsPDF) ----------
-    private const val PW = 595
-    private const val PH = 842
+    const val PW = 595
+    const val PH = 842
     private const val M = 40f
     private val COLS = floatArrayOf(24f, 0f, 66f, 96f, 82f, 82f).also { it[1] = PW - 2 * M - (24f + 66f + 96f + 82f + 82f) }
     private val HEAD = listOf("#", "Nome", "Tipo", "Veículo", "Entrada", "Saída")
@@ -104,9 +104,23 @@ object Relatorio {
 
     /** Gera o PDF do período e salva em [destino]. */
     fun gera(ctx: Context, repo: Repo, a: Long, b: Long, mes: Boolean, destino: File, agora: Long = System.currentTimeMillis()): File {
+        val doc = PdfDocument()
+        var pagina: PdfDocument.Page? = null
+        desenha(ctx, repo, a, b, mes, agora, { n ->
+            pagina?.let { doc.finishPage(it) }
+            doc.startPage(PdfDocument.PageInfo.Builder(PW, PH, n).create()).also { pagina = it }.canvas
+        })
+        pagina?.let { doc.finishPage(it) }
+        destino.parentFile?.mkdirs()
+        destino.outputStream().use { doc.writeTo(it) }
+        doc.close()
+        return destino
+    }
+
+    /** Desenha as páginas (A4 em pontos); [pagina] devolve o Canvas da página n (1, 2, ...). */
+    fun desenha(ctx: Context, repo: Repo, a: Long, b: Long, mes: Boolean, agora: Long, pagina: (Int) -> Canvas) {
         val rot = rotulo(a, mes)
         val ls = linhas(repo, a, b)
-        val doc = PdfDocument()
         val logo = try { ctx.assets.open("relatorio/logo.png").use { BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
         val linhaPreta = Paint().apply { color = 0xFF000000.toInt(); strokeWidth = .8f }
         val linhaCinza = Paint().apply { color = 0xFF969696.toInt(); strokeWidth = .25f }
@@ -114,7 +128,6 @@ object Relatorio {
         val corpoMenor = tinta(9f)
         val cab = tinta(9.5f, true)
         var n = 0
-        var pagina: PdfDocument.Page? = null
         lateinit var cv: Canvas
         var y = 0f
 
@@ -132,10 +145,8 @@ object Relatorio {
             cv.drawLine(M, y, PW - M, y, linhaPreta)
         }
         fun novaPagina(primeira: Boolean) {
-            pagina?.let { doc.finishPage(it) }
             n++
-            pagina = doc.startPage(PdfDocument.PageInfo.Builder(PW, PH, n).create())
-            cv = pagina!!.canvas
+            cv = pagina(n)
             if (primeira) {
                 if (logo != null) cv.drawBitmap(logo, Rect(0, 0, logo.width, logo.height), RectF(M, 30f, M + 57f, 90f), Paint(Paint.FILTER_BITMAP_FLAG))
                 val tx = if (logo != null) M + 74f else M
@@ -185,11 +196,6 @@ object Relatorio {
                 cv.drawLine(M, y, PW - M, y, linhaCinza)
             }
         }
-        pagina?.let { doc.finishPage(it) }
-        destino.parentFile?.mkdirs()
-        destino.outputStream().use { doc.writeTo(it) }
-        doc.close()
-        return destino
     }
 
     // ---------- enviar e abrir ----------
