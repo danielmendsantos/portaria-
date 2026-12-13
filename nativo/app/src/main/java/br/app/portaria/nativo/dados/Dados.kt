@@ -71,10 +71,16 @@ class Repo(private val arquivo: File?) {
 
     fun estaDentro(pid: String) = dentro().any { it.pid == pid }
 
+    /** Quem já entrou hoje (esteja dentro ou já tenha saído): só volta para o início amanhã. */
+    fun entrouHoje(): Set<String> {
+        val d0 = inicioDoDia(agora())
+        return visitas.filter { it.entrada >= d0 }.map { it.pid }.toSet()
+    }
+
     fun pessoa(id: String) = pessoas.firstOrNull { it.id == id }
 
     fun entrar(p: Pessoa, deCarro: Boolean = false, motorista: String = ""): Visita? {
-        if (estaDentro(p.id)) return null
+        if (p.id in entrouHoje()) return null
         val v = Visita(pid = p.id, nome = p.nome, entrada = agora(), deCarro = deCarro, placa = if (deCarro) p.carro?.placa ?: "" else "", por = porteiro,
             motorista = motorista)
         visitas.add(v); salvar(); return v

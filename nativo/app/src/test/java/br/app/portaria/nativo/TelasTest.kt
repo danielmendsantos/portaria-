@@ -76,8 +76,34 @@ class TelasTest {
         assertTrue(repo.entrar(p) != null)
         assertTrue(repo.entrar(p) == null) // não entra duas vezes
         assertTrue(repo.sair(p.id) != null)
+        // quem já saiu hoje não volta para o início no mesmo dia; no dia seguinte volta todo mundo
+        assertTrue(p.id in repo.entrouHoje())
+        assertTrue(repo.entrar(p) == null)
+        val antes = repo.agora
+        repo.agora = { antes() + 86_400_000L }
+        assertTrue(repo.entrouHoje().isEmpty())
+        assertEquals(0, repo.dentro().size)
+        assertTrue(repo.entrar(p) != null)
+        repo.agora = antes
         repo.apagarTeste()
         assertEquals(0, repo.pessoas.size)
+    }
+
+    @Test fun relatorio() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val d0 = br.app.portaria.nativo.dados.inicioDoDia(repo.agora())
+        val ls = br.app.portaria.nativo.dados.Relatorio.linhas(repo, d0, d0 + 86_400_000L)
+        assertEquals(5, ls.size)
+        assertEquals(2, ls.count { it.saida.isNotEmpty() })
+        // gera um PDF de exemplo (se o Robolectric conseguir) para conferir o desenho
+        try {
+            br.app.portaria.nativo.dados.Relatorio.gera(ctx, repo, d0, d0 + 86_400_000L, false, File("build/telas/relatorio_exemplo.pdf"))
+        } catch (e: Throwable) { println("PDF no teste: $e") }
+        rule.mainClock.autoAdvance = false
+        rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
+        rule.onNodeWithText("RELATÓRIO").performClick(); foto("16_relatorio")
+        rule.onNodeWithTag("gerar_pdf").performClick(); foto("17_relatorio_gerado")
+        rule.onNodeWithTag("rel_mes").performClick(); foto("18_relatorio_mes")
     }
 
     @Test fun telasDia() {

@@ -46,6 +46,7 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify saida/Portaria-Nativo.apk
           cp nativo/app/build/telas/*.png saida/ 2>/dev/null || echo "sem prints"
+          cp nativo/app/build/telas/*.pdf saida/ 2>/dev/null || echo "sem pdf"
           ls -la saida
 
       - name: Publicar APK nativo

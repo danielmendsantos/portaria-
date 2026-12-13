@@ -78,13 +78,14 @@ import br.app.portaria.nativo.pixel.Saida
 import br.app.portaria.nativo.pixel.Tela
 import br.app.portaria.nativo.pixel.minutoAgora
 import kotlinx.coroutines.delay
+import br.app.portaria.nativo.dados.inicioDoDia
 import java.text.Normalizer
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-enum class Aba { INICIO, ENTRADA, SAIDA }
+enum class Aba { INICIO, ENTRADA, SAIDA, RELATORIO }
 
 private val hm = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
 fun hora(t: Long): String = hm.format(Date(t))
@@ -113,8 +114,13 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     var caronaSaida by remember { mutableStateOf<Visita?>(null) }     // motorista escolhendo quem sai junto
     val saindo = remember { mutableStateMapOf<String, Saindo>() }      // indo embora, ainda dentro do prédio
 
-    val dentroIds = repo.dentro().map { it.pid }.toSet()
-    val fora = repo.pessoas.filter { it.id !in dentroIds }.sortedBy { dobra(it.nome) }
+    var pdfAberto by remember { mutableStateOf<java.io.File?>(null) }
+    // virou o dia: todo mundo volta para o início (quem não marcou a saída fica sem saída no relatório)
+    var dia by remember { mutableLongStateOf(inicioDoDia(repo.agora())) }
+    LaunchedEffect(Unit) { while (true) { delay(20_000); dia = inicioDoDia(repo.agora()) } }
+    val hojeIds = dia.let { repo.entrouHoje() }
+    // quem já entrou hoje não aparece no início (nem depois de sair): volta amanhã
+    val fora = repo.pessoas.filter { it.id !in hojeIds }.sortedBy { dobra(it.nome) }
     val dentro = repo.dentro().sortedByDescending { it.entrada }
     val saiu = repo.saidasHoje()
 
@@ -213,6 +219,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             } else if (aba == Aba.INICIO && salaAberta) {
                 TelaSala(sala, guarita, { quadro }, minutoFixo, Modifier.weight(1f),
                     onCamera = { cameraAberta = it }, onPersonagem = { personagem = true }, onVoltar = { salaAberta = false })
+            } else if (aba == Aba.RELATORIO) {
+                TelaRelatorio(repo, Modifier.weight(1f), onAviso = { avisa(it, null) }, onVer = { pdfAberto = it })
             } else {
             when (aba) {
                 Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo) {
@@ -237,6 +245,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                         Seta("▶", Modifier.testTag("andar_prox")) { troca(1) }
                     }
                 }
+                Aba.RELATORIO -> {}
                 Aba.SAIDA -> CenaView(saida, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("SAÍDA") } }
             }
             Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).painelFerro().padding(12.dp)) {
@@ -246,6 +255,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                         onEditar = { editar = it.id }, onTeste = { repo.carregarTeste() })
                     Aba.ENTRADA -> ListaDentro(repo, dentro, onSair = { pedeSair(it) }, onEditar = { editar = it })
                     Aba.SAIDA -> ListaSaida(repo, dentro, saiu, onSair = { pedeSair(it) })
+                    Aba.RELATORIO -> {}
                 }
             }
             }
@@ -293,6 +303,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         )
     }
     if (config) Config(repo, onFechar = { config = false })
+    pdfAberto?.let { VerPdf(it) { pdfAberto = null } }
 }
 
 /** Quem está indo embora: como vai (a pé, de carro ou de moto com garupa). */
@@ -425,7 +436,7 @@ private fun ListaFora(lista: List<Pessoa>, vazio: Boolean, onEntrar: (Pessoa) ->
         BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 13, onClick = onTeste)
         return
     }
-    if (lista.isEmpty()) { Text("Todo mundo já entrou.", style = txt(13, Cor.creme2)); return }
+    if (lista.isEmpty()) { Text("Todo mundo já entrou hoje.", style = txt(13, Cor.creme2)); Text("Amanhã todos voltam para cá.", style = txt(10, Cor.cinza)); return }
     // em vez de digitar: as iniciais dos nomes que estão lá fora; tocando numa letra, só aparecem esses nomes
     fun inicial(p: Pessoa) = dobra(p.nome.trim()).firstOrNull()?.uppercaseChar() ?: '#'
     val letras = lista.map { inicial(it) }.distinct().sorted()
@@ -481,6 +492,7 @@ private val ICONES = mapOf(
     "entra" to listOf(".#########....", ".#.......#....", ".#...#...#....", ".#....#..#....", "##########....", ".#....#..#....", ".#...#...#....", ".#.......#....", ".#########...."),
     "sai" to listOf("....#########.", "....#.......#.", ".#..#.......#.", "..#.#.......#.", "##########..#.", "..#.#.......#.", ".#..#.......#.", "....#.......#.", "....#########."),
     "mais" to listOf("....####......", "...######.....", "...######.....", "...######..##.", "....####..####", "...........##.", "..########....", ".##########...", ".##########...", ".##########..."),
+    "doc" to listOf("..#######.....", "..#.....##....", "..#.....###...", "..#.###...#...", "..#.......#...", "..#.#####.#...", "..#.......#...", "..#.#####.#...", "..#.......#...", "..#########..."),
     "eng" to listOf(".....####.....", "..##.####.##..", "..##########..", "...###..###...", ".####....####.", ".####....####.", "...###..###...", "..##########..", "..##.####.##..", ".....####....."),
 )
 
@@ -513,6 +525,7 @@ private fun Slots(aba: Aba, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit, onCa
         S("INÍCIO", "casa", aba == Aba.INICIO, null) { onAba(Aba.INICIO) }
         S("ENTRADA", "entra", aba == Aba.ENTRADA, nDentro) { onAba(Aba.ENTRADA) }
         S("SAÍDA", "sai", aba == Aba.SAIDA, nSaiu) { onAba(Aba.SAIDA) }
+        S("RELATÓRIO", "doc", aba == Aba.RELATORIO, null) { onAba(Aba.RELATORIO) }
         S("CADASTRAR", "mais", false, null, onCadastrar)
         S("AJUSTES", "eng", false, null, onAjustes)
     }
