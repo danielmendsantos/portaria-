@@ -40,6 +40,8 @@ class Predio : Cena {
     /** Avisa quando alguém sai pela porta da frente (aí aparece saindo pelo portão). */
     var saiu: (String) -> Unit = {}
     private var ultima: List<Dentro> = emptyList()
+    /** Cores dos carros e motos de quem está dentro da empresa (só eles aparecem estacionados no pátio). */
+    var carros: List<String> = emptyList()
 
     // portas grandes da troca de andar (só de quem está olhando)
     private var destino = -1
@@ -284,7 +286,8 @@ class Andar(val id: String, private val predio: Predio) {
 
     private fun escolhe(a: Ator): Spot? {
         val vis = predio.info[a.id]?.visitante == true
-        val tem = spots.map { it.tipo }.toSet()
+        // sem carro estacionado ninguém vai mexer em carro
+        val tem = spots.map { it.tipo }.toSet().let { if (predio.carros.isEmpty()) it - "carro" else it }
         val pesos = pesos(vis).filterKeys { it in tem }
         val tot = pesos.values.sum(); if (tot <= 0) return null
         repeat(4) {
@@ -481,7 +484,15 @@ class Andar(val id: String, private val predio: Predio) {
         val p = porta
         if (p != null && p.cima) folhas(t, p)
         val l = ArrayList<Item>()
-        for (pr in props) Arte.img(pr.img)?.let { im -> l.add(Item(pr.base) { t.img(im, pr.x, pr.y) }) }
+        var vaga = 0
+        for (pr in props) Arte.img(pr.img)?.let { im ->
+            if (pr.img.startsWith("cena/carros/")) {
+                // lugar de estacionar: só aparece o carro (ou a moto) de quem realmente entrou
+                val cor = predio.carros.getOrNull(vaga++) ?: return@let
+                val dir = if (pr.img.endsWith("_costas.png")) 0 else 2
+                l.add(Item(pr.base) { Carros.desenha(t, cor, dir, pr.x + im.w / 2, pr.y + im.h - 2) })
+            } else l.add(Item(pr.base) { t.img(im, pr.x, pr.y) })
+        }
         for (a in gente) l.add(Item(a.y + if (a.pose == Pose.SENTADO) 0f else 0.1f) { a.desenha(t) })
         desenhaOrdenado(l)
         if (p != null && !p.cima) {

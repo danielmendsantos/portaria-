@@ -181,6 +181,9 @@ class TelasTest {
         e.vaiPara(e.atual + 1); roda(e, .5f); salva(e, "c11_troca_de_andar")
         roda(e, 1f)
         // de noite no pátio
+        // no pátio só ficam os carros de quem entrou (aqui: um carro e uma moto)
+        e.carros = listOf("azul", "moto:vermelho")
+        e.vaiPara(4, animado = false); salva(e, "c9b_patio_dois_carros")
         e.vaiPara(4, animado = false); salva(e, "c12_patio_noite", 21 * 60)
         // quem sai da empresa atravessa até a porta da frente (de qualquer andar) e só então avisa que saiu
         val saidos = HashSet<String>()

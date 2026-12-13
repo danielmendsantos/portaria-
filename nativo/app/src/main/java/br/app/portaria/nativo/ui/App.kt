@@ -124,6 +124,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) } +
         saindo.filter { it.value.carro != null }.map { it.key to it.value.carro!! }
     guarita.chegou = { escritorio.chegou(it) }
+    escritorio.carros = deCarro.map { it.second }
     escritorio.saiu = { id ->
         saindo.remove(id)?.let { s -> saida.sai(id, s.av, s.carro, s.garupa); guarita.sai(id, s.av, s.carro, s.garupa) }
     }
@@ -624,6 +625,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.7", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.8", style = txt(9, Cor.cinza))
     }
 }
