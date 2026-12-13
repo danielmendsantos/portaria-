@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
-import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,7 +22,7 @@ import java.util.Locale
 
 /** Um alerta oficial (texto exatamente como veio da fonte). */
 data class Alerta(
-    val fonte: String,        // "INMET" ou "Defesa Civil (SMS 40199)"
+    val fonte: String,        // "INMET" ou o alerta que chegou no celular
     val titulo: String,
     val texto: String,
     val severidade: String = "",
@@ -38,7 +37,7 @@ data class Alerta(
  * O tempo de verdade no lugar onde o celular está:
  * - condição atual (chovendo agora, sol, nublado, frio, tempestade) pela Open-Meteo, com a localização do celular;
  * - alertas oficiais do INMET que valem para o município (pelo código do IBGE);
- * - mensagens da Defesa Civil recebidas por SMS no 40199 (se o controlador deixar o app ler as mensagens).
+ * - os alertas de emergência da Defesa Civil que chegaram no próprio celular (ver [AlertaCelular]).
  * Nada é inventado: sem internet ou sem localização, não muda nada.
  */
 object Tempo {
@@ -57,15 +56,35 @@ object Tempo {
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-    fun temSms(ctx: Context) = ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+    /** Junta os alertas que chegaram no celular com os do INMET (os do celular primeiro). */
+    fun juntaCelular(cel: List<Alerta>) {
+        alertas = cel + alertas.filter { it.fonte != AlertaCelular.FONTE }
+        if (cel.any { AlertaCelular.ehTempestade(it) }) Clima.tempestade = true
+    }
 
+    /** Onde o celular está agora: usa a última posição se for recente; se não, pede uma posição nova. */
     @SuppressLint("MissingPermission")
     private fun local(ctx: Context): Location? {
         if (!temLocal(ctx)) return null
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
-        return listOf(LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER, LocationManager.GPS_PROVIDER)
+        val ultima = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
             .mapNotNull { p -> try { lm.getLastKnownLocation(p) } catch (e: Exception) { null } }
             .maxByOrNull { it.time }
+        if (ultima != null && System.currentTimeMillis() - ultima.time < 15 * 60_000L) return ultima
+        val provedor = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+            .firstOrNull { try { lm.isProviderEnabled(it) } catch (e: Exception) { false } } ?: return ultima
+        val pronto = java.util.concurrent.CountDownLatch(1)
+        var nova: Location? = null
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                lm.getCurrentLocation(provedor, null, ctx.mainExecutor) { l -> nova = l; pronto.countDown() }
+            } else {
+                @Suppress("DEPRECATION")
+                lm.requestSingleUpdate(provedor, { l -> nova = l; pronto.countDown() }, android.os.Looper.getMainLooper())
+            }
+            pronto.await(20, java.util.concurrent.TimeUnit.SECONDS)
+        } catch (e: Exception) {}
+        return nova ?: ultima
     }
 
     private fun get(url: String): String {
@@ -92,7 +111,8 @@ object Tempo {
         }
         val lista = ArrayList<Alerta>()
         try { geocode?.let { lista.addAll(inmet(it)) } } catch (e: Exception) {}
-        try { if (temSms(ctx)) lista.addAll(sms(ctx)) } catch (e: Exception) {}
+        val cel = AlertaCelular.lidos(ctx)
+        lista.addAll(0, cel)
         alertas = lista
         // alerta oficial de tempestade valendo agora também liga os raios
         val alertaRaios = lista.any { a -> sem(a.titulo + " " + a.texto).let { "tempestade" in it || "raio" in it || "descargas eletricas" in it } }
@@ -172,21 +192,5 @@ object Tempo {
             Alerta("INMET", limpa(a.opt("descricao")), listOf(limpa(a.opt("riscos")), limpa(a.opt("instrucoes"))).filter { it.isNotEmpty() }.joinToString("\n\n"),
                 limpa(a.opt("severidade")), cor, ini, fim, link = "https://alertas2.inmet.gov.br/" + a.opt("id_aviso"))
         }
-    }
-
-    /** Mensagens da Defesa Civil (40199) recebidas nas últimas 24 horas. */
-    private fun sms(ctx: Context): List<Alerta> {
-        val desde = System.currentTimeMillis() - 24 * 3600_000L
-        val out = ArrayList<Alerta>()
-        ctx.contentResolver.query(Uri.parse("content://sms/inbox"), arrayOf("address", "body", "date"),
-            "date > ?", arrayOf(desde.toString()), "date DESC")?.use { c ->
-            while (c.moveToNext()) {
-                val de = c.getString(0) ?: continue
-                if (!de.filter { it.isDigit() }.endsWith("40199")) continue
-                val corpo = c.getString(1) ?: continue
-                out.add(Alerta("Defesa Civil (SMS 40199)", "Mensagem da Defesa Civil", corpo, recebido = c.getLong(2), cor = 0xFFD04030))
-            }
-        }
-        return out
     }
 }

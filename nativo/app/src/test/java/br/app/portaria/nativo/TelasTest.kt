@@ -1,5 +1,6 @@
 package br.app.portaria.nativo
 
+import br.app.portaria.nativo.dados.AlertaCelular
 import br.app.portaria.nativo.pixel.Som
 import br.app.portaria.nativo.ui.Alertas
 import br.app.portaria.nativo.ui.FotoNomes
@@ -438,5 +439,17 @@ class TelasTest {
         assertTrue("$h2", h2.count { it == "carro_liga" } == 1 && h2.count { it == "carro_sai" } == 1)
         assertTrue(h2.indexOf("carro_liga") < h2.indexOf("carro_sai"))
         Som.ouvindo = null
+    }
+
+    /** O alerta de emergência que aparece no celular é guardado exatamente como chegou (e só desses apps do sistema). */
+    @Test fun alertaNoCelular() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertTrue(AlertaCelular.ehAlerta("com.google.android.cellbroadcastreceiver"))
+        assertTrue(AlertaCelular.ehAlerta("com.android.cellbroadcastreceiver.module"))
+        assertTrue(!AlertaCelular.ehAlerta("com.whatsapp"))
+        AlertaCelular.salva(ctx, "Alerta extremo", "texto recebido", System.currentTimeMillis())
+        AlertaCelular.salva(ctx, "Alerta extremo", "texto recebido", System.currentTimeMillis())
+        val l = AlertaCelular.lidos(ctx)
+        assertEquals(1, l.size); assertEquals("texto recebido", l[0].texto)
     }
 }

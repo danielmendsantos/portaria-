@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.app.portaria.nativo.dados.Alerta
+import br.app.portaria.nativo.dados.AlertaCelular
 import br.app.portaria.nativo.dados.Tempo
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -114,19 +115,21 @@ fun Alertas(lista: List<Alerta> = Tempo.alertas, onFechar: () -> Unit) {
     }
 }
 
-/** Em Ajustes: como está o tempo, atualizar agora e ler os SMS da Defesa Civil (40199). */
+/** Em Ajustes: como está o tempo aqui (pela localização atual), atualizar agora e ler os alertas que chegam no celular. */
 @Composable
 fun AjusteTempo() {
     val ctx = LocalContext.current
     var mudou by remember { mutableIntStateOf(0) }
-    val pedeSms = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { mudou++; Tempo.pedido = true }
     val pedeLocal = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { mudou++; Tempo.pedido = true }
+    // volta das configurações do Android: confere de novo se o acesso foi liberado
+    androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); mudou++ } }
     mudou.let { }
     Text("TEMPO E ALERTAS", style = txt(12, bold = true))
     val estado = when {
         Tempo.erro.isNotEmpty() -> Tempo.erro
-        Tempo.condicao.isNotEmpty() -> "${Tempo.condicao}${Tempo.temperatura?.let { " · %.0f°C".format(it) } ?: ""} ${Tempo.cidade}"
-        else -> "Buscando o tempo..."
+        Tempo.condicao.isNotEmpty() -> "${Tempo.condicao}${Tempo.temperatura?.let { " · %.0f°C".format(it) } ?: ""}" +
+            (if (Tempo.cidade.isNotEmpty()) " em ${Tempo.cidade}" else "") + " (localização atual do celular)"
+        else -> "Buscando o tempo pela localização atual..."
     }
     Text(estado, style = txt(10, Cor.cinza))
     Spacer(Modifier.height(6.dp))
@@ -136,11 +139,21 @@ fun AjusteTempo() {
         }
         Spacer(Modifier.height(6.dp))
     }
-    if (Tempo.temSms(ctx)) Text("✓ Lendo os SMS da Defesa Civil (40199)", style = txt(10, Cor.creme2))
-    else BotaoCinza("LER ALERTAS DA DEFESA CIVIL (SMS 40199)", Modifier.fillMaxWidth().testTag("ajuste_sms"), tamanho = 11) {
-        pedeSms.launch(android.Manifest.permission.READ_SMS)
+    if (AlertaCelular.temAcesso(ctx)) {
+        Text("✓ Lendo os alertas de emergência que chegam neste celular", style = txt(10, Cor.creme2))
+    } else {
+        BotaoCinza("LER ALERTAS DA DEFESA CIVIL QUE CHEGAM NO CELULAR", Modifier.fillMaxWidth().testTag("ajuste_alerta_celular"), tamanho = 11) {
+            val i = if (android.os.Build.VERSION.SDK_INT >= 30)
+                Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, AlertaCelular.componente(ctx).flattenToString())
+            else Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+            try { ctx.startActivity(i) } catch (e: Exception) {
+                try { ctx.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) } catch (e2: Exception) {}
+            }
+        }
+        Text("Ative \"Portaria Nativo\" no acesso a notificações. Se o Android disser \"configuração restrita\": " +
+            "Configurações > Apps > Portaria Nativo > ⋮ > Permitir configurações restritas, e tente de novo.", style = txt(9, Cor.cinza))
     }
-    Text("Para receber: mande o seu CEP por SMS para 40199", style = txt(9, Cor.cinza))
     Spacer(Modifier.height(6.dp))
     BotaoCinza("ATUALIZAR O TEMPO AGORA", Modifier.fillMaxWidth(), tamanho = 12) { Tempo.pedido = true }
 }
