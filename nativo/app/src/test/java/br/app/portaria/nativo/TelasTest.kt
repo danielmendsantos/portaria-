@@ -255,6 +255,20 @@ class TelasTest {
         assertTrue(s.rua.atores.isEmpty())
     }
 
+    /** Todo mundo foi embora: uns 5 segundos depois o controlador apaga a luz; quando alguém chega, acende de novo. */
+    @Test fun luzDaGuarita() {
+        val g = Guarita()
+        g.sync(emptyList(), emptyList())
+        g.todosSairam = true
+        roda(g, 4f); assertTrue(g.luzAcesa)
+        roda(g, 3.2f); salva(g, "c19_apagando_a_luz")
+        roda(g, 6f); assertTrue(!g.luzAcesa)
+        salva(g, "c20_guarita_luz_apagada", 22 * 60); salva(g, "c20b_guarita_luz_apagada_dia")
+        g.todosSairam = false
+        g.entra("x", Avatar.aleatorio(true), null)
+        roda(g, 6f); assertTrue(g.luzAcesa)
+    }
+
     /** A mesma saída de carro aparece igual na tela inicial e na tela de saída: mesma vaga, mesmo lado, pessoas entrando no carro. */
     @Test fun saidaIgualNasDuasTelas() {
         val g = Guarita(); val s = Saida()

@@ -19,6 +19,10 @@ class Guarita : Cena {
         const val BEIRADA = (W - SALA + RUA_X).toFloat()
         private val CADEIRA = 74f to 100f
         private val BOTAO_EM = 127f to 106f
+        // interruptor da luz da guarita, na parede embaixo do botão do portão
+        private const val INT_X = 141
+        private const val INT_Y = 109
+        private val INTERRUPTOR_EM = 127f to 119f
         // lugares de espera na calçada (coordenadas da rua)
         private val VAGAS_PE = listOf(100f to 140f, 248f to 138f, 122f to 154f, 268f to 154f, 96f to 162f, 240f to 160f)
 
@@ -52,6 +56,12 @@ class Guarita : Cena {
     private var tAperta = 0f
     /** Roupa, cabelo e acessórios do controlador (vem dos dados). */
     var visual: Avatar = Avatar.CONTROLADOR
+    /** Todo mundo que entrou hoje já foi embora (vem dos dados). */
+    var todosSairam = false
+    /** Luz da guarita acesa? (1 acesa, 0 apagada; muda aos poucos) */
+    var luzAcesa = true; private set
+    private var luz = 1f
+    private var esperaApagar = 0f
     val tempoCena get() = tempo
     /** Onde estão os pés do controlador (coordenadas da sala). */
     val guardaX get() = guarda.x
@@ -199,14 +209,22 @@ class Guarita : Cena {
         guarda.passo(dt)
     }
 
+    /** Vai até o interruptor e aperta: a luz troca (acende ou apaga). */
+    private fun roteiroLuz(acende: Boolean) = arrayOf(
+        Vai(INTERRUPTOR_EM.first, INTERRUPTOR_EM.second), Vira(3), Faz { it.pose = Pose.APERTANDO; tAperta = 0f }, Pausa(.45f),
+        Faz { luzAcesa = acende }, Pausa(.3f), Faz { it.pose = Pose.EM_PE }, Pausa(.3f),
+    )
+
     private fun controlador(dt: Float) {
         if (guarda.pose == Pose.APERTANDO) tAperta += dt
+        luz = if (luzAcesa) minOf(1f, luz + dt * 4f) else maxOf(0f, luz - dt * 4f)
         val pedindo = rua.querAbrir && !rua.liberado
         if (pedindo && guarda.dados != 1) {
-            // larga o que estiver fazendo e vai apertar o botão
+            // larga o que estiver fazendo e vai apertar o botão (se a luz estava apagada, acende antes)
             guarda.fila.clear(); guarda.dados = 1
             if (guarda.pose == Pose.SENTADO) guarda.roteiro(Faz { it.pose = Pose.EM_PE; it.y = CADEIRA.second + 6f }, Pausa(.3f))
-            else if (guarda.y > 114f) guarda.roteiro(Vai(40f, 120f), Vai(74f, 110f))
+            else if (guarda.y > 114f && guarda.x < 100f) guarda.roteiro(Vai(40f, 120f), Vai(74f, 110f))
+            if (!luzAcesa) guarda.roteiro(*roteiroLuz(true))
             guarda.roteiro(
                 Vai(BOTAO_EM.first, BOTAO_EM.second), Vira(3), Faz { it.pose = Pose.APERTANDO; tAperta = 0f }, Pausa(.5f),
                 Faz { rua.abrir(); botaoAceso = 1.5f }, Pausa(.4f), Faz { it.pose = Pose.EM_PE; it.dados = 2 }, Pausa(.6f),
@@ -224,6 +242,25 @@ class Guarita : Cena {
         }
         if (guarda.dados == 1) { guarda.dados = 2; return }
         if (guarda.pose != Pose.SENTADO) return
+        // a última pessoa do dia foi embora: uns 5 segundos depois ele levanta e apaga a luz
+        val calmo = todosSairam && rua.atores.isEmpty() && !rua.querAbrir && rua.abertura <= 0f
+        if (luzAcesa && calmo) {
+            esperaApagar += dt
+            if (esperaApagar >= 5f) {
+                esperaApagar = 0f
+                guarda.roteiro(Faz { it.pose = Pose.EM_PE; it.y = CADEIRA.second + 6f }, Pausa(.4f), *roteiroLuz(false),
+                    Pausa(.4f), Vai(CADEIRA.first, CADEIRA.second + 6f), Vira(0), Faz { it.y = CADEIRA.second; it.pose = Pose.SENTADO; it.dir = 0 })
+                passeio = 40f + r.nextFloat() * 60f
+                return
+            }
+        } else esperaApagar = 0f
+        // alguém entrou de novo (ou a luz foi apagada sem ninguém): sem pedido no portão, acende quando não está todo mundo fora
+        if (!luzAcesa && !todosSairam) {
+            guarda.roteiro(Faz { it.pose = Pose.EM_PE; it.y = CADEIRA.second + 6f }, Pausa(.3f), *roteiroLuz(true),
+                Vai(CADEIRA.first, CADEIRA.second + 6f), Vira(0), Faz { it.y = CADEIRA.second; it.pose = Pose.SENTADO; it.dir = 0 })
+            return
+        }
+        if (!luzAcesa) return   // no escuro ele fica sentado vendo as câmeras
         passeio -= dt
         if (passeio > 0f) return
         passeio = 40f + r.nextFloat() * 60f
@@ -261,13 +298,43 @@ class Guarita : Cena {
         Arte.img("cena/cao${(tempo / 1.3f).toInt() % 2}.png")?.let { c -> l.add(Item(cao[1] + 4f) { t.img(c, cao[0] - 15, cao[1] - 12) }) }
         Arte.img("cena/planta.png")?.let { p -> l.add(Item(246f) { t.img(p, 1, 246 - 33) }) }
         desenhaOrdenado(l)
+        // interruptor da luz (tecla para cima = acesa)
+        t.ret(INT_X, INT_Y, 6, 8, 0xFF2B2D35.toInt()); t.ret(INT_X + 1, INT_Y + 1, 4, 6, 0xFFF4F1EA.toInt())
+        t.ret(INT_X + 2, if (luzAcesa) INT_Y + 2 else INT_Y + 4, 2, 2, 0xFF8A8E98.toInt())
         // zzz do cachorro
         val z = (tempo % 3f) / 3f
         t.ret(cao[0] - 10 + (z * 6).toInt(), cao[1] - 12 - (z * 10).toInt(), 3, 1, 0xFFFFFFFF.toInt(), 1f - z)
         t.ret(cao[0] - 9 + (z * 6).toInt(), cao[1] - 11 - (z * 10).toInt(), 1, 1, 0xFFFFFFFF.toInt(), 1f - z)
         t.ret(cao[0] - 10 + (z * 6).toInt(), cao[1] - 10 - (z * 10).toInt(), 3, 1, 0xFFFFFFFF.toInt(), 1f - z)
         t.semRecorte()
+        if (luz < 1f) apaga(t, 1f - luz)
         cameras(t)
+        if (luz < 1f) brilhoTela(t, 1f - luz)
+    }
+
+    /** Luz apagada: a sala fica no escuro (só a TV das câmeras e os leds continuam acesos). */
+    private fun apaga(t: Tela, k: Float) {
+        val f = 1f - .78f * k
+        for (yy in 0 until H) for (xx in 0 until SALA) {
+            val i = yy * W + xx; val c = t.px[i]
+            t.px[i] = C.rgb((C.r(c) * f * (1 - .25f * k)).toInt(), (C.g(c) * f * (1 - .1f * k)).toInt(), (C.b(c) * f * (1 + .15f * k)).toInt().coerceAtMost(255))
+        }
+        // leds: botão do portão, telefone e o interruptor (que brilha um pouco no escuro)
+        val b = pt("botao"); t.ret(b[0], b[1], 4, 4, 0xFF2E8A40.toInt(), k)
+        t.ret(INT_X + 2, INT_Y + 4, 2, 2, 0xFF9AE0A0.toInt(), k * .8f)
+    }
+
+    /** O brilho azulado da TV das câmeras iluminando a mesa e o chão na frente. */
+    private fun brilhoTela(t: Tela, k: Float) {
+        val tv = pt("tv")
+        val cx = tv[0] + tv[2] / 2; val cy = tv[1] + tv[3] + 14
+        val rx = tv[2] / 2 + 14; val ry = 30
+        for (j in -ry..ry) for (i in -rx..rx) {
+            val d = (i * i).toFloat() / (rx * rx) + (j * j).toFloat() / (ry * ry)
+            if (d < 1f) t.ponto(cx + i, cy + j, 0xFFA8C8FF.toInt(), k * (1f - d) * .35f)
+        }
+        // a borda da TV acesa
+        t.ret(tv[0] - 1, tv[1] - 1, tv[2] + 2, 1, 0xFFA8C8FF.toInt(), k * .5f)
     }
 
     private fun desenhaGuarda(t: Tela) {

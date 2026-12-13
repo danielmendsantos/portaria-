@@ -143,6 +143,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         saindo.remove(id)?.let { s -> mostraSaida(id, s) }
     }
     guarita.visual = repo.controlador
+    // a última pessoa do dia saiu (e já foi embora): o controlador apaga a luz da guarita
+    guarita.todosSairam = dentro.isEmpty() && saindo.isEmpty() && saiu.isNotEmpty()
     guarita.sync(fora.map { Esperando(it.id, it.avatar, it.carro?.let { _ -> corDe(it) }) }, deCarro)
     escritorio.sync(dentro.mapNotNull { v -> repo.pessoa(v.pid)?.let { Dentro(it.id, it.avatar, it.tipo == "visitante") } })
     saida.sync(deCarro, guarita.rua)
@@ -658,6 +660,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.11", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.12", style = txt(9, Cor.cinza))
     }
 }
