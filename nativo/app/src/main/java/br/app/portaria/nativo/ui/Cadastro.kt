@@ -41,7 +41,6 @@ import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.pixel.Anim
 import br.app.portaria.nativo.pixel.Avatar
 import br.app.portaria.nativo.pixel.Boneco
-import br.app.portaria.nativo.pixel.Paletas
 import kotlinx.coroutines.delay
 
 private fun limpaNome(s: String) = s.trim().replace(Regex("\\s+"), " ")
@@ -67,50 +66,43 @@ private fun Rotulo(t: String) = Text(t, style = txt(10, Cor.cinza), modifier = M
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Cores(lista: List<IntArray>, sel: Int, onSel: (Int) -> Unit) {
+private fun Cores(lista: List<Pair<String, Int>>, sel: Int, tag: String = "", onSel: (Int) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         lista.indices.forEach { i ->
-            Box(Modifier.size(36.dp).slot(i == sel).clickable { onSel(i) }.padding(6.dp).background(Color(Paletas.amostra(lista, i))))
+            Box(Modifier.size(36.dp).testTag("$tag$i").slot(i == sel).clickable { onSel(i) }.padding(6.dp)
+                .background(Color(0xFF000000.toInt() or lista[i].second)))
         }
     }
 }
 
-/** Peças do boneco: cabelo, cores, pele, olhos, roupa. Com [acessorios], também chapéu, óculos e barba. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PecasBoneco(av: Avatar, acessorios: Boolean = false, onAv: (Avatar) -> Unit) {
+private fun Chips(lista: List<Pair<String, String>>, sel: String, tag: String, onSel: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((c, n) in lista) Chip(n, sel == c, Modifier.testTag("$tag$c")) { onSel(c) }
+    }
+}
+
+/** Peças do boneco: cabelo, pele, calça ou saia, calçado e casaco. A camiseta é sempre o uniforme NAS. */
+@Composable
+fun PecasBoneco(av: Avatar, onAv: (Avatar) -> Unit) {
     Rotulo("CABELO")
     val ordem = if (av.fem) Avatar.CABELOS_F + Avatar.CABELOS_M else Avatar.CABELOS_M + Avatar.CABELOS_F
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((c, n) in ordem) Chip(n, av.cabelo == c) { onAv(av.copy(cabelo = c)) }
-    }
-    Rotulo("COR DO CABELO"); Cores(Paletas.cabelo, av.corCabelo) { onAv(av.copy(corCabelo = it)) }
-    Rotulo("PELE"); Cores(Paletas.pele, av.pele) { onAv(av.copy(pele = it)) }
-    Rotulo("OLHOS"); Cores(Paletas.olho, av.olho) { onAv(av.copy(olho = it)) }
-    Rotulo("CAMISA")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((c, n) in Avatar.CAMISAS) Chip(n, av.camisa == c) { onAv(av.copy(camisa = c)) }
-    }
-    Rotulo("COR DA CAMISA"); Cores(Paletas.roupa, av.corCamisa) { onAv(av.copy(corCamisa = it)) }
+    Chips(ordem, av.cabelo, "cabelo_") { onAv(av.copy(cabelo = it)) }
+    Rotulo("COR DO CABELO"); Cores(Avatar.CORES_CABELO, av.corCabelo, "corcab_") { onAv(av.copy(corCabelo = it)) }
+    Rotulo("PELE"); Cores(Avatar.PELES, av.pele, "pele_") { onAv(av.copy(pele = it)) }
     Rotulo("CALÇA OU SAIA")
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Chip("Calça", !av.saia) { onAv(av.copy(saia = false)) }
-        Chip("Saia", av.saia) { onAv(av.copy(saia = true)) }
+    Chips(Avatar.BAIXOS, av.baixo, "baixo_") {
+        onAv(av.copy(baixo = it, corBaixo = av.corBaixo.coerceAtMost(Avatar.coresBaixo(it).size - 1)))
     }
-    Rotulo("COR DA CALÇA / SAIA"); Cores(Paletas.roupa, av.corCalca) { onAv(av.copy(corCalca = it)) }
-    if (acessorios) {
-        Rotulo("CHAPÉU")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((c, n) in Avatar.CHAPEUS) Chip(n, av.chapeu == c, Modifier.testTag("chapeu_$c")) { onAv(av.copy(chapeu = c)) }
-        }
-        Rotulo("ÓCULOS")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((c, n) in Avatar.OCULOS) Chip(n, av.oculos == c, Modifier.testTag("oculos_$c")) { onAv(av.copy(oculos = c)) }
-        }
-        Rotulo("BARBA")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((c, n) in Avatar.BARBAS) Chip(n, av.barba == c, Modifier.testTag("barba_$c")) { onAv(av.copy(barba = c)) }
-        }
+    Rotulo(if (av.saia) "COR DA SAIA" else "COR DA CALÇA")
+    Cores(Avatar.coresBaixo(av.baixo), av.corBaixo, "corbaixo_") { onAv(av.copy(corBaixo = it)) }
+    Rotulo("CALÇADO"); Cores(Avatar.CORES_PE, av.corPe, "pe_") { onAv(av.copy(corPe = it)) }
+    Rotulo("CASACO")
+    Chips(Avatar.CASACOS, av.casaco, "casaco_") { onAv(av.copy(casaco = it, corCasaco = 0)) }
+    if (av.casaco.isNotEmpty() && Avatar.coresCasaco(av.casaco).size > 1) {
+        Rotulo("COR DO CASACO")
+        Cores(Avatar.coresCasaco(av.casaco), av.corCasaco, "corcasaco_") { onAv(av.copy(corCasaco = it)) }
     }
 }
 
@@ -130,7 +122,6 @@ fun Cadastro(repo: Repo, id: String?, onFechar: (String?) -> Unit, animar: Boole
     var corCarro by remember { mutableStateOf(velho?.carro?.cor ?: "") }
     var erro by remember { mutableStateOf<String?>(null) }
     var apagar by remember { mutableStateOf(false) }
-    Paletas.carrega()
 
     Column(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

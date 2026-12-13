@@ -1,68 +1,79 @@
 package br.app.portaria.nativo.pixel
 
-import org.json.JSONArray
 import kotlin.random.Random
 
-/** Como o boneco de uma pessoa é montado (peças do gerador LPC, com cores trocadas). */
+/**
+ * Como o boneco de uma pessoa é montado: corpo base, uniforme NAS (camiseta azul),
+ * calça ou saia, calçado, casaco opcional e cabelo, cada peça com a cor escolhida.
+ * As cores são índices nas listas do companion.
+ */
 data class Avatar(
     val fem: Boolean = false,
-    val pele: Int = 2,
-    val cabelo: String = "parted",
-    val corCabelo: Int = 1,
-    val olho: Int = 0,
-    val camisa: String = "polo",
-    val corCamisa: Int = 4,
-    val corCalca: Int = 5,
-    val saia: Boolean = false,
-    // acessórios ("" = nenhum)
-    val chapeu: String = "",
-    val oculos: String = "",
-    val barba: String = "",
+    val pele: Int = 1,
+    val cabelo: String = "curto_liso",
+    val corCabelo: Int = 0,
+    val baixo: String = "calca",
+    val corBaixo: Int = 0,
+    val corPe: Int = 0,
+    val casaco: String = "",
+    val corCasaco: Int = 0,
 ) {
+    val saia get() = baixo != "calca"
+
     companion object {
-        val CHAPEUS = listOf("" to "Nenhum", "bowler" to "Chapéu", "tophat" to "Cartola", "bandana" to "Bandana")
-        val OCULOS = listOf("" to "Nenhum", "glasses" to "Óculos", "sunglasses" to "Escuros", "nerd" to "Quadrado", "round" to "Redondo")
-        val BARBAS = listOf("" to "Nenhuma", "5oclock_shadow" to "Por fazer", "beard" to "Barba", "mustache" to "Bigode", "handlebar" to "Bigodão")
-
-        /** O controlador de acesso de sempre (camisa social azul, calça grafite). */
-        val CONTROLADOR = Avatar(fem = false, pele = 1, cabelo = "parted", corCabelo = 2, olho = 0, camisa = "social", corCamisa = 5, corCalca = 2)
-
         val CABELOS_M = listOf(
-            "parted" to "Social", "buzzcut" to "Raspado", "flat_top_fade" to "Degradê", "spiked" to "Espetado",
-            "curly_short" to "Cacheado", "bedhead" to "Bagunçado", "messy1" to "Despenteado", "afro" to "Black power", "balding" to "Calvo",
+            "curto_liso" to "Curto liso", "curto_repicado" to "Repicado", "espetado" to "Espetado",
+            "social" to "Social", "militar" to "Militar", "topete" to "Topete",
         )
         val CABELOS_F = listOf(
-            "long" to "Longo", "long_straight" to "Liso", "ponytail" to "Rabo de cavalo", "high_ponytail" to "Rabo alto",
-            "bob" to "Chanel", "bangs_bun" to "Coque", "braid" to "Trança", "curly_long" to "Cacheado longo", "pixie" to "Curtinho",
-            "shoulderl" to "De lado",
+            "rosa" to "Maria-chiquinha", "morena" to "Coque", "ruiva" to "Longo", "verde" to "Chanel",
+            "jaleco" to "Preso", "laranja" to "Solto",
         )
-        val CAMISAS = listOf(
-            "polo" to "Polo", "tshirt" to "Camiseta", "vneck" to "Gola V", "manga" to "Manga longa", "social" to "Social",
+        val BAIXOS = listOf("calca" to "Calça", "saia" to "Saia", "saia_curta" to "Saia curta", "saia_longa" to "Saia longa")
+        val CASACOS = listOf("" to "Sem casaco", "jaqueta" to "Jaqueta", "jaleco" to "Jaleco", "moletom" to "Moletom")
+
+        val PELES = listOf(
+            "Clara" to 0xFAD7B9, "Bege" to 0xE8BE9B, "Morena clara" to 0xCD9670, "Morena" to 0xA57050, "Negra" to 0x7D523C,
         )
-        val NOMES_PELE = listOf("Clara", "Bege", "Oliva", "Morena clara", "Morena", "Marrom", "Negra")
-        val NOMES_CABELO = listOf("Preto", "Castanho escuro", "Castanho", "Castanho claro", "Loiro", "Ruivo", "Grisalho", "Branco")
-        val NOMES_OLHO = listOf("Castanhos", "Azuis", "Verdes", "Cinza")
-        val NOMES_ROUPA = listOf(
-            "Branca", "Preta", "Grafite", "Cinza", "Marinho", "Azul", "Celeste", "Petróleo", "Verde", "Musgo",
-            "Vermelha", "Vinho", "Laranja", "Amarela", "Rosa", "Roxa", "Areia", "Marrom",
+        val CORES_CABELO = listOf(
+            "Preto" to 0x1E1C22, "Castanho escuro" to 0x463026, "Castanho" to 0x784E32, "Castanho claro" to 0xA07048,
+            "Loiro" to 0xE1BE78, "Ruivo" to 0xBE5A32, "Grisalho" to 0x96969C, "Platinado" to 0xECE2C0, "Vinho" to 0x6E2834,
         )
-        private val CALCAS = listOf(4, 5, 1, 2, 3, 16, 17)
+        val CORES_CALCA = listOf(
+            "Jeans" to 0x3C5A96, "Preta" to 0x2A2A30, "Cáqui" to 0x96825A, "Cinza" to 0x737378, "Marrom" to 0x644632, "Marinho" to 0x283252,
+        )
+        val CORES_SAIA = listOf(
+            "Preta" to 0x2A2A30, "Marinho" to 0x283252, "Vinho" to 0x6E2834, "Cinza" to 0x737378, "Cáqui" to 0x96825A, "Vermelha" to 0x963232,
+        )
+        val CORES_PE = listOf("Preto" to 0x232020, "Marrom" to 0x5F3E28, "Branco" to 0xE1E1E4, "Cinza" to 0x78787D)
+        val CORES_CASACO = mapOf(
+            "jaqueta" to listOf("Marrom" to 0x784632, "Preta" to 0x323238, "Jeans" to 0x506EA0, "Oliva" to 0x5F693C),
+            "jaleco" to listOf("Branco" to 0xEEEEF2),
+            "moletom" to listOf("Cinza" to 0x7D7D82, "Preto" to 0x303036, "Verde" to 0x466E46, "Vinho" to 0x6E2D37, "Bege" to 0xBEAA82),
+        )
+
+        fun coresBaixo(baixo: String) = if (baixo == "calca") CORES_CALCA else CORES_SAIA
+        fun coresCasaco(c: String) = CORES_CASACO[c] ?: emptyList()
+
+        /** O controlador de acesso de sempre: cabelo curto preto, calça preta, bota preta. */
+        val CONTROLADOR = Avatar(fem = false, pele = 1, cabelo = "curto_liso", corCabelo = 0, baixo = "calca", corBaixo = 1, corPe = 0)
 
         fun nomeCabelo(id: String) = (CABELOS_M + CABELOS_F).firstOrNull { it.first == id }?.second ?: id
 
         fun aleatorio(fem: Boolean, r: Random = Random.Default): Avatar {
             val cab = if (fem) CABELOS_F else CABELOS_M
-            val corCab = when (r.nextInt(10)) { in 0..3 -> 0; 4, 5 -> 1; 6 -> 2; 7 -> 3; 8 -> 4; else -> r.nextInt(5, 8) }
+            val baixo = if (!fem || r.nextFloat() < .45f) "calca" else listOf("saia", "saia_curta", "saia_longa")[r.nextInt(3)]
+            val casaco = if (r.nextBoolean()) listOf("jaqueta", "jaleco", "moletom")[r.nextInt(3)] else ""
             return Avatar(
                 fem = fem,
-                pele = r.nextInt(7),
-                cabelo = cab[if (!fem && r.nextInt(12) == 0) cab.size - 1 else r.nextInt(if (fem) cab.size else cab.size - 1)].first,
-                corCabelo = corCab,
-                olho = if (r.nextInt(4) == 0) r.nextInt(1, 4) else 0,
-                camisa = CAMISAS[r.nextInt(CAMISAS.size)].first,
-                corCamisa = r.nextInt(18),
-                corCalca = CALCAS[r.nextInt(CALCAS.size)],
-                saia = fem && r.nextInt(3) == 0,
+                pele = r.nextInt(PELES.size),
+                cabelo = cab[r.nextInt(cab.size)].first,
+                corCabelo = r.nextInt(CORES_CABELO.size),
+                baixo = baixo,
+                corBaixo = r.nextInt(coresBaixo(baixo).size),
+                corPe = r.nextInt(CORES_PE.size),
+                casaco = casaco,
+                corCasaco = if (casaco.isEmpty()) 0 else r.nextInt(coresCasaco(casaco).size),
             )
         }
 
@@ -71,152 +82,108 @@ data class Avatar(
     }
 }
 
-/** As cores das peças. A primeira lista de cada grupo é a cor original do desenho. */
-object Paletas {
-    private var ok = false
-    lateinit var base: Map<String, IntArray>
-    lateinit var pele: List<IntArray>
-    lateinit var cabelo: List<IntArray>
-    lateinit var olho: List<IntArray>
-    lateinit var roupa: List<IntArray>
+enum class Anim(val quadros: Int) { ANDA(9), PARADO(2), SENTA(3), APERTA(8) }
 
-    fun carrega() {
-        if (ok) return
-        val j = Arte.json("lpc/paletas.json")
-        fun arr(a: JSONArray) = IntArray(a.length()) { C.hex(a.getString(it)) }
-        fun lista(k: String): List<IntArray> { val a = j.optJSONArray(k) ?: JSONArray(); return (0 until a.length()).map { arr(a.getJSONArray(it)) } }
-        val b = j.optJSONObject("base")
-        base = if (b == null) emptyMap() else b.keys().asSequence().associateWith { arr(b.getJSONArray(it)) }
-        pele = lista("pele"); cabelo = lista("cabelo"); olho = lista("olho"); roupa = lista("roupa")
-        ok = base.isNotEmpty()
-    }
-
-    /** Cor para mostrar no botão de escolha. */
-    fun amostra(l: List<IntArray>, i: Int): Int {
-        carrega()
-        val p = l.getOrNull(i) ?: return 0xFF888888.toInt()
-        return p[(p.size * 2 / 3).coerceAtMost(p.size - 1)]
-    }
-}
-
-enum class Anim(val arq: String, val quadros: Int) { ANDA("walk", 9), PARADO("idle", 2), SENTA("sit", 3), APERTA("thrust", 8) }
-
-/** Monta as folhas de animação de cada boneco (uma vez só) e desenha. */
+/**
+ * Monta a folha de cada boneco (uma vez só) a partir das camadas em assets/boneco e desenha.
+ * Folha: 3 colunas (passo) × 4 linhas (0 frente, 1 esquerda, 2 direita, 3 costas), quadros de 48×80.
+ */
 object Boneco {
-    /** As folhas de cada animação são montadas só quando alguém usa. */
-    private class Folhas(val a: Avatar) {
-        private val m = HashMap<Anim, Img>()
-        operator fun get(an: Anim): Img = m.getOrPut(an) { monta(a, an) }
-    }
-    private val cache = object : LinkedHashMap<Avatar, Folhas>(32, .75f, true) {
-        override fun removeEldestEntry(e: MutableMap.MutableEntry<Avatar, Folhas>?) = size > 48
+    private const val QW = 48
+    private const val QH = 80
+    private const val TOPO = 12   // primeira linha útil do quadro
+    private const val PE = 74     // linha dos pés
+
+    private val cache = object : LinkedHashMap<Avatar, Img>(32, .75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<Avatar, Img>?) = size > 64
     }
     private val cabecas = HashMap<Avatar, Img>()
+    private val TONS = floatArrayOf(.28f, .5f, .75f, 1f, 1.25f)
 
-    private class Camada(val z: Int, val arq: String, val cores: List<Pair<String, IntArray>>)
+    private fun rgb(l: List<Pair<String, Int>>, i: Int) = l.getOrNull(i)?.second ?: l.firstOrNull()?.second ?: 0x808080
 
-    private fun camadas(a: Avatar, an: Anim): List<Camada> {
-        Paletas.carrega()
-        val sx = if (a.fem) "female" else "male"
-        val fino = if (a.fem) "thin" else "male"
-        val n = an.arq
-        val pele = "body" to Paletas.pele.getOrElse(a.pele) { Paletas.pele[0] }
-        val cab = "hair" to Paletas.cabelo.getOrElse(a.corCabelo) { Paletas.cabelo[0] }
-        val olho = "eye" to Paletas.olho.getOrElse(a.olho) { Paletas.olho[0] }
-        val camisa = "cloth" to Paletas.roupa.getOrElse(a.corCamisa) { Paletas.roupa[0] }
-        val calca = "cloth" to Paletas.roupa.getOrElse(a.corCalca) { Paletas.roupa[0] }
-        val sapato = "cloth" to Paletas.roupa[if (a.corCalca == 1 || a.corCalca == 2) 17 else 1]
-        val top = when (a.camisa) {
-            "tshirt" -> "shortsleeve/tshirt"; "vneck" -> "shortsleeve/tshirt_vneck"; "manga" -> "longsleeve/longsleeve"
-            "social" -> "longsleeve/longsleeve2_buttoned"; else -> "shortsleeve/shortsleeve_polo"
+    private fun canal(v: Int, f: Float) = (v * f).toInt().coerceIn(0, 255)
+
+    /** Camada em tons de cinza (índice 0..4) pintada com a cor escolhida. */
+    private fun indice(o: Img, arq: String, cor: Int) {
+        val im = Arte.img("boneco/$arq.png") ?: return
+        val pal = IntArray(5) { k -> C.rgb(canal(cor shr 16 and 255, TONS[k]), canal(cor shr 8 and 255, TONS[k]), canal(cor and 255, TONS[k])) }
+        for (i in 0 until minOf(o.px.size, im.px.size)) {
+            val s = im.px[i]
+            if (s ushr 24 < 128) continue
+            o.px[i] = pal[((((s shr 16) and 255) + 30) / 60).coerceIn(0, 4)]
         }
-        val l = arrayListOf(
-            Camada(10, "lpc/body/bodies/$sx/$n.png", listOf(pele)),
-            Camada(15, "lpc/feet/shoes/basic/$fino/$n.png", listOf(sapato)),
-            Camada(20, if (a.saia) "lpc/legs/skirts/plain/$fino/$n.png" else "lpc/legs/pants/$fino/$n.png", listOf(calca)),
-            Camada(35, "lpc/torso/clothes/$top/$sx/$n.png", listOf(camisa)),
-            Camada(100, "lpc/head/heads/human/$sx/$n.png", listOf(pele, olho)),
-            Camada(106, "lpc/eyes/eyebrows/${if (a.fem) "thin" else "thick"}/adult/$n.png", listOf(cab)),
-        )
-        val h = "lpc/hair/${a.cabelo}/adult"
-        if (Arte.img("$h/fg/$n.png") != null) {
-            l.add(Camada(9, "$h/bg/$n.png", listOf(cab))); l.add(Camada(120, "$h/fg/$n.png", listOf(cab)))
-        } else l.add(Camada(120, "$h/$n.png", listOf(cab)))
-        when (a.barba) {
-            "beard" -> "lpc/beards/beard/basic"; "5oclock_shadow" -> "lpc/beards/beard/5oclock_shadow"
-            "mustache" -> "lpc/beards/mustache/basic"; "handlebar" -> "lpc/beards/mustache/handlebar"; else -> null
-        }?.let { l.add(Camada(110, "$it/$n.png", listOf(cab))) }
-        if (a.oculos.isNotEmpty()) l.add(Camada(112, "lpc/facial/glasses/${a.oculos}/adult/$n.png", emptyList()))
-        when (a.chapeu) {
-            "bowler" -> "lpc/hat/formal/bowler/adult"; "tophat" -> "lpc/hat/formal/tophat/adult"; "bandana" -> "lpc/hat/cloth/bandana/adult"; else -> null
-        }?.let { l.add(Camada(130, "$it/$n.png", emptyList())) }
-        return l.sortedBy { it.z }
     }
 
-    /** Troca as cores de uma peça: cada cor original vira a cor do mesmo tom na paleta escolhida. */
-    private fun pinta(src: Img, cores: List<Pair<String, IntArray>>): Img {
-        val pares = ArrayList<Pair<Int, Int>>()
-        for ((mat, alvo) in cores) {
-            val b = Paletas.base[mat] ?: continue
-            for (i in b.indices) pares.add(b[i] to alvo[i.coerceAtMost(alvo.size - 1)])
+    /** Camada colorida; com [tinta], a cor é multiplicada (tom de pele). */
+    private fun direta(o: Img, arq: String, tinta: Int? = null) {
+        val im = Arte.img("boneco/$arq.png") ?: return
+        val fr = tinta?.let { floatArrayOf((it shr 16 and 255) / 250f, (it shr 8 and 255) / 215f, (it and 255) / 185f) }
+        for (i in 0 until minOf(o.px.size, im.px.size)) {
+            val s = im.px[i]
+            if (s ushr 24 < 128) continue
+            o.px[i] = if (fr == null) s or 0xFF000000.toInt()
+            else C.rgb(canal(C.r(s), fr[0]), canal(C.g(s), fr[1]), canal(C.b(s), fr[2]))
         }
-        val troca = HashMap<Int, Int>()
-        val o = Img(src.w, src.h)
-        for (i in src.px.indices) {
-            val c = src.px[i]
-            val a = c ushr 24
-            if (a == 0) continue
-            val rgb = c and 0xFFFFFF
-            val novo = troca.getOrPut(rgb) {
-                var melhor = -1; var dist = 7
-                for ((s, t) in pares) { val d = C.perto(s, c); if (d < dist) { dist = d; melhor = t } }
-                if (melhor == -1) rgb else melhor and 0xFFFFFF
-            }
-            o.px[i] = (a shl 24) or novo
+    }
+
+    private fun monta(a: Avatar): Img {
+        val o = Img(QW * 3, QH * 4)
+        direta(o, "base", rgb(Avatar.PELES, a.pele))
+        direta(o, "olhos")
+        val b = if (Avatar.BAIXOS.any { it.first == a.baixo }) a.baixo else "calca"
+        val corB = rgb(Avatar.coresBaixo(b), a.corBaixo)
+        val corP = rgb(Avatar.CORES_PE, a.corPe)
+        if (b == "calca") {
+            direta(o, "camisa"); indice(o, "baixo_$b", corB); indice(o, "pe_$b", corP)
+        } else {
+            indice(o, "baixo_$b", corB); indice(o, "pe_$b", corP); direta(o, "camisa")
         }
+        if (a.casaco.isNotEmpty()) indice(o, "casaco_${a.casaco}", rgb(Avatar.coresCasaco(a.casaco), a.corCasaco))
+        indice(o, "cab_${a.cabelo}", rgb(Avatar.CORES_CABELO, a.corCabelo))
         return o
     }
 
-    private fun monta(a: Avatar, an: Anim): Img {
-        var out: Img? = null
-        for (c in camadas(a, an)) {
-            val im = Arte.img(c.arq) ?: continue
-            val p = pinta(im, c.cores)
-            val o = out ?: Img(p.w, p.h).also { out = it }
-            for (i in 0 until minOf(o.px.size, p.px.size)) {
-                val s = p.px[i]; val sa = s ushr 24
-                if (sa == 0) continue
-                if (sa == 255 || o.px[i] ushr 24 == 0) o.px[i] = s
-                else o.px[i] = C.mix(o.px[i], s, sa / 255f)
-            }
-        }
-        return out ?: Img(64 * an.quadros, 256)
+    private fun folha(a: Avatar): Img = synchronized(cache) { cache.getOrPut(a) { monta(a) } }
+
+    /** dir do jogo (0 cima, 1 esquerda, 2 baixo, 3 direita) → linha da folha. */
+    private fun linha(dir: Int) = intArrayOf(3, 1, 0, 2)[dir.coerceIn(0, 3)]
+
+    private fun coluna(an: Anim, q: Int): Int = when (an) {
+        Anim.ANDA -> { val k = q.mod(9); if (k == 0) 1 else intArrayOf(0, 1, 2, 1)[((k - 1) / 2) % 4] }
+        else -> 1
     }
 
-    private fun folha(a: Avatar, an: Anim): Img = synchronized(cache) { cache.getOrPut(a) { Folhas(a) }[an] }
-
-    /**
-     * Desenha com os pés em (x, y). dir: 0 cima, 1 esquerda, 2 baixo, 3 direita.
-     */
+    /** Desenha com os pés em (x, y). dir: 0 cima, 1 esquerda, 2 baixo, 3 direita. */
     fun desenha(t: Tela, a: Avatar, an: Anim, dir: Int, quadro: Int, x: Int, y: Int, alpha: Float = 1f, sombra: Boolean = true, esc: Int = 1) {
-        val f = folha(a, an)
+        val f = folha(a)
+        val sx = coluna(an, quadro) * QW
+        val sy = linha(dir) * QH
         if (sombra) t.sombra(x, y - esc, 9 * esc, 3 * esc, .35f * alpha)
-        val q = quadro.mod(an.quadros)
-        if (esc == 1) t.img(f, x - 32, y - 62, q * 64, dir.coerceIn(0, 3) * 64, 64, 64, alpha = alpha)
-        else t.imgEsc(f, x - 32 * esc, y - 62 * esc, q * 64, dir.coerceIn(0, 3) * 64, 64, 64, esc, alpha = alpha)
+        // sentado: só da cabeça até o quadril, um pouco mais baixo
+        val desce = if (an == Anim.SENTA) 10 else 0
+        val h = if (an == Anim.SENTA) 46 else QH - TOPO - 2
+        if (esc == 1) t.img(f, x - QW / 2, y - PE + TOPO + desce, sx, sy + TOPO, QW, h, alpha = alpha)
+        else t.imgEsc(f, x - QW / 2 * esc, y - (PE - TOPO - desce) * esc, sx, sy + TOPO, QW, h, esc, alpha = alpha)
     }
 
-    /** Só as [linhas] de cima do quadro (cabeça, tronco e braços), descidas [dy] pixels. */
+    /** Só a parte de cima (cabeça, tronco e braços), descida [dy] pixels. */
     fun desenhaParte(t: Tela, a: Avatar, an: Anim, dir: Int, quadro: Int, x: Int, y: Int, linhas: Int, dy: Int, alpha: Float = 1f) {
-        val f = folha(a, an)
-        t.img(f, x - 32, y - 62 + dy, quadro.mod(an.quadros) * 64, dir.coerceIn(0, 3) * 64, 64, linhas, alpha = alpha)
+        val f = folha(a)
+        t.img(f, x - QW / 2, y - PE + TOPO + 10 + dy, coluna(an, quadro) * QW, linha(dir) * QH + TOPO, QW, (linhas - 2).coerceIn(1, 46), alpha = alpha)
     }
 
     /** Só o rosto, para a lista de nomes. */
     fun cabeca(a: Avatar): Img = synchronized(cabecas) {
-        cabecas.getOrPut(a) { folha(a, Anim.ANDA).recorte(16, 128 + 6, 32, 32) }
+        cabecas.getOrPut(a) { folha(a).recorte(QW + 8, TOPO, 32, 32) }
     }
 
-    /** O boneco inteiro parado de frente (para o cadastro). */
-    fun quadro(a: Avatar, an: Anim, dir: Int, q: Int): Img = folha(a, an).recorte(q.mod(an.quadros) * 64, dir * 64, 64, 64)
+    /** O boneco inteiro num quadro de 64×64, pés embaixo (para o cadastro). */
+    fun quadro(a: Avatar, an: Anim, dir: Int, q: Int): Img {
+        val f = folha(a)
+        return f.recorte(coluna(an, q) * QW - 8, linha(dir) * QH + TOPO, 64, 64).also { o ->
+            // tira o que vazou dos quadros vizinhos
+            for (y in 0 until 64) for (x in 0 until 64) if (x < 8 || x >= 56) o.px[y * 64 + x] = 0
+        }
+    }
 }

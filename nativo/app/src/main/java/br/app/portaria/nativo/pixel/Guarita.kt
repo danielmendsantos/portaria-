@@ -63,17 +63,8 @@ class Guarita : Cena {
      */
     fun sync(fora: List<Esperando>, dentroDeCarro: List<Pair<String, String>>) {
         rua.syncVagas(dentroDeCarro)
-        val ape = fora.filter { it.carro == null }.take(VAGAS_PE.size)
-        val mostrar = ape.map { it.id }.toSet()
-        rua.atores.removeAll { it.papel == "espera" && it.id !in mostrar }
-        for (e in ape) {
-            if (rua.ator(e.id) != null) continue
-            val livre = lugarPe().takeIf { it >= 0 } ?: continue
-            val (vx, vy) = VAGAS_PE[livre]
-            val a = Ator(e.id, e.av, vx, vy).apply { papel = "espera"; spot = livre; dir = listOf(0, 0, 1, 3)[r.nextInt(4)]; timer = r.nextFloat() * 5f; vel = 30f }
-            if (iniciado) { a.x = Rua.W + 30f; a.y = 150f; a.roteiro(Vai(vx, vy), Vira(0)) }
-            rua.atores.add(a)
-        }
+        // portão vazio: ninguém fica esperando na calçada; a pessoa só aparece (vindo da direita) quando entra
+        rua.atores.removeAll { it.papel == "espera" }
         iniciado = true
     }
 
@@ -110,7 +101,7 @@ class Guarita : Cena {
     }
 
     /** Lugar vago na calçada para quem volta a esperar (ou -1). */
-    private fun lugarPe(): Int = VAGAS_PE.indices.firstOrNull { i -> rua.atores.none { it.papel in setOf("espera", "voltando") && it.carro == null && it.spot == i } } ?: -1
+    private fun lugarPe(): Int = -1   // ninguém fica esperando: quem volta vai embora pela direita
 
     /** Termina de voltar: fica esperando no lugar da calçada (ou some pela direita se não tem lugar ou não fica a pé). */
     private fun voltaPraCalcada(a: Ator, fica: Boolean) {

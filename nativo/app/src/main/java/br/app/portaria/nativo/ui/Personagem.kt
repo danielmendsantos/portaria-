@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import br.app.portaria.nativo.dados.Repo
 import br.app.portaria.nativo.pixel.Avatar
-import br.app.portaria.nativo.pixel.Paletas
 
 /**
  * Visual do controlador de acesso: roupa, cabelo, pele e acessórios. Fica salvo.
@@ -36,7 +35,6 @@ import br.app.portaria.nativo.pixel.Paletas
 @Composable
 fun Personagem(repo: Repo, onFechar: (String?) -> Unit, animar: Boolean = true) {
     var av by remember { mutableStateOf(repo.controlador) }
-    Paletas.carrega()
     Column(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("PERSONAGEM", style = txt(19, bold = true), modifier = Modifier.weight(1f))
@@ -51,18 +49,18 @@ fun Personagem(repo: Repo, onFechar: (String?) -> Unit, animar: Boolean = true) 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("CONTROLADOR", style = txt(14, bold = true))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Chip("Homem", !av.fem) { if (av.fem) av = av.copy(fem = false, cabelo = "parted", saia = false) }
-                    Chip("Mulher", av.fem) { if (!av.fem) av = av.copy(fem = true, cabelo = "ponytail", barba = "") }
+                    Chip("Homem", !av.fem) { if (av.fem) av = av.copy(fem = false, cabelo = "curto_liso", baixo = "calca", corBaixo = 1) }
+                    Chip("Mulher", av.fem) { if (!av.fem) av = av.copy(fem = true, cabelo = "ruiva") }
                 }
                 BotaoCinza("ALEATÓRIO", Modifier.fillMaxWidth(), tamanho = 12) {
-                    av = Avatar.aleatorio(av.fem).copy(chapeu = av.chapeu, oculos = av.oculos, barba = av.barba)
+                    av = Avatar.aleatorio(av.fem)
                 }
                 BotaoCinza("PADRÃO", Modifier.fillMaxWidth(), tamanho = 12) { av = Avatar.CONTROLADOR }
             }
         }
 
         Spacer(Modifier.height(8.dp))
-        Column(Modifier.fillMaxWidth().painelFerro().padding(14.dp)) { PecasBoneco(av, acessorios = true) { av = it } }
+        Column(Modifier.fillMaxWidth().painelFerro().padding(14.dp)) { PecasBoneco(av) { av = it } }
 
         Spacer(Modifier.height(14.dp))
         Botao("SALVAR", Modifier.fillMaxWidth(), tamanho = 17) {

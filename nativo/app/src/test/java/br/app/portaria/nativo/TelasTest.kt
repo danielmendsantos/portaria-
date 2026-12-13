@@ -17,7 +17,6 @@ import br.app.portaria.nativo.pixel.Dentro
 import br.app.portaria.nativo.pixel.Predio
 import br.app.portaria.nativo.pixel.Esperando
 import br.app.portaria.nativo.pixel.Guarita
-import br.app.portaria.nativo.pixel.Paletas
 import br.app.portaria.nativo.pixel.Saida
 import br.app.portaria.nativo.pixel.Tela
 import java.io.File
@@ -64,8 +63,9 @@ class TelasTest {
         assertNotNull(Arte.img("cena/sala.png"))
         assertNotNull(Arte.img("cena/fora.png"))
         assertNotNull(Arte.img("lpc/body/bodies/male/walk.png"))
-        Paletas.carrega()
-        assertEquals(7, Paletas.pele.size)
+        assertNotNull(Arte.img("boneco/base.png"))
+        assertNotNull(Arte.img("boneco/cab_curto_liso.png"))
+        assertEquals(5, Avatar.PELES.size)
     }
 
     @Test fun dados() {
@@ -110,6 +110,8 @@ class TelasTest {
         val fora = ps.map { Esperando(it.id, it.avatar, if (it.carro != null) "prata" else null) }
         g.sync(fora, listOf("x1" to "azul", "x2" to "vermelho"))
         roda(g, 1f); salva(g, "c1_guarita_parado")
+        // portão vazio no início: ninguém esperando na calçada
+        assertTrue(g.rua.atores.none { it.papel == "espera" })
         val pe = ps.first { it.carro == null }
         g.entra(pe.id, pe.avatar, null)
         g.sync(fora.filter { it.id != pe.id }, listOf("x1" to "azul", "x2" to "vermelho"))
@@ -126,31 +128,29 @@ class TelasTest {
         roda(g, 20f)
         assertTrue(g.rua.atores.none { it.id == car.id })
         assertTrue(g.rua.vagas.any { it?.first == car.id })
-        // quem tem carro não fica esperando a pé na calçada
-        assertTrue(g.rua.atores.none { a -> a.papel == "espera" && fora.any { it.id == a.id && it.carro != null } })
-        // de moto, com uma carona que estava esperando a pé: a carona vai para a direita e volta na garupa
-        val garupa = g.rua.atores.first { it.papel == "espera" }
-        g.entra("moto1", Avatar.aleatorio(false), "moto:vermelho", listOf(garupa.id to garupa.av!!))
+        // de moto, com carona na garupa (vem da direita)
+        val garupa = fora.filter { it.carro == null }[1].let { Esperando(it.id, it.av, null) }
+        g.entra("moto1", Avatar.aleatorio(false), "moto:vermelho", listOf(garupa.id to garupa.av))
         roda(g, 1.5f); salva(g, "c7b_carona_indo")
         roda(g, 9f); salva(g, "c7c_moto_chegando")
         roda(g, 25f)
         assertTrue(g.rua.atores.none { it.id == garupa.id })
         assertTrue(g.rua.vagas.any { it?.first == "moto1" })
-        // DESFAZER: a moto sai do pátio pelo portão e a garupa volta a pé para a calçada
-        g.volta("moto1", Avatar.aleatorio(false), "moto:vermelho", false, listOf(garupa.id to garupa.av!!))
+        // DESFAZER: a moto sai do pátio pelo portão e vai embora
+        g.volta("moto1", Avatar.aleatorio(false), "moto:vermelho", false, listOf(garupa.id to garupa.av))
         roda(g, 5f); salva(g, "c8a_desfazer_moto")
         roda(g, 30f)
         assertTrue(g.rua.vagas.none { it?.first == "moto1" })
-        assertTrue(g.rua.atores.any { it.id == garupa.id && it.papel == "espera" })
-        // DESFAZER de quem entrou a pé e já está lá dentro: sai pela porta, o portão abre e volta para a calçada
-        val pe3 = g.rua.atores.first { it.papel == "espera" }
-        g.entra(pe3.id, pe3.av!!, null)
+        assertTrue(g.rua.atores.none { it.papel == "espera" })
+        // DESFAZER de quem entrou a pé e já está lá dentro: sai pela porta, o portão abre e vai embora pela direita
+        val pe3 = fora.filter { it.carro == null }[2].let { Esperando(it.id, it.av, null) }
+        g.entra(pe3.id, pe3.av, null)
         roda(g, 25f)
         assertTrue(g.rua.atores.none { it.id == pe3.id })
-        g.volta(pe3.id, pe3.av!!, null, true)
+        g.volta(pe3.id, pe3.av, null, true)
         roda(g, 3.5f); salva(g, "c8b_desfazer_voltando")
-        roda(g, 25f)
-        assertTrue(g.rua.atores.any { it.id == pe3.id && it.papel == "espera" })
+        roda(g, 30f)
+        assertTrue(g.rua.atores.none { it.id == pe3.id && !it.fim })
         salva(g, "c8_noite", 22 * 60)
     }
 
@@ -253,15 +253,15 @@ class TelasTest {
         foto("13c_camera_geradores")
         rule.onNodeWithText("VOLTAR").performClick()
         rule.mainClock.advanceTimeBy(200)
-        // visual salvo com acessórios: aparece marcado na tela do personagem e na guarita
-        repo.controlador = repo.controlador.copy(chapeu = "bowler", oculos = "sunglasses", barba = "mustache")
+        // visual salvo com jaqueta e cabelo topete: aparece marcado na tela do personagem e na guarita
+        repo.controlador = repo.controlador.copy(cabelo = "topete", casaco = "jaqueta", corCasaco = 2)
         repo.salvar()
         rule.onNodeWithTag("controlador").performClick()
         foto("14_personagem")
         ShadowTrace.reset()
         rule.onNodeWithTag("fechar_personagem").performClick()
         rule.mainClock.advanceTimeBy(200)
-        assertEquals("bowler", repo.controlador.chapeu)
+        assertEquals("jaqueta", repo.controlador.casaco)
         foto("15_guarita_com_visual_novo")
     }
 
