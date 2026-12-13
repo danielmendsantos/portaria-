@@ -307,22 +307,9 @@ class Guarita : Cena {
         t.ret(cao[0] - 9 + (z * 6).toInt(), cao[1] - 11 - (z * 10).toInt(), 1, 1, 0xFFFFFFFF.toInt(), 1f - z)
         t.ret(cao[0] - 10 + (z * 6).toInt(), cao[1] - 10 - (z * 10).toInt(), 3, 1, 0xFFFFFFFF.toInt(), 1f - z)
         t.semRecorte()
-        // tempestade: a luz da guarita pisca de vez em quando
-        if (Clima.tempestade && luz > .5f) {
-            val pisca = Clima.clarao > .6f || ((Clima.t * 7f).toInt() % 23 == 0 && (Clima.t * 31f).toInt() % 3 != 0)
-            if (pisca) apaga(t, .45f)
-        }
         if (luz < 1f) apaga(t, 1f - luz)
         cameras(t)
         if (luz < 1f) brilhoTela(t, 1f - luz)
-        // relâmpago: a TV das câmeras chia
-        if (Clima.clarao > .15f) {
-            val tv = pt("tv")
-            for (j in 0 until tv[3]) for (i in 0 until tv[2]) {
-                val h = ((i * 73 + j * 151 + (Clima.t * 60f).toInt() * 37) % 97)
-                if (h < 40) t.ponto(tv[0] + i, tv[1] + j, if (h % 2 == 0) 0xFFFFFFFF.toInt() else 0xFF20242C.toInt(), Clima.clarao * .7f)
-            }
-        }
     }
 
     /** Luz apagada: a sala fica no escuro (só a TV das câmeras e os leds continuam acesos). */

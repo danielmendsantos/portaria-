@@ -1,12 +1,8 @@
 package br.app.portaria.nativo
 
-import br.app.portaria.nativo.dados.AlertaCelular
 import br.app.portaria.nativo.pixel.Som
-import br.app.portaria.nativo.ui.Alertas
 import br.app.portaria.nativo.ui.FotoNomes
-import br.app.portaria.nativo.dados.Alerta
 import br.app.portaria.nativo.dados.Nomes
-import br.app.portaria.nativo.pixel.Clima
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -374,32 +370,6 @@ class TelasTest {
         foto("7_vazio")
     }
 
-    /** O tempo de verdade muda só a parte de fora: madrugada, manhã, sol, chuva, entardecer, noite e tempestade. */
-    @Test fun climaEHorarios() {
-        val g = Guarita(); val s = Saida(); val e = Predio()
-        val lista = listOf("c1" to "azul", "c2" to "vermelho")
-        g.sync(emptyList(), lista); s.sync(lista, g.rua); e.carros = lista.map { it.second }
-        e.vaiPara(e.andares.indexOfFirst { it.fora }, false)
-        roda(g, 1f); roda(s, 1f); roda(e, 1f)
-        try {
-            Clima.zera(); Clima.temperatura = 27f
-            salva(g, "t1_madrugada_0300", 3 * 60); salva(g, "t2_amanhecer_0600", 6 * 60)
-            salva(g, "t3_sol_1200", 12 * 60); salva(g, "t4_entardecer_1730", 17 * 60 + 30); salva(g, "t5_noite_2100", 21 * 60)
-            Clima.temperatura = 11f; Clima.nuvens = .3f; salva(g, "t6_manha_fria_0800", 8 * 60)
-            Clima.zera(); Clima.chuva = .6f; Clima.nuvens = 1f
-            roda(g, 1f); roda(s, 1f); roda(e, 1f)
-            salva(g, "t7_chuva_1200", 12 * 60); salva(s, "t8_chuva_saida_1200", 12 * 60); salva(e, "t9_chuva_patio_1200", 12 * 60)
-            salva(g, "t10_chuva_noite_2100", 21 * 60)
-            Clima.chuva = 1f; Clima.tempestade = true
-            roda(g, 1f); Clima.relampago(); g.passo(.05f)
-            salva(g, "t11_tempestade_raio", 16 * 60)
-            // na tempestade as luzes da guarita piscam: em algum momento ficam apagadas
-            var piscou = false
-            for (k in 0 until 400) { Clima.passo(.05f); g.passo(.05f); val t = Tela(g.w, g.h); g.desenha(t, 16 * 60); if (Clima.clarao > .6f) piscou = true }
-            assertTrue(piscou)
-        } finally { Clima.zera() }
-    }
-
     /** Lê os nomes de uma lista fotografada (o texto que o OCR devolve). */
     @Test fun nomesDaFoto() {
         val lido = "LISTA DE PRESENÇA\n1. JOÃO DA SILVA\n2 - maria aparecida souza\nAssinatura\n3) Pedro Henrique  ____\n12/05/2026\nMaria Aparecida Souza\n"
@@ -411,13 +381,6 @@ class TelasTest {
     @Test fun telaFotoNomes() {
         rule.setContent { FotoNomes(repo, onFechar = {}, iniciais = listOf("Carla Mendes", "Rafael Lima", "Daniel")) }
         foto("f1_cadastro_por_foto")
-    }
-
-    @Test fun telaAlertas() {
-        // só para ver o desenho da caixa (o app mostra apenas alertas que vieram da fonte oficial)
-        val a = Alerta("INMET", "Tempestade", "Exemplo de desenho da caixa (teste).", "Perigo Potencial", 0xFFFFFF00, "2026-12-13 10:00", "2026-12-14 10:00")
-        rule.setContent { Alertas(listOf(a)) {} }
-        foto("f2_alertas")
     }
 
     /** Os sons tocam na hora certa, e só a cena que está na tela faz barulho. */
@@ -441,15 +404,12 @@ class TelasTest {
         Som.ouvindo = null
     }
 
-    /** O alerta de emergência que aparece no celular é guardado exatamente como chegou (e só desses apps do sistema). */
-    @Test fun alertaNoCelular() {
-        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
-        assertTrue(AlertaCelular.ehAlerta("com.google.android.cellbroadcastreceiver"))
-        assertTrue(AlertaCelular.ehAlerta("com.android.cellbroadcastreceiver.module"))
-        assertTrue(!AlertaCelular.ehAlerta("com.whatsapp"))
-        AlertaCelular.salva(ctx, "Alerta extremo", "texto recebido", System.currentTimeMillis())
-        AlertaCelular.salva(ctx, "Alerta extremo", "texto recebido", System.currentTimeMillis())
-        val l = AlertaCelular.lidos(ctx)
-        assertEquals(1, l.size); assertEquals("texto recebido", l[0].texto)
+    /** A parte de fora muda com a hora: madrugada, amanhecer, dia, entardecer e noite. */
+    @Test fun horariosDoDia() {
+        val g = Guarita()
+        g.sync(emptyList(), listOf("c1" to "azul", "c2" to "vermelho"))
+        roda(g, 1f)
+        salva(g, "t1_madrugada_0300", 3 * 60); salva(g, "t2_amanhecer_0600", 6 * 60)
+        salva(g, "t3_dia_1200", 12 * 60); salva(g, "t4_entardecer_1730", 17 * 60 + 30); salva(g, "t5_noite_2100", 21 * 60)
     }
 }

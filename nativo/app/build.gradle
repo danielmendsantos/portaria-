@@ -13,8 +13,8 @@ android {
         applicationId 'br.app.portaria.nativo'
         minSdk 24
         targetSdk 34
-        versionCode 25
-        versionName '0.3.16'
+        versionCode 26
+        versionName '0.3.17'
     }
 
     signingConfigs {
@@ -24,14 +24,6 @@ android {
             keyAlias 'portaria'
             keyPassword 'portaria2026'
         }
-    }
-
-    // normal: instala em qualquer celular. alertas: também lê os alertas de emergência do celular
-    // (o Play Protect pode bloquear instalar fora da loja um app que lê notificações).
-    flavorDimensions = ['tipo']
-    productFlavors {
-        normal { dimension 'tipo' }
-        alertas { dimension 'tipo' }
     }
 
     buildTypes {

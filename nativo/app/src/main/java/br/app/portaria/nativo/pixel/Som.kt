@@ -18,8 +18,6 @@ object Som {
         set(v) { field = v; if (v) tocador?.fundos(emptyMap()) }
     /** A cena que está na tela (só ela faz barulho). */
     var ouvindo: Any? = null
-    /** A tela mostra a parte de fora (rua, portão, pátio): a chuva e o trovão soam mais alto. */
-    var laFora = true
     /** O que tocou por último (para os testes). */
     val historico = ArrayList<String>()
 

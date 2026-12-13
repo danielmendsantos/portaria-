@@ -128,7 +128,7 @@ class Rua(private val auto: Boolean) {
         }
         Arte.img("cena/poste.png")?.let { p -> for (q in postes) l.add(Item(q[1].toFloat()) { t.img(p, dx + q[0] - 7, q[1] - 63) }) }
         desenhaOrdenado(l)
-        // luz do céu (hora do dia e tempo), chuva e relâmpagos
+        // luz do céu conforme a hora do dia
         val ceu = luzDe(minuto)
         t.ceu(cx0, 0, cx1, H, ceu)
         val n = ceu.escuro
@@ -137,8 +137,6 @@ class Rua(private val auto: Boolean) {
             for (q in postes) t.luz(dx + q[0] + 1, q[1] - 2, 26, 12, ceu.postes * (.8f + .4f * n))
             for (q in luzes) t.luz(dx + q[0], q[1] + 10, 14, 16, ceu.postes * .8f)
         }
-        t.chuva(cx0, 0, cx1, H, Clima.chuva, Clima.t, FY.toInt())
-        t.clarao(cx0, 0, cx1, H, Clima.clarao)
         t.semRecorte()
     }
 

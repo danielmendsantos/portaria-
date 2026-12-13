@@ -33,20 +33,18 @@ jobs:
         id: telas
         continue-on-error: true
         run: |
-          gradle -p nativo :app:testNormalDebugUnitTest -Proborazzi.test.record=true --no-daemon --stacktrace || {
+          gradle -p nativo :app:testDebugUnitTest -Proborazzi.test.record=true --no-daemon --stacktrace || {
             # mostra o erro completo de cada teste que falhou
-            grep -h -A400 "<failure" nativo/app/build/test-results/testNormalDebugUnitTest/*.xml | grep -vE "^\s+at (java|jdk|sun|org\.junit|org\.gradle|worker|org\.robolectric\.(internal|RobolectricTestRunner))" | head -150
+            grep -h -A400 "<failure" nativo/app/build/test-results/testDebugUnitTest/*.xml | grep -vE "^\s+at (java|jdk|sun|org\.junit|org\.gradle|worker|org\.robolectric\.(internal|RobolectricTestRunner))" | head -150
             exit 1
           }
 
       - name: Juntar arquivos
         run: |
           mkdir -p saida
-          cp nativo/app/build/outputs/apk/normal/release/app-normal-release.apk saida/Portaria-Nativo.apk
-          cp nativo/app/build/outputs/apk/alertas/release/app-alertas-release.apk saida/Portaria-Nativo-com-alertas.apk
+          cp nativo/app/build/outputs/apk/release/app-release.apk saida/Portaria-Nativo.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify saida/Portaria-Nativo.apk
-          "$BT/apksigner" verify saida/Portaria-Nativo-com-alertas.apk
           cp nativo/app/build/telas/*.png saida/ 2>/dev/null || echo "sem prints"
           cp nativo/app/build/telas/*.pdf saida/ 2>/dev/null || echo "sem pdf"
           ls -la saida
