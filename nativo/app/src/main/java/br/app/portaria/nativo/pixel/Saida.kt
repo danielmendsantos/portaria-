@@ -7,14 +7,24 @@ class Saida : Cena {
     val rua = Rua(auto = true)
     private var lado = false
 
-    fun sync(dentroDeCarro: List<Pair<String, String>>) = rua.syncVagas(dentroDeCarro)
+    private var lista: List<Pair<String, String>> = emptyList()
+    private var modelo: Rua? = null
 
-    fun sai(id: String, av: Avatar, carro: String?, garupa: Avatar? = null) {
-        lado = !lado
-        if (carro != null) rua.saiDeCarro(id, carro, lado, av, garupa) else rua.saiAPe(id, av, lado)
+    /** Carros no pátio: os mesmos e nas mesmas vagas da tela inicial ([modelo]). */
+    fun sync(dentroDeCarro: List<Pair<String, String>>, modelo: Rua? = null) {
+        lista = dentroDeCarro; this.modelo = modelo
+        rua.syncVagas(dentroDeCarro, modelo)
     }
 
-    override fun passo(dt: Float) = rua.passo(dt)
+    /** [esquerda]: para que lado vai embora (o mesmo que aparece na tela inicial). */
+    fun sai(id: String, av: Avatar, carro: String?, garupa: Avatar? = null, caronas: List<Avatar> = emptyList(), esquerda: Boolean = run { lado = !lado; lado }) {
+        if (carro != null) rua.saiDeCarro(id, carro, esquerda, av, garupa, caronas = caronas) else rua.saiAPe(id, av, esquerda)
+    }
+
+    override fun passo(dt: Float) {
+        rua.passo(dt)
+        if (modelo != null) rua.syncVagas(lista, modelo)
+    }
 
     override fun desenha(t: Tela, minuto: Int) {
         t.semRecorte()

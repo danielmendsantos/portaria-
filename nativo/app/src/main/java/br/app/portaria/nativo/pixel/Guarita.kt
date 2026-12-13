@@ -110,8 +110,8 @@ class Guarita : Cena {
     }
 
     /** Saiu do prédio: passa pelo portão (o controlador abre) e vai embora. */
-    fun sai(id: String, av: Avatar, carro: String?, garupa: Avatar? = null) {
-        if (carro != null) rua.saiDeCarro(id, carro, false, av, garupa) else rua.saiAPe(id, av, false)
+    fun sai(id: String, av: Avatar, carro: String?, garupa: Avatar? = null, caronas: List<Avatar> = emptyList(), esquerda: Boolean = false) {
+        if (carro != null) rua.saiDeCarro(id, carro, esquerda, av, garupa, caronas = caronas) else rua.saiAPe(id, av, esquerda)
     }
 
     /** Lugar vago na calçada para quem volta a esperar (ou -1). */

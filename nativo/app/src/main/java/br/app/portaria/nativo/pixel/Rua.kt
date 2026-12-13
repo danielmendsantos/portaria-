@@ -38,6 +38,9 @@ class Rua(private val auto: Boolean) {
     /** vaga -> (id, cor) dos carros estacionados no pátio */
     val vagas = arrayOfNulls<Pair<String, String>>(VAGAS.size)
     private val reservadas = HashSet<Int>()
+    private val reservaPor = HashMap<String, Int>()
+    /** A vaga do veículo: onde está estacionado ou para onde está indo. */
+    fun vagaPlanejada(id: String) = vagaDe(id).takeIf { it >= 0 } ?: reservaPor[id] ?: -1
 
     private val info by lazy { Arte.json("cena/fora.json") }
     private val janelas: List<IntArray> by lazy { lista(info.optJSONArray("janelas")) }
@@ -68,11 +71,18 @@ class Rua(private val auto: Boolean) {
     fun desocupa(id: String) { for (i in vagas.indices) if (vagas[i]?.first == id) vagas[i] = null }
 
     /** Quem está dentro de carro: os carros ficam no pátio (sem contar quem está se mexendo agora). */
-    fun syncVagas(dentroDeCarro: List<Pair<String, String>>) {
+    fun syncVagas(dentroDeCarro: List<Pair<String, String>>, modelo: Rua? = null) {
         val ids = dentroDeCarro.map { it.first }.toSet()
         for (i in vagas.indices) { val v = vagas[i]; if (v != null && v.first !in ids && ator(v.first) == null) vagas[i] = null }
         for ((id, cor) in dentroDeCarro) {
-            if (vagaDe(id) >= 0 || ator(id) != null) continue
+            if (ator(id) != null) continue
+            // na mesma vaga da outra tela (a tela inicial), para as duas mostrarem igual
+            // ainda chegando na outra tela: só aparece aqui quando estacionar lá
+            if (modelo != null && modelo.vagaDe(id) < 0 && modelo.ator(id) != null) continue
+            val m = modelo?.vagaDe(id) ?: -1
+            val atual = vagaDe(id)
+            if (m >= 0 && atual != m && vagas[m] == null) { if (atual >= 0) vagas[atual] = null; vagas[m] = id to cor; continue }
+            if (atual >= 0) continue
             val v = vagaLivre(id); if (v >= 0) vagas[v] = id to cor
         }
     }
@@ -133,12 +143,12 @@ class Rua(private val auto: Boolean) {
     fun roteiroEntraDeCarro(a: Ator) {
         a.vel = 42f
         val v = vagaLivre(a.id)
-        if (v >= 0) reservadas.add(v)
+        if (v >= 0) { reservadas.add(v); reservaPor[a.id] = v }
         val vx = if (v >= 0) VAGAS[v].toFloat() else 210f
         a.roteiro(
             Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
             Vai(GX, 104f, 30f), Faz { solta(it.id) }, Vai(vx, 104f, 30f), Vai(vx, VAGA_Y, 20f), Vira(0),
-            Faz { if (v >= 0) { reservadas.remove(v); estaciona(v, it.id, it.carro ?: "prata") }; it.fim = true; desce(it, vx) },
+            Faz { if (v >= 0) { reservadas.remove(v); reservaPor.remove(it.id); estaciona(v, it.id, it.carro ?: "prata") }; it.fim = true; desce(it, vx) },
         )
     }
 
@@ -170,14 +180,19 @@ class Rua(private val auto: Boolean) {
      * Saída de carro/moto, na ordem: a pessoa sai pela porta do prédio, anda até o veículo e entra;
      * o veículo dá ré para sair da vaga, se posiciona, passa pelo portão e vai embora pela rua.
      */
-    fun saiDeCarro(id: String, cor: String, esquerda: Boolean, av: Avatar? = null, garupa: Avatar? = null, depois: Passo? = null) {
-        atores.removeAll { it.id == id }
-        val v = vagaDe(id)
+    fun saiDeCarro(id: String, cor: String, esquerda: Boolean, av: Avatar? = null, garupa: Avatar? = null, depois: Passo? = null,
+                   caronas: List<Avatar> = emptyList()) {
+        atores.removeAll { it.id == id || it.id.startsWith("$id#") }
+        // se o veículo não estava numa vaga, ele fica numa agora (para a pessoa ir até ele)
+        var v = vagaDe(id)
+        if (v < 0) { v = vagaLivre(id); if (v >= 0) estaciona(v, id, cor) }
         val fy = if (esquerda) FAIXA_ESQ else FAIXA_DIR
-        fun parte(sx: Float, sy: Float, aparece: Boolean): Ator {
-            val a = Ator(id, av, sx, sy).apply { carro = cor; this.garupa = garupa; dir = 0; vel = 40f; papel = "saindo"; if (aparece) alpha = 0f }
-            if (aparece) a.roteiro(Fade(1f, 3f))
-            else a.roteiro(Pausa(.5f), Vai(sx, 110f, 16f, re = true), Pausa(.3f))   // dá ré para sair da vaga
+        val vx = if (v >= 0) VAGAS[v].toFloat() else 210f
+        val vy = if (v >= 0) VAGA_Y else 104f
+        fun parte(): Ator {
+            val a = Ator(id, av, vx, vy).apply { carro = cor; this.garupa = garupa; dir = 0; vel = 40f; papel = "saindo" }
+            if (v < 0) { a.alpha = 0f; a.roteiro(Fade(1f, 3f)) }
+            else a.roteiro(Pausa(.5f), Vai(vx, 110f, 16f, re = true), Pausa(.3f))   // dá ré para sair da vaga
             a.roteiro(
                 Vai(GX, 110f, 26f), Vira(2), Faz { pede(it.id) }, Ate { aberto },
                 Vai(GX, 150f, 30f), Faz { solta(it.id) }, Vai(GX, fy - 4f, 30f),
@@ -187,19 +202,20 @@ class Rua(private val auto: Boolean) {
             a.roteiro(Faz { it.fim = true })
             return a
         }
-        if (v < 0 || av == null) {
-            // sem vaga conhecida: aparece já no pátio
-            desocupa(id)
-            atores.add(parte(210f, 110f, true))
-            return
+        // primeiro as pessoas: saem pela porta e vão até o veículo (ele continua estacionado), uma atrás da outra
+        val quem = listOfNotNull(av) + caronas
+        if (quem.isEmpty()) { desocupa(id); atores.add(parte()); return }
+        val ids = quem.indices.map { if (it == 0) id else "$id#c$it" }
+        for ((i, pav) in quem.withIndex()) {
+            val lado = if (i == 0) 0f else if (i % 2 == 1) -8f else 8f
+            val p = Ator(ids[i], pav, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 34f; papel = "indoProCarro" }
+            p.roteiro(Pausa(i * .7f), Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(vx + lado, 100f), Vai(vx + lado, vy + 8f), Vira(0), Fade(0f, 4f))
+            if (i == 0) p.roteiro(
+                Ate { atores.none { o -> o.id in ids && o !== p && !o.fim } },
+                Faz { it.fim = true; desocupa(id); atores.add(parte()) },
+            ) else p.roteiro(Faz { it.fim = true })
+            atores.add(p)
         }
-        val vx = VAGAS[v].toFloat()
-        // primeiro a pessoa: sai pela porta e vai até o veículo (ele continua estacionado)
-        val p = Ator(id, av, PORTA_X, PORTA_Y + 2f).apply { alpha = 0f; dir = 2; vel = 34f; papel = "indoProCarro" }
-        p.roteiro(
-            Fade(1f, 3f), Vai(PORTA_X, 66f), Vai(vx, 100f), Vai(vx, VAGA_Y + 8f), Vira(0), Fade(0f, 4f),
-            Faz { it.fim = true; desocupa(id); atores.add(parte(vx, VAGA_Y, false)) },
-        )
-        atores.add(p)
     }
+
 }

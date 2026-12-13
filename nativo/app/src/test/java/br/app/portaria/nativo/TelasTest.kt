@@ -18,6 +18,7 @@ import br.app.portaria.nativo.pixel.Predio
 import br.app.portaria.nativo.pixel.Esperando
 import br.app.portaria.nativo.pixel.Guarita
 import br.app.portaria.nativo.pixel.Saida
+import br.app.portaria.nativo.pixel.Rua
 import br.app.portaria.nativo.pixel.Tela
 import java.io.File
 import br.app.portaria.nativo.ui.App
@@ -252,6 +253,32 @@ class TelasTest {
         roda(s, 6.5f); salva(s, "c16_saida_moto")
         roda(s, 30f)
         assertTrue(s.rua.atores.isEmpty())
+    }
+
+    /** A mesma saída de carro aparece igual na tela inicial e na tela de saída: mesma vaga, mesmo lado, pessoas entrando no carro. */
+    @Test fun saidaIgualNasDuasTelas() {
+        val g = Guarita(); val s = Saida()
+        val lista = listOf("c1" to "azul", "c2" to "vermelho")
+        g.sync(emptyList(), lista); s.sync(lista, g.rua)
+        assertEquals(g.rua.vagaDe("c1"), s.rua.vagaDe("c1"))
+        val mot = Avatar.aleatorio(false); val car = listOf(Avatar.aleatorio(true))
+        g.sai("c1", mot, "azul", caronas = car, esquerda = true); s.sai("c1", mot, "azul", caronas = car, esquerda = true)
+        roda(g, 2f); roda(s, 2f)
+        // motorista e carona saindo do prédio a pé, o carro ainda parado na vaga
+        for (r in listOf(g.rua, s.rua)) {
+            assertTrue(r.atores.any { it.id == "c1" && it.carro == null })
+            assertTrue(r.atores.any { it.id == "c1#c1" })
+            assertTrue(r.vagaDe("c1") >= 0)
+        }
+        salva(s, "c17_saida_entrando_no_carro")
+        roda(g, 6f); roda(s, 6f); salva(s, "c18_saida_carro_de_re")
+        var xg = 0f; var xs = 0f
+        for (k in 0 until 600) {
+            g.passo(.05f); s.passo(.05f)
+            g.rua.ator("c1")?.let { xg = it.x }; s.rua.ator("c1")?.let { xs = it.x }
+        }
+        // os dois foram embora pela esquerda
+        assertTrue("guarita $xg", xg < Rua.GX); assertTrue("saida $xs", xs < Rua.GX)
     }
 
     /** Entra de carro com uma carona e depois sai: a carona já vem marcada na saída. */

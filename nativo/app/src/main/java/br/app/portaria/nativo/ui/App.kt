@@ -113,7 +113,8 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     var perguntaCarro by remember { mutableStateOf<Pessoa?>(null) }
     var caronaEntrada by remember { mutableStateOf<Pessoa?>(null) }   // motorista escolhendo quem veio junto
     var caronaSaida by remember { mutableStateOf<Visita?>(null) }     // motorista escolhendo quem sai junto
-    val saindo = remember { mutableStateMapOf<String, Saindo>() }      // indo embora, ainda dentro do prédio
+    val saindo = remember { mutableStateMapOf<String, Saindo>() }
+    var ladoSaida by remember { mutableStateOf(false) }      // indo embora, ainda dentro do prédio
 
     var pdfAberto by remember { mutableStateOf<java.io.File?>(null) }
     var relatorio by remember { mutableStateOf(false) }
@@ -131,15 +132,20 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     // quem saiu no sistema mas ainda está atravessando o prédio: o carro continua no pátio até ela sair pela porta
     val deCarro = dentro.filter { it.deCarro }.map { it.pid to corDe(repo.pessoa(it.pid)) } +
         saindo.filter { it.value.carro != null }.map { it.key to it.value.carro!! }
+    // a mesma saída aparece igual nas duas telas (mesmo lado, mesmas pessoas)
+    fun mostraSaida(id: String, s: Saindo) {
+        saida.sai(id, s.av, s.carro, s.garupa, s.caronas, s.esquerda)
+        guarita.sai(id, s.av, s.carro, s.garupa, s.caronas, s.esquerda)
+    }
     guarita.chegou = { escritorio.chegou(it) }
     escritorio.carros = deCarro.map { it.second }
     escritorio.saiu = { id ->
-        saindo.remove(id)?.let { s -> saida.sai(id, s.av, s.carro, s.garupa); guarita.sai(id, s.av, s.carro, s.garupa) }
+        saindo.remove(id)?.let { s -> mostraSaida(id, s) }
     }
     guarita.visual = repo.controlador
     guarita.sync(fora.map { Esperando(it.id, it.avatar, it.carro?.let { _ -> corDe(it) }) }, deCarro)
     escritorio.sync(dentro.mapNotNull { v -> repo.pessoa(v.pid)?.let { Dentro(it.id, it.avatar, it.tipo == "visitante") } })
-    saida.sync(deCarro)
+    saida.sync(deCarro, guarita.rua)
 
     // as três cenas andam juntas (mesmo a que não está na tela)
     var quadro by remember { mutableLongStateOf(0L) }
@@ -185,9 +191,10 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         val garupa = if (p?.carro?.moto == true) ss.firstOrNull()?.let { repo.pessoa(it.pid)?.avatar } else null
         if (p != null) {
             // primeiro atravessa o prédio até a porta da frente; depois aparece saindo pelo portão
-            val sd = Saindo(p.avatar, if (v.deCarro) corDe(p) else null, garupa)
-            if (escritorio.temGente(p.id)) saindo[p.id] = sd
-            else { saida.sai(p.id, sd.av, sd.carro, sd.garupa); guarita.sai(p.id, sd.av, sd.carro, sd.garupa) }
+            // quem vai junto no veículo também aparece saindo do prédio e entrando nele
+            val junto = if (v.deCarro) ss.mapNotNull { repo.pessoa(it.pid)?.avatar } else emptyList()
+            val sd = Saindo(p.avatar, if (v.deCarro) corDe(p) else null, garupa, junto, ladoSaida.also { ladoSaida = !ladoSaida })
+            if (escritorio.temGente(p.id)) saindo[p.id] = sd else mostraSaida(p.id, sd)
         }
         avisa("${primeiro(v.nome)} saiu" + (if (v.deCarro) " " + deQue(p) else "") + comQuem(ss.size)) {
             repo.desfazer(s, false); ss.forEach { repo.desfazer(it, false) }
@@ -319,7 +326,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
 }
 
 /** Quem está indo embora: como vai (a pé, de carro ou de moto com garupa). */
-private class Saindo(val av: Avatar, val carro: String?, val garupa: Avatar?)
+private class Saindo(val av: Avatar, val carro: String?, val garupa: Avatar?, val caronas: List<Avatar>, val esquerda: Boolean)
 
 private val DIAS = listOf("DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB")
 
@@ -651,6 +658,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.10", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.11", style = txt(9, Cor.cinza))
     }
 }
