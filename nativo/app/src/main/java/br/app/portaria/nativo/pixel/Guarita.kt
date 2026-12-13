@@ -157,8 +157,7 @@ class Guarita : Cena {
                 // quem desceu do carro e ia a pé para o prédio volta junto
                 for ((cid, _) in caronas) rua.atores.removeAll { it.id == cid && it.papel == "andando" }
                 rua.caronas.remove(id)
-                rua.saiDeCarro(id, carro, false, av, if (Carros.moto(carro)) caronas.firstOrNull()?.second else null)
-                rua.ator(id)?.let { n -> n.fila.removeLast(); n.roteiro(desceCaronas(), Faz { it.fim = true }) }
+                rua.saiDeCarro(id, carro, false, av, if (Carros.moto(carro)) caronas.firstOrNull()?.second else null, depois = desceCaronas())
             }
             return
         }

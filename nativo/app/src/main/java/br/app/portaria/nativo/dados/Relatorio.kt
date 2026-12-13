@@ -72,8 +72,8 @@ object Relatorio {
             val com = if (v.motorista.isNotEmpty()) nomeDe(v.motorista) else ""
             val saiuCom = if (v.saiuCom.isNotEmpty()) nomeDe(v.saiuCom) else ""
             Linha(inicioDoDia(v.entrada), v.nome, tipo, veic,
-                fT(v.entrada) + if (com.isNotEmpty()) "\ncom $com" else "",
-                v.saida?.let { fT(it) + if (saiuCom.isNotEmpty()) "\ncom $saiuCom" else "" } ?: "")
+                fHM(v.entrada) + if (com.isNotEmpty()) "\ncom $com" else "",
+                v.saida?.let { fHM(it) + if (saiuCom.isNotEmpty()) "\ncom $saiuCom" else "" } ?: "")
         }
     }
 

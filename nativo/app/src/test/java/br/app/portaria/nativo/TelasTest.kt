@@ -106,7 +106,8 @@ class TelasTest {
         File("build/telas/relatorio_folha_do_dia.png").outputStream().use { bm.compress(Bitmap.CompressFormat.PNG, 100, it) }
         rule.mainClock.autoAdvance = false
         rule.setContent { App(repo, minutoFixo = 15 * 60 + 40, animar = false) }
-        rule.onNodeWithText("RELATÓRIO").performClick(); foto("16_relatorio")
+        rule.onNodeWithText("AJUSTES").performClick(); foto("16a_ajustes")
+        rule.onNodeWithTag("ajustes_pdf").performClick(); foto("16_relatorio")
         rule.onNodeWithTag("gerar_pdf").performClick(); foto("17_relatorio_gerado")
         rule.onNodeWithTag("rel_mes").performClick(); foto("18_relatorio_mes")
     }

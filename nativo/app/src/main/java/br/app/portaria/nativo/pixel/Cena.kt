@@ -35,7 +35,8 @@ enum class Pose { EM_PE, ANDANDO, SENTADO, APERTANDO }
 
 /** Um passo do roteiro de um personagem. */
 sealed class Passo
-class Vai(val x: Float, val y: Float, val vel: Float = 0f) : Passo()
+/** Anda até (x, y). Com [re], vai de ré: continua virado para o mesmo lado. */
+class Vai(val x: Float, val y: Float, val vel: Float = 0f, val re: Boolean = false) : Passo()
 class Pausa(var s: Float) : Passo()
 class Ate(val ok: () -> Boolean) : Passo()
 class Faz(val f: (Ator) -> Unit) : Passo()
@@ -65,13 +66,13 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
 
     fun roteiro(vararg p: Passo) { fila.addAll(p) }
 
-    private fun anda(tx: Float, ty: Float, v: Float, dt: Float): Boolean {
+    private fun anda(tx: Float, ty: Float, v: Float, dt: Float, re: Boolean = false): Boolean {
         val dx = tx - x; val dy = ty - y
         val d = hypot(dx, dy)
         if (d < 0.6f) { x = tx; y = ty; return true }
         val s = minOf(d, v * dt)
         x += dx / d * s; y += dy / d * s; andou += s
-        if (abs(dx) > .3f || abs(dy) > .3f) dir = if (abs(dx) > abs(dy) * (if (carro != null) .6f else 1f)) (if (dx > 0) 3 else 1) else (if (dy > 0) 2 else 0)
+        if (!re && (abs(dx) > .3f || abs(dy) > .3f)) dir = if (abs(dx) > abs(dy) * (if (carro != null) .6f else 1f)) (if (dx > 0) 3 else 1) else (if (dy > 0) 2 else 0)
         return d - s < 0.6f
     }
 
@@ -82,7 +83,7 @@ class Ator(val id: String, var av: Avatar?, var x: Float, var y: Float) {
             when (val p = fila.first()) {
                 is Vai -> {
                     pose = Pose.ANDANDO
-                    if (anda(p.x, p.y, if (p.vel > 0f) p.vel else vel, dt)) { fila.removeFirst(); pose = Pose.EM_PE; continue }
+                    if (anda(p.x, p.y, if (p.vel > 0f) p.vel else vel, dt, p.re)) { fila.removeFirst(); pose = Pose.EM_PE; continue }
                     return
                 }
                 is Pausa -> { p.s -= dt; if (p.s <= 0f) { fila.removeFirst(); continue }; return }

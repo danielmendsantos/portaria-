@@ -86,7 +86,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-enum class Aba { INICIO, ENTRADA, SAIDA, RELATORIO }
+enum class Aba { INICIO, ENTRADA, SAIDA }
 
 private val hm = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
 fun hora(t: Long): String = hm.format(Date(t))
@@ -116,6 +116,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
     val saindo = remember { mutableStateMapOf<String, Saindo>() }      // indo embora, ainda dentro do prédio
 
     var pdfAberto by remember { mutableStateOf<java.io.File?>(null) }
+    var relatorio by remember { mutableStateOf(false) }
     // virou o dia: todo mundo volta para o início (quem não marcou a saída fica sem saída no relatório)
     var dia by remember { mutableLongStateOf(inicioDoDia(repo.agora())) }
     LaunchedEffect(Unit) { while (true) { delay(20_000); dia = inicioDoDia(repo.agora()) } }
@@ -200,6 +201,21 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
         Cadastro(repo, editar!!.ifEmpty { null }, onFechar = { msg -> editar = null; if (msg != null) avisa(msg, null) })
         return
     }
+    if (relatorio) {
+        BackHandler { if (pdfAberto != null) pdfAberto = null else relatorio = false }
+        Box(Modifier.fillMaxSize().background(Cor.fundo).systemBarsPadding()) {
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("GERAR PDF", style = txt(19, bold = true), modifier = Modifier.weight(1f))
+                    Text("✕", style = txt(22), modifier = Modifier.testTag("fechar_relatorio").clickableSemEfeito { relatorio = false }.padding(8.dp))
+                }
+                TelaRelatorio(repo, Modifier.weight(1f).padding(bottom = 8.dp), onAviso = { avisa(it, null) }, onVer = { pdfAberto = it })
+            }
+            AvisoBarra(aviso, avisoN, Modifier.align(Alignment.BottomCenter)) { aviso = null }
+        }
+        pdfAberto?.let { VerPdf(it) { pdfAberto = null } }
+        return
+    }
     if (personagem) {
         BackHandler { personagem = false }
         Personagem(repo, animar = animar, onFechar = { msg -> personagem = false; if (msg != null) avisa(msg, null) })
@@ -220,8 +236,6 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             } else if (aba == Aba.INICIO && salaAberta) {
                 TelaSala(sala, guarita, { quadro }, minutoFixo, Modifier.weight(1f),
                     onCamera = { cameraAberta = it }, onPersonagem = { personagem = true }, onVoltar = { salaAberta = false })
-            } else if (aba == Aba.RELATORIO) {
-                TelaRelatorio(repo, Modifier.weight(1f), onAviso = { avisa(it, null) }, onVer = { pdfAberto = it })
             } else {
             when (aba) {
                 Aba.INICIO -> CenaView(guarita, { quadro }, minutoFixo) {
@@ -246,7 +260,6 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                         Seta("▶", Modifier.testTag("andar_prox")) { troca(1) }
                     }
                 }
-                Aba.RELATORIO -> {}
                 Aba.SAIDA -> CenaView(saida, { quadro }, minutoFixo) { Box(Modifier.padding(6.dp).align(Alignment.BottomStart)) { Selo("SAÍDA") } }
             }
             Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).painelFerro().padding(12.dp)) {
@@ -256,7 +269,6 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
                         onEditar = { editar = it.id }, onTeste = { repo.carregarTeste() })
                     Aba.ENTRADA -> ListaDentro(repo, dentro, onSair = { pedeSair(it) }, onEditar = { editar = it })
                     Aba.SAIDA -> ListaSaida(repo, dentro, saiu, onSair = { pedeSair(it) })
-                    Aba.RELATORIO -> {}
                 }
             }
             }
@@ -303,8 +315,7 @@ fun App(repo: Repo, minutoFixo: Int? = null, animar: Boolean = true) {
             onConfirmar = { ids -> caronaSaida = null; sair(v, opcoes.filter { it.pid in ids }) },
         )
     }
-    if (config) Config(repo, onFechar = { config = false })
-    pdfAberto?.let { VerPdf(it) { pdfAberto = null } }
+    if (config) Config(repo, onFechar = { config = false }, onPdf = { config = false; relatorio = true })
 }
 
 /** Quem está indo embora: como vai (a pé, de carro ou de moto com garupa). */
@@ -526,7 +537,6 @@ private fun Slots(aba: Aba, nDentro: Int, nSaiu: Int, onAba: (Aba) -> Unit, onCa
         S("INÍCIO", "casa", aba == Aba.INICIO, null) { onAba(Aba.INICIO) }
         S("ENTRADA", "entra", aba == Aba.ENTRADA, nDentro) { onAba(Aba.ENTRADA) }
         S("SAÍDA", "sai", aba == Aba.SAIDA, nSaiu) { onAba(Aba.SAIDA) }
-        S("RELATÓRIO", "doc", aba == Aba.RELATORIO, null) { onAba(Aba.RELATORIO) }
         S("CADASTRAR", "mais", false, null, onCadastrar)
         S("AJUSTES", "eng", false, null, onAjustes)
     }
@@ -611,7 +621,7 @@ fun Dialogo(onFechar: () -> Unit, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Config(repo: Repo, onFechar: () -> Unit) {
+private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
     var creditos by remember { mutableStateOf(false) }
     if (creditos) {
         Dialogo({ creditos = false }) {
@@ -631,6 +641,8 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(6.dp))
         Campo(repo.porteiro, { repo.porteiro = it.take(40) }, "Seu nome", Modifier.fillMaxWidth())
         Spacer(Modifier.height(14.dp))
+        Botao("GERAR PDF", Modifier.fillMaxWidth().testTag("ajustes_pdf"), tamanho = 14) { repo.salvar(); onPdf() }
+        Spacer(Modifier.height(8.dp))
         BotaoCinza("CARREGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.carregarTeste(); onFechar() }
         Spacer(Modifier.height(8.dp))
         BotaoVermelho("APAGAR DADOS DE TESTE", Modifier.fillMaxWidth(), tamanho = 12) { repo.apagarTeste(); onFechar() }
@@ -639,6 +651,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão nativa 0.3.9", style = txt(9, Cor.cinza))
+        Text("Versão nativa 0.3.10", style = txt(9, Cor.cinza))
     }
 }
