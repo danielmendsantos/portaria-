@@ -129,7 +129,11 @@ class Rua(private val auto: Boolean) {
     private fun longe(x: Float, y: Float, o: Ator) = (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y)
 
     /** Espera o lugar onde o veículo aparece ficar livre (para não nascer em cima de outro). */
-    fun esperaLugar() = Ate { a -> atores.none { o -> o !== a && o.carro != null && !o.fim && abs(o.x - a.x) < 92f && abs(o.y - a.y) < 34f } }
+    fun esperaLugar() = Ate { a ->
+        val eu = atores.indexOf(a)
+        // só espera quem chegou antes (senão os dois ficam se esperando)
+        atores.withIndex().none { (i, o) -> i < eu && o.carro != null && !o.fim && o.alpha > .5f && abs(o.x - a.x) < 92f && abs(o.y - a.y) < 34f }
+    }
 
     val querAbrir get() = querem.isNotEmpty()
     val aberto get() = abertura >= .98f

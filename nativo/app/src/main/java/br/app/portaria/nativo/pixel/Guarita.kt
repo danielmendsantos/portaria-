@@ -118,12 +118,12 @@ class Guarita : Cena {
             ant?.let { rua.atores.remove(it) }
             // aparece logo na beirada da tela e vem rápido
             val a = Ator(id, av, BEIRADA + 30f, Rua.FAIXA_ESQ).apply {
-                this.carro = carro; dir = 1; papel = "entrando"
+                this.carro = carro; dir = 1; papel = "entrando"; alpha = 0f   // aparece quando o lugar está livre
                 if (Carros.moto(carro)) garupa = caronas.firstOrNull()?.second
             }
             if (vao.isNotEmpty()) a.roteiro(Ate { rua.atores.none { it.papel == "carona" && !it.fim } }, Pausa(1.2f))
             // espera a vez na rua (se tiver outro veículo manobrando ou gente atravessando) antes de virar para o portão
-            a.roteiro(rua.esperaLugar(), Faz { rua.som(Som.veiculo(carro) + "_chega") }, Vai(Rua.GX + 72f, Rua.FAIXA_ESQ, 80f), rua.esperaVez(),
+            a.roteiro(rua.esperaLugar(), Faz { it.alpha = 1f }, Faz { rua.som(Som.veiculo(carro) + "_chega") }, Vai(Rua.GX + 72f, Rua.FAIXA_ESQ, 80f), rua.esperaVez(),
                 Vai(Rua.GX + 20f, Rua.FAIXA_ESQ, 60f), Vai(Rua.GX, 214f))
             rua.caronas[id] = caronas
             rua.roteiroEntraDeCarro(a)
@@ -180,7 +180,7 @@ class Guarita : Cena {
         if (carro != null) {
             if (a != null && a.papel == "entrando") {
                 // ainda estava chegando: dá meia-volta
-                a.fila.clear(); rua.solta(id); a.papel = "saindo"; a.vel = 42f
+                a.fila.clear(); rua.solta(id); a.papel = "saindo"; a.vel = 42f; a.alpha = 1f
                 if (a.y < Rua.FY + 6f) a.roteiro(Vai(Rua.GX, 104f, 26f), Vira(2), Faz { rua.pede(it.id) }, Ate { rua.aberto }, Vai(Rua.GX, 150f, 30f), Faz { rua.solta(it.id) })
                 a.roteiro(Faz { rua.som(Som.veiculo(carro) + "_sai") }, Vai(Rua.GX, Rua.FAIXA_DIR - 4f, 30f), Faz { rua.soltaPista(it.id) },
                     Vai(Rua.W + 60f, Rua.FAIXA_DIR, 60f), desceCaronas(), Faz { it.fim = true })
