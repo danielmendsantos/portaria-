@@ -146,7 +146,10 @@ class Rua(private val auto: Boolean) {
         return null
     }
     /** Nenhum veículo em cima de onde o ator vai aparecer. */
-    private fun livreEm(a: Ator) = atores.none { o -> o.carro != null && !o.fim && o !== a && bate(caixa(a, a.x, a.y), caixa(o, o.x, o.y), 6f) }
+    private fun livreEm(a: Ator) = atores.none { o -> o.carro != null && !o.fim && o !== a && bate(caixa(a, a.x, a.y), caixa(o, o.x, o.y), 6f) } &&
+        atores.none { o -> o.carro != null && !o.fim && o.id in naPista && o.y < FY + 30f }
+    /** Ninguém a pé andando na faixa do pátio (o veículo espera antes de entrar nela). */
+    private fun faixaSemGente(a: Ator) = atores.none { o -> o.carro == null && !o.fim && o.alpha > .5f && !mesmo(a, o) && dentro(o, FAIXA) }
     private fun longe(x: Float, y: Float, o: Ator) = (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y)
 
     /** Espera o lugar onde o veículo aparece ficar livre (para não nascer em cima de outro). */
@@ -340,7 +343,7 @@ class Rua(private val auto: Boolean) {
         if (v >= 0) { reservadas.add(v); reservaPor[a.id] = v; tipoReserva[v] = cor }
         val vx = if (v >= 0) VAGAS[v].toFloat() else 210f
         a.roteiro(
-            esperaVez(), Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto },
+            esperaVez(), Vai(GX, 164f), Vira(0), Faz { pede(it.id) }, Ate { aberto }, Ate { faixaSemGente(it) },
             Vai(GX, 104f, 30f), Faz { solta(it.id); passou(it.id) }, Vai(vx, 104f, 30f), Vai(vx, VAGA_Y, 20f), Vira(0),
             Faz { som(Som.veiculo(it.carro) + "_estaciona") },
             Faz {
@@ -391,7 +394,7 @@ class Rua(private val auto: Boolean) {
         fun parte(): Ator {
             val a = Ator(id, av, vx, vy).apply { carro = cor; this.garupa = garupa; dir = 0; vel = 40f; papel = "saindo" }
             // entra, fecha a porta e liga o motor
-            a.roteiro(Faz { som(Som.veiculo(cor) + "_liga") }, Pausa(if (Som.veiculo(cor) == "moto") .9f else 1.8f), esperaVez(sai = true))
+            a.roteiro(Faz { som(Som.veiculo(cor) + "_liga") }, Pausa(if (Som.veiculo(cor) == "moto") .9f else 1.8f), esperaVez(sai = true), Ate { faixaSemGente(it) })
             if (v < 0) { a.alpha = 0f; a.roteiro(Fade(1f, 3f)) }
             else a.roteiro(Pausa(.2f), Vai(vx, 110f, 16f, re = true), Pausa(.3f))   // dá ré para sair da vaga
             a.roteiro(
