@@ -13,8 +13,8 @@ android {
         applicationId 'br.app.portaria.nativo'
         minSdk 24
         targetSdk 34
-        versionCode 31
-        versionName '10.17'
+        versionCode 32
+        versionName '10.18'
     }
 
     signingConfigs {

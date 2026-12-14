@@ -539,4 +539,30 @@ class TelasTest {
         e.aCaminho.add("b"); e.sync(listOf(Dentro("b", Avatar.aleatorio(true), false))); e.chegou("b")
         roda(e, 1f); assertEquals(1f, e.luz)
     }
+
+    /** Vários veículos seguidos: o portão abre uma vez só e fica aberto; quem está a pé atravessa assim que eles passam o portão. */
+    @Test fun filaNoPortao() {
+        val g = Guarita()
+        g.sync(emptyList(), emptyList())
+        Som.historico.clear(); Som.ouvindo = g
+        g.entra("v1", Avatar.aleatorio(false), "azul")
+        g.entra("pe", Avatar.aleatorio(true), null)
+        g.entra("v2", Avatar.aleatorio(false), "moto:vermelho")
+        g.entra("v3", Avatar.aleatorio(true), "verde")
+        var atravessou = -1; var estacionaram = -1; var foto = false
+        for (k in 0 until 2400) {
+            g.passo(.05f)
+            batida(g.rua)?.let { throw AssertionError("bateu no quadro $k: $it") }
+            val p = g.rua.ator("pe")
+            if (atravessou < 0 && p != null && p.x < Rua.GX - 30f) atravessou = k
+            if (estacionaram < 0 && listOf("v1", "v2", "v3").all { g.rua.vagaDe(it) >= 0 }) estacionaram = k
+            if (!foto && g.rua.ator("v2")?.let { it.y < Rua.FY && it.y > 100f } == true) { foto = true; salva(g, "c26_fila_no_portao") }
+        }
+        val h = Som.historico.toList()
+        assertEquals("o controlador aperta o botão uma vez só: $h", 1, h.count { it == "botao" })
+        assertEquals("o portão abre uma vez só: $h", 1, h.count { it == "portao_abre" })
+        assertTrue("todos estacionaram", estacionaram > 0)
+        assertTrue("a pessoa atravessou ($atravessou) antes de todos estacionarem ($estacionaram)", atravessou in 0 until estacionaram)
+        Som.ouvindo = null
+    }
 }

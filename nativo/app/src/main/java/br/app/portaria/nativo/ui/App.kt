@@ -705,6 +705,6 @@ private fun Config(repo: Repo, onFechar: () -> Unit, onPdf: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Botao("FECHAR", Modifier.fillMaxWidth()) { repo.salvar(); onFechar() }
         Spacer(Modifier.height(10.dp))
-        Text("Versão 10.17", style = txt(9, Cor.cinza))
+        Text("Versão 10.18", style = txt(9, Cor.cinza))
     }
 }
