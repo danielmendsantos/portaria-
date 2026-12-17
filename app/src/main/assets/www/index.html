@@ -994,7 +994,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.19';
+const APP_VER='10.20';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1164,7 +1164,8 @@ function render(){
   $('#today').textContent=longDay(Date.now());
   $('#placeH').textContent=CFG.place&&CFG.place!=='Portaria'?CFG.place:'Controle de acesso';
   {const stN=statusMap();setNum($('#sFun'),ppl().filter(p=>ptp(p.type)!=='teste'&&!stN[p.id]&&!PEND.has('p'+p.id)).length)}
-  setNum($('#sEnt'),S.visits.filter(x=>x.inAt>=t0).length);
+  // entradas = quem está no QTH agora; saídas = quem já saiu hoje; funcionários = quem ainda não entrou hoje
+  setNum($('#sEnt'),o.length);
   setNum($('#sOut'),S.visits.filter(x=>x.outAt&&x.outAt>=t0).length);
   const ct=$('#navCt');ct.hidden=!o.length;ct.textContent=o.length;
   pltDraw();
