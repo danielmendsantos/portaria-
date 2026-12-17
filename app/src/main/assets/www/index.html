@@ -530,6 +530,7 @@ body{font:500 15px/22px Jakarta,system-ui,sans-serif;letter-spacing:-.01em;backg
 .r3 span:first-child{background:#fff;color:var(--on-sv)}
 .r3 span:first-child b{color:#3b5bfd}
 .r3 span+span{border-left:0}
+.r3 span[data-go]{cursor:pointer}
 .r3 b{font-size:26px;line-height:34px;font-weight:600;letter-spacing:-.03em}
 .panel{margin-top:0;background:none;border-radius:0;padding-top:6px}
 
@@ -787,7 +788,7 @@ main{padding-bottom:110px}
     <div class="hcard"><i class="glow"></i>
     <div class="hdate"><span id="today">Hoje</span></div>
     <div class="clockbig" id="clock">--:--</div>
-    <button class="r3" data-go="saida"><span><b id="sIn">0</b>no QTH</span><span><b id="sEnt">0</b>entradas</span><span><b id="sOut">0</b>saídas</span></button>
+    <div class="r3"><span><b id="sFun">0</b>funcionários</span><span data-go="saida" role="button" tabindex="0"><b id="sEnt">0</b>entradas</span><span data-go="saidos" role="button" tabindex="0"><b id="sOut">0</b>saídas</span></div>
     </div>
   </div>
   <div class="panel">
@@ -993,7 +994,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.15';
+const APP_VER='10.19';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1133,8 +1134,10 @@ function transFor(p,car,drv){if(car){if(drv&&drv.id!==p.id)return{trans:'carona'
   return{trans:p.trans||'',ride:''}}
 function mkVisit(p,car,g,drv){return{id:uid(),pid:p.id,name:p.name,type:tp(p.type),company:p.company||'',unit:p.unit||'',doc:p.doc||'',car:car?car.id:'',plate:car?car.plate:'',model:car?car.model:'',group:g||'',...transFor(p,car,drv),inAt:Date.now(),outAt:null,inBy:me()?me().name:'',outBy:''}}
 
-const U={segIn:'p',seg:'p',per:'hoje',abc:''};
+const U={segIn:'p',seg:'p',per:'hoje',abc:'',abco:'',abcx:''};
 const ini1=n=>fold(String(n||'').replace(/^(sra?|dr|dra)\.?\s+/i,'')).charAt(0).toUpperCase();
+/* barra de letras para uma lista com [attr] próprio (Entrada e Saída): cur = letra escolhida ou '' */
+const abcBarK=(names,cur,attr)=>{const L=[...new Set(names.map(ini1).filter(x=>/[A-Z]/.test(x)))].sort();if(L.length<2&&!cur)return'';return`<div class="abc"><button ${attr}="" class="all${cur?'':' on'}">Todas</button>${L.map(x=>`<button ${attr}="${x}" class="${cur===x?'on':''}">${x}</button>`).join('')}</div>`};
 const abcBar=(names)=>{const L=[...new Set(names.map(ini1).filter(x=>/[A-Z]/.test(x)))].sort();if(L.length<2&&!U.abc)return'';return`<div class="abc"><button data-abc="" class="all${U.abc?'':' on'}">Todas</button>${L.map(x=>`<button data-abc="${x}" class="${U.abc===x?'on':''}">${x}</button>`).join('')}</div>`};
 const TITLES={entrada:'Início',saida:'Entrada',saidos:'Saída',cadastros:'Cadastros',relatorio:'Relatório'};
 const view=()=>{const h=location.hash.slice(1);return TITLES[h]?h:'entrada'};
@@ -1160,7 +1163,7 @@ function render(){
   const t0=day0(),o=open();
   $('#today').textContent=longDay(Date.now());
   $('#placeH').textContent=CFG.place&&CFG.place!=='Portaria'?CFG.place:'Controle de acesso';
-  setNum($('#sIn'),o.length);
+  {const stN=statusMap();setNum($('#sFun'),ppl().filter(p=>ptp(p.type)!=='teste'&&!stN[p.id]&&!PEND.has('p'+p.id)).length)}
   setNum($('#sEnt'),S.visits.filter(x=>x.inAt>=t0).length);
   setNum($('#sOut'),S.visits.filter(x=>x.outAt&&x.outAt>=t0).length);
   const ct=$('#navCt');ct.hidden=!o.length;ct.textContent=o.length;
@@ -1231,20 +1234,27 @@ function renderOut(){
   const o=open().filter(v=>!q||fold(v.name+' '+v.plate+' '+v.unit+' '+v.model).includes(fold(q))).sort((a,b)=>b.inAt-a.inAt);
   const gone=new Set(S.visits.filter(v=>v.group&&v.car&&v.outAt).map(v=>v.group));
   const g={};for(const v of o)if(v.group&&v.car&&!gone.has(v.group)&&hasDrv(v))(g[v.group]=g[v.group]||[]).push(v);
-  const gs=Object.values(g);
-  let h='';
+  const gs0=Object.values(g),solo0=o.filter(v=>!(v.group&&v.car&&g[v.group]));
   if(!o.length){$('#outBox').innerHTML=empty('check','Ninguém no QTH agora','Quem entrar aparece aqui.');return}
+  // letras: carro entra na letra de quem está nele; a letra some se não tiver ninguém com ela
+  const everyone=[...solo0,...gs0.flat()];
+  const bar=abcBarK(everyone.map(dv),U.abco,'data-abco');
+  if(U.abco&&!everyone.some(v=>ini1(dv(v))===U.abco))U.abco='';
+  const L=U.abco,gs=gs0.filter(a=>!L||a.some(v=>ini1(dv(v))===L)),solo=solo0.filter(v=>!L||ini1(dv(v))===L);
+  let h='';
   if(gs.length)h+=`<div class="hint"><span>Toque no veículo para escolher <b>quem sai</b> nele</span><span>${gs.length}</span></div>`+gs.map(a=>{const c=byId('cars',a[0].car)||{plate:a[0].plate,model:a[0].model,color:''};return`<div class="vg">${vrow(c,`data-gout="${esc(a[0].group)}"`,`<span class="meta">entrou<b>${fHM(a[0].inAt)}</b></span>`,esc([a.find(v=>v.trans!=='carona')||a[0],...a.filter(v=>v!==(a.find(x=>x.trans!=='carona')||a[0]))].map(dv).join(', ')))}</div>`}).join('');
-  const solo=o.filter(v=>!(v.group&&v.car&&g[v.group]));
   if(solo.length)h+=`<div class="hint"><span>Toque no nome para marcar a <b>saída</b></span><span>${solo.length}</span></div>`;
   h+=solo.map(v=>`<button class="row" data-out="${esc(v.id)}"><span class="tx"><span class="nm">${esc(dv(v))}</span><span class="sub">${vsub(v)}${v.plate?' · '+esc(v.plate):''}</span></span><span class="meta">${v.inAt>=day0()?'entrou':fD(v.inAt).slice(0,5)}<b>${fHM(v.inAt)}</b></span></button>`).join('');
-  $('#outBox').innerHTML=h;
+  $('#outBox').innerHTML=bar+h;
 }
 function renderEx(){
   const q=$('#qEx').value.trim(),t=day0(),st=statusMap(),last={};
   for(const v of S.visits){if(v.inAt<t||!v.outAt)continue;if(v.pid&&st[v.pid]==='in')continue;const k=v.pid||v.id;if(!last[k]||v.outAt>last[k].outAt)last[k]=v}
-  const l=Object.values(last).filter(v=>!q||fold(v.name+' '+dv(v)+' '+v.unit).includes(fold(q))).sort((a,b)=>b.outAt-a.outAt);
-  $('#exBox').innerHTML=l.length?`<div class="hint"><span>Toque no nome para <b>voltar para Entrada</b> ou corrigir</span><span>${l.length}</span></div>`+l.map(v=>`<button class="row" data-re="${esc(v.id)}"><span class="tx"><span class="nm">${esc(dv(v))}</span><span class="sub">${vsub(v)} · entrou ${fHM(v.inAt)}</span></span><span class="meta">saiu<b>${fHM(v.outAt)}</b></span></button>`).join('')
+  const l0=Object.values(last).filter(v=>!q||fold(v.name+' '+dv(v)+' '+v.unit).includes(fold(q))).sort((a,b)=>b.outAt-a.outAt);
+  const bar=abcBarK(l0.map(dv),U.abcx,'data-abcx');
+  if(U.abcx&&!l0.some(v=>ini1(dv(v))===U.abcx))U.abcx='';
+  const l=l0.filter(v=>!U.abcx||ini1(dv(v))===U.abcx);
+  $('#exBox').innerHTML=l.length?bar+`<div class="hint"><span>Toque no nome para <b>voltar para Entrada</b> ou corrigir</span><span>${l.length}</span></div>`+l.map(v=>`<button class="row" data-re="${esc(v.id)}"><span class="tx"><span class="nm">${esc(dv(v))}</span><span class="sub">${vsub(v)} · entrou ${fHM(v.inAt)}</span></span><span class="meta">saiu<b>${fHM(v.outAt)}</b></span></button>`).join('')
     :empty('out',q?'Ninguém encontrado':'Ninguém saiu ainda hoje',q?'':'Quem sair aparece aqui.');
 }
 function reEnter(id){const v=byId('visits',id);if(!v)return;
@@ -2029,7 +2039,7 @@ function finishLogin(){const u=S.users.find(x=>x.id===LK.u);if(!u)return;const n
   CFG.sess={u:u.id,at:now};{const pf=u.prefs&&typeof u.prefs==='object'?u.prefs:{theme:'auto',showWith:true,pdfNotes:true,pdfImgs:true};for(const k of PREFK)if(pf[k]!==undefined)CFG[k]=pf[k];if(pf.pdfShift===undefined)CFG.pdfShift=false}saveCfg();applyTheme();audit('Entrou no perfil',u.name);saveLocal();
   hideLock();Object.assign(LK,{u:'',pin:'',tmp:'',for:'',auth:'',err:'',code:'',ob:false,kw:0,nk:'',chg:0});
   /* cada perfil começa do zero: Início, aba Funcionários, sem busca nem filtros */
-  for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:''});
+  for(const k of Object.keys(U))delete U[k];Object.assign(U,{segIn:'p',seg:'p',per:'hoje',abc:'',abco:'',abcx:''});
   for(const id of ['qIn','qOut','qEx','qCad','qRel']){const x=document.getElementById(id);if(x)x.value=''}
   if(location.hash&&location.hash!=='#entrada')history.replaceState(null,'',location.pathname+location.search+'#entrada');SC.scrollTop=0;render();
   setTimeout(()=>{if(!$('#lock').hidden)return;const rq=rmMine();if(rq.length)return rmBrief(rq);const un=unreadNotes();if(un.length)return briefSheet(un);pdfAsk()},400);setTimeout(autoPdf,1200)}
@@ -2401,10 +2411,12 @@ function blockWarn(n,go){const tp_=tipo(n),c=tp_[1],nm=n.pname||'Essa pessoa';
 
 $('#dlModels').innerHTML=['Hyundai HB20','Hyundai HB20S','Hyundai Creta','Hyundai ix35','Hyundai Tucson','Honda HR-V','Honda Civic','Honda City','Honda Fit','Fiat Toro','Fiat Strada','Fiat Uno','Fiat Mobi','Fiat Argo','Fiat Cronos','Fiat Palio','Fiat Palio Fire','Fiat Pulse','Fiat Fastback','Fiat Fiorino','Chevrolet Celta','Chevrolet Onix','Chevrolet Onix Plus','Chevrolet Prisma','Chevrolet Tracker','Chevrolet S10','Chevrolet Spin','Chevrolet Montana','Renault Kwid','Renault Sandero','Renault Logan','Renault Duster','Renault Oroch','Renault Master','VW Gol','VW Polo','VW Virtus','VW T-Cross','VW Nivus','VW Saveiro','VW Amarok','Toyota Corolla','Toyota Corolla Cross','Toyota Hilux','Toyota SW4','Toyota Yaris','Jeep Compass','Jeep Renegade','Jeep Commander','Nissan Kicks','Nissan Versa','Nissan Frontier','Mitsubishi L200 Triton','Mitsubishi Outlander','Mitsubishi Pajero','Mitsubishi ASX','Ford Ka','Ford EcoSport','Ford Ranger','Peugeot 208','Peugeot 2008','Citroën C3','Mercedes-Benz Sprinter','Fiat Ducato','Honda CG 160','Honda Biz','Honda PCX','Yamaha Fazer 250','Yamaha YBR 125K','Yamaha Factor 150'].map(m=>`<option value="${m}">`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-nt],[data-rmq],[data-cal],[data-calm],[data-own],[data-tst],[data-month],[data-rm],[data-cty],[data-abc],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
+  const t=e.target.closest('[data-nt],[data-rmq],[data-cal],[data-calm],[data-own],[data-tst],[data-month],[data-rm],[data-cty],[data-abc],[data-abco],[data-abcx],[data-nocar],[data-re],#vGo,#vTr [data-tr],[data-vt],[data-in],[data-out],[data-gout],[data-car],[data-ep],[data-ec],[data-rv],[data-act],[data-segin],[data-seg],[data-day],[data-go]');if(!t||sh.contains(t))return;
   const d=t.dataset;
   if(t.matches('[data-cty]')){U.cty=d.cty;buzz();renderCad();return}
   if(d.abc!==undefined&&t.matches('[data-abc]')){U.abc=U.abc===d.abc?'':d.abc;buzz();renderIn();return}
+  if(d.abco!==undefined&&t.matches('[data-abco]')){U.abco=U.abco===d.abco?'':d.abco;buzz();renderOut();return}
+  if(d.abcx!==undefined&&t.matches('[data-abcx]')){U.abcx=U.abcx===d.abcx?'':d.abcx;buzz();renderEx();return}
   if(d.nocar){if(PEND.has('tapIn')||busy('c'+d.nocar,1500))return;busy('tapIn',800);const c=byId('cars',d.nocar),p=c&&byId('people',c.owner);if(!p)return;buzz();const row=t.closest('.row');leave(row,()=>{const v=mkVisit(p);v.trans='';v.ride='';if(!put('visits',v))return;toast(p.name+' entrou sem carro',when(v.inAt),()=>del('visits',v.id))},'--insoft');return}
   if(d.tst){if(busy('ts'+d.tst))return;testSheet(d.tst);return}
   if(d.nt){if(busy('nt'+d.nt))return;noteSheet(d.nt);return}
