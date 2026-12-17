@@ -994,7 +994,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.21';
+const APP_VER='10.22';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1533,14 +1533,30 @@ function testSheet(id){const p=byId('people',id);if(!p)return;const cs=S.cars.fi
     confirmBtn(r.querySelector('#rem'),()=>{del('people',id);for(const x of S.cars.filter(x=>x.owner===id))del('cars',x.id);for(const x of S.cars.filter(x=>(x.pass||[]).includes(id)))put('cars',{...x,pass:x.pass.filter(y=>y!==id)});close();toast(p.name+' removido do teste','O histórico continua nos relatórios')});
   });
 }
+/* corrige só o horário de entrada de quem ainda está no QTH */
+function inSheet(id){const v=byId('visits',id);if(!v||v.outAt)return;
+  const mn=toLocal(day0()),mx=toLocal(day0()+864e5-60000);
+  sheet(`<h2>${esc(dv(v))}</h2>${dv(v)!==v.name?`<p class="lead" style="margin:0">${esc(v.name)}</p>`:''}<p class="lead">Alterar o horário em que entrou</p>
+  <label class="f"><span>Entrada</span><input type="datetime-local" id="iIn" value="${toLocal(v.inAt)}" min="${mn}" max="${mx}"></label>
+  <div class="acts"><button class="btn pri rp" id="sv">Salvar horário</button><button class="btn rp" id="xC">Cancelar</button></div>`,r=>{
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#iIn').value;if(!a)return;const ia=new Date(a).getTime();
+      if(ia<day0()||ia>day0()+864e5){toast('Só é possível corrigir horários de hoje','',0,1);return}
+      const cur=byId('visits',id);if(!cur)return;
+      const keep=Math.floor(ia/60000)===Math.floor(cur.inAt/60000)?cur.inAt:ia;
+      if(!put('visits',{...cur,inAt:keep,edited:true,editedAt:Date.now()}))return;close();buzz();toast('Entrada corrigida',fHM(keep))};
+  });
+}
 function outSheet(id){const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(dv(v))}</h2>${dv(v)!==v.name?`<p class="lead" style="margin:0">${esc(v.name)}</p>`:''}<p class="lead">Entrou hoje às ${fHM(v.inAt)}${v.plate?' · '+esc(v.plate):''}</p>
   <div class="acts"><button class="btn out full" id="go">${I('out')}Marcar saída</button></div>
+  <div class="acts" style="margin-top:8px"><button class="btn full rp" id="hi">${I('edit')}Alterar horário da entrada</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xR">Tirar da lista de entrada</button></div>
   <p class="note">Tirar da lista apaga a entrada e a pessoa volta para o Início. Use quando marcou a pessoa errada.</p>
   <div class="acts" style="margin-top:8px"><button class="btn full" id="xC">Cancelar</button></div>`,r=>{
     r.querySelector('#xC').onclick=close;
     r.querySelector('#go').onclick=()=>{close();buzz();doExit([id])};
+    r.querySelector('#hi').onclick=()=>{close();setTimeout(()=>inSheet(id),300)};
     confirmBtn(r.querySelector('#xR'),()=>{const old=byId('visits',id);if(!old)return;del('visits',id);close();toast(old.name+' tirado da lista','Voltou para o Início',()=>put('visits',old))});
   });
 }
