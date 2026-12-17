@@ -994,7 +994,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.24';
+const APP_VER='10.25';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1578,12 +1578,14 @@ function carExit(g){
   <label class="search" style="margin:6px 0 4px"><svg><use href="#i-search"/></svg><input id="eq" placeholder="Buscar nome" autocomplete="off"></label>
   <div class="pick" id="oth">${others.map(v=>row(v,'Entrou às '+fHM(v.inAt),0)).join('')}</div>`:''}
   <p class="note warnline" id="seatMsg" hidden></p>
+  <div class="acts" style="margin-top:12px"><button class="btn full rp" id="hiC">${I('edit')}Alterar horário da entrada</button></div>
   <div class="acts" style="margin-top:12px;position:sticky;bottom:0"><button class="btn out full" id="go">${I('out')}<span id="goL">Registrar saída</span></button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xR">Tirar da lista de entrada</button></div>`,r=>{
     confirmBtn(r.querySelector('#xR'),()=>{const ids=cks();const vs=(ids.length?ids:[drv.id]).map(i=>byId('visits',i)).filter(Boolean);vs.forEach(v=>del('visits',v.id));close();toast(vs.length>1?vs.length+' pessoas tiradas da lista':vs[0].name+' tirado da lista','Voltou para o Início',()=>vs.forEach(v=>put('visits',v)))});
     const cks=()=>[...r.querySelectorAll('.pick input:checked')].map(i=>i.value);
     const max=seatsOf(c);const cnt=()=>{const n=cks().length;r.querySelector('#goL').textContent=n?'Registrar saída · '+n+' de '+max:'Marque quem está saindo';r.querySelector('#go').disabled=!n||n>max;seatLimit(r,max,n)};cnt();
     r.addEventListener('change',cnt);
+    r.querySelector('#hiC').onclick=()=>{close();setTimeout(()=>horaGrupo(grp.map(v=>v.id)),300)};
     const eq=r.querySelector('#eq');if(eq)eq.addEventListener('input',e=>{const q=fold(e.target.value.trim());r.querySelectorAll('#oth label').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))});
     r.querySelector('#go').onclick=()=>{const ids=cks();if(!ids.length||ids.length>max)return;buzz();
       if(c.id){const pids=ids.map(i=>byId('visits',i)?.pid).filter(x=>x&&x!==c.owner);const pass=[...new Set([...(c.pass||[]),...pids])];if(pass.length!==(c.pass||[]).length)put('cars',{...byId('cars',c.id),pass})}
@@ -1627,15 +1629,34 @@ function carEntry(id){
 }
 
 const toLocal=t=>{const d=new Date(t);return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+/* hora HH:MM no mesmo dia de [base] (o dia não muda) */
+const hmT=t=>pad(new Date(t).getHours())+':'+pad(new Date(t).getMinutes());
+const horaNoDia=(hm,base)=>{const [h,m]=hm.split(':').map(Number);const d=new Date(base);d.setHours(h,m,0,0);return d.getTime()};
+/* altera a hora da entrada de um grupo (carro com passageiros): todos mudam juntos, mantendo a diferença entre eles */
+function horaGrupo(ids){const vs=ids.map(i=>byId('visits',i)).filter(v=>v&&!v.outAt);if(!vs.length)return;
+  const ref=vs[0];
+  sheet(`<h2>Alterar horário da entrada</h2><p class="lead">${esc(dv(ref))}${vs.length>1?' e mais '+(vs.length-1)+' que entraram junto':''}. Altere só a hora; o dia não muda.</p>
+  <label class="f"><span>Hora da entrada</span><input type="time" id="gIn" value="${hmT(ref.inAt)}"></label>
+  <div class="acts"><button class="btn pri rp" id="sv">Salvar horário</button><button class="btn rp" id="xC">Cancelar</button></div>`,r=>{
+    r.querySelector('#xC').onclick=close;
+    r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#gIn').value;if(!a)return;
+      const novo=horaNoDia(a,ref.inAt),delta=novo-ref.inAt;if(!delta){close();return}
+      const fim=vs.map(v=>v.inAt+delta);
+      if(Math.max(...fim)>Date.now()+60000){toast('A entrada não pode ser depois de agora','',0,1);return}
+      if(fim.some(t=>t<day0())){toast('A entrada não pode ser antes de hoje','',0,1);return}
+      vs.forEach(v=>put('visits',{...byId('visits',v.id),inAt:v.inAt+delta,edited:true,editedAt:Date.now()}));
+      close();buzz();toast('Entrada corrigida',fHM(novo))};
+  });
+}
 function visitSheet(id){
   const v=byId('visits',id);if(!v)return;
   sheet(`<h2>${esc(dv(v))}</h2>${dv(v)!==v.name?`<p class="lead" style="margin:0">${esc(v.name)}</p>`:''}<p class="lead">${esc(v.unit||tlab(v))}${v.plate?' · '+esc(v.plate)+' '+esc(v.model):''}</p>
   <div class="kpis" style="padding:6px 0"><div><b>${fT(v.inAt)}</b><span>Entrada · ${fD(v.inAt)}${v.inBy&&isDev()?'<br>'+esc(v.inBy):''}</span></div><div><b class="${v.outAt?'':'pend'}">${v.outAt?fT(v.outAt):locked(v)?'—':'No QTH'}</b><span>${v.outAt?'Saída · '+fD(v.outAt)+(v.outBy&&isDev()?'<br>'+esc(v.outBy):''):locked(v)?'Não registrada':'Ainda no QTH'}</span></div></div>
   ${locked(v)?`<p class="note">Dia finalizado. Registros de dias anteriores não podem ser alterados.</p><div class="acts"><button class="btn full" id="xC">Fechar</button></div>`:`${v.temp?`<div class="sec">Transporte</div>${transOpts('eTr',v.trans||'')}<div id="eCarBox"${v.trans==='carro'||v.trans==='moto'?'':' hidden'}><label class="f"><span>Marca e modelo</span><input id="eModel" value="${esc(v.model||'')}" autocomplete="off" placeholder="Ex.: Fiat Argo"></label><label class="f"><span>Placa (opcional)</span><input id="ePlate" value="${esc(v.plate||'')}" autocomplete="off" maxlength="8" style="text-transform:uppercase"></label></div>`:''}
   <label class="f" id="eRideBox" hidden><span>Carona de quem</span><input id="eRide" value="${esc(v.ride||'')}" autocomplete="off"></label>
-  <div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. O registro fica marcado como corrigido.</p>
-  <label class="f"><span>Entrada</span><input type="datetime-local" id="eIn" value="${toLocal(v.inAt)}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
-  <label class="f"><span>Saída</span><input type="datetime-local" id="eOut" value="${v.outAt?toLocal(v.outAt):''}" min="${toLocal(day0())}" max="${toLocal(day0()+864e5-60000)}"></label>
+  <div class="sec">Corrigir horário</div><p class="note" style="margin-top:0">Use só se esqueceu de marcar na hora. Altere só a hora; o dia não muda. O registro fica marcado como corrigido.</p>
+  <label class="f"><span>Hora da entrada</span><input type="time" id="eIn" value="${hmT(v.inAt)}"></label>
+  <label class="f"><span>Hora da saída</span><input type="time" id="eOut" value="${v.outAt?hmT(v.outAt):''}"></label>
   <div class="acts"><button class="btn pri rp" id="sv">Salvar correção</button><button class="btn rp" id="xC">Fechar</button></div>
   <div class="acts" style="margin-top:8px"><button class="btn warn full rp" id="xD">Apagar registro</button></div>`}`,r=>{
     r.querySelector('#xC').onclick=close;if(locked(v))return;
@@ -1644,8 +1665,8 @@ function visitSheet(id){
     if(r.querySelector('#eTr'))r.querySelector('#eTr').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const was=b.classList.contains('on');r.querySelectorAll('#eTr [data-tr]').forEach(x=>x.classList.toggle('on',x===b&&!was));r.querySelector('#eRideBox').hidden=b.dataset.tr!=='carona';saveTr()});
     r.querySelector('#eRide').addEventListener('change',saveTr);
     confirmBtn(r.querySelector('#xD'),()=>{del('visits',id);close();toast('Registro apagado')});
-    r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a)return;const ia=new Date(a).getTime(),ob=b?new Date(b).getTime():null;if(ob&&ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}
-      if(ia<day0()||(ob&&ob>=day0()+864e5)){toast('Só é possível corrigir horários de hoje','',0,1);return}
+    r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#eIn').value,b=r.querySelector('#eOut').value;if(!a)return;const ia=horaNoDia(a,v.inAt),ob=b?horaNoDia(b,v.outAt||v.inAt):null;if(ob&&ob<ia){toast('A saída não pode ser antes da entrada','',0,1);return}
+      if(ob&&ob>Date.now()+60000){toast('A saída não pode ser no futuro','',0,1);return}
       const keepSec=(t,orig)=>orig&&Math.floor(t/60000)===Math.floor(orig/60000)?orig:t;
       if(!put('visits',{...byId('visits',id),inAt:keepSec(ia,v.inAt),outAt:ob?keepSec(ob,v.outAt):null,edited:true,editedAt:Date.now()}))return;close();toast('Horário corrigido')};
   });
