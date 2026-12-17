@@ -994,7 +994,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.22';
+const APP_VER='10.23';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1535,14 +1535,16 @@ function testSheet(id){const p=byId('people',id);if(!p)return;const cs=S.cars.fi
 }
 /* corrige só o horário de entrada de quem ainda está no QTH */
 function inSheet(id){const v=byId('visits',id);if(!v||v.outAt)return;
-  const mn=toLocal(day0()),mx=toLocal(day0()+864e5-60000);
-  sheet(`<h2>${esc(dv(v))}</h2>${dv(v)!==v.name?`<p class="lead" style="margin:0">${esc(v.name)}</p>`:''}<p class="lead">Alterar o horário em que entrou</p>
-  <label class="f"><span>Entrada</span><input type="datetime-local" id="iIn" value="${toLocal(v.inAt)}" min="${mn}" max="${mx}"></label>
+  const hm=t=>pad(new Date(t).getHours())+':'+pad(new Date(t).getMinutes());
+  sheet(`<h2>${esc(dv(v))}</h2>${dv(v)!==v.name?`<p class="lead" style="margin:0">${esc(v.name)}</p>`:''}<p class="lead">Entrou hoje, ${fD(v.inAt)}. Altere só a hora.</p>
+  <label class="f"><span>Hora da entrada</span><input type="time" id="iIn" value="${hm(v.inAt)}"></label>
   <div class="acts"><button class="btn pri rp" id="sv">Salvar horário</button><button class="btn rp" id="xC">Cancelar</button></div>`,r=>{
     r.querySelector('#xC').onclick=close;
-    r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#iIn').value;if(!a)return;const ia=new Date(a).getTime();
-      if(ia<day0()||ia>day0()+864e5){toast('Só é possível corrigir horários de hoje','',0,1);return}
+    r.querySelector('#sv').onclick=()=>{const a=r.querySelector('#iIn').value;if(!a)return;const [hh,mm]=a.split(':').map(Number);
       const cur=byId('visits',id);if(!cur)return;
+      // mantém o dia da entrada; só troca a hora
+      const d=new Date(cur.inAt);d.setHours(hh,mm,0,0);const ia=d.getTime();
+      if(ia>Date.now()+60000){toast('A entrada não pode ser depois de agora','',0,1);return}
       const keep=Math.floor(ia/60000)===Math.floor(cur.inAt/60000)?cur.inAt:ia;
       if(!put('visits',{...cur,inAt:keep,edited:true,editedAt:Date.now()}))return;close();buzz();toast('Entrada corrigida',fHM(keep))};
   });
