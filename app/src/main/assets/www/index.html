@@ -994,7 +994,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.20';
+const APP_VER='10.21';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1305,7 +1305,7 @@ function renderCad(){
     if(U.cty&&!F.some(x=>x[0]===U.cty))U.cty='';
     const l=all.filter(p=>!U.cty||ptp(p.type)===U.cty);
     const chips=`<div class="abc ty">${F.map(([k,n])=>`<button data-cty="${k}" class="${(U.cty||'')===k?'on':''}">${n} <em>${k?all.filter(p=>ptp(p.type)===k).length:all.length}</em></button>`).join('')}</div>`;
-    $('#cadBox').innerHTML=chips+`<button class="row lotb rp" data-act="lote"><span class="ncat" style="--c:#3b5bfd">${I('cam')}</span><span class="tx"><span class="nm">Cadastrar pela foto de uma lista</span><span class="sub">Tire foto da folha e o app lê os nomes</span></span></button>`+(l.length?`<div class="hint"><span>${plural(l.length,'pessoa','pessoas')}</span></div>`+l.map(p=>`<button class="row" data-ep="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${p.nick?'<b style="color:var(--pri,#3b5bfd)">'+esc(p.nick)+'</b>'+(subOf(p)?' · ':''):''}${subOf(p)}</span></span></button>`).join(''):empty('person','Nenhuma pessoa','Toque em Nova pessoa para cadastrar.'));
+    $('#cadBox').innerHTML=chips+`<button class="row lotb rp" data-act="lote"><span class="ncat" style="--c:#3b5bfd">${I('cam')}</span><span class="tx"><span class="nm">Cadastrar pela foto de uma lista</span><span class="sub">Tire foto da folha e o app lê os nomes</span></span></button><button class="row lotb rp" data-act="lotem"><span class="ncat" style="--c:#3b5bfd">${I('plus')}</span><span class="tx"><span class="nm">Cadastrar várias pessoas</span><span class="sub">Digite um nome e toque em + para adicionar outra</span></span></button>`+(l.length?`<div class="hint"><span>${plural(l.length,'pessoa','pessoas')}</span></div>`+l.map(p=>`<button class="row" data-ep="${esc(p.id)}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sub">${p.nick?'<b style="color:var(--pri,#3b5bfd)">'+esc(p.nick)+'</b>'+(subOf(p)?' · ':''):''}${subOf(p)}</span></span></button>`).join(''):empty('person','Nenhuma pessoa','Toque em Nova pessoa para cadastrar.'));
   }else{
     const l=S.cars.filter(c=>carMatch(c,q)).sort((a,b)=>vname(a).localeCompare(vname(b),'pt'));
     $('#cadBox').innerHTML=l.length?`<div class="hint"><span>${plural(l.length,'veículo','veículos')}</span></div>`+l.map(c=>vrow(c,`data-ec="${esc(c.id)}"`,'')).join(''):empty('carro','Nenhum veículo','Toque em Novo veículo para cadastrar.');
@@ -2110,16 +2110,16 @@ function loteStart(){
         const ls=JSON.parse(res).sort((a,b)=>Math.abs(a[1]-b[1])<12?a[2]-b[2]:a[1]-b[1]).map(x=>x[0]);const ns=loteNames(ls);
         audit('Leu foto de lista: '+plural(ns.length,'nome encontrado','nomes encontrados'));setTimeout(()=>loteReview(ns),300)}catch(err){toast('Não foi possível ler a foto','',0,1)}};
   })}
-function loteReview(names,typing){let ty='funcionario';
+function loteReview(names,typing,manual){let ty='funcionario';
   const have=new Set(S.people.map(p=>fold(cleanName(p.name))));
   const row=(n,i)=>{const dup=have.has(fold(n));return`<div class="ltr${dup?' dup':''}"><input type="checkbox" class="ltc"${n&&!dup?' checked':''}><input class="fi ltn" value="${esc(n)}" placeholder="Nome completo" autocomplete="off">${dup?'<small>já cadastrado</small>':''}</div>`};
-  sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Cancelar">${I('x')}</button><h2>${typing?'Digitar nomes':'Nomes encontrados'}</h2></div>
-  ${typing?`<label class="f"><span>Cole ou digite, um nome por linha</span><textarea id="ltTx" rows="6" placeholder="Aline Souza Lima&#10;Bruno Pereira"></textarea></label><div class="acts"><button class="btn rp full" type="button" id="ltGo">Ler os nomes</button></div>`:`<p class="lead">${names.length?plural(names.length,'nome','nomes')+'. Confira, corrija o que o app leu errado e desmarque o que não for nome.':'O app não achou nomes na foto. Tente outra foto, mais de perto, ou digite os nomes.'}</p>`}
+  sheet(`<div class="stb"><button type="button" class="ibt rp" id="xC" aria-label="Cancelar">${I('x')}</button><h2>${typing?'Digitar nomes':manual?'Cadastrar várias pessoas':'Nomes encontrados'}</h2></div>
+  ${manual?`<p class="lead">Digite um nome em cada linha. Toque em + para adicionar outra pessoa. Quem não tiver nome não é cadastrado.</p>`:typing?`<label class="f"><span>Cole ou digite, um nome por linha</span><textarea id="ltTx" rows="6" placeholder="Aline Souza Lima&#10;Bruno Pereira"></textarea></label><div class="acts"><button class="btn rp full" type="button" id="ltGo">Ler os nomes</button></div>`:`<p class="lead">${names.length?plural(names.length,'nome','nomes')+'. Confira, corrija o que o app leu errado e desmarque o que não for nome.':'O app não achou nomes na foto. Tente outra foto, mais de perto, ou digite os nomes.'}</p>`}
   <div class="f"><span>Tipo de todos</span><div class="opts" id="ltTy">${Object.entries(PTYPES).map(([k,l])=>`<button type="button" data-lty="${k}" class="rp${k===ty?' on':''}">${l}</button>`).join('')}</div></div>
   <div id="ltL">${names.map(row).join('')}</div>
-  <div class="acts" style="margin-top:6px"><button class="btn rp" type="button" id="ltAdd">${I('plus')}Adicionar linha</button></div>
+  <div class="acts" style="margin-top:6px"><button class="btn rp" type="button" id="ltAdd">${I('plus')}${manual?'Adicionar outra pessoa':'Adicionar linha'}</button></div>
   <div class="acts"><button class="btn pri full rp" type="button" id="ltOk">Cadastrar</button></div>`,r=>{
-    const L=r.querySelector('#ltL'),cnt=()=>{const n=[...L.querySelectorAll('.ltr')].filter(x=>x.querySelector('.ltc').checked&&cleanName(x.querySelector('.ltn').value)).length;r.querySelector('#ltOk').textContent=n?'Cadastrar '+plural(n,'pessoa','pessoas'):'Cadastrar';r.querySelector('#ltOk').disabled=!n};
+    const L=r.querySelector('#ltL'),cnt=()=>{const n=[...L.querySelectorAll('.ltr')].filter(x=>x.querySelector('.ltc').checked&&cleanName(x.querySelector('.ltn').value)&&!have.has(fold(cleanName(x.querySelector('.ltn').value)))).length;r.querySelector('#ltOk').textContent=n?'Cadastrar '+plural(n,'pessoa','pessoas'):'Cadastrar';r.querySelector('#ltOk').disabled=!n};
     cnt();L.addEventListener('input',e=>{if(e.target.classList.contains('ltn')){const c=e.target.parentNode.querySelector('.ltc');if(e.target.value.trim()&&!e.target.parentNode.classList.contains('dup'))c.checked=true}cnt()});L.addEventListener('change',cnt);
     r.querySelector('#xC').onclick=close;
     r.querySelector('#ltTy').addEventListener('click',e=>{const b=e.target.closest('[data-lty]');if(!b)return;ty=b.dataset.lty;r.querySelectorAll('[data-lty]').forEach(x=>x.classList.toggle('on',x===b))});
@@ -2449,6 +2449,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='newtest')personSheet(null,{type:'teste'});
   else if(d.act==='new')U.seg==='p'?personSheet(null):carSheet(null);
   else if(d.act==='lote')loteStart();
+  else if(d.act==='lotem')loteReview([''],false,true);
   else if(d.act==='pdf')pdf();
   else if(d.act==='pdfwa'){if(!busy('pdfwa',1500))pdfShare(period()[0])}
   else if(d.act==='pdfview'){if(!busy('pdfv',1500))pdfShare(period()[0],null,{view:true})}
