@@ -1002,7 +1002,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.28';
+const APP_VER='10.29';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1795,22 +1795,83 @@ function vCar(raw,kind,rest){
   toast(p.name+' entrou de '+(isMoto(c)?'moto':'carro'),sub,()=>vs.forEach(v=>del('visits',v.id)));
 }
 window.__voice=raw=>{window.__vSpeaking=true;try{vRun(raw)}finally{window.__vSpeaking=false}};
+/* Interpreta a frase falada (sem comandos fixos): acha o que a pessoa quer, o nome e o horário */
+const vFold=x=>fold(x).replace(/[^a-z0-9: ]+/g,' ').replace(/\s+/g,' ').trim();
+const vEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function vFindNames(t){
+  const hits=[],used=[],inUse=(i,j)=>used.some(([x,y])=>i<y&&j>x);
+  const at=f=>{const m=new RegExp('\\b'+vEsc(f)+'\\b').exec(t);return m&&!inUse(m.index,m.index+m[0].length)?m:null};
+  for(const p of S.people){const full=vFold(p.name);if(!full)continue;const m=at(full);if(m){hits.push({p,idx:m.index});used.push([m.index,m.index+m[0].length])}}
+  const amb=[];
+  for(const p of S.people){if(hits.some(h=>h.p===p))continue;
+    const first=vFold(p.name).split(' ')[0];if(!first||first.length<3)continue;
+    const m=at(first);if(!m)continue;
+    if(S.people.filter(x=>vFold(x.name).split(' ')[0]===first).length>1){amb.push(p.name);continue}
+    hits.push({p,idx:m.index});used.push([m.index,m.index+m[0].length]);
+  }
+  hits.sort((x,y)=>x.idx-y.idx);
+  return {ps:hits.map(h=>h.p),amb};
+}
+function vTimeIn(t){
+  const m=t.match(/\b(\d{1,2})(?:\s*(?:h|:|horas?)\s*(\d{2})?|\s+e\s+(\d{2}))?\b/);
+  if(!m)return null;
+  const h=+m[1],n=m[2]!==undefined?+m[2]:(m[3]!==undefined?+m[3]:0);
+  return h>23||n>59?null:pad(h)+':'+pad(n);
+}
+/* tira a pessoa da saída e devolve para a entrada (e quem saiu com ela, se for motorista) */
+function vReopen(raw){
+  const r=vFind(raw);if(!r.p){toast(vWhoErr(raw,r),'Confira o nome no cadastro de pessoas',0,1);return}
+  const t0=day0(),v=S.visits.filter(x=>x.pid===r.p.id&&x.inAt>=t0&&x.outAt).sort((x,y)=>y.outAt-x.outAt)[0];
+  if(!v){toast(r.p.name+' não saiu hoje','',0,1);return}
+  const grp=((v.trans==='carro'||v.trans==='moto')&&v.group)?S.visits.filter(x=>x.group===v.group&&x.inAt>=t0&&x.outAt):[v];
+  for(const m of grp){if(!put('visits',{...m,outAt:null,outBy:'',outDrv:''}))return}
+  toast(r.p.name+' voltou para a entrada',grp.length>1?'Quem saiu com ele também voltou':'');
+}
 function vRun(raw){
   micSet('');
   if(!CFG.voice)return;
   if(!me()){toast('Entre no app para usar a voz','',0,1);return}
-  const t=fold(raw).replace(/[.!?;]/g,' ').replace(/\s+/g,' ').trim();
-  if(!t){toast('Não entendi','Segure o microfone e fale de novo',0,1);return}
-  let m;
-  if(m=t.match(/^(?:alterar|altera|mudar|muda) (?:a )?(entrada|saida) de (.+?) para (.+)$/)){const hm=vNum(m[3]);if(!hm){toast('Não entendi o horário','Diga, por exemplo: 10 e 28, ou 10h28',0,1);return}vTime(m[1],m[2],hm);return}
-  if(m=t.match(/^(.+?) (?:entrou|entrei|chegou) de (carro|moto)(?: com (.+))?$/)){vCar(m[1],m[2],m[3]);return}
-  if(m=t.match(/^(?:entrada|entrou|entrei) de (.+)$/)){vBatch(voiceNames(m[1]),'in');return}
-  if(m=t.match(/^(?:saida|saiu) de (.+)$/)){vBatch(voiceNames(m[1]),'out');return}
-  const v=(location.hash||'#entrada').slice(1),names=voiceNames(t);
-  if(v==='entrada'){vBatch(names,'in');return}
-  if(v==='saida'){vBatch(names,'out');return}
-  toast('Não entendi "'+vCap(t)+'"','Veja os comandos em Configurações',0,1);
-};
+  const t=vFold(raw);
+  if(!t){toast('Não entendi','Fale de novo',0,1);return}
+  const has=re=>re.test(t);
+  const isSaida=has(/\b(saida|saiu|sair|sairam)\b/),isEntrada=has(/\b(entrada|entrou|entrei|entra|chegou|chegaram|veio|vieram)\b/);
+  const isUndo=has(/\b(remov|tir|desfaz|volt|cancel|apag|desmarc)/),isMudar=has(/\b(mud|alter|troc|corrig|ajust|coloc|muda|altera)/);
+  const time=vTimeIn(t),hasHora=has(/\bhoras?\b|\bhorario\b/)||time!==null,isCar=has(/\b(carro|moto|veiculo)\b/);
+  const N=vFindNames(t);
+  if(N.amb.length){toast('Tem mais de uma pessoa com esse nome',N.amb.join(', ')+' · diga o nome completo',0,1);return}
+  const ps=N.ps,names=ps.map(p=>p.name);
+  /* 1. tirar da saída (volta para a entrada) */
+  if(isUndo&&isSaida&&!time){
+    if(!ps.length){toast('De quem?','Diga o nome da pessoa',0,1);return}
+    for(const p of ps)vReopen(p.name);
+    return;
+  }
+  /* 2. mudar o horário da entrada ou da saída */
+  if((isMudar||hasHora)&&(isEntrada||isSaida)){
+    const kind=isSaida&&!isEntrada?'saida':'entrada';
+    if(!ps.length){toast('De quem?','Diga o nome da pessoa',0,1);return}
+    if(!time){toast('Para que horário?','Diga a hora, por exemplo: 17 e 30',0,1);return}
+    for(const p of ps)vTime(kind,p.name,time);
+    return;
+  }
+  /* 3. entrou de carro ou de moto, com as pessoas que vieram junto */
+  if(isCar&&!isSaida&&ps.length){
+    const [drv,...rest]=ps;
+    vCar(drv.name,has(/\bmoto\b/)?'moto':'carro',rest.map(p=>p.name).join(', '));
+    return;
+  }
+  /* 4. saída */
+  if(isSaida&&ps.length){vBatch(names,'out');return}
+  /* 5. entrada explícita, ou só o nome (conforme a tela) */
+  if(isEntrada&&ps.length){vBatch(names,'in');return}
+  if(ps.length){
+    const v=(location.hash||'#entrada').slice(1);
+    if(v==='saida'){vBatch(names,'out');return}
+    if(v==='entrada'){vBatch(names,'in');return}
+    toast('Entrada ou saída de '+names.join(', ')+'?','Diga "entrou" ou "saiu"',0,1);return;
+  }
+  toast('Não entendi','Não achei o nome no cadastro. Repita, por favor',0,1);
+}
 window.__voiceState=s=>{window.__vSpeaking=true;try{vState(s)}finally{window.__vSpeaking=false}};
 function vState(s){
   micSet('');
