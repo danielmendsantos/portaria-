@@ -1814,7 +1814,7 @@ function vRun(raw){
 window.__voiceState=s=>{window.__vSpeaking=true;try{vState(s)}finally{window.__vSpeaking=false}};
 function vState(s){
   micSet('');
-  if(s==='nodev'||s==='noperm'){CFG.voice=false;saveCfg();syncMic();const sw=document.querySelector('#sVoice');if(sw)sw.checked=false;
+  if(s==='nodev'||s==='noperm'){CFG.voice=false;CFG.voiceAlways=false;saveCfg();syncMic();const sw=document.querySelector('#sVoice');if(sw)sw.checked=false;
     toast(s==='nodev'?'Este celular não tem reconhecimento de voz':'Permita o microfone para o app',s==='nodev'?'':'Depois, ligue de novo em Configurações',0,1)}
   else if(s==='none')toast('Não entendi','Segure o microfone e fale de novo',0,1);
   else if(s==='perm')toast('Comandos por voz ligados','Segure o microfone para falar',0,0);
@@ -1822,7 +1822,7 @@ function vState(s){
 const micB=$('#micB');
 let micOn=false;
 const micSet=s=>{if(micB){micB.classList.toggle('rec',s==='rec');micB.classList.toggle('wait',s==='wait')}};
-const syncMic=()=>{if(micB)micB.hidden=!(CFG.voice&&window.AndroidApp&&AndroidApp.voice)};
+const syncMic=()=>{if(micB)micB.hidden=!(CFG.voice&&!CFG.voiceAlways&&window.AndroidApp&&AndroidApp.voice)};
 if(micB){
   micB.addEventListener('pointerdown',e=>{e.preventDefault();if(micOn||!me()||!window.AndroidApp||!AndroidApp.voiceStart)return;micOn=true;try{micB.setPointerCapture(e.pointerId)}catch(x){}buzz();micSet('rec');AndroidApp.voiceStart()});
   const micEnd=()=>{if(!micOn)return;micOn=false;micSet('wait');AndroidApp.voiceStop();clearTimeout(micEnd.t);micEnd.t=setTimeout(()=>micSet(''),8000)};
@@ -1841,6 +1841,8 @@ function settings(){
   <div class="sec">Comandos por voz</div>
   <label class="sw2">Ativar comandos por voz<input type="checkbox" id="sVoice" ${CFG.voice?'checked':''} ${window.AndroidApp&&AndroidApp.voice?'':'disabled'}></label>
   <p class="note" style="margin-top:-4px">${window.AndroidApp&&AndroidApp.voice?'Ligado, aparece um botão de microfone no meio da barra de baixo. Segure para falar e solte: o app entende e executa.':'Só funciona no app do celular.'}</p>
+  <label class="sw2" style="margin-top:4px">Escutar sem apertar o botão<input type="checkbox" id="sVoiceAll" ${CFG.voiceAlways?'checked':''} ${CFG.voice?'':'disabled'}></label>
+  <p class="note" style="margin-top:-4px">Marcado, o botão some e o app identifica tudo o que você falar, sem precisar segurar.</p>
   <div class="mlist" style="margin-top:0">${mi('vList','list','Ver os comandos','Frases que o app entende')}</div>
   <div class="sec">Relatório em PDF</div>
   <label class="sw2">Mostrar com quem entrou e saiu<input type="checkbox" id="sWith" ${CFG.showWith?'checked':''}></label>
@@ -1890,7 +1892,8 @@ function settings(){
     r.querySelector('#sShift').onclick=logout;
     r.querySelector('#sPin').onclick=()=>{close();setTimeout(changePin,300)};
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
-    const sv=r.querySelector('#sVoice');if(sv)sv.onchange=e=>{const on=e.target.checked;CFG.voice=on;saveCfg();syncMic();if(window.AndroidApp&&AndroidApp.voice)AndroidApp.voice(on);if(!on)toast('Comandos por voz desligados','O botão do microfone saiu da barra',0,0)};
+    const sv=r.querySelector('#sVoice');if(sv)sv.onchange=e=>{const on=e.target.checked;CFG.voice=on;if(!on){CFG.voiceAlways=false;if(window.AndroidApp&&AndroidApp.voiceAlways)AndroidApp.voiceAlways(false)}saveCfg();syncMic();const xa=r.querySelector('#sVoiceAll');if(xa){xa.disabled=!on;if(!on)xa.checked=false}if(window.AndroidApp&&AndroidApp.voice)AndroidApp.voice(on);if(!on)toast('Comandos por voz desligados','O botão do microfone saiu da barra',0,0)};
+    const sva=r.querySelector('#sVoiceAll');if(sva)sva.onchange=e=>{const on=e.target.checked;CFG.voiceAlways=on;saveCfg();syncMic();if(window.AndroidApp&&AndroidApp.voiceAlways)AndroidApp.voiceAlways(on);toast(on?'Escutando sem apertar o botão':'Voltou a ser só com o botão',on?'Fale normalmente; o app identifica':'',0,0)};
     const vl=r.querySelector('#vList');if(vl)vl.onclick=()=>{close();setTimeout(voiceHelp,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
@@ -2594,6 +2597,7 @@ $('#qCad').addEventListener('input',renderCad);
 ['#qRel','#dFrom','#dTo'].forEach(s=>$(s).addEventListener('input',renderRel));
 addEventListener('hashchange',()=>{SC.scrollTop=0;render()});
 syncMic();
+if(CFG.voice&&CFG.voiceAlways&&window.AndroidApp&&AndroidApp.voiceAlways)AndroidApp.voiceAlways(true);
 document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h='#'+a.dataset.v;if(location.hash===h){SC.scrollTo({top:0,behavior:'smooth'});return}SC.scrollTop=0;location.hash=h}));
 SC.addEventListener('scroll',()=>{$('#appbar').classList.toggle('sc',SC.scrollTop>4);syncStatus()},{passive:true});
 

@@ -32,6 +32,9 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.os.Handler;
+import android.os.Looper;
 import java.util.Locale;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -54,6 +57,10 @@ public class MainActivity extends Activity {
     boolean ttsReady;
     String ttsPending;
     boolean listening;
+    boolean alwaysOn;
+    boolean front = true;
+    boolean ttsBusy;
+    final Handler h = new Handler(Looper.getMainLooper());
     WebView web;
     ValueCallback<Uri[]> fileCb;
     Uri camUri;
@@ -263,10 +270,13 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         folderChanged();
+        front = true;
+        if (alwaysOn) scheduleListen(300);
     }
 
     @Override
     protected void onPause() {
+        front = false;
         stopVoice();
         super.onPause();
     }
@@ -284,6 +294,8 @@ public class MainActivity extends Activity {
         if (req == MIC_REQ) {
             boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
             voiceState(ok ? "perm" : "noperm");
+            if (ok && alwaysOn) scheduleListen(0);
+            if (!ok) alwaysOn = false;
         }
         folderChanged();
     }
@@ -322,12 +334,14 @@ public class MainActivity extends Activity {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (r != null && !r.isEmpty() && web != null) {
                         web.evaluateJavascript("window.__voice&&window.__voice(" + JSONObject.quote(r.get(0)) + ")", null);
-                    } else voiceState("none");
+                    } else if (!alwaysOn) voiceState("none");
+                    if (alwaysOn) scheduleListen(200);
                 }
                 public void onError(int e) {
                     listening = false;
-                    if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { voiceState("noperm"); return; }
-                    if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) { recog.destroy(); recog = null; }
+                    if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { alwaysOn = false; voiceState("noperm"); return; }
+                    if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && recog != null) { recog.destroy(); recog = null; }
+                    if (alwaysOn) { scheduleListen(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? 150 : 800); return; }
                     voiceState("none");
                 }
             });
@@ -349,15 +363,47 @@ public class MainActivity extends Activity {
                 public void onInit(int st) {
                     if (st == TextToSpeech.SUCCESS) {
                         tts.setLanguage(new Locale("pt", "BR"));
+                        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                            public void onStart(String id) { }
+                            public void onDone(String id) { speakFinished(); }
+                            public void onError(String id) { speakFinished(); }
+                        });
                         ttsReady = true;
-                        if (ttsPending != null) { tts.speak(ttsPending, TextToSpeech.QUEUE_FLUSH, null, "r"); ttsPending = null; }
+                        if (ttsPending != null) { doSpeak(ttsPending); ttsPending = null; }
                     }
                 }
             });
             return;
         }
-        if (ttsReady) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "r");
+        if (ttsReady) doSpeak(text);
         else ttsPending = text;
+    }
+
+    void doSpeak(String text) {
+        if (alwaysOn) { ttsBusy = true; stopVoice(); }
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "r") == TextToSpeech.ERROR) speakFinished();
+    }
+
+    void speakFinished() {
+        ttsBusy = false;
+        if (alwaysOn) scheduleListen(400);
+    }
+
+    /* Escutar sem botão: fica ouvindo sozinho (pausa enquanto o app fala e quando está em segundo plano) */
+    void setAlways(boolean on) {
+        alwaysOn = on;
+        if (!on) { stopVoice(); return; }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { alwaysOn = false; voiceState("nodev"); return; }
+        if (!micGranted()) { requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, MIC_REQ); return; }
+        scheduleListen(0);
+    }
+
+    void scheduleListen(long ms) {
+        h.postDelayed(new Runnable() {
+            public void run() {
+                if (alwaysOn && front && !listening && !ttsBusy) voiceStartListen();
+            }
+        }, ms);
     }
 
     void stopVoice() {
@@ -445,6 +491,15 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() { if (on) voiceEnable(); else stopVoice(); }
+            });
+        }
+
+        /* JS: liga/desliga escutar sem apertar o botão */
+        @JavascriptInterface
+        public void voiceAlways(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { setAlways(on); }
             });
         }
 
