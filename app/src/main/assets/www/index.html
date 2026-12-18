@@ -845,9 +845,9 @@ main{padding-bottom:110px}
 
 <nav class="nav"><div class="wrap">
   <a href="#entrada" data-v="entrada"><span class="pill"><svg class="ico"><use href="#i-home"/></svg><svg class="icf"><use href="#i-home-f"/></svg></span>Início</a>
-  <button type="button" class="micnav" id="micB" hidden aria-label="Segure para falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <a href="#saida" data-v="saida"><span class="pill"><svg class="ico"><use href="#i-in"/></svg><svg class="icf"><use href="#i-in-f"/></svg></span>Entrada<span class="ct" id="navCt" hidden></span></a>
   <a href="#saidos" data-v="saidos"><span class="pill"><svg class="ico"><use href="#i-out"/></svg><svg class="icf"><use href="#i-out-f"/></svg></span>Saída</a>
+  <button type="button" class="micnav" id="micB" hidden aria-label="Segure para falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <a href="#cadastros" data-v="cadastros"><span class="pill"><svg class="ico"><use href="#i-list"/></svg><svg class="icf"><use href="#i-list-f"/></svg></span>Cadastros</a>
   <a href="#relatorio" data-v="relatorio"><span class="pill"><svg class="ico"><use href="#i-doc"/></svg><svg class="icf"><use href="#i-doc-f"/></svg></span>Relatório</a>
 </div></nav>
@@ -1002,7 +1002,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.27';
+const APP_VER='10.28';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1822,6 +1822,15 @@ function vState(s){
 const micB=$('#micB');
 let micOn=false;
 const micSet=s=>{if(micB){micB.classList.toggle('rec',s==='rec');micB.classList.toggle('wait',s==='wait')}};
+const vMode=()=>CFG.voiceAlways?'all':CFG.voice?'btn':'off';
+function setVoiceMode(m){
+  if(m!=='off'&&!(window.AndroidApp&&AndroidApp.voice)){toast('Comandos por voz só no app do celular','',0,1);return}
+  CFG.voice=m!=='off';CFG.voiceAlways=m==='all';saveCfg();syncMic();
+  if(window.AndroidApp&&AndroidApp.voice){AndroidApp.voice(m!=='off');AndroidApp.voiceAlways(m==='all')}
+  if(m==='all')toast('Escutando sem apertar o botão','Fale normalmente; o app identifica',0,0);
+  else if(m==='btn')toast('Comandos com botão','Segure o microfone para falar',0,0);
+  else toast('Comandos por voz desligados','',0,0);
+}
 const syncMic=()=>{if(micB)micB.hidden=!(CFG.voice&&!CFG.voiceAlways&&window.AndroidApp&&AndroidApp.voice)};
 if(micB){
   micB.addEventListener('pointerdown',e=>{e.preventDefault();if(micOn||!me()||!window.AndroidApp||!AndroidApp.voiceStart)return;micOn=true;try{micB.setPointerCapture(e.pointerId)}catch(x){}buzz();micSet('rec');AndroidApp.voiceStart()});
@@ -1839,10 +1848,8 @@ function settings(){
   <div class="f"><span>Tema</span><div class="opts" id="thSel">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button type="button" data-th="${k}" class="rp${(CFG.theme||'auto')===k?' on':''}">${l}</button>`).join('')}</div></div>
   <p class="note" style="margin-top:-6px">Automático segue o modo claro ou escuro do celular.</p>
   <div class="sec">Comandos por voz</div>
-  <label class="sw2">Ativar comandos por voz<input type="checkbox" id="sVoice" ${CFG.voice?'checked':''} ${window.AndroidApp&&AndroidApp.voice?'':'disabled'}></label>
-  <p class="note" style="margin-top:-4px">${window.AndroidApp&&AndroidApp.voice?'Ligado, aparece um botão de microfone no meio da barra de baixo. Segure para falar e solte: o app entende e executa.':'Só funciona no app do celular.'}</p>
-  <label class="sw2" style="margin-top:4px">Escutar sem apertar o botão<input type="checkbox" id="sVoiceAll" ${CFG.voiceAlways?'checked':''} ${CFG.voice?'':'disabled'}></label>
-  <p class="note" style="margin-top:-4px">Marcado, o botão some e o app identifica tudo o que você falar, sem precisar segurar.</p>
+  <div class="f"><span>Como usar a voz</span><div class="opts" id="vMode">${[['off','Desligada'],['btn','Com botão'],['all','Sem botão']].map(([k,l])=>`<button type="button" data-vm="${k}" class="rp${vMode()===k?' on':''}">${l}</button>`).join('')}</div></div>
+  <p class="note" style="margin-top:-6px">${window.AndroidApp&&AndroidApp.voice?'Com botão: o microfone aparece no meio da barra; segure para falar. Sem botão: o botão some e o app identifica tudo o que você falar.':'Só funciona no app do celular.'}</p>
   <div class="mlist" style="margin-top:0">${mi('vList','list','Ver os comandos','Frases que o app entende')}</div>
   <div class="sec">Relatório em PDF</div>
   <label class="sw2">Mostrar com quem entrou e saiu<input type="checkbox" id="sWith" ${CFG.showWith?'checked':''}></label>
@@ -1892,8 +1899,7 @@ function settings(){
     r.querySelector('#sShift').onclick=logout;
     r.querySelector('#sPin').onclick=()=>{close();setTimeout(changePin,300)};
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
-    const sv=r.querySelector('#sVoice');if(sv)sv.onchange=e=>{const on=e.target.checked;CFG.voice=on;if(!on){CFG.voiceAlways=false;if(window.AndroidApp&&AndroidApp.voiceAlways)AndroidApp.voiceAlways(false)}saveCfg();syncMic();const xa=r.querySelector('#sVoiceAll');if(xa){xa.disabled=!on;if(!on)xa.checked=false}if(window.AndroidApp&&AndroidApp.voice)AndroidApp.voice(on);if(!on)toast('Comandos por voz desligados','O botão do microfone saiu da barra',0,0)};
-    const sva=r.querySelector('#sVoiceAll');if(sva)sva.onchange=e=>{const on=e.target.checked;CFG.voiceAlways=on;saveCfg();syncMic();if(window.AndroidApp&&AndroidApp.voiceAlways)AndroidApp.voiceAlways(on);toast(on?'Escutando sem apertar o botão':'Voltou a ser só com o botão',on?'Fale normalmente; o app identifica':'',0,0)};
+    const vm=r.querySelector('#vMode');if(vm)vm.onclick=e=>{const b=e.target.closest('[data-vm]');if(!b)return;setVoiceMode(b.dataset.vm);vm.querySelectorAll('[data-vm]').forEach(x=>x.classList.toggle('on',x===b))};
     const vl=r.querySelector('#vList');if(vl)vl.onclick=()=>{close();setTimeout(voiceHelp,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
