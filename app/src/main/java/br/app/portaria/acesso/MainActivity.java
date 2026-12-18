@@ -30,6 +30,14 @@ import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import org.json.JSONArray;
+import org.json.JSONObject;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.content.pm.PackageManager;
+import java.util.ArrayList;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -40,6 +48,12 @@ import java.util.HashMap;
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final int PICK = 7;
+    static final int MIC_REQ = 77;
+    SpeechRecognizer recog;
+    TextToSpeech tts;
+    boolean ttsReady;
+    String ttsPending;
+    boolean listening;
     WebView web;
     ValueCallback<Uri[]> fileCb;
     Uri camUri;
@@ -252,9 +266,103 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        stopVoice();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (recog != null) { recog.destroy(); recog = null; }
+        if (tts != null) { tts.shutdown(); tts = null; }
+        super.onDestroy();
+    }
+
+    @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         super.onRequestPermissionsResult(req, perms, res);
+        if (req == MIC_REQ) {
+            boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            voiceState(ok ? "perm" : "noperm");
+        }
         folderChanged();
+    }
+
+    /* Comandos por voz: segurar o botão grava (startListening); soltar pede o resultado (stopListening) */
+    void voiceState(String s) {
+        if (web != null) web.evaluateJavascript("window.__voiceState&&window.__voiceState('" + s + "')", null);
+    }
+
+    boolean micGranted() {
+        return checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    void voiceEnable() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { voiceState("nodev"); return; }
+        if (!micGranted()) requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, MIC_REQ);
+        else voiceState("perm");
+    }
+
+    void voiceStartListen() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { voiceState("nodev"); return; }
+        if (!micGranted()) { voiceState("noperm"); return; }
+        if (listening) return;
+        if (recog == null) {
+            recog = SpeechRecognizer.createSpeechRecognizer(this);
+            recog.setRecognitionListener(new RecognitionListener() {
+                public void onReadyForSpeech(Bundle b) { }
+                public void onBeginningOfSpeech() { }
+                public void onRmsChanged(float f) { }
+                public void onBufferReceived(byte[] b) { }
+                public void onEndOfSpeech() { }
+                public void onPartialResults(Bundle b) { }
+                public void onEvent(int t, Bundle b) { }
+                public void onResults(Bundle b) {
+                    listening = false;
+                    ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (r != null && !r.isEmpty() && web != null) {
+                        web.evaluateJavascript("window.__voice&&window.__voice(" + JSONObject.quote(r.get(0)) + ")", null);
+                    } else voiceState("none");
+                }
+                public void onError(int e) {
+                    listening = false;
+                    if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { voiceState("noperm"); return; }
+                    if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) { recog.destroy(); recog = null; }
+                    voiceState("none");
+                }
+            });
+        }
+        Intent in = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        in.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        in.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+        in.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+        in.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        listening = true;
+        recog.startListening(in);
+    }
+
+    /* Resposta em voz alta (português) para os comandos */
+    void speakNow(final String text) {
+        if (tts == null) {
+            ttsPending = text;
+            tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+                public void onInit(int st) {
+                    if (st == TextToSpeech.SUCCESS) {
+                        tts.setLanguage(new Locale("pt", "BR"));
+                        ttsReady = true;
+                        if (ttsPending != null) { tts.speak(ttsPending, TextToSpeech.QUEUE_FLUSH, null, "r"); ttsPending = null; }
+                    }
+                }
+            });
+            return;
+        }
+        if (ttsReady) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "r");
+        else ttsPending = text;
+    }
+
+    void stopVoice() {
+        if (recog != null && listening) recog.stopListening();
+        listening = false;
     }
 
     static long sizeOf(File f) {
@@ -331,6 +439,42 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        /* JS: liga/desliga o comando por voz (pede a permissão do microfone ao ligar) */
+        @JavascriptInterface
+        public void voice(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { if (on) voiceEnable(); else stopVoice(); }
+            });
+        }
+
+        /* JS: fala a resposta do comando */
+        @JavascriptInterface
+        public void speak(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { speakNow(text); }
+            });
+        }
+
+        /* JS: começa a gravar ao segurar o botão */
+        @JavascriptInterface
+        public void voiceStart() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { voiceStartListen(); }
+            });
+        }
+
+        /* JS: termina a gravação ao soltar o botão; o resultado volta por window.__voice */
+        @JavascriptInterface
+        public void voiceStop() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { stopVoice(); }
+            });
+        }
+
         @JavascriptInterface
         public boolean sysDark() {
             return isNight();
