@@ -8,10 +8,10 @@ android {
 
     defaultConfig {
         applicationId 'br.app.portaria.acesso'
-        minSdk 24
+        minSdk 21
         targetSdk 34
-        versionCode 118
-        versionName '10.30'
+        versionCode 117
+        versionName '10.29'
     }
 
     signingConfigs {
@@ -43,5 +43,4 @@ android {
 
 dependencies {
     implementation 'com.google.mlkit:text-recognition:16.0.1'
-    implementation 'com.google.mediapipe:tasks-genai:0.10.24'
 }

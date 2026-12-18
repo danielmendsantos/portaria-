@@ -1002,7 +1002,7 @@ function markOf(c){const b=brandOf(c);if(b){const t=b[1],n=t.length,fs=n<=3?21:n
 
 /* ---------- data ---------- */
 const S={people:[],cars:[],visits:[],notes:[],users:[],audit:[],rec:null};
-const APP_VER='10.30';
+const APP_VER='10.29';
 const CFG={op:'',place:'Portaria'};
 let mode='wait';
 const LS='portaria.v1',LSC='portaria.cfg';
@@ -1899,17 +1899,6 @@ if(micB){
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>micB.addEventListener(ev,micEnd));
   micB.addEventListener('contextmenu',e=>e.preventDefault());
 }
-/* Teste do agente local: pergunta ao modelo que roda no celular */
-function agentTest(){
-  if(!(window.AndroidApp&&AndroidApp.agentAsk)){toast('Só funciona no app do celular','',0,1);return}
-  sheet(`<h2>Testar o agente</h2><p class="note">O modelo fica em Downloads/Portaria/agente.task. Ele responde no próprio celular, sem internet.</p>
-  <label class="f"><span>Mensagem</span><input id="agQ" placeholder="Ex.: cadastre Paulo com um Palio azul" autocomplete="off"></label>
-  <div class="acts"><button class="btn pri rp" id="agGo">Perguntar</button></div>
-  <p class="note" id="agOut" style="white-space:pre-wrap"></p>`,r=>{
-    r.querySelector('#agGo').onclick=()=>{const q=r.querySelector('#agQ').value.trim();if(!q)return;const id=uid();window.__agId=id;r.querySelector('#agOut').textContent='Pensando…';AndroidApp.agentAsk(id,q)};
-    window.__agentReply=(id,txt)=>{if(id!==window.__agId)return;const el=r.querySelector('#agOut');if(el)el.textContent=txt};
-  });
-}
 function voiceHelp(){sheet(`<h2>Comandos por voz</h2><p class="lead">Segure o microfone, fale e solte. O app entende estas frases:</p>
   ${VOZ.map(([a,b])=>`<p class="note" style="margin:8px 0"><b>${esc(a)}</b><br>${esc(b)}</p>`).join('')}
   <p class="note">Use o nome do cadastro, ou só o primeiro nome se ele for único. Vários nomes de uma vez: “Daniel, Luiz, Pedro”. Visitantes e pessoas de teste que não estão no cadastro não entram por voz.</p>`)}
@@ -1922,7 +1911,7 @@ function settings(){
   <div class="sec">Comandos por voz</div>
   <div class="f"><span>Como usar a voz</span><div class="opts" id="vMode">${[['off','Desligada'],['btn','Com botão'],['all','Sem botão']].map(([k,l])=>`<button type="button" data-vm="${k}" class="rp${vMode()===k?' on':''}">${l}</button>`).join('')}</div></div>
   <p class="note" style="margin-top:-6px">${window.AndroidApp&&AndroidApp.voice?'Com botão: o microfone aparece no meio da barra; segure para falar. Sem botão: o botão some e o app identifica tudo o que você falar.':'Só funciona no app do celular.'}</p>
-  <div class="mlist" style="margin-top:0">${mi('vList','list','Ver os comandos','Frases que o app entende')}${mi('agT','list','Testar o agente','Converse com o modelo no celular, sem internet')}</div>
+  <div class="mlist" style="margin-top:0">${mi('vList','list','Ver os comandos','Frases que o app entende')}</div>
   <div class="sec">Relatório em PDF</div>
   <label class="sw2">Mostrar com quem entrou e saiu<input type="checkbox" id="sWith" ${CFG.showWith?'checked':''}></label>
   <p class="note" style="margin-top:-4px">Ex.: embaixo do horário aparece “com Aline”.</p>
@@ -1973,7 +1962,6 @@ function settings(){
     const audB=r.querySelector('#audB');if(audB)audB.onclick=()=>{close();setTimeout(auditSheet,300)};
     const vm=r.querySelector('#vMode');if(vm)vm.onclick=e=>{const b=e.target.closest('[data-vm]');if(!b)return;setVoiceMode(b.dataset.vm);vm.querySelectorAll('[data-vm]').forEach(x=>x.classList.toggle('on',x===b))};
     const vl=r.querySelector('#vList');if(vl)vl.onclick=()=>{close();setTimeout(voiceHelp,300)};
-    const agb=r.querySelector('#agT');if(agb)agb.onclick=()=>{close();setTimeout(agentTest,300)};
     r.querySelector('#sWith').onchange=e=>{CFG.showWith=e.target.checked;saveCfg()};
     r.querySelector('#thSel').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;r.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));CFG.theme=b.dataset.th;saveCfg();applyTheme()});
     fzDraw(r.querySelector('#fzBox'));
