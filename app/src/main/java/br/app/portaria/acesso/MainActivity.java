@@ -31,6 +31,9 @@ import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import com.google.mediapipe.tasks.genai.llminference.LlmInference;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.os.Handler;
@@ -57,6 +60,8 @@ public class MainActivity extends Activity {
     boolean ttsReady;
     String ttsPending;
     boolean listening;
+    LlmInference llm;
+    final ExecutorService agentEx = Executors.newSingleThreadExecutor();
     boolean alwaysOn;
     boolean front = true;
     boolean ttsBusy;
@@ -500,6 +505,39 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() { setAlways(on); }
+            });
+        }
+
+        /* JS: pergunta ao modelo que roda no celular (Downloads/Portaria/agente.task); responde em __agentReply */
+        @JavascriptInterface
+        public void agentAsk(final String id, final String prompt) {
+            agentEx.execute(new Runnable() {
+                public void run() {
+                    String reply;
+                    try {
+                        File m = new File(folder(), "agente.task");
+                        if (!m.exists()) {
+                            reply = "Arquivo do modelo não encontrado: Downloads/Portaria/agente.task";
+                        } else {
+                            synchronized (MainActivity.this) {
+                                if (llm == null) {
+                                    LlmInference.LlmInferenceOptions o = LlmInference.LlmInferenceOptions.builder()
+                                            .setModelPath(m.getAbsolutePath()).setMaxTokens(512).build();
+                                    llm = LlmInference.createFromOptions(MainActivity.this, o);
+                                }
+                                reply = llm.generateResponse(prompt);
+                            }
+                        }
+                    } catch (Throwable e) {
+                        reply = "Erro ao usar o modelo: " + e;
+                    }
+                    final String out = reply;
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (web != null) web.evaluateJavascript("window.__agentReply&&window.__agentReply(" + JSONObject.quote(id) + "," + JSONObject.quote(out) + ")", null);
+                        }
+                    });
+                }
             });
         }
 
